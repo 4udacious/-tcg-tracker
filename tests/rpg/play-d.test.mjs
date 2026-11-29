@@ -199,12 +199,14 @@ test('False Swipe: a Move Disc nearly every Pokémon learns, and it never knocks
   } finally { await g.close() }
 })
 
-test("Alex's lesson: on the first tap after the tutorial, a sparring match through guard, a guard break, a heavy blow and a stun; an IRON DEFENSE disc and his notes, which start it again from the Bag", { skip: quick }, async () => {
+test("Alex's lesson, for a player who began before the battle tactics: on their next tap, a sparring match through guard, a guard break, a heavy blow and a stun; an IRON DEFENSE disc and his notes, which start it again from the Bag", { skip: quick }, async () => {
   const g = await openGame({ lesson: true })
   try {
     const { page, bot } = g
     await bot.finishTutorial()
     const before = await page.evaluate(() => {
+      // A player from before the tactics (the orientation now teaches them, and gives the gift): no lesson yet, no gift.
+      const v = window.__vvm; v.setLesson(false); delete v.bag.notes; delete v.bag['disc:IRON DEFENSE']
       window.__autoParry = true   // testing: a PERFECT parry or jump every time, and a dodge for a heavy blow
       // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
       window.__said = []; window.__pops = []
@@ -213,7 +215,7 @@ test("Alex's lesson: on the first tap after the tutorial, a sparring match throu
       const m = window.__vvm.party[0]; m.hp = Math.ceil(m.stats.hp / 2)   // half HP going in: it should come out the same
       return { due: window.__vvm.lessonDue(), hp: m.hp, name: m.name }
     })
-    assert.equal(before.due, true, 'due once the tutorial is done')
+    assert.equal(before.due, true, 'due for a player who began before the tactics')
     assert.ok(await bot.encounter('', 700), 'the next tap: Alex, at the machine')
     const r = await page.evaluate(() => ({ said: window.__said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)), pops: [...window.__pops], hp: window.__vvm.party[0].hp,
       disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue(),

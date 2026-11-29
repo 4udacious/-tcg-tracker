@@ -235,3 +235,26 @@ test('double battles: a ticket in the Bag brings a pair, three each, for tokens 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('the orientation teaches the battle tactics: Alex explains guard, calls a heavy blow to dodge, and the stun bar; then his notes and an IRON DEFENSE disc, and no lesson at the machine', { skip: quick }, async () => {
+  const g = await openGame({ lesson: true })
+  try {
+    const { page, bot } = g
+    await page.evaluate(() => {
+      window.__autoParry = true   // testing: a PERFECT parry or jump every time, and a dodge for a heavy blow
+      // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
+      window.__said = []; window.__pops = []
+      for (const id of ['msg', 'say']) { const el = document.getElementById(id); new MutationObserver(() => { const t = el.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(el, { childList: true, subtree: true, characterData: true }) }
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
+    })
+    await bot.finishTutorial()
+    const r = await page.evaluate(() => ({ said: window.__said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)), pops: [...window.__pops],
+      disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue() }))
+    const has = (re) => r.said.some((l) => re.test(l))
+    for (const [re, what] of [[/PARRY, or B to DODGE/, 'parry and dodge'], [/That's your guard/, 'the guard'], [/That one is a heavy blow/, 'the heavy blow'],
+      [/That's their stun/, 'the stun bar'], [/Stunned!/, 'a stun'], [/my notes on guard/, 'the gift']]) assert.ok(has(re), `the orientation: ${what} (${r.said.slice(-6).join(' | ')})`)
+    for (const p of ['HEAVY! DODGE IT', 'STUNNED!']) assert.ok(r.pops.includes(p), `and the pop: ${p} (${r.pops.join(' | ')}; around: ${r.said.slice(Math.max(0, r.said.findIndex((l) => /a heavy blow\./.test(l)) - 3), r.said.findIndex((l) => /a heavy blow\./.test(l)) + 6).join(' | ')})`)
+    assert.deepEqual({ disc: r.disc, notes: r.notes, done: r.done, due: r.due }, { disc: 1, notes: 1, done: true, due: false }, 'the lesson\'s gift, and no lesson at the machine')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})

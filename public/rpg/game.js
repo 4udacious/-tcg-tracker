@@ -2945,7 +2945,7 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  */
 const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
 const HEAVY = { power: 80, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
-const STUN = { max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
+const STUN = { tutorial: 20, max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
 /** The first heavy blow, guard break and stun of a visit get a line of explanation; after that, just the pop. */
 const COMBAT_HINTS = new Set()
 /** A foe's stun bar: a leader's (and Alex's, Herb's and Paul's) takes more to fill. */
@@ -4374,6 +4374,8 @@ const ALEX = {
   gift: ['Here, take these: five Potions and five Poké Balls.', "Potions patch your team up. Balls are for the wild ones that jump out around the machine."],
   again: ['Ready for round two?', "Same plan: you take yours, I'll take Porygon."],
   won: ["That's how it's done! You're a natural.", "They'll be back. They always are. Now you know how to send them packing."],
+  // After the orientation's win: the lesson (LESSON) was in it, so its gift.
+  notes: ['Take these too: my notes on guard, heavy blows and stun, and an IRON DEFENSE disc.', 'Tap the notes in your Bag any time you want to spar with me and Porygon.'],
   lost: ['Ah, they got us this time.', "Heal up and we'll go again. I'm not going anywhere."],
 }
 /*
@@ -4578,16 +4580,23 @@ const FIRST_TAUNT = { HERB: ['Look who it is. Got any Pokémon, kid?', "...No? T
 const TUTORIAL_TIPS = {
   start: ["Each turn you pick for your Pokémon. I'll handle Porygon.", 'Tap FIGHT, pick a move, then pick which of them to hit.'],
   strike: ['When you attack, a ring closes on your target.', 'Tap A right as it lands. The closer you are, the harder you hit.'],
-  defend: ["Incoming! When they attack, the ring's on you.", 'Tap A as it closes to PARRY, or B to DODGE. Dodging is easier.'],
+  defend: ["Incoming! When they attack, the ring's on you.", 'Tap A as it closes to PARRY, or B to DODGE. Dodging is easier, and it rests your guard.'],
   jump: ['See that amber ring on the ground?', "That one can't be parried. JUMP it with ▲!"],
   pp: ['Nice! Stop every hit of an attack and you earn PP.', 'PP pays for your stronger moves, like your type move.'],
   partner: ["Don't worry about Porygon.", "I've got my own rings to hit."],
+  // The battle tactics (GUARD, HEAVY, STUN), woven into the same battle: each the first time it comes up.
+  guard: ["See the GD line under your HP? That's your guard.", 'Parries and jumps spend it, PERFECT ones less. Dodging wins some back. Run it dry and it breaks!'],
+  broken: ["Your guard broke! The next hit can't be defended.", 'It comes back half full after that hit. Leaders love a broken guard.'],
+  heavy: ['Red ring! That one is a heavy blow.', "Don't parry it: DODGE with B! A PERFECT dodge rattles them."],
+  stunFill: ["Good hits fill their ST line, under their HP. That's their stun.", "Fill it and they're stunned: they can't parry, and your hits do ×1.5."],
+  stunned: ['Stunned! Hit it now, while it can\'t parry.', 'Stun one with a hit and it loses its next turn, too.'],
 }
 /*
  * Alex's lesson: guard, heavy blows and stun (GUARD, HEAVY, STUN), the
- * battle mechanics added after the first tutorial. Once you've finished that
- * tutorial, Alex waits at the machine on your next tap (lessonDue), once, and
- * spars with his Porygon: a 1v1 nobody can lose, paused at each step for him
+ * battle mechanics added after the first tutorial. A player who began before
+ * them finds Alex waiting at the machine on their next tap (lessonDue), once
+ * (a new player learns them in the orientation itself, TUTORIAL_TIPS, and gets
+ * the lesson's gift at its end instead), and he spars with his Porygon: a 1v1 nobody can lose, paused at each step for him
  * to explain (battleCore's `lesson`): your guard; a guard break; a heavy blow
  * to dodge, again until you do (up to LESSON.heavyTries); his stun bar to fill
  * (small for the lesson), until Porygon is stunned. The first time you finish,
@@ -7655,6 +7664,8 @@ async function run(id) {
     // Tips: what a partner says the first time each thing happens (TUTORIAL_TIPS).
     const shownTips = new Set()
     const tip = async (k) => { if (!tips?.[k] || shownTips.has(k)) return; shownTips.add(k); await talk(tips.who, tips[k]) }
+    // A foe's stun bar: the tutorial's are small (STUN.tutorial), so a stun comes in its short battle.
+    const stunCap = (s) => (tips ? STUN.tutorial : stunMax(s.owner))
     plan = plan ? plan.map((t) => ({ ...t, cmds: [...(t.cmds ?? [])], foes: { ...(t.foes ?? {}) }, defend: [...(t.defend ?? [])] })) : null
     const ts = $('ts'), made = []
     const mk = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; ts.appendChild(d); made.push(d); return d }
@@ -7685,7 +7696,7 @@ async function run(id) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
       if (g) { g.firstElementChild.style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
-      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunMax(s.owner) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
+      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
     function spendGuardDuo(T, cost) {
@@ -7704,14 +7715,15 @@ async function run(id) {
     }
     /** Fill a foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
     function addStunDuo(F, n, theirs) {
-      const t = S(F.mon), max = stunMax(F.owner)
+      const t = S(F.mon), max = stunCap(F)
       if (demo || !n || t.stunned || F.mon.hp <= 0) return false
-      t.stun = Math.min(max, (t.stun ?? 0) + n)
+      // The orientation: one short of full until the heavy blow has come, so a stun can't take the scalpers' last turn before it.
+      t.stun = Math.min(tips && !shownTips.has('heavy') ? max - 1 : max, (t.stun ?? 0) + n)
       if (t.stun < max) { paintBar(F); return false }
       t.stunned = { skip: !theirs }; MOVE_LOG.stun(); sfx('counter'); pop('STUNNED!', F.c.x, F.c.y - 90, 'gold'); sparks(F.c.x, F.c.y - 24, '#fde047', 14)
       paintBar(F); return true
     }
-    async function hint(k, l1, l2) { if (demo || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
+    async function hint(k, l1, l2) { if (demo || tips || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
     function tags(s) {
       const t = S(s.mon), out = [...statTags(t)]
       if (sides[s.side].tailwind) out.push('TAILWIND')
@@ -7978,6 +7990,15 @@ async function run(id) {
         const heal = TRAINER_SUPPORT[s.mon.name]
         if (scripted?.move && SUPPORT[scripted.move]) return { actor: s, move: moveInfo(scripted.move), target: s }
         if (s.charged) { const up = alive('p'); return { actor: s, move: s.charged, target: up[Math.floor(rand() * up.length)] } }
+        // The orientation (TUTORIAL_TIPS): until Alex has called the heavy blow, the first of theirs still up comes at yours
+        // with a move that can be one (no healing or status moves yet), and incoming makes it the heavy blow. A quick
+        // battle can leave them only one or two attacks, so it can't wait.
+        if (!scripted && tips && !demo && !shownTips.has('heavy') && s === alive('e')[0]) {
+          const mine = alive('p').filter((x) => !x.ally)
+          const pool = (s.owner?.smart ? pairMoves(s.owner, s.mon, !!s.mon.pairAce) : atk).filter((m) => (m.power ?? 0) > 0 && S(s.mon).disabled?.name !== m.name)
+          const mv = pool.find((m) => (m.kind ?? 'strike') !== 'low' && !m.fast && (m.hits ?? 1) === 1 && !m.rampage && !SPREAD.has(m.name))
+          if (mv && mine.length) return { actor: s, move: { ...mv, kind: mv.kind ?? 'strike', foe: true }, target: mine[0] }
+        }
         // A pair member's Full Restore, when one of theirs is low: all its HP back, and any status gone.
         if (!scripted && !demo && s.owner?.pair && (foeRestores.get(s.owner) ?? s.owner.restores ?? 0) > 0 && s.mon.hp < s.mon.stats.hp * 0.35) {
           foeRestores.set(s.owner, (foeRestores.get(s.owner) ?? s.owner.restores) - 1)
@@ -8134,7 +8155,8 @@ async function run(id) {
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
       if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
       const dazed = alive('e').find((f) => S(f.mon).stunned)
-      if (dazed && !actor.ally) await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.")
+      if (!actor.ally && alive('e').some((f) => (S(f.mon).stun ?? 0) > 0)) await tip('stunFill')   // the tutorial (TUTORIAL_TIPS)
+      if (dazed && !actor.ally) { await tip('stunned'); await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.") }
       // Each that PERFECT parried a hit of it counters (LEADER_COUNTER), never for the knockout.
       for (const P of parriers) {
         if (P.gone || P.mon.hp <= 0 || actor.mon.hp <= 1) continue
@@ -8241,8 +8263,11 @@ async function run(id) {
         anim(actor.el, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 10px #fde047)' }, { filter: 'brightness(1)' }], { duration: 700, iterations: 2 }); return
       }
       const released = actor.charged === mv; actor.charged = null
-      // A heavy blow (HEAVY): a red ring to dodge. Not a spread move, nor in the demos or the tutorial.
-      const heavy = !demo && !tips && !spread && heavyRoll(mv, actor.owner, rand, released)
+      // A heavy blow (HEAVY): a red ring to dodge. Not a spread move, nor in the demos; in the orientation (TUTORIAL_TIPS),
+      // the first single-hit attack on yours, which foeCommands makes sure comes.
+      const heavy = !demo && !spread && (tips
+        ? !shownTips.has('heavy') && targets.some((x) => !x.ally) && mv.kind !== 'low' && !mv.fast && (mv.hits ?? 1) === 1 && !mv.rampage
+        : heavyRoll(mv, actor.owner, rand, released))
       S(actor.mon).lastMove = mv.name; for (const x of targets) S(x.mon).lastFoe = mv.name
       // A rampage (Outrage): 3 to 5 hits in a fast row on one target, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
@@ -8251,6 +8276,7 @@ async function run(id) {
       panel(null)
       await announce(`${actor.owner ? `${actor.owner.short}'s ` : ''}${actor.mon.name} used`, `${mv.name}!${spread ? ' (hits all around it)' : ''}`, READ_MS)
       defendShownAt = performance.now()
+      if (heavy && tips) { await tip('defend'); await tip('heavy') }   // what a ring is, then this one's red
       if ((heavy || (rampage && !tips)) && targets.some((x) => !x.ally)) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       let rings = 0, evaded = 0
       for (const T of targets) {
@@ -8291,8 +8317,11 @@ async function run(id) {
       // One PP per attack, only when every ring of it was parried or jumped.
       if (rings && evaded === rings) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small'); await tip('pp') }
       else if (evaded) pop(`${evaded}/${rings} — no PP`, 236, 136, 'small')
-      if (alive('p').some((x) => !x.ally && S(x.mon).broken)) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
-      if (S(actor.mon).stunned && actor.mon.hp > 0) await hint('stun', `${actor.mon.name} is stunned!`, "It can't parry, and your hits do ×1.5.")
+      // The tutorial: your guard, the first time a ring spends some (or breaks it); a stun, the first time.
+      if (!demo && (rings || alive('p').some((x) => !x.ally && (S(x.mon).guard ?? GUARD.max) < GUARD.max))) await tip('guard')   // (the Watch demo plays without the tactics)
+      if (alive('p').some((x) => !x.ally && S(x.mon).broken)) { await tip('guard'); await tip('broken'); await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.") }
+      if (alive('e').some((f) => (S(f.mon).stun ?? 0) > 0)) await tip('stunFill')
+      if (S(actor.mon).stunned && actor.mon.hp > 0) { await tip('stunned'); await hint('stun', `${actor.mon.name} is stunned!`, "It can't parry, and your hits do ×1.5.") }
       // Their spread moves hit their own partner too.
       const partner = spread ? allyOf(actor) : null
       if (partner && actor.mon.hp > 0) {
@@ -9535,7 +9564,16 @@ async function run(id) {
       await out.exp(); out.cleanup()   // EXP after their parting words, then tokens
       await payTokens(1.75, 'tutorial', 'The VVM is free!')
       for (const T of crew) await loot(T)
-      await trainerOn(ALEX); await talk(ALEX, ALEX.won); await starterKit(); await trainerOff()
+      await trainerOn(ALEX); await talk(ALEX, ALEX.won); await starterKit()
+      // The battle tactics were in this battle, so no lesson for you at the machine (LESSON): just his notes, and the disc.
+      if (!demo && !lessonDone) {
+        await talk(ALEX, ALEX.notes)
+        discItem(LESSON.disc); bag[discKey(LESSON.disc)] = (bag[discKey(LESSON.disc)] ?? 0) + 1; bag.notes = 1
+        lessonDone = true; renderTools(); sfx('levelup')
+        await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
+        await say("And ALEX'S NOTES,", 'a key item, for a round of sparring.', 700)
+      }
+      await trainerOff()
       tutorialDone = true; showTools(true)
       Sound.stopMusic(); await backToMachine('idle')
     } else {
