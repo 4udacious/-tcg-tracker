@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import VvmGame, { type RecentBuy } from './VvmGame'
 import { gameCornerAccess } from '../game-corner/access'
+import { cardShowAccess } from '../card-show/access'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,13 +20,15 @@ export default async function VendingPage({
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  const [{ data: recentBuys }, corner, { data: attractUrls }] = await Promise.all([
+  const [{ data: recentBuys }, corner, show, { data: attractUrls }] = await Promise.all([
     supabase.rpc('vending_recent_buys', { p_limit: 6 }),
     gameCornerAccess(supabase, user!.id),   // the Game Corner's card: once it's open, or to admins
+    cardShowAccess(supabase, user!.id),     // and the card show's
     supabase.rpc('vending_attract_packs', { p_sets: 6 }),   // the idle screen's packs (v120; none before it)
   ])
 
   return <VvmGame userId={user!.id} initialBuys={(recentBuys as RecentBuy[] | null) ?? []} gameCorner={corner.visible ? (corner.open ? 'open' : 'admins') : null}
+    cardShow={show.visible ? (show.open ? 'open' : 'admins') : null}
     attract={attractNames(attractUrls)} />
 }
 

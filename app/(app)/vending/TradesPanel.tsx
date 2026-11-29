@@ -69,17 +69,17 @@ export interface TradeOffer {
   get: TradeItem[]
 }
 
-type Member = { id?: string; user_id?: string; username: string; display_name: string | null; avatar_url: string | null }
+export type Member = { id?: string; user_id?: string; username: string; display_name: string | null; avatar_url: string | null }
 
-const MAX_SIDE = 25
+export const MAX_SIDE = 25
 const MAX_TOKENS = 1000
 
-const keyOf = (i: { kind: string; id: number }) => `${i.kind}:${i.id}`
-const nameOf = (m: Member) => m.display_name || `@${m.username}`
-const styleOf = (s?: BinderStyle | null): BinderStyle => ({ ...DEFAULT_STYLE, ...(s ?? {}) })
+export const keyOf = (i: { kind: string; id: number }) => `${i.kind}:${i.id}`
+export const nameOf = (m: Member) => m.display_name || `@${m.username}`
+export const styleOf = (s?: BinderStyle | null): BinderStyle => ({ ...DEFAULT_STYLE, ...(s ?? {}) })
 
 /** The ids an offer sends, split by kind, from a list of items. */
-function idsOf(items: TradeItem[]) {
+export function idsOf(items: TradeItem[]) {
   return {
     cards: items.filter((i) => i.kind === 'card').map((i) => i.id),
     packs: items.filter((i) => i.kind === 'pack').map((i) => i.id),
@@ -87,7 +87,7 @@ function idsOf(items: TradeItem[]) {
   }
 }
 
-function itemLabel(i: TradeItem) {
+export function itemLabel(i: TradeItem) {
   if (i.kind === 'card') return i.name + (i.grade != null ? ` · ${i.grade}` : '')
   if (i.kind === 'pack') return `${i.set_name} pack`
   return `${i.name} (sealed)`
@@ -107,7 +107,7 @@ function damageNotes(c: { crease?: number; holes?: number; rips?: number }): str
 const damageOf = (c: Condition) => (c.crease ?? 0) * 2 + (c.holes ?? 0) * 3 + (((c.rips ?? 0) & 15).toString(2).split('1').length - 1) * 3
 
 /** Your collection as trade items, newest first: cards free to trade (not at the graders or cleaners), unopened packs and boxes. */
-function collectionItems(collection: CollectionCard[], packs: UnopenedPack[], boxes: OwnedBox[]): TradeItem[] {
+export function collectionItems(collection: CollectionCard[], packs: UnopenedPack[], boxes: OwnedBox[]): TradeItem[] {
   const out: TradeItem[] = []
   for (const b of boxes) out.push({ kind: 'box', id: b.id, name: b.name, set_code: b.set_code, image_url: b.image_url, packs: b.packs })
   for (const p of packs) out.push({ kind: 'pack', id: p.id, name: p.pack_name, set_name: p.set_name, image_url: p.image_url })
@@ -179,7 +179,7 @@ const PATTERNS: { key: Pattern; label: string }[] = [
   { key: 'plain', label: 'Plain' }, { key: 'dots', label: 'Dots' }, { key: 'stripes', label: 'Stripes' },
   { key: 'holo', label: 'Holo' }, { key: 'stars', label: 'Stars' },
 ]
-function coverStyle(s: BinderStyle): CSSProperties {
+export function coverStyle(s: BinderStyle): CSSProperties {
   const c = COVERS[s.cover]
   const layer =
     s.pattern === 'dots' ? 'radial-gradient(rgba(255,255,255,0.22) 1.5px, transparent 1.6px) 0 0 / 12px 12px'
@@ -191,7 +191,7 @@ function coverStyle(s: BinderStyle): CSSProperties {
 }
 
 /** The binder's cover: its colour and pattern, title and owner. */
-function BinderCover({ style, owner, count, small = false }: { style: BinderStyle; owner: Member; count?: number; small?: boolean }) {
+export function BinderCover({ style, owner, count, small = false }: { style: BinderStyle; owner: Member; count?: number; small?: boolean }) {
   return (
     <div className={`relative rounded-xl overflow-hidden shadow-sm ${small ? 'px-3 py-2' : 'px-4 py-4'}`} style={coverStyle(style)}>
       {/* The spine: rings down the left, as on a real binder. */}
@@ -211,16 +211,16 @@ function BinderCover({ style, owner, count, small = false }: { style: BinderStyl
 
 /* ───────────── small pieces ───────────── */
 
-function ago(iso: string) {
+export function ago(iso: string) {
   const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
   if (m < 60) return `${Math.max(1, m)}m ago`
   const h = Math.floor(m / 60)
   return h < 24 ? `${h}h ago` : `${Math.floor(h / 24)}d ago`
 }
 
-const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
+export const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
-function Avatar({ m, size = 32 }: { m: Member; size?: number }) {
+export function Avatar({ m, size = 32 }: { m: Member; size?: number }) {
   return m.avatar_url
     ? <img src={m.avatar_url} alt="" width={size} height={size} className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />
     : (
@@ -231,14 +231,14 @@ function Avatar({ m, size = 32 }: { m: Member; size?: number }) {
     )
 }
 
-function describe(item: TradeItem) {
+export function describe(item: TradeItem) {
   return item.kind === 'card'
     ? item.name + rarityLabel(item.rarity, item.image_url) + (item.grade != null ? `, graded ${item.grade}` : '')
     : item.kind === 'box' ? `sealed ${item.name}, ${item.packs} packs` : `sealed ${item.set_name} pack`
 }
 
 /** One card, pack or box. Tapping it opens the full view; the corner check picks it without opening. */
-function ItemTile({ item, on, onOpen, onCheck, small = false }: { item: TradeItem; on?: boolean; onOpen?: () => void; onCheck?: () => void; small?: boolean }) {
+export function ItemTile({ item, on, onOpen, onCheck, small = false }: { item: TradeItem; on?: boolean; onOpen?: () => void; onCheck?: () => void; small?: boolean }) {
   const body = item.kind === 'card' ? (
     <>
       <ConditionedCard src={item.image_url} alt={item.name} condition={item.condition} rarity={item.rarity} className="w-full aspect-[245/342] rounded" />
@@ -276,9 +276,11 @@ function ItemTile({ item, on, onOpen, onCheck, small = false }: { item: TradeIte
  * condition in words, or the sealed product. Arrows step through the list it
  * was opened from; the action button picks it (or takes it out).
  */
-function CardView({ items, index, onIndex, onClose, action }: {
+export function CardView({ items, index, onIndex, onClose, action, footer }: {
   items: TradeItem[]; index: number; onIndex: (i: number) => void; onClose: () => void
   action?: { label: (i: TradeItem) => string; run: (i: TradeItem) => void; tone?: (i: TradeItem) => 'primary' | 'quiet' }
+  /** Under the item and its action: what else goes with it (the card show's price and buttons). */
+  footer?: (i: TradeItem, n: number) => ReactNode
 }) {
   const item = items[index]
   useEffect(() => {
@@ -349,6 +351,7 @@ function CardView({ items, index, onIndex, onClose, action }: {
           {action.label(item)}
         </button>
       )}
+      {footer && <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>{footer(item, index)}</div>}
     </div>
   )
 }
@@ -358,7 +361,7 @@ function CardView({ items, index, onIndex, onClose, action }: {
  * opens the full view; the corner check (and the view's button) picks.
  * `layout: 'pages'` lays it out as 9-pocket binder pages in the cover's tint.
  */
-function PickGrid({ items, picked, onToggle, empty, initialSort = 'set', layout = 'grid', style, actionLabel, toolbar }: {
+export function PickGrid({ items, picked, onToggle, empty, initialSort = 'set', layout = 'grid', style, actionLabel, toolbar }: {
   items: TradeItem[]; picked: Set<string>; onToggle: (i: TradeItem) => void; empty: string
   initialSort?: SortKey; layout?: 'pages' | 'grid'; style?: BinderStyle
   /** What the full view's button says for an item, picked or not. */
@@ -448,7 +451,7 @@ function PickGrid({ items, picked, onToggle, empty, initialSort = 'set', layout 
 }
 
 /** A row of small thumbnails and a tokens chip: one side of an offer. Tapping a thumbnail opens it. */
-function SideRow({ label, items, tokens }: { label: string; items: TradeItem[]; tokens: number }) {
+export function SideRow({ label, items, tokens }: { label: string; items: TradeItem[]; tokens: number }) {
   const [viewAt, setViewAt] = useState<number | null>(null)
   return (
     <div className="space-y-1">
