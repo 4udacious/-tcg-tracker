@@ -39,13 +39,13 @@
     "upperarm": 115,
     "forearm": 20,
     "hand": 0,
-    "hand_shape": "fist"
+    "hand_shape": "fist_front"
    },
    "l": {
     "upperarm": 115,
     "forearm": 20,
     "hand": 0,
-    "hand_shape": "fist"
+    "hand_shape": "fist_front"
    },
    "thigh": 6
   },
@@ -86,7 +86,7 @@
     "upperarm": 35,
     "forearm": 105,
     "hand": 3,
-    "hand_shape": "fist"
+    "hand_shape": "fist_front"
    },
    "l": {
     "upperarm": -18,
@@ -163,6 +163,57 @@
     "hand_shape": "palm_up"
    },
    "head": 4
+  },
+  "rock": {
+   "note": "Rock on: right hand up, index and little finger raised.",
+   "r": {
+    "upperarm": 35,
+    "forearm": 105,
+    "hand": 3,
+    "hand_shape": "rock"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -3
+  },
+  "ok": {
+   "note": "OK sign beside the chin.",
+   "r": {
+    "upperarm": -27,
+    "forearm": 180,
+    "hand": -3,
+    "hand_shape": "ok"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -4,
+   "front": [
+    "lowerarm_r"
+   ]
+  },
+  "finger_guns": {
+   "note": "Finger guns, both hands, pointing out and down.",
+   "r": {
+    "upperarm": -10,
+    "forearm": 45,
+    "hand": 8,
+    "hand_shape": "finger_gun"
+   },
+   "l": {
+    "upperarm": -10,
+    "forearm": 45,
+    "hand": 8,
+    "hand_shape": "finger_gun"
+   },
+   "head": 2
   },
   "think": {
    "note": "Fist under the chin; the other arm across the waist.",

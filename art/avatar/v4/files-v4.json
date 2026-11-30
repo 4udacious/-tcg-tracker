@@ -32,15 +32,19 @@
  "hands": [
   "relaxed",
   "fist",
-  "open",
+  "fist_front",
   "point",
+  "open",
   "peace",
   "thumbs",
   "grip",
-  "palm_up"
+  "palm_up",
+  "ok",
+  "rock",
+  "finger_gun"
  ],
  "counts": {
-  "new": 144,
+  "new": 152,
   "kept": 126
  },
  "files": [
@@ -1018,7 +1022,7 @@
    "status": "new"
   },
   {
-   "path": "hands/open/fill.png",
+   "path": "hands/fist_front/fill.png",
    "bone": "hand_r / hand_l (mirrored)",
    "group": "lowerarm",
    "layer": "fill",
@@ -1027,7 +1031,7 @@
    "note": "Sprite, 400 x 400; see hands.json."
   },
   {
-   "path": "hands/open/line.png",
+   "path": "hands/fist_front/line.png",
    "bone": "hand_r / hand_l (mirrored)",
    "group": "lowerarm",
    "layer": "line",
@@ -1044,6 +1048,22 @@
   },
   {
    "path": "hands/point/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/open/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/open/line.png",
    "bone": "hand_r / hand_l (mirrored)",
    "group": "lowerarm",
    "layer": "line",
@@ -1108,6 +1128,54 @@
   },
   {
    "path": "hands/palm_up/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/ok/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/ok/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/rock/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/rock/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/finger_gun/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/finger_gun/line.png",
    "bone": "hand_r / hand_l (mirrored)",
    "group": "lowerarm",
    "layer": "line",

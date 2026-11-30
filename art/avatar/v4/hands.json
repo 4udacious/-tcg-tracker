@@ -18,10 +18,16 @@
    "look": "Fingers loosely curled, palm toward the thigh."
   },
   "fist": {
-   "pose": "hips, cheer, fist_pump, think",
+   "pose": "hips, show_slab (left), think",
    "drawn_for": -40,
    "wrist": null,
-   "look": "A closed fist that reads from any angle."
+   "look": "A closed fist seen from the side (thumb side), that reads from any angle."
+  },
+  "fist_front": {
+   "pose": "cheer, fist_pump",
+   "drawn_for": 170,
+   "wrist": null,
+   "look": "A balled-up fist raised with the knuckles toward the viewer, thumb wrapped across the front."
   },
   "open": {
    "pose": "wave",
@@ -59,6 +65,24 @@
    "drawn_for": 100,
    "wrist": null,
    "look": "Open hand, palm up, fingers slightly spread."
+  },
+  "ok": {
+   "pose": "ok",
+   "drawn_for": 188,
+   "wrist": null,
+   "look": "Thumb and index finger making a circle, the other three fingers up, palm toward the viewer."
+  },
+  "rock": {
+   "pose": "rock",
+   "drawn_for": 175,
+   "wrist": null,
+   "look": "Index and little finger up, middle and ring fingers folded under the thumb, back of the hand toward the viewer."
+  },
+  "finger_gun": {
+   "pose": "finger_guns",
+   "drawn_for": 70,
+   "wrist": null,
+   "look": "Index finger out along the arm, thumb up, other fingers curled."
   }
  },
  "props": {

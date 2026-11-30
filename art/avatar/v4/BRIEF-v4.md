@@ -1,11 +1,11 @@
 # Avatar parts: V3.2 fixes, then V4 with poses
 
-Members will be able to pose their character: waving, cheering, hands on hips, showing off a graded slab, and more. To get there, the body and clothes are cut into pieces at the joints, like a paper doll on pins. A small skeleton rotates the pieces into each pose, so every piece of clothing works in every pose without being redrawn per pose. It stays 2D, in the same style.
+Members will be able to pose their character: waving, cheering, hands on hips, pointing, rock on, showing off a graded slab, and more. To get there, the body and clothes are cut into pieces at the joints, like a paper doll on pins. A small skeleton rotates the pieces into each pose, so every piece of clothing works in every pose without being redrawn per pose. It stays 2D, in the same style.
 
 There are two deliveries:
 
 1. **V3.2:** fixes to the parts V4 keeps as they are: the head, hair, hats, glasses, accessories, pins and cape. They drop straight into the current app.
-2. **V4:** the body, tops, bottoms and shoes, cut at the joints, plus a set of hand shapes and a slab to hold.
+2. **V4:** the body, tops, bottoms and shoes, cut at the joints, plus 12 hand gestures and a slab to hold.
 
 ## In this package
 
@@ -13,11 +13,11 @@ There are two deliveries:
 |---|---|
 | `BRIEF-v4.md` | This brief. |
 | `rest-pose-guide.png` | The drawing pose, with every pivot and joint cap marked. |
-| `poses.png` | The 11 launch poses as stick figures. |
+| `poses.png` | The 14 launch poses as stick figures. |
 | `rig.json` | The skeleton: bones, pivots, how far each turns. The pivots are proposals measured from V3.1. Move them to fit your drawing and send the file back with the final numbers. |
 | `poses.json` | The launch poses as angles, so your reference renderer can pose your pieces. Approximate: the app's poses get tuned once the art is in. |
 | `files-v4.json` | Every file V4 needs: its path, the bone it rides on, its stacking group, what colours it, and whether it's new, kept, or kept with a V3.2 fix. |
-| `hands.json` | The hand shapes and the slab, with fields for you to fill in. |
+| `hands.json` | The 12 hand gestures and the slab, with fields for you to fill in. |
 | `sheets/` | The V3.1 combination sheets the fixes below refer to. They use colours picked to show seams. |
 
 Sides: **`_r` is the character's right, which is your left** as you look at the canvas; `_l` is their left. All coordinates are on the 1024 × 1536 canvas.
@@ -207,13 +207,25 @@ Hands are the one part drawn **as they look in their pose**, each on its own **4
 | Shape | Used in | Look |
 |---|---|---|
 | `relaxed` | idle | Fingers loosely curled, palm toward the thigh |
-| `fist` | hips, cheer, fist pump, think | A closed fist that reads from any angle |
+| `fist` | hips, show slab (left), think | A closed fist seen from the thumb side, that reads from any angle |
+| `fist_front` | cheer, fist pump | A balled-up fist raised with the knuckles toward the viewer, thumb wrapped across the front |
+| `point` | point | Index finger out along the arm, the others curled |
 | `open` | wave | Open hand, palm toward the viewer, thumb out |
-| `point` | point | Index finger out along the arm |
 | `peace` | peace | Index and middle fingers up in a V, palm toward the viewer |
 | `thumbs` | thumbs up | Fist with the thumb straight up when the forearm points across the body |
 | `grip` | show slab | Holding the slab's lower edge, with the thumb in front and the fingers behind |
 | `palm_up` | shrug | Open hand, palm up, fingers slightly spread |
+| `ok` | ok | Thumb and index finger in a circle, the other three fingers up, palm toward the viewer |
+| `rock` | rock | Index and little finger up; middle and ring fingers folded under the thumb; back of the hand toward the viewer |
+| `finger_gun` | finger guns | Index finger out along the arm, thumb up, the others curled |
+
+**Why fingers aren't rigged.** Finger control comes from these drawn gestures, not from finger bones:
+
+- **Curling can't be faked.** In a front view, fingers curl toward the viewer. Turning flat finger pieces can only swing them sideways, so a fist built that way looks like a claw.
+- **The outline is what reads.** A hand is about 25 px tall on a trainer card, so the gesture's outline matters more than the finger joints.
+- **The wrist turns freely.** One `point` hand points in any direction across the picture, and one fist works at any angle.
+
+Each new gesture later is one more sprite (2 files) in this same format, so the library can keep growing: counting fingers, a salute hand, a clap. Gestures that point *at* the viewer are left out for now, because the forearm would need to be foreshortened too (see Not in V4).
 
 ## The slab
 
@@ -273,14 +285,17 @@ The app draws these groups back to front. A pose can move a group to the front (
 |---|---|---|
 | `idle` | The V3 look, arms relaxed at the sides | relaxed |
 | `wave` | Right hand up, waving | open |
-| `cheer` | Both fists up overhead, stance a little wider | fist |
+| `cheer` | Both fists up overhead, stance a little wider | fist_front |
 | `hips` | Hands on hips | fist |
 | `point` | Right arm straight out to the side, left hand on hip | point, fist |
-| `fist_pump` | Right fist up beside the head | fist |
+| `fist_pump` | Right fist up beside the head | fist_front |
 | `peace` | Peace sign beside the chin: the forearm folds straight up in front of the upper arm | peace |
 | `thumbs_up` | Thumbs up across the chest | thumbs |
 | `show_slab` | Holding up a slab with the member's card in it, left hand on hip | grip, fist |
 | `shrug` | Both palms up | palm_up |
+| `rock` | Right hand up, rock on | rock |
+| `ok` | OK sign beside the chin | ok |
+| `finger_guns` | Finger guns, both hands, pointing out and down | finger_gun |
 | `think` | Fist under the chin, other arm across the waist | fist, relaxed |
 
 New poses later are only numbers, so they need no new art unless they need a new hand shape.
@@ -318,7 +333,7 @@ Your reference renderer can pose the pieces from `rig.json` and `poses.json`. Fo
 2. **The V4 style test.** We pose it in the app and agree the joints before anything else is cut. It covers:
    - the body pieces;
    - the hoodie, jeans and sneakers;
-   - the `relaxed`, `open` and `fist` hands;
+   - the `relaxed`, `open`, `fist` and `fist_front` hands;
    - posed in `idle`, `wave`, `cheer` and `hips`.
 3. **The rest of V4:**
    - the other six tops;
