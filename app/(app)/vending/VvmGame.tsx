@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { makeVvmApi, type VvmApi } from '@/lib/vending/gameBridge'
 import LobbyChat from './LobbyChat'
 import GameCornerBanner from '../game-corner/GameCornerBanner'
+import CardShowBanner from '../card-show/CardShowBanner'
 
 type GameWindow = Window & { __saveNow?: () => void }
 
@@ -87,8 +88,10 @@ function VvmLoading({ done }: { done: boolean }) {
  *
  * Leaving the tab saves the game and gives up the machine if you held it.
  */
-export default function VvmGame({ userId, initialBuys, gameCorner = null, attract = [] }: {
+export default function VvmGame({ userId, initialBuys, gameCorner = null, cardShow = null, attract = [] }: {
   userId: string; initialBuys: RecentBuy[]; gameCorner?: 'open' | 'admins' | null
+  /** The card show (v128): once it's open, or to admins. */
+  cardShow?: 'open' | 'admins' | null
   attract?: string[]   // the idle screen's packs: the art of the sets stocked most recently (vending_attract_packs)
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
@@ -159,6 +162,8 @@ export default function VvmGame({ userId, initialBuys, gameCorner = null, attrac
 
       {/* The Game Corner (v115, v116): slots, blackjack and roulette for tokens, beside the other members. Once it's open, or to admins. */}
       {gameCorner && <div className="mx-auto w-full max-w-sm"><GameCornerBanner adminsOnly={gameCorner === 'admins'} /></div>}
+      {/* The card show (v128): members' and dealers' tables. Once it's open, or to admins. */}
+      {cardShow && <div className="mx-auto w-full max-w-sm"><CardShowBanner adminsOnly={cardShow === 'admins'} /></div>}
 
       <div className="mx-auto w-full max-w-sm">
         <LobbyChat watching={watching} />

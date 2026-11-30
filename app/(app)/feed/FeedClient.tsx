@@ -39,7 +39,7 @@ export type Highlight = {
   fav: boolean
 }
 
-type Filter = 'all' | 'timers' | 'pulls' | 'battles' | 'market' | 'community' | 'mine'
+type Filter = 'all' | 'timers' | 'pulls' | 'battles' | 'market' | 'show' | 'community' | 'mine'
 
 const FILTERS: { id: Filter; label: string; kinds?: string[] }[] = [
   { id: 'all', label: 'All' },
@@ -47,6 +47,8 @@ const FILTERS: { id: Filter; label: string; kinds?: string[] }[] = [
   { id: 'pulls', label: 'Pulls', kinds: ['pull', 'grade', 'showcase'] },
   { id: 'battles', label: 'Battles', kinds: ['battle'] },
   { id: 'market', label: 'Market', kinds: ['listing', 'sale'] },
+  // Slabs bought at the card show (v128).
+  { id: 'show', label: 'Card show', kinds: ['show'] },
   { id: 'community', label: 'Community', kinds: ['badge', 'member', 'interest'] },
   { id: 'mine', label: '★ My machines' },
 ]
@@ -55,17 +57,18 @@ const PAGE = 40
 const REFRESH_MS = 60_000
 
 // Cards from the VVM are portrait; everything else is a square product shot.
-const PORTRAIT = new Set(['pull', 'grade', 'showcase'])
+const PORTRAIT = new Set(['pull', 'grade', 'showcase', 'show'])
 
 const KIND_ICON: Record<string, string> = {
   timer: '✅', pull: '✨', grade: '🏅', listing: '🏷️', sale: '💰', badge: '🎖️',
-  interest: '📋', member: '👋', comment: '💬', showcase: '🖼️', battle: '⚔️',
+  interest: '📋', member: '👋', comment: '💬', showcase: '🖼️', battle: '⚔️', show: '🎪',
 }
 
 /** Where a row's link goes, in words, for the enlarged photo's button. */
 function goesTo(item: FeedItem): string {
   if (item.href.startsWith('/members/')) return item.actor_name ? `See ${item.actor_name}'s profile` : 'See their profile'
   if (item.href.startsWith('/market')) return 'Go to the market'
+  if (item.href.startsWith('/card-show')) return 'Go to the card show'
   if (item.href.startsWith('/vending')) return 'Go to the VVM'
   if (item.href.startsWith('/timers')) return 'Go to timers'
   return 'Open'
@@ -231,6 +234,7 @@ export default function FeedClient({ initialItems, initialHighlights }: { initia
         <p className="text-sm text-muted px-1">
           {filter === 'mine'
             ? 'Nothing on your favourite machines yet. Star machines on the Timers page to see them here.'
+            : filter === 'show' ? 'No slabs bought at the card show yet.'
             : 'Nothing here yet.'}
         </p>
       ) : (
