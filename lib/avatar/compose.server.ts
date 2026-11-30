@@ -200,11 +200,14 @@ export async function posedPicture(raw: unknown, o: PictureOptions & { pose?: st
   return img
 }
 
-/** Where a joint's pivot lands in the output: the pivot bone's transform, found on any layer riding on it. */
-function pivotOut(l: PoseLayer, at: string, layers: PoseLayer[], toOut: Mat): [number, number] {
-  const on = layers.find((x) => x.bone === at) ?? l
+/**
+ * Where a joint's pivot lands in the output. The front piece's own transform places it: a joint's pivot is on the
+ * front piece's bone or its child's, and a bone's own turn leaves its pivot where it is. (Not a hand sprite's
+ * transform, which maps the sprite's own pixels.)
+ */
+function pivotOut(l: PoseLayer, at: string, _layers: PoseLayer[], toOut: Mat): [number, number] {
   const p = PIVOTS[at]
-  const m = mul3(toOut, on.mat, [1, 0, 0, 1, 0, 0])
+  const m = mul3(toOut, l.mat, [1, 0, 0, 1, 0, 0])
   return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]]
 }
 

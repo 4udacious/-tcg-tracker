@@ -143,8 +143,8 @@ export async function drawPosed(canvas: HTMLCanvasElement, raw: unknown, box: Bo
       lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, W, H)
       lctx.setTransform(...m); lctx.drawImage(tmpC, 0, 0); lctx.setTransform(1, 0, 0, 1, 0, 0)
       for (const j of joints) {
-        const on = layers.find((x) => x.bone === j.at) ?? l
-        const [cx, cy] = apply(mul(toOut, on.mat), PIVOTS[j.at][0], PIVOTS[j.at][1])
+        // The front piece's own transform places the pivot (see compose.server.ts's pivotOut).
+        const [cx, cy] = apply(mul(toOut, l.mat), PIVOTS[j.at][0], PIVOTS[j.at][1])
         lctx.save(); lctx.beginPath(); lctx.arc(cx, cy, j.r * s, 0, Math.PI * 2); lctx.clip()
         lctx.globalCompositeOperation = 'destination-out'; lctx.drawImage(cover.get(j.back)!, 0, 0); lctx.restore()
       }
