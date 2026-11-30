@@ -137,7 +137,7 @@ export async function drawPosed(canvas: HTMLCanvasElement, raw: unknown, box: Bo
     if (clip) { tctx.globalCompositeOperation = 'destination-in'; tctx.drawImage(clip, 0, 0, sw, sh); tctx.globalCompositeOperation = 'source-over' }
     const m = mul(toOut, mul(l.mat, [1 / s, 0, 0, 1 / s, 0, 0]))
     const isLine = /(^|[_/])line\.png$/.test(l.path)
-    const joints = isLine ? JOINTS.filter((j) => j.front === l.bone && cover.has(j.back)) : []
+    const joints = isLine ? JOINTS.filter((j) => j.front === l.bone && cover.has(j.back) && (!j.bodyOnly || l.path.startsWith('body/'))) : []
     if (joints.length) {
       // The line on its own, with what lies over the joint's back piece (near the pivot) taken out.
       lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, W, H)

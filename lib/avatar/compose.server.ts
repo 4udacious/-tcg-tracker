@@ -169,7 +169,7 @@ export async function posedPicture(raw: unknown, o: PictureOptions & { pose?: st
     const l = frame[i], isLine = /(^|[_/])line\.png$/.test(l.path)
     let keep: ((p: number, x: number, y: number) => number) | undefined
     if (isLine) {
-      const js = JOINTS.filter((j) => j.front === l.bone && cover[j.back])
+      const js = JOINTS.filter((j) => j.front === l.bone && cover[j.back] && (!j.bodyOnly || l.path.startsWith('body/')))
       if (js.length) {
         const disks = js.map((j) => {
           const piv = pivotOut(l, j.at, layers, toOut)

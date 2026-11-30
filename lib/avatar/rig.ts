@@ -16,6 +16,7 @@ import rig from './rig.json'
 import posesFile from './poses.json'
 import handsFile from './hands.json'
 import v4 from './layers-v4.json'
+import pinSpots from './pin-spots.json'
 import { stageItems, tintFor, type Box, type Layer } from './compose'
 import { normalize } from './parts'
 
@@ -154,10 +155,12 @@ export interface PoseLayer extends Layer { mat: Mat; size: { w: number; h: numbe
  * way round. Where that outline lies over the piece behind (`back`), within `r` of the pivot, it's hidden, so the
  * joint shows one continuous outer line at any angle and never a crease across the limb.
  */
-export const JOINTS: { front: string; back: string; at: string; r: number }[] = [
+export const JOINTS: { front: string; back: string; at: string; r: number; bodyOnly?: boolean }[] = [
   ...(['r', 'l'] as const).flatMap((s) => [
     { front: `upperarm_${s}`, back: 'torso', at: `upperarm_${s}`, r: 46 },
     { front: `forearm_${s}`, back: `upperarm_${s}`, at: `forearm_${s}`, r: 36 },
+    // The bare wrist: the forearm's round end over the hand. Only the body's outline; a cuff's edge always shows.
+    { front: `forearm_${s}`, back: `hand_${s}`, at: `hand_${s}`, r: 28, bodyOnly: true },
     { front: 'root', back: `thigh_${s}`, at: `thigh_${s}`, r: 56 },
     { front: `thigh_${s}`, back: `shin_${s}`, at: `shin_${s}`, r: 46 },
   ]),
@@ -166,12 +169,12 @@ export const JOINTS: { front: string; back: string; at: string; r: number }[] = 
 const CANVAS = { w: 1024, h: 1536 }
 
 /**
- * Where the pin sits on each top, as the centre of the pin. The pin files are drawn once, centred at PIN_DRAWN (where
+ * Where the pin sits on each top, as the centre of the pin (pin-spots.json, the artist's). The pin files are drawn once, centred at PIN_DRAWN (where
  * they suit every V3 top); the app moves them to each V4 top's spot, clear of its drawstrings, zips and armholes.
  * A top not listed keeps the drawn spot.
  */
 const PIN_DRAWN: [number, number] = [540, 600]
-const PIN_AT: Record<string, [number, number]> = { hoodie: [575, 585] }
+const PIN_AT = pinSpots as unknown as Record<string, [number, number]>
 
 /** The layers to stack for a character in a pose, back to front. */
 export function poseLayersFor(raw: unknown, pose?: string | PoseDef): PoseLayer[] {

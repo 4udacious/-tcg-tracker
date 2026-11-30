@@ -23,7 +23,7 @@
     "front"
   ],
   "order_notes": {
-    "leg_r / leg_l": "Within a leg, back to front: body shin, shoe, bottoms shin, body thigh, bottoms thigh.",
+    "leg_r / leg_l": "Updated per FEEDBACK-pilot-2.md: draw all bare leg/body pieces first, then shoes, then bottoms (shin then thigh), then pelvis and top. Clothing caps may match body caps.",
     "upperarm_*": "Body upper arm, then the sleeve.",
     "torso_over": "Accessories worn on the front (straps, scarf, bag, headphones, chain, summit scarf), the cape's clasp, pins, a top's over_ piece.",
     "lowerarm_*": "Back to front: a held prop (slab back, card, slab front), the hand, body forearm, sleeve forearm. The cuff covers the wrist.",
@@ -2149,5 +2149,13 @@
       "tint": null,
       "status": "new in V3.2"
     }
-  ]
+  ],
+  "pin_registration": {
+    "source_center": [
+      540,
+      600
+    ],
+    "top_centers_file": "pin-spots.json",
+    "note": "Renderer translates source pins to the selected top centre."
+  }
 }
