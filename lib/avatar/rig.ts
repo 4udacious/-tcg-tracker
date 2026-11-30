@@ -165,6 +165,14 @@ export const JOINTS: { front: string; back: string; at: string; r: number }[] = 
 
 const CANVAS = { w: 1024, h: 1536 }
 
+/**
+ * Where the pin sits on each top, as the centre of the pin. The pin files are drawn once, centred at PIN_DRAWN (where
+ * they suit every V3 top); the app moves them to each V4 top's spot, clear of its drawstrings, zips and armholes.
+ * A top not listed keeps the drawn spot.
+ */
+const PIN_DRAWN: [number, number] = [540, 600]
+const PIN_AT: Record<string, [number, number]> = { hoodie: [575, 585] }
+
 /** The layers to stack for a character in a pose, back to front. */
 export function poseLayersFor(raw: unknown, pose?: string | PoseDef): PoseLayer[] {
   const c = normalize(raw)
@@ -187,18 +195,24 @@ export function poseLayersFor(raw: unknown, pose?: string | PoseDef): PoseLayer[
     back: on('torso', stageItems('back', c)),
     hair_back: on('head', stageItems('hair_back', c)),
     acc_back: on('torso', stageItems('acc_back', c)),
-    pelvis: [...piece('body', 'base', 'pelvis', 'root'), ...piece('bottom', c.bottom, 'pelvis', 'root')],
-    torso: [...piece('body', 'base', 'torso', 'torso'), ...piece('top', c.top, 'torso', 'torso')],
-    torso_over: [...on('torso', [...stageItems('acc', c), ...stageItems('back_front', c), ...stageItems('pin', c)]),
+    // The bare body goes under everything worn: a skin cap at the knee, hip or waist never peeks out past clothes
+    // drawn to the same size. So the body's legs, pelvis and torso come first (front piece over back piece at each
+    // joint), then shoes, then the bottoms (hems over the shoes), then the top's torso.
+    pelvis: [...piece('body', 'base', 'pelvis', 'root'), ...piece('body', 'base', 'torso', 'torso'),
+      ...(['r', 'l'] as const).flatMap((s) => piece('shoes', c.shoes, `foot_${s}`, `foot_${s}`)),
+      ...(['r', 'l'] as const).flatMap((s) => [...piece('bottom', c.bottom, `shin_${s}`, `shin_${s}`), ...piece('bottom', c.bottom, `thigh_${s}`, `thigh_${s}`)]),
+      ...piece('bottom', c.bottom, 'pelvis', 'root')],
+    torso: piece('top', c.top, 'torso', 'torso'),
+    torso_over: [...on('torso', [...stageItems('acc', c), ...stageItems('back_front', c)]),
+      ...stageItems('pin', c).map((l) => {
+        const [x, y] = PIN_AT[c.top] ?? PIN_DRAWN
+        return { ...l, mat: mul(fr.bones.torso, translate(x - PIN_DRAWN[0], y - PIN_DRAWN[1])), size: CANVAS, bone: 'torso' }
+      }),
       ...on('torso', LAYERS.map((l) => FILES.get(`top/${c.top}/over_${l}.png`)).filter((f): f is V4File => !!f).map((f) => ({ path: f.path, tint: null })))],
     head: on('head', ['face', 'cheeks', 'eyes', 'brows', 'mouth', 'facial', 'hair', 'glasses', 'hat'].flatMap((st) => stageItems(st, c))),
   }
   for (const s of ['r', 'l'] as const) {
-    groups[`leg_${s}`] = [
-      ...piece('body', 'base', `shin_${s}`, `shin_${s}`), ...piece('shoes', c.shoes, `foot_${s}`, `foot_${s}`),
-      ...piece('bottom', c.bottom, `shin_${s}`, `shin_${s}`),
-      ...piece('body', 'base', `thigh_${s}`, `thigh_${s}`), ...piece('bottom', c.bottom, `thigh_${s}`, `thigh_${s}`),
-    ]
+    groups[`leg_${s}`] = [...piece('body', 'base', `shin_${s}`, `shin_${s}`), ...piece('body', 'base', `thigh_${s}`, `thigh_${s}`)]
     groups[`upperarm_${s}`] = [...piece('body', 'base', `upperarm_${s}`, `upperarm_${s}`), ...piece('top', c.top, `upperarm_${s}`, `upperarm_${s}`)]
     groups[`lowerarm_${s}`] = [...hand(s), ...piece('body', 'base', `forearm_${s}`, `forearm_${s}`), ...piece('top', c.top, `forearm_${s}`, `forearm_${s}`)]
   }
