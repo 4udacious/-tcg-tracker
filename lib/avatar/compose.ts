@@ -41,7 +41,8 @@ const PART = new Map<string, Part>(manifest.parts.map((p) => [`${p.slot}:${p.id}
 /** Where a layer's colour comes from: one of the character's colours, or a shop hair colour. */
 export type Tint = { kind: 'solid'; hex: string; ramp: Ramp } | { kind: 'special'; id: 'holo' | 'gold' }
 type Ramp = 'skin' | 'hair' | 'cloth' | 'eyes'
-export interface Layer { path: string; tint: Tint | null }
+/** `clip`: another layer whose shape this one is cut to (stubble to the face, so it never runs past the jaw). */
+export interface Layer { path: string; tint: Tint | null; clip?: string }
 
 /** Hats the hair is pressed flat under. */
 const covering = (c: AvatarConfig) => c.hat !== 'none' && c.hat !== 'headband'
@@ -105,7 +106,9 @@ export function layersFor(raw: unknown): Layer[] {
     const p = partOf(c, slot)
     if (!p) continue
     for (const l of stageLayers(stage, p, c)) {
-      out.push({ path: `${p.slot}/${p.id}/${l}.png`, tint: tintFor(c, p.slot, (p.tint as Record<string, string>)[l]) })
+      const layer: Layer = { path: `${p.slot}/${p.id}/${l}.png`, tint: tintFor(c, p.slot, (p.tint as Record<string, string>)[l]) }
+      if (p.slot === 'facial' && p.id === 'stubble' && PART.has(`face:${c.face}`)) layer.clip = `face/${c.face}/fill.png`
+      out.push(layer)
     }
   }
   return out
@@ -229,4 +232,4 @@ export function avatarKey(raw: unknown): string {
 }
 
 /** Bump when the parts are redrawn, so pictures made from the old ones aren't served from a cache. */
-export const ART_VERSION = 'v31'
+export const ART_VERSION = 'v32'

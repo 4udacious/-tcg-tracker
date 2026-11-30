@@ -42,10 +42,12 @@ export async function drawAvatar(canvas: HTMLCanvasElement, raw: unknown, box: B
   const w = canvas.width, h = canvas.height
   const layers = layersFor(raw)
   let imgs: HTMLImageElement[]
+  let clips: (HTMLImageElement | null)[]
   let bg: HTMLImageElement | null = null
   try {
-    ;[imgs, bg] = await Promise.all([
+    ;[imgs, clips, bg] = await Promise.all([
       Promise.all(layers.map((l) => load(partUrl(l.path)))),
+      Promise.all(layers.map((l) => (l.clip ? load(partUrl(l.clip)) : Promise.resolve(null)))),
       o.bg ? load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(backgroundSvg(raw, w, h, o.full))}`) : Promise.resolve(null),
     ])
   } catch {
@@ -72,6 +74,13 @@ export async function drawAvatar(canvas: HTMLCanvasElement, raw: unknown, box: B
     const data = sx.getImageData(0, 0, w, h)
     tintPixels(data.data, w, h, box, l.tint)
     sx.putImageData(data, 0, 0)
+    const clip = clips[i]
+    if (clip) {
+      // Keep only what lies on the clip layer's shape.
+      sx.globalCompositeOperation = 'destination-in'
+      sx.drawImage(clip, box.x, box.y, box.w, box.h, 0, 0, w, h)
+      sx.globalCompositeOperation = 'source-over'
+    }
     ctx.drawImage(scratch, 0, 0)
   }
 }

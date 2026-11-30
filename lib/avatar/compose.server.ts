@@ -59,6 +59,10 @@ export async function avatarPicture(raw: unknown, o: PictureOptions): Promise<Bu
   const stack = await Promise.all(layersFor(raw).map(async (l) => {
     const px = Buffer.from(await layerAt(l.path, box, w, h))   // a copy: the cached greys stay grey
     if (l.tint) tintPixels(px, w, h, box, l.tint)
+    if (l.clip) {
+      const mask = await layerAt(l.clip, box, w, h)
+      for (let i = 3; i < px.length; i += 4) px[i] = (px[i] * mask[i]) / 255
+    }
     return { input: px, raw: { width: w, height: h, channels: 4 as const } }
   }))
   const out = await sharp(Buffer.from(backgroundSvg(raw, w, h, full)))

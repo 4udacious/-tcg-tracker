@@ -480,14 +480,17 @@
         "front_hat_fill",
         "front_hat_line",
         "back_fill",
-        "back_line"
+        "back_line",
+        "back_hat_fill",
+        "back_hat_line"
       ],
       "tint": {
         "front_fill": "hairColor",
         "front_hat_fill": "hairColor",
-        "back_fill": "hairColor"
+        "back_fill": "hairColor",
+        "back_hat_fill": "hairColor"
       },
-      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat. back_hat_* replaces back_* with a covering hat (headband excluded)."
     },
     {
       "slot": "hair",
@@ -1835,6 +1838,16 @@
     {
       "path": "back/cape/front_line.png",
       "z": 75,
+      "tint": null
+    },
+    {
+      "path": "hair/buns/back_hat_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buns/back_hat_line.png",
+      "z": 20,
       "tint": null
     }
   ],
