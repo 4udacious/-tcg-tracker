@@ -17,6 +17,10 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   // Do not leak framework identity via the X-Powered-By header.
   poweredByHeader: false,
+  // Members' pictures are drawn from the avatar parts on the server (app/api/avatar), which reads them from disk.
+  outputFileTracingIncludes: {
+    "/api/avatar/*": ["./public/avatar/parts/**/*.png"],
+  },
   async headers() {
     return [
       {
@@ -43,6 +47,13 @@ const nextConfig: NextConfig = {
         // name carries its content's hash, so a new one has a new address and
         // each can be kept for good.
         source: "/sounds/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // The avatar parts, as the studio loads them: <part>.png?v=<the art's version> (lib/avatar/compose.ts's
+        // ART_VERSION, bumped when they're redrawn), so each can be kept for good.
+        source: "/avatar/parts/:path*",
+        has: [{ type: "query", key: "v" }],
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {

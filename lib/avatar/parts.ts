@@ -1,6 +1,7 @@
 /*
  * Avatars: what a member's character is made of. A config is a handful of part ids and palette indexes, saved on
- * their profile (profiles.avatar, v129) and drawn by render.ts, the same way in the studio and in every picture.
+ * their profile (profiles.avatar, v129) and drawn from the artist's parts by compose.ts, the same way in the studio
+ * and in every picture.
  *
  * Most parts are free. Some are earned, by something done in the battle game or with cards ('earn': the database
  * decides, avatar_inventory), and some are bought with tokens ('shop': priced in avatar_items, v129). The ids of

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import MemberPic from '@/components/MemberPic'
 
 export interface MemberSummary {
   id: string
@@ -17,22 +18,7 @@ export interface MemberSummary {
 }
 
 function MemberAvatar({ member, size = 44 }: { member: MemberSummary; size?: number }) {
-  const cls = 'rounded-full object-contain bg-paper shrink-0'
-  if (member.trainerIconFile) {
-    return <img src={`/Trainers/${member.trainerIconFile}`} alt="" width={size} height={size} className={cls} style={{ width: size, height: size }} />
-  }
-  if (member.avatarUrl) {
-    return <img src={member.avatarUrl} alt="" width={size} height={size} className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />
-  }
-  const initial = (member.displayName ?? member.username ?? '?').charAt(0).toUpperCase()
-  return (
-    <div
-      className="rounded-full bg-ink/10 flex items-center justify-center font-bold text-muted shrink-0"
-      style={{ width: size, height: size }}
-    >
-      {initial}
-    </div>
-  )
+  return <MemberPic id={member.id} size={size} name={member.displayName ?? member.username} />
 }
 
 export default function MembersClient({ members }: { members: MemberSummary[] }) {
