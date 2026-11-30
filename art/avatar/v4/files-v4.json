@@ -1,0 +1,2085 @@
+{
+ "version": 4,
+ "status": "PROPOSED file list for V4. Paths not listed here are retired.",
+ "canvas": {
+  "width": 1024,
+  "height": 1536,
+  "format": "PNG-32, sRGB, full canvas in the rest pose (hands and props: their own 400 x 400 canvas)"
+ },
+ "order": [
+  "back",
+  "hair_back",
+  "acc_back",
+  "leg_r",
+  "leg_l",
+  "pelvis",
+  "torso",
+  "upperarm_r",
+  "upperarm_l",
+  "torso_over",
+  "lowerarm_r",
+  "lowerarm_l",
+  "head",
+  "front"
+ ],
+ "order_notes": {
+  "leg_r / leg_l": "Within a leg, back to front: body shin, shoe, bottoms shin, body thigh, bottoms thigh.",
+  "upperarm_*": "Body upper arm, then the sleeve.",
+  "torso_over": "Accessories worn on the front (straps, scarf, bag, headphones, chain, summit scarf), the cape's clasp, pins, a top's over_ piece.",
+  "lowerarm_*": "Back to front: a held prop (slab back, card, slab front), the hand, body forearm, sleeve forearm. The cuff covers the wrist.",
+  "front": "Empty unless a pose moves a group here (for example a hand beside the face)."
+ },
+ "hands": [
+  "relaxed",
+  "fist",
+  "open",
+  "point",
+  "peace",
+  "thumbs",
+  "grip",
+  "palm_up"
+ ],
+ "counts": {
+  "new": 144,
+  "kept": 126
+ },
+ "files": [
+  {
+   "path": "body/base/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Neck (up under the jaw), shoulders, chest, waist; complete under where the arms join."
+  },
+  {
+   "path": "body/base/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/pelvis_fill.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Hips and crotch, reaching up under the torso at least 40 px."
+  },
+  {
+   "path": "body/base/pelvis_line.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/upperarm_r_fill.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/upperarm_l_fill.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/forearm_r_fill.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/forearm_r_line.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/forearm_l_fill.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/forearm_l_line.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/thigh_r_fill.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/thigh_r_line.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/thigh_l_fill.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/thigh_l_line.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/shin_r_fill.png",
+   "bone": "shin_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/shin_r_line.png",
+   "bone": "shin_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "body/base/shin_l_fill.png",
+   "bone": "shin_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new"
+  },
+  {
+   "path": "body/base/shin_l_line.png",
+   "bone": "shin_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/tee/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/tee/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "Short sleeves."
+  },
+  {
+   "path": "top/tee/upperarm_r_fill.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/tee/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/tee/upperarm_l_fill.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/tee/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "Hood down on the torso piece; cuffs on the forearms."
+  },
+  {
+   "path": "top/hoodie/upperarm_r_fill.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/upperarm_l_fill.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/forearm_r_fill.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/forearm_r_line.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/forearm_l_fill.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/hoodie/forearm_l_line.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/torso_fill2.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "The inner tee (fill2) reaches below the waistband, about y 790."
+  },
+  {
+   "path": "top/jacket/upperarm_r_fill.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/upperarm_l_fill.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/forearm_r_fill.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/forearm_r_line.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/forearm_l_fill.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/jacket/forearm_l_line.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/torso_fill2.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "Sleeves in fill2; striped cuffs use fill and fill2."
+  },
+  {
+   "path": "top/varsity/upperarm_r_fill2.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/upperarm_l_fill2.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/forearm_r_fill.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/forearm_r_fill2.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/forearm_r_line.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/forearm_l_fill.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/forearm_l_fill2.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/varsity/forearm_l_line.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/torso_fill2.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "The chest band (fill2) continues round each upper arm."
+  },
+  {
+   "path": "top/sweater/upperarm_r_fill.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/upperarm_r_fill2.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/upperarm_l_fill.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/upperarm_l_fill2.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill2",
+   "tint": "top2Color",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/forearm_r_fill.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/forearm_r_line.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/forearm_l_fill.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/sweater/forearm_l_line.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/tank/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/tank/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "No sleeves. over_line: the armhole edges, drawn above the upper arms (optional)."
+  },
+  {
+   "path": "top/tank/over_line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "new (optional)"
+  },
+  {
+   "path": "top/track/torso_fill.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/track/torso_line.png",
+   "bone": "torso",
+   "group": "torso",
+   "layer": "line",
+   "status": "new",
+   "note": "White stripes down the outside of each sleeve piece (line)."
+  },
+  {
+   "path": "top/track/upperarm_r_fill.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/track/upperarm_r_line.png",
+   "bone": "upperarm_r",
+   "group": "upperarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/track/upperarm_l_fill.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/track/upperarm_l_line.png",
+   "bone": "upperarm_l",
+   "group": "upperarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/track/forearm_r_fill.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/track/forearm_r_line.png",
+   "bone": "forearm_r",
+   "group": "lowerarm_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "top/track/forearm_l_fill.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "fill",
+   "tint": "topColor",
+   "status": "new"
+  },
+  {
+   "path": "top/track/forearm_l_line.png",
+   "bone": "forearm_l",
+   "group": "lowerarm_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/pelvis_fill.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/pelvis_line.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/thigh_r_fill.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/thigh_r_line.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/thigh_l_fill.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/thigh_l_line.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/shin_r_fill.png",
+   "bone": "shin_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/shin_r_line.png",
+   "bone": "shin_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/shin_l_fill.png",
+   "bone": "shin_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/jeans/shin_l_line.png",
+   "bone": "shin_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/pelvis_fill.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/pelvis_line.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/thigh_r_fill.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/thigh_r_line.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/thigh_l_fill.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/thigh_l_line.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/shin_r_fill.png",
+   "bone": "shin_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/shin_r_line.png",
+   "bone": "shin_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/shin_l_fill.png",
+   "bone": "shin_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/joggers/shin_l_line.png",
+   "bone": "shin_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/shorts/pelvis_fill.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/shorts/pelvis_line.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/shorts/thigh_r_fill.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/shorts/thigh_r_line.png",
+   "bone": "thigh_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/shorts/thigh_l_fill.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/shorts/thigh_l_line.png",
+   "bone": "thigh_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "bottom/skirt/pelvis_fill.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "fill",
+   "tint": "bottomColor",
+   "status": "new"
+  },
+  {
+   "path": "bottom/skirt/pelvis_line.png",
+   "bone": "root",
+   "group": "pelvis",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "shoes/sneakers/foot_r_fill.png",
+   "bone": "foot_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "shoeColor",
+   "status": "new"
+  },
+  {
+   "path": "shoes/sneakers/foot_r_line.png",
+   "bone": "foot_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "shoes/sneakers/foot_l_fill.png",
+   "bone": "foot_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "shoeColor",
+   "status": "new"
+  },
+  {
+   "path": "shoes/sneakers/foot_l_line.png",
+   "bone": "foot_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "shoes/hightops/foot_r_fill.png",
+   "bone": "foot_r",
+   "group": "leg_r",
+   "layer": "fill",
+   "tint": "shoeColor",
+   "status": "new"
+  },
+  {
+   "path": "shoes/hightops/foot_r_line.png",
+   "bone": "foot_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "shoes/hightops/foot_l_fill.png",
+   "bone": "foot_l",
+   "group": "leg_l",
+   "layer": "fill",
+   "tint": "shoeColor",
+   "status": "new"
+  },
+  {
+   "path": "shoes/hightops/foot_l_line.png",
+   "bone": "foot_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "shoes/boots/foot_r_line.png",
+   "bone": "foot_r",
+   "group": "leg_r",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "shoes/boots/foot_l_line.png",
+   "bone": "foot_l",
+   "group": "leg_l",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/relaxed/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/relaxed/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/fist/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/fist/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/open/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/open/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/point/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/point/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/peace/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/peace/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/thumbs/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/thumbs/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/grip/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/grip/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "hands/palm_up/fill.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "new",
+   "note": "Sprite, 400 x 400; see hands.json."
+  },
+  {
+   "path": "hands/palm_up/line.png",
+   "bone": "hand_r / hand_l (mirrored)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new"
+  },
+  {
+   "path": "props/slab/back.png",
+   "bone": "hand (with grip)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new",
+   "note": "The case behind the card. Sprite; see hands.json."
+  },
+  {
+   "path": "props/slab/front.png",
+   "bone": "hand (with grip)",
+   "group": "lowerarm",
+   "layer": "line",
+   "status": "new",
+   "note": "Frame, label strip and glass over the card window."
+  },
+  {
+   "path": "face/round/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "face/round/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "face/oval/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "face/oval/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "face/square/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "skin",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "face/square/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "eyes/round/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "eyeColor",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/round/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/sparkle/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "eyeColor",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/sparkle/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/sleepy/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "eyeColor",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/sleepy/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/sharp/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "eyeColor",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/sharp/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/wink/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "eyeColor",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/wink/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "eyes/happy/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "brows/soft/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "brows/thick/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "brows/angled/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "brows/raised/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/smile/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/grin/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/laugh/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/smirk/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/flat/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/tongue/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "mouth/o/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "cheeks/blush/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "cheeks/freckles/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/short/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/short/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/short/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/short/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/spiky/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/spiky/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/spiky/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/spiky/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/sidepart/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/sidepart/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/sidepart/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/sidepart/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/buzz/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/buzz/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/buzz/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/buzz/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/bob/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/bob/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/bob/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/bob/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/bob/back_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/bob/back_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/back_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/back_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/ponytail/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/ponytail/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/ponytail/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/ponytail/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/ponytail/back_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/ponytail/back_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/buns/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/buns/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/buns/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/buns/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/buns/back_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/buns/back_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/curly/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/curly/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/curly/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/curly/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/afro/front_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/afro/front_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/afro/front_hat_fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/afro/front_hat_line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "front_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/afro/back_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/afro/back_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "facial/stubble/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "facial/mustache/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "facial/mustache/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "facial/beard/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "facial/beard/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/cap/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/cap/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/capback/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/capback/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/beanie/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/beanie/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/bucket/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/bucket/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/headband/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/headband/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/crown/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/party/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/party/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hat/tophat/fill.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "fill",
+   "tint": "hatColor",
+   "status": "kept"
+  },
+  {
+   "path": "hat/tophat/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "glasses/round/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "glasses/square/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "glasses/shades/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "glasses/stars/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "glasses/hearts/line.png",
+   "bone": "head",
+   "group": "head",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/backpack/back_fill.png",
+   "bone": "torso",
+   "group": "acc_back",
+   "layer": "fill",
+   "tint": "accColor",
+   "status": "kept"
+  },
+  {
+   "path": "acc/backpack/back_line.png",
+   "bone": "torso",
+   "group": "acc_back",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/backpack/fill.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "fill",
+   "tint": "accColor",
+   "status": "kept"
+  },
+  {
+   "path": "acc/backpack/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/scarf/fill.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "fill",
+   "tint": "accColor",
+   "status": "kept"
+  },
+  {
+   "path": "acc/scarf/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/crossbody/fill.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "fill",
+   "tint": "accColor",
+   "status": "kept"
+  },
+  {
+   "path": "acc/crossbody/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/headphones/fill.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "fill",
+   "tint": "accColor",
+   "status": "kept"
+  },
+  {
+   "path": "acc/headphones/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/chain/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "acc/summit/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "pin/gym/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "pin/elite/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "pin/defender/line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "back/cape/line.png",
+   "bone": "torso",
+   "group": "back",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/long/back_hat_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_hat_fill",
+   "tint": "hairColor",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/long/back_hat_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_hat_line",
+   "status": "kept, fix in V3.2"
+  },
+  {
+   "path": "hair/ponytail/back_hat_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_hat_fill",
+   "tint": "hairColor",
+   "status": "kept"
+  },
+  {
+   "path": "hair/ponytail/back_hat_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "back_hat_line",
+   "status": "kept"
+  },
+  {
+   "path": "back/cape/front_line.png",
+   "bone": "torso",
+   "group": "torso_over",
+   "layer": "line",
+   "status": "kept"
+  },
+  {
+   "path": "hair/buns/back_hat_fill.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "fill",
+   "tint": "hairColor",
+   "status": "new in V3.2"
+  },
+  {
+   "path": "hair/buns/back_hat_line.png",
+   "bone": "head",
+   "group": "hair_back",
+   "layer": "line",
+   "tint": null,
+   "status": "new in V3.2"
+  }
+ ]
+}
