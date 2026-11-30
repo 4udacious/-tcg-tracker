@@ -180,7 +180,8 @@ end $$;
 
 /**
  * Save your character (null: go back to your old picture). It's checked here, not trusted: only the studio's keys,
- * part ids as short words, colours as small whole numbers, and nothing locked that you haven't unlocked. Which
+ * part ids (and the pose) as short words, colours as small whole numbers, and nothing locked that you haven't
+ * unlocked (a pose can be sold or earned too, as `pose:<id>` in avatar_items). Which
  * part ids exist is the app's business (lib/avatar/parts.ts): anything it doesn't know is drawn as the default.
  */
 create or replace function public.avatar_save(p_avatar jsonb)
@@ -189,7 +190,7 @@ language plpgsql security definer set search_path to 'public' as $$
 declare
   me uuid := auth.uid();
   v_parts constant text[] := array['face', 'eyes', 'brows', 'mouth', 'cheeks', 'hair', 'facial', 'hat', 'glasses', 'top', 'bottom',
-                                   'shoes', 'acc', 'pin', 'back', 'bg', 'hairSpecial'];
+                                   'shoes', 'acc', 'pin', 'back', 'bg', 'hairSpecial', 'pose'];
   v_colors constant text[] := array['skin', 'eyeColor', 'hairColor', 'hatColor', 'topColor', 'top2Color', 'bottomColor', 'shoeColor',
                                     'accColor', 'bgColor'];
   e record; v_now timestamptz := now();
