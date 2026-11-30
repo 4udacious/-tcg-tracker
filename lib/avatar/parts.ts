@@ -17,7 +17,10 @@ export const CLOTH = ['#E04646', '#F08A3C', '#F2C94C', '#8CCB4F', '#2FA36B', '#2
   '#E86AA6', '#F4F4F2', '#A7ADB7', '#3A3F4B', '#1E1F24', '#C9A77C', '#4C6EA8', '#7A5033']
 
 export type Slot = 'face' | 'eyes' | 'brows' | 'mouth' | 'cheeks' | 'hair' | 'facial' | 'hat' | 'glasses' | 'top' | 'bottom' | 'shoes' | 'acc' | 'pin' | 'back' | 'bg' | 'pose'
-export type ColorSlot = 'skin' | 'eyeColor' | 'hairColor' | 'hatColor' | 'topColor' | 'top2Color' | 'bottomColor' | 'shoeColor' | 'accColor' | 'bgColor'
+export type ColorSlot = 'skin' | 'eyeColor' | 'hairColor' | 'hatColor' | 'topColor' | 'top2Color' | 'bottomColor' | 'shoeColor' | 'accColor' | 'bgColor' | 'slab'
+
+/** The slab pose's default: the member's best card in their showcase (the highest grade, then the first slot). */
+export const SLAB_BEST = 12
 
 export interface AvatarConfig {
   v: 1
@@ -25,6 +28,8 @@ export interface AvatarConfig {
   top: string; bottom: string; shoes: string; acc: string; pin: string; back: string; bg: string
   /** How they stand (rig.ts): a pose id. Only drawn once the posable parts are in. */
   pose: string
+  /** Which showcase slot's card the 'show a slab' pose holds (0-11), or SLAB_BEST: their best card on show. */
+  slab: number
   skin: number; eyeColor: number; hairColor: number; hatColor: number; topColor: number; top2Color: number
   bottomColor: number; shoeColor: number; accColor: number; bgColor: number
   /** A shop hair colour in place of the palette's (holo, gold), or none. */
@@ -77,13 +82,13 @@ export const LOCKED: string[] = [
 
 export const DEFAULT: AvatarConfig = {
   v: 1, face: 'round', eyes: 'round', brows: 'soft', mouth: 'smile', cheeks: 'blush', hair: 'short', facial: 'none', hat: 'none', glasses: 'none',
-  top: 'hoodie', bottom: 'jeans', shoes: 'sneakers', acc: 'none', pin: 'none', back: 'none', bg: 'solid', pose: 'idle',
+  top: 'hoodie', bottom: 'jeans', shoes: 'sneakers', acc: 'none', pin: 'none', back: 'none', bg: 'solid', pose: 'idle', slab: 12,
   skin: 2, eyeColor: 0, hairColor: 1, hatColor: 0, topColor: 7, top2Color: 11, bottomColor: 16, shoeColor: 11, accColor: 2, bgColor: 6, hairSpecial: 'none',
 }
 
 const COLOR_RANGE: Record<ColorSlot, number> = {
   skin: SKIN.length, eyeColor: EYES.length, hairColor: HAIR.length, hatColor: CLOTH.length, topColor: CLOTH.length, top2Color: CLOTH.length,
-  bottomColor: CLOTH.length, shoeColor: CLOTH.length, accColor: CLOTH.length, bgColor: CLOTH.length,
+  bottomColor: CLOTH.length, shoeColor: CLOTH.length, accColor: CLOTH.length, bgColor: CLOTH.length, slab: 13,
 }
 
 /** Whatever was saved (or sent), as a config every part of which exists: anything unknown falls back to the default. */

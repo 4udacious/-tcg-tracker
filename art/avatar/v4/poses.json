@@ -132,11 +132,11 @@
    }
   },
   "show_slab": {
-   "note": "Holding up a graded slab with your own card in it.",
+   "note": "Holding up a graded slab with your own card in it, beside the head.",
    "r": {
-    "upperarm": -5,
-    "forearm": -170,
-    "hand": -10,
+    "upperarm": 30,
+    "forearm": 154,
+    "hand": 0,
     "hand_shape": "grip"
    },
    "l": {
@@ -146,7 +146,10 @@
     "hand_shape": "fist"
    },
    "head": -3,
-   "prop": "slab"
+   "prop": "slab",
+   "front": [
+    "lowerarm_r"
+   ]
   },
   "shrug": {
    "note": "Palms up, shoulders easy.",

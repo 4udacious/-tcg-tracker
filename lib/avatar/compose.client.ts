@@ -96,15 +96,15 @@ let lineC: HTMLCanvasElement | null = null
  * Draw a character in a pose onto `canvas`, showing `box` of the posed stage. The same layers, colours, joints and
  * framing as the server's posedPicture.
  */
-export async function drawPosed(canvas: HTMLCanvasElement, raw: unknown, box: Box, o: { bg?: boolean; full?: boolean; pose?: string } = {}) {
+export async function drawPosed(canvas: HTMLCanvasElement, raw: unknown, box: Box, o: { bg?: boolean; full?: boolean; pose?: string; card?: string | null } = {}) {
   const mine = (turn.get(canvas) ?? 0) + 1
   turn.set(canvas, mine)
   const W = canvas.width, H = canvas.height, s = W / box.w
-  const layers = poseLayersFor(raw, o.pose)
+  const layers = poseLayersFor(raw, o.pose, { card: o.card ?? null })
   let imgs: HTMLImageElement[], clips: (HTMLImageElement | null)[], bg: HTMLImageElement | null
   try {
     ;[imgs, clips, bg] = await Promise.all([
-      Promise.all(layers.map((l) => load(partUrl(l.path)))),
+      Promise.all(layers.map((l) => load(l.card ? l.path : partUrl(l.path)))),
       Promise.all(layers.map((l) => (l.clip ? load(partUrl(l.clip)) : Promise.resolve(null)))),
       o.bg ? load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(backgroundSvg(raw, W, H, o.full))}`) : Promise.resolve(null),
     ])

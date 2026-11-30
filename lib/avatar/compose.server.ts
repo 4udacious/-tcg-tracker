@@ -98,6 +98,13 @@ function scaledAt(file: string, size: { w: number; h: number }, s: number): Prom
   return p
 }
 
+/** The slab's card, fitted to its window at scale `s`. */
+async function scaledCard(card: { id: string; image: Buffer }, size: { w: number; h: number }, s: number): Promise<Scaled> {
+  const w = Math.max(1, Math.round(size.w * s)), h = Math.max(1, Math.round(size.h * s))
+  const px = await sharp(card.image).resize(w, h, { fit: 'fill', kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer()
+  return { px, w, h, bbox: [0, 0, w - 1, h - 1] }
+}
+
 /**
  * Draw `src` (premultiplied into `acc`, a float RGBA buffer `ow` × `oh`) through `m`: source pixels → output pixels.
  * Each output pixel looks up where it came from (bilinear), within the box the source's pixels land in.
@@ -139,8 +146,8 @@ function warpOver(acc: Float32Array, ow: number, oh: number, src: Scaled, m: Mat
 }
 
 /** A character in a pose, as WebP: the posable parts, turned by the skeleton. Same crops as avatarPicture. */
-export async function posedPicture(raw: unknown, o: PictureOptions & { pose?: string | PoseDef; box?: Box }): Promise<Buffer> {
-  const ck = `pose|${o.key}|${typeof o.pose === 'object' ? JSON.stringify(o.pose) : o.pose ?? ''}|${o.crop}|${o.size}|${o.box ? JSON.stringify(o.box) : ''}`
+export async function posedPicture(raw: unknown, o: PictureOptions & { pose?: string | PoseDef; box?: Box; card?: { id: string; image: Buffer } | null }): Promise<Buffer> {
+  const ck = `pose|${o.key}|${typeof o.pose === 'object' ? JSON.stringify(o.pose) : o.pose ?? ''}|${o.crop}|${o.size}|${o.box ? JSON.stringify(o.box) : ''}|${o.card?.id ?? ''}`
   const hit = pictures.get(ck)
   if (hit) return hit
   const full = o.crop === 'full'
@@ -149,9 +156,9 @@ export async function posedPicture(raw: unknown, o: PictureOptions & { pose?: st
   // output pixel = (canvas point - box corner) · s; a source shrunk by s maps through the same transform
   const toOut: Mat = [s, 0, 0, s, -box.x * s, -box.y * s]
   const fromSrc: Mat = [1 / s, 0, 0, 1 / s, 0, 0]
-  const layers: PoseLayer[] = poseLayersFor(raw, o.pose)
+  const layers: PoseLayer[] = poseLayersFor(raw, o.pose, { card: o.card ? 'card' : null })
   const prepared = await Promise.all(layers.map(async (l) => {
-    const src = await scaledAt(l.path, l.size, s)
+    const src = l.card && o.card ? await scaledCard(o.card, l.size, s) : await scaledAt(l.path, l.size, s)
     const px = Buffer.from(src.px)
     if (l.tint) tintPixels(px, src.w, src.h, { x: 0, y: 0, w: l.size.w, h: l.size.h }, l.tint)
     if (l.clip) {

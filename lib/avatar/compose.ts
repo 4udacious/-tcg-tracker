@@ -233,4 +233,4 @@ export function avatarKey(raw: unknown): string {
 }
 
 /** Bump when the parts are redrawn, so pictures made from the old ones aren't served from a cache. */
-export const ART_VERSION = 'v33'
+export const ART_VERSION = 'v34'

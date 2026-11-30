@@ -1,13 +1,18 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import Studio, { type StudioState } from './Studio'
+import type { ShowcaseCard } from '@/lib/avatar/slab'
 
 export const dynamic = 'force-dynamic'
 
 /** The avatar studio: build the character that's your picture everywhere (lib/avatar/, v129). */
 export default async function AvatarPage() {
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('avatar_state')
+  const { data: { user } } = await supabase.auth.getUser()
+  const [{ data, error }, { data: showcase }] = await Promise.all([
+    supabase.rpc('avatar_state'),
+    supabase.rpc('get_showcase', { p_user: user!.id }),
+  ])
   const state = data as StudioState | null
 
   return (
@@ -25,7 +30,7 @@ export default async function AvatarPage() {
       {error || !state ? (
         <p className="bg-card border border-card-border rounded-2xl p-4 text-sm text-muted">The avatar studio isn&rsquo;t open yet.</p>
       ) : (
-        <Studio initial={state} />
+        <Studio initial={state} showcase={(showcase as ShowcaseCard[] | null) ?? []} />
       )}
     </div>
   )

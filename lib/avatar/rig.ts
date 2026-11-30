@@ -21,10 +21,10 @@ import { stageItems, tintFor, type Box, type Layer } from './compose'
 import { normalize } from './parts'
 
 /**
- * Posing is on once every V4 part is in. Until then the app draws the V3 parts (unposed); the studio's preview build
- * (and tests) can turn it on to try the pilot.
+ * Posing is on: every V4 part is in (the artist's V4 release candidate). Turning it off goes back to drawing the V3
+ * parts, unposed (their files are kept for that, and as the server's fallback if a posed picture fails).
  */
-export let RIG_ENABLED = false
+export let RIG_ENABLED = true
 export function enableRig(on = true) { RIG_ENABLED = on }
 
 /** A 2D affine transform, as canvas takes it: x' = a·x + c·y + e, y' = b·x + d·y + f. */
@@ -70,7 +70,7 @@ export const POSE_IDS = Object.keys(POSES)
 export function poseReady(id: string): boolean {
   const p = POSES[id]
   if (!p) return false
-  if (p.prop) return false   // the slab comes with the full V4 set
+  if (p.prop && !FILES.has(`props/${p.prop}/back.png`)) return false
   return [p.r.hand_shape, p.l.hand_shape].every((h) => !!HANDS[h]?.wrist)
 }
 
@@ -148,7 +148,7 @@ const FILES = new Map((v4.files as V4File[]).map((f) => [f.path, f]))
 const LAYERS = ['fill', 'fill2', 'line']
 
 /** A layer in a pose: what to draw, its colour, and the transform that places it. `size` is the source's size. */
-export interface PoseLayer extends Layer { mat: Mat; size: { w: number; h: number }; bone: string }
+export interface PoseLayer extends Layer { mat: Mat; size: { w: number; h: number }; bone: string; card?: boolean }
 
 /**
  * Joints whose outline the app tidies: the piece in front (`front`) has a round end at the pivot, outlined all the
@@ -176,8 +176,19 @@ const CANVAS = { w: 1024, h: 1536 }
 const PIN_DRAWN: [number, number] = [540, 600]
 const PIN_AT = pinSpots as unknown as Record<string, [number, number]>
 
+type SlabDef = { canvas: { width: number; height: number }; grip_point: number[]; window: number[] }
+const SLAB = (handsFile.props as unknown as Record<string, SlabDef>).slab
+const GRIP = (handsFile.shapes as unknown as Record<string, { grip_point?: number[] }>).grip?.grip_point ?? [200, 200]
+
+/**
+ * The card a pose's slab shows: an image's address (a /cards/... picture) or nothing (an empty case). Drawn in the
+ * slab's window, between its back and front; the renderers load it from `path` like a part, but from the site
+ * rather than the parts folder (`card: true`).
+ */
+export interface PoseOptions { card?: string | null }
+
 /** The layers to stack for a character in a pose, back to front. */
-export function poseLayersFor(raw: unknown, pose?: string | PoseDef): PoseLayer[] {
+export function poseLayersFor(raw: unknown, pose?: string | PoseDef, opts: PoseOptions = {}): PoseLayer[] {
   const c = normalize(raw)
   const fr = frameOf(pose ?? c.pose ?? 'idle')
   const on = (bone: string, ls: Layer[]): PoseLayer[] => ls.map((l) => ({ ...l, mat: fr.bones[bone], size: CANVAS, bone }))
@@ -214,10 +225,22 @@ export function poseLayersFor(raw: unknown, pose?: string | PoseDef): PoseLayer[
       ...on('torso', LAYERS.map((l) => FILES.get(`top/${c.top}/over_${l}.png`)).filter((f): f is V4File => !!f).map((f) => ({ path: f.path, tint: null })))],
     head: on('head', ['face', 'cheeks', 'eyes', 'brows', 'mouth', 'facial', 'hair', 'glasses', 'hat'].flatMap((st) => stageItems(st, c))),
   }
+  /** The slab, upright, held by its grip point at the gripping hand's: back, the card in its window, front. */
+  const prop = (s: 'r' | 'l'): PoseLayer[] => {
+    if (fr.prop !== 'slab' || fr.hands[s].shape !== 'grip' || !SLAB) return []
+    const [gx, gy] = apply(fr.hands[s].mat, GRIP[0], GRIP[1])
+    const mat = translate(gx - SLAB.grip_point[0], gy - SLAB.grip_point[1])
+    const size = { w: SLAB.canvas.width, h: SLAB.canvas.height }
+    const [wx, wy, ww, wh] = SLAB.window
+    const out: PoseLayer[] = [{ path: 'props/slab/back.png', tint: null, mat, size, bone: `hand_${s}` }]
+    if (opts.card) out.push({ path: opts.card, tint: null, mat: mul(mat, translate(wx, wy)), size: { w: ww, h: wh }, bone: `hand_${s}`, card: true })
+    out.push({ path: 'props/slab/front.png', tint: null, mat, size, bone: `hand_${s}` })
+    return out
+  }
   for (const s of ['r', 'l'] as const) {
     groups[`leg_${s}`] = [...piece('body', 'base', `shin_${s}`, `shin_${s}`), ...piece('body', 'base', `thigh_${s}`, `thigh_${s}`)]
     groups[`upperarm_${s}`] = [...piece('body', 'base', `upperarm_${s}`, `upperarm_${s}`), ...piece('top', c.top, `upperarm_${s}`, `upperarm_${s}`)]
-    groups[`lowerarm_${s}`] = [...hand(s), ...piece('body', 'base', `forearm_${s}`, `forearm_${s}`), ...piece('top', c.top, `forearm_${s}`, `forearm_${s}`)]
+    groups[`lowerarm_${s}`] = [...prop(s), ...hand(s), ...piece('body', 'base', `forearm_${s}`, `forearm_${s}`), ...piece('top', c.top, `forearm_${s}`, `forearm_${s}`)]
   }
   const order = (v4.order as string[]).filter((g) => g !== 'front' && !fr.front.includes(g))
   return [...order, ...fr.front].flatMap((g) => groups[g] ?? [])
