@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536" font-family="Arial, Helvetica, sans-serif">
+  <!--
+    Avatar part template, v1. Every part is drawn on this exact canvas (1024 × 1536), over this mannequin, in this
+    pose, and exported full-canvas (not trimmed) so the parts stack without moving. See README.md.
+  -->
+  <rect width="1024" height="1536" fill="#ffffff"/>
+
+  <!-- Safe area: nothing outside the 40 px margin. -->
+  <rect x="40" y="40" width="944" height="1456" fill="none" stroke="#c7d2fe" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="976" y="1490" font-size="13" fill="#6366f1" text-anchor="end">safe area: 40 px margin</text>
+
+  <!-- Registration marks in the corners: every exported layer lines up on these. -->
+  <g stroke="#ef4444" stroke-width="2">
+    <path d="M20,10 L20,30 M10,20 L30,20"/><path d="M1004,10 L1004,30 M994,20 L1014,20"/>
+    <path d="M20,1506 L20,1526 M10,1516 L30,1516"/><path d="M1004,1506 L1004,1526 M994,1516 L1014,1516"/>
+  </g>
+
+  <!-- The centre line. -->
+  <path d="M512,40 L512,1496" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 6"/>
+
+  <!-- Proportion guides: 6.5 heads from the top of the skull to the soles. -->
+  <g font-size="15" fill="#475569">
+    <g stroke="#cbd5e1" stroke-width="1.5">
+      <path d="M40,80 L984,80"/><path d="M40,230 L984,230"/><path d="M40,330 L984,330"/><path d="M40,418 L984,418"/>
+      <path d="M40,470 L984,470"/><path d="M40,560 L984,560"/><path d="M40,700 L984,700"/><path d="M40,800 L984,800"/>
+      <path d="M40,880 L984,880"/><path d="M40,1110 L984,1110"/><path d="M40,1395 L984,1395"/>
+    </g>
+    <path d="M40,1450 L984,1450" stroke="#64748b" stroke-width="2.5"/>
+    <text x="48" y="75">80 · tallest hat / hair</text>
+    <text x="48" y="225">230 · top of skull</text>
+    <text x="48" y="325">330 · eye line</text>
+    <text x="48" y="413">418 · chin</text>
+    <text x="48" y="465">470 · shoulders</text>
+    <text x="48" y="555">560 · armpits</text>
+    <text x="48" y="695">700 · waist</text>
+    <text x="48" y="795">800 · crotch · wrists</text>
+    <text x="48" y="875">880 · fingertips</text>
+    <text x="48" y="1105">1110 · knees</text>
+    <text x="48" y="1390">1395 · ankles</text>
+    <text x="48" y="1470" font-weight="bold">1450 · ground (soles)</text>
+  </g>
+  <!-- Head heights, as a ruler down the right. -->
+  <g stroke="#a5b4fc" stroke-width="3">
+    <path d="M960,230 L960,418"/><path d="M968,418 L968,606"/><path d="M960,606 L960,794"/><path d="M968,794 L968,982"/>
+    <path d="M960,982 L960,1170"/><path d="M968,1170 L968,1358"/><path d="M960,1358 L960,1450"/>
+  </g>
+  <text x="940" y="250" font-size="13" fill="#6366f1" text-anchor="end">1 head = 188 px</text>
+
+  <!-- The round picture: this square is cropped and shown in a circle. -->
+  <rect x="292" y="140" width="440" height="440" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="12 8"/>
+  <circle cx="512" cy="360" r="220" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <text x="300" y="134" font-size="14" fill="#b45309">round picture crop: x 292–732, y 140–580</text>
+
+  <!-- The mannequin, in the pose every part is drawn for: facing you, standing straight, weight even, arms relaxed
+       a little away from the body, palms in, feet shoulder-width apart and turned slightly out. -->
+  <g fill="#eef0f4" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round">
+    <!-- legs -->
+    <path d="M418,780 L506,786 L500,1110 L496,1395 L456,1395 L440,1110 Z"/>
+    <path d="M606,780 L518,786 L524,1110 L528,1395 L568,1395 L584,1110 Z"/>
+    <path d="M454,1395 L498,1395 L500,1440 Q470,1452 438,1446 Q428,1430 454,1395 Z"/>
+    <path d="M570,1395 L526,1395 L524,1440 Q554,1452 586,1446 Q596,1430 570,1395 Z"/>
+    <!-- arms -->
+    <path d="M378,478 C356,492 350,540 352,580 L346,660 L340,800 L384,800 L390,660 L402,560 Z"/>
+    <path d="M646,478 C668,492 674,540 672,580 L678,660 L684,800 L640,800 L634,660 L622,560 Z"/>
+    <path d="M338,796 C330,826 334,868 352,882 C368,890 384,876 386,852 L388,808 C388,798 378,792 366,792 Z"/>
+    <path d="M686,796 C694,826 690,868 672,882 C656,890 640,876 638,852 L636,808 C636,798 646,792 658,792 Z"/>
+    <!-- torso -->
+    <path d="M482,440 L542,440 C590,446 640,456 652,478 C664,500 660,540 640,566 C628,620 612,660 606,700 C612,740 616,764 614,786 L410,786 C408,764 412,740 418,700 C412,660 396,620 384,566 C364,540 360,500 372,478 C384,456 434,446 482,440 Z"/>
+    <!-- neck -->
+    <path d="M484,396 L540,396 L542,446 Q512,458 482,446 Z"/>
+    <!-- head and ears -->
+    <path d="M436,316 C426,304 414,318 418,340 C422,358 432,364 442,358 Z"/>
+    <path d="M588,316 C598,304 610,318 606,340 C602,358 592,364 582,358 Z"/>
+    <path d="M512,230 C562,230 590,262 590,312 C590,350 580,376 560,396 L530,414 Q512,422 494,414 L464,396 C444,376 434,350 434,312 C434,262 462,230 512,230 Z"/>
+  </g>
+  <!-- Construction: the eye positions, nose, mouth, joint circles. -->
+  <g fill="none" stroke="#94a3b8" stroke-width="2">
+    <ellipse cx="482" cy="330" rx="18" ry="11"/><ellipse cx="542" cy="330" rx="18" ry="11"/>
+    <path d="M512,358 L516,372 L509,374"/><path d="M497,395 Q512,401 527,395"/>
+  </g>
+  <g fill="none" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="5 5">
+    <circle cx="380" cy="490" r="18"/><circle cx="644" cy="490" r="18"/>
+    <circle cx="368" cy="660" r="16"/><circle cx="656" cy="660" r="16"/>
+    <circle cx="362" cy="800" r="14"/><circle cx="662" cy="800" r="14"/>
+    <circle cx="470" cy="1110" r="20"/><circle cx="554" cy="1110" r="20"/>
+    <circle cx="476" cy="1395" r="14"/><circle cx="548" cy="1395" r="14"/>
+  </g>
+  <text x="512" y="190" font-size="13" fill="#64748b" text-anchor="middle">eyes 60 px apart, centred on x 482 and 542</text>
+
+  <!-- Light from the upper left: shadows fall to the lower right. -->
+  <g transform="translate(860,140)">
+    <circle cx="0" cy="0" r="30" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+    <path d="M24,24 L80,80" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80,80 L62,78 M80,80 L78,62" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+    <text x="0" y="-42" font-size="14" fill="#b45309" text-anchor="middle">light</text>
+  </g>
+
+  <!-- The swatches: the line colour, and the grey ramp every tintable fill uses. -->
+  <g font-size="13" fill="#334155">
+    <rect x="620" y="1462" width="28" height="28" fill="#2A2230"/><text x="652" y="1481">line #2A2230</text>
+    <rect x="760" y="1462" width="28" height="28" fill="#E0E0E0" stroke="#94a3b8"/>
+    <rect x="788" y="1462" width="28" height="28" fill="#A0A0A0"/>
+    <rect x="816" y="1462" width="28" height="28" fill="#606060"/>
+    <text x="850" y="1474">highlight · base</text><text x="850" y="1489">· shadow (fills)</text>
+  </g>
+  <text x="512" y="1526" font-size="13" fill="#94a3b8" text-anchor="middle">TCG Tracker avatar parts · template v1 · 1024 × 1536</text>
+</svg>
