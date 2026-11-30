@@ -37,6 +37,9 @@
 -- The bell (show_updates): an offer at your table, a sale from it, an answer to your offer (accepted, declined,
 -- countered, a coin flip offered), a flip's result, an offer that failed or ran out, and your table closing.
 --
+-- The feed: every slab bought at the card show gets a post (kind 'show', the Feed's Card show tab), while it's open.
+-- A dealer's slab as bought isn't counted as its buyer's grading result.
+--
 -- Like the vending machine and the Market, nothing runs on a timer: show_tick, called by the show's reads and
 -- writes (and the bell), restocks the dealers, closes tables and lapses offers, at most every 20 seconds.
 --
@@ -1346,13 +1349,42 @@ begin
   execute format('alter table public.token_ledger add constraint token_ledger_reason_check check (reason = any (%L::text[]))', v);
 end $$;
 
--- The feed's grading results leave out a dealer's slab as it was bought (show_graded_at).
+-- The feed (home_feed, as v81 and later left it), two changes spliced in rather than the whole function rewritten:
+--   · its grading results leave out a dealer's slab as it was bought (show_graded_at);
+--   · every slab bought at the card show gets a post of its own (kind 'show', the Feed's Card show tab): who bought
+--     what, at what grade, from whom, for how much. Only while the show is open, so admins trying it out before
+--     then don't post.
 do $$
-declare d text; was text := 'where uc.grade >= 9 and uc.graded_at > v_since';
+declare
+  d text;
+  was text := 'where uc.grade >= 9 and uc.graded_at > v_since';
+  anchor text := E'\n    union all\n    -- Achievements.';
+  branch text := $branch$
+    union all
+    -- Slabs bought at the card show (v128), while it's open: who, what, at what grade, from whom, for how much.
+    select 'showbuy:' || si.id, 'show', si.sold_at, si.sold_to,
+           'bought ' || vc.name || ', graded ' || coalesce(si.npc_grade, uc.grade) || ', at the card show',
+           'From ' || coalesce(sn.name, nullif(sp.display_name, ''), sp.username) || ' · ' || trim_scale(si.sold_price) || ' tokens',
+           vc.image_url, '/card-show?t=' || si.table_id, coalesce(si.npc_grade, uc.grade) >= 10, false
+      from show_items si
+      join show_tables st on st.id = si.table_id
+      left join show_npcs sn on sn.key = st.npc_key
+      left join profiles sp on sp.id = st.user_id
+      left join user_cards uc on uc.id = si.user_card_id
+      join vending_cards vc on vc.id = coalesce(si.npc_card_id, uc.card_id)
+     where si.status = 'sold' and si.sold_at > v_since and si.sold_at < v_until
+       and coalesce(si.npc_grade, case when uc.graded_at is not null then uc.grade end) is not null
+       and (select ss.is_open from show_settings ss where ss.id)
+$branch$;
 begin
   d := pg_get_functiondef('public.home_feed(timestamptz, integer)'::regprocedure);
   if position('show_graded_at' in d) = 0 then
     if position(was in d) = 0 then raise exception 'home_feed has changed: update the card show''s patch to it (v128)'; end if;
-    execute replace(d, was, was || ' and uc.graded_at is distinct from uc.show_graded_at');
+    d := replace(d, was, was || ' and uc.graded_at is distinct from uc.show_graded_at');
   end if;
+  if position('showbuy:' in d) = 0 then
+    if position(anchor in d) = 0 then raise exception 'home_feed has changed: update the card show''s patch to it (v128)'; end if;
+    d := replace(d, anchor, rtrim(branch, E'\n') || anchor);
+  end if;
+  execute d;
 end $$;

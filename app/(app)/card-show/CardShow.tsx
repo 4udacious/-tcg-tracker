@@ -249,7 +249,7 @@ export default function CardShow({ admin, initialView, initialFloor, initialMine
       </nav>
 
       {view === 'floor' && (table ? (
-        <TableView table={table} settings={settings} now={now} onBack={() => setTable(null)} onHold={hold} onUnhold={unhold}
+        <TableView table={table} now={now} onBack={() => setTable(null)} onHold={hold} onUnhold={unhold}
           onOffer={(listings, binder) => setCompose({ listings, binder })} />
       ) : (
         <section className="space-y-2">

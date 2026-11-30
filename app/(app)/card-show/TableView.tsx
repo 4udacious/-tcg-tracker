@@ -104,9 +104,8 @@ export function Bubble({ lines, dark = false }: { lines: string[]; dark?: boolea
   )
 }
 
-export default function TableView({ table, settings, now, onBack, onHold, onUnhold, onOffer }: {
+export default function TableView({ table, now, onBack, onHold, onUnhold, onOffer }: {
   table: TableDetail
-  settings: ShowSettings
   now: number
   onBack: () => void
   onHold: (l: Listing) => void
@@ -147,7 +146,6 @@ export default function TableView({ table, settings, now, onBack, onHold, onUnho
         </div>
         <div className="relative px-3 pb-2 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10px] text-white/70">
           {dealer ? <span>Fresh stock every morning</span> : table.ends_at && <span>Up for {timeLeft(table.ends_at, now)} more</span>}
-          {dealer && <span>Within {100 - settings.npc_accept_pct}% of the ask, it&apos;s a deal; within {100 - settings.npc_flip_pct}%, a coin flip</span>}
         </div>
       </header>
 
