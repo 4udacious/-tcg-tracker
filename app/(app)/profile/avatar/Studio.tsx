@@ -6,7 +6,6 @@
  * earns it, and neither can be saved until it's yours (avatar_save checks again).
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
@@ -174,7 +173,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
   }
 
   return (
-    <div className="space-y-4 pb-28">
+    <div className="space-y-4 pb-44">
       {/* The character, head to toe, and as the round picture */}
       <div className="bg-card border border-card-border rounded-2xl p-3 flex gap-3 items-end">
         <AvatarCanvas config={config} box={FULL} px={[440, 660]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-[2/3]" />
@@ -279,7 +278,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
       )}
 
       {/* What's needed to save, and Save */}
-      <div className="fixed inset-x-0 bottom-0 z-30 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] md:pb-4 pointer-events-none">
+      <div className="fixed inset-x-0 bottom-0 z-40 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] pointer-events-none">
         <div className="max-w-lg mx-auto px-4 pointer-events-auto">
           <div className="bg-card border border-card-border rounded-2xl shadow-lg p-3 space-y-2">
             {locked.map((item) => (
@@ -297,7 +296,9 @@ export default function Studio({ initial }: { initial: StudioState }) {
               </div>
             ))}
             <div className="flex items-center gap-2">
-              <Link href="/profile" className="px-3 py-2.5 rounded-xl border border-card-border text-sm font-medium">Done</Link>
+              {/* A full load, not a client-side one: a page in the browser keeps showing a picture it has already
+                  loaded at the same address, so your new avatar would wait for the next reload to appear. */}
+              <a href="/profile" className="px-3 py-2.5 rounded-xl border border-card-border text-sm font-medium">Done</a>
               <button onClick={() => save(config)} disabled={busy || locked.length > 0 || !dirty}
                 className="flex-1 bg-signal hover:bg-signal/90 disabled:opacity-50 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors">
                 {busy ? 'Saving…' : locked.length > 0 ? 'Unlock it to save' : !dirty ? 'Saved' : built ? 'Save changes' : 'Save my avatar'}
