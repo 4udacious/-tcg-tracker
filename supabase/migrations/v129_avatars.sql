@@ -191,8 +191,9 @@ declare
   me uuid := auth.uid();
   v_parts constant text[] := array['face', 'eyes', 'brows', 'mouth', 'cheeks', 'hair', 'facial', 'hat', 'glasses', 'top', 'bottom',
                                    'shoes', 'acc', 'pin', 'back', 'bg', 'hairSpecial', 'pose'];
+  -- Colours (palette indexes), and the showcase slot the 'show a slab' pose holds: small whole numbers.
   v_colors constant text[] := array['skin', 'eyeColor', 'hairColor', 'hatColor', 'topColor', 'top2Color', 'bottomColor', 'shoeColor',
-                                    'accColor', 'bgColor'];
+                                    'accColor', 'bgColor', 'slab'];
   e record; v_now timestamptz := now();
 begin
   if me is null or not public.is_member() then return query select false, 'not_allowed', null::timestamptz; return; end if;
