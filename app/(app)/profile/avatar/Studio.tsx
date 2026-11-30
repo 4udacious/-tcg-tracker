@@ -10,7 +10,8 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
 import { BUST, FULL, TILE, colorsUsed, type Box } from '@/lib/avatar/compose'
-import { drawAvatar, preload } from '@/lib/avatar/compose.client'
+import { drawAvatar, drawPosed, preload } from '@/lib/avatar/compose.client'
+import { POSED_FULL, POSE_TILE, RIG_ENABLED, poseReady } from '@/lib/avatar/rig'
 import {
   CLOTH, EYES, HAIR, HAIR_SPECIAL, PARTS, SKIN, normalize, randomConfig,
   type AvatarConfig, type ColorSlot, type Slot,
@@ -40,7 +41,10 @@ type Row =
 /** A colour row shows only while something on the character is drawn in it. */
 const uses = (slot: Slot, color: ColorSlot) => (c: AvatarConfig) => colorsUsed(slot, c[slot]).includes(color)
 
-const TABS: { id: string; label: string; rows: Row[] }[] = [
+/** The Pose tab, once the posable parts are in (rig.ts). */
+const POSE_TAB = { id: 'pose', label: 'Pose', rows: [{ kind: 'part', slot: 'pose', label: 'Pose' } as Row] }
+
+const BASE_TABS: { id: string; label: string; rows: Row[] }[] = [
   { id: 'face', label: 'Face', rows: [
     { kind: 'color', slot: 'skin', label: 'Skin', palette: SKIN },
     { kind: 'part', slot: 'face', label: 'Face shape' },
@@ -79,6 +83,7 @@ const TABS: { id: string; label: string; rows: Row[] }[] = [
     { kind: 'color', slot: 'bgColor', label: 'Colour', palette: CLOTH, show: (c) => ['solid', 'dots', 'stripes'].includes(c.bg) },
   ] },
 ]
+const tabsNow = () => (RIG_ENABLED ? [POSE_TAB, ...BASE_TABS] : BASE_TABS)
 
 /** A config's identity, for comparing and for redrawing only when it changes. */
 const ident = (c: AvatarConfig) => JSON.stringify(normalize(c))
@@ -99,7 +104,9 @@ function AvatarCanvas({ config, box, px, bg, full, className, style }: {
   const ref = useRef<HTMLCanvasElement>(null)
   const key = ident(config)
   useEffect(() => {
-    if (ref.current) drawAvatar(ref.current, config, box, { bg, full })
+    if (!ref.current) return
+    if (RIG_ENABLED) drawPosed(ref.current, config, box, { bg, full, pose: config.pose })
+    else drawAvatar(ref.current, config, box, { bg, full })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, box, bg, full])
   return <canvas ref={ref} width={px[0]} height={px[1]} className={className} style={style} aria-hidden />
@@ -114,7 +121,9 @@ function LockChip({ item }: { item: StudioItem }) {
   )
 }
 
-export default function Studio({ initial }: { initial: StudioState }) {
+/** `only`: limit some slots to these parts (the preview of the posable pilot, which has only some clothes). */
+export default function Studio({ initial, only }: { initial: StudioState; only?: Partial<Record<Slot, string[]>> }) {
+  const TABS = tabsNow()
   const router = useRouter()
   const toast = useToast()
   const hadAvatar = !!initial.avatar
@@ -176,7 +185,9 @@ export default function Studio({ initial }: { initial: StudioState }) {
     <div className="space-y-4 pb-44">
       {/* The character, head to toe, and as the round picture */}
       <div className="bg-card border border-card-border rounded-2xl p-3 flex gap-3 items-end">
-        <AvatarCanvas config={config} box={FULL} px={[440, 660]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-[2/3]" />
+        {RIG_ENABLED
+          ? <AvatarCanvas config={config} box={POSED_FULL} px={[440, 440]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-square" />
+          : <AvatarCanvas config={config} box={FULL} px={[440, 660]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-[2/3]" />}
         <div className="flex-1 min-w-0 space-y-3 pb-1">
           <div className="flex items-center gap-2">
             <AvatarCanvas config={config} box={BUST} px={[128, 128]} bg className="rounded-full w-16 h-16 border border-card-border" />
@@ -244,7 +255,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
               </section>
             )
           }
-          const parts = PARTS[row.slot]
+          const parts = PARTS[row.slot].filter((p) => (row.slot !== 'pose' || poseReady(p.id)) && (!only?.[row.slot] || only[row.slot]!.includes(p.id)))
           return (
             <section key={row.slot} className="space-y-2">
               <h3 className="text-xs font-semibold text-muted uppercase tracking-wide">{row.label}</h3>
@@ -255,7 +266,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
                   return (
                     <button key={p.id} onClick={() => set({ [row.slot]: p.id } as Partial<AvatarConfig>)} aria-pressed={on} title={item && !item.owned && item.how ? item.how : p.name}
                       className={`relative shrink-0 w-[4.5rem] rounded-xl border-2 bg-paper overflow-hidden ${on ? 'border-ink' : 'border-card-border'}`}>
-                      <AvatarCanvas config={{ ...config, [row.slot]: p.id }} box={TILE[row.slot] ?? BUST} px={[144, 144]} bg={row.slot === 'bg'}
+                      <AvatarCanvas config={{ ...config, [row.slot]: p.id }} box={row.slot === 'pose' ? POSE_TILE : TILE[row.slot] ?? BUST} px={[144, 144]} bg={row.slot === 'bg'}
                         className="w-full h-auto aspect-square" />
                       <span className="block text-[10px] leading-tight px-1 pb-1 truncate">{p.name}</span>
                       {item && <LockChip item={item} />}

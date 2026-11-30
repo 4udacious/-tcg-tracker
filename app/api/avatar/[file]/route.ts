@@ -1,7 +1,8 @@
 import type { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { avatarKey } from '@/lib/avatar/compose'
-import { avatarPicture } from '@/lib/avatar/compose.server'
+import { avatarPicture, posedPicture } from '@/lib/avatar/compose.server'
+import { RIG_ENABLED } from '@/lib/avatar/rig'
 
 /*
  * A member's picture: /api/avatar/<member id>.webp (components/MemberPic.tsx).
@@ -55,7 +56,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ file: strin
       return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cache } })
     }
     try {
-      const img = await avatarPicture(p.avatar, { crop: full ? 'full' : 'bust', size, key })
+      // Once the posable parts are in, every picture is drawn posed (the default pose looks like V3).
+      const img = await (RIG_ENABLED ? posedPicture : avatarPicture)(p.avatar, { crop: full ? 'full' : 'bust', size, key })
       return new Response(new Uint8Array(img), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': cache, ETag: etag } })
     } catch (e) {
       // A part that won't load shouldn't leave a hole: their old picture instead, and not kept for long.

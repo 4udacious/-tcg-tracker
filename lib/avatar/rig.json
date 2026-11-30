@@ -1,0 +1,211 @@
+{
+  "version": 4,
+  "canvas": {
+    "width": 1024,
+    "height": 1536
+  },
+  "units": "Pixels on the 1024 x 1536 canvas, in the rest pose. Angles in degrees.",
+  "sides": "_r is the character's right (the viewer's left); _l is the character's left (the viewer's right).",
+  "angles": "A bone's angle is its turn from the rest pose, about its pivot, relative to its parent. On _r bones a positive angle turns clockwise on screen (an arm rises out to the side); _l bones are mirrored (counter-clockwise), so the same numbers on both sides make a symmetric pose. head, torso and root: positive is clockwise on screen.",
+  "rest_pose": "As V3.1 (head, torso, legs, feet unchanged), but both arms straight and raised to 35 degrees out from straight down, palms facing the thighs.",
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "pivot": [
+        512,
+        830
+      ],
+      "range": [
+        -6,
+        6
+      ],
+      "note": "Pelvis. Everything hangs off it. Tilts a little for weight on one leg; the app keeps the lower foot on the ground."
+    },
+    {
+      "id": "torso",
+      "parent": "root",
+      "pivot": [
+        512,
+        780
+      ],
+      "range": [
+        -8,
+        8
+      ],
+      "note": "Chest, waist, neck; turns at the waist."
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "pivot": [
+        512,
+        455
+      ],
+      "range": [
+        -12,
+        12
+      ],
+      "note": "Every head part (face to hat, and hair behind) turns at the base of the neck."
+    },
+    {
+      "id": "upperarm_r",
+      "parent": "torso",
+      "pivot": [
+        416,
+        500
+      ],
+      "range": [
+        -35,
+        150
+      ],
+      "length": 194,
+      "rest_angle": 35
+    },
+    {
+      "id": "forearm_r",
+      "parent": "upperarm_r",
+      "pivot": [
+        305,
+        659
+      ],
+      "range": [
+        -180,
+        180
+      ],
+      "length": 135,
+      "note": "Any angle: the elbow is a full circle."
+    },
+    {
+      "id": "hand_r",
+      "parent": "forearm_r",
+      "pivot": [
+        227,
+        770
+      ],
+      "range": [
+        -40,
+        40
+      ],
+      "length": 110,
+      "note": "A hand sprite (hands/), not a full-canvas piece."
+    },
+    {
+      "id": "upperarm_l",
+      "parent": "torso",
+      "pivot": [
+        608,
+        500
+      ],
+      "range": [
+        -35,
+        150
+      ],
+      "length": 194,
+      "rest_angle": 35
+    },
+    {
+      "id": "forearm_l",
+      "parent": "upperarm_l",
+      "pivot": [
+        719,
+        659
+      ],
+      "range": [
+        -180,
+        180
+      ],
+      "length": 135
+    },
+    {
+      "id": "hand_l",
+      "parent": "forearm_l",
+      "pivot": [
+        797,
+        770
+      ],
+      "range": [
+        -40,
+        40
+      ],
+      "length": 110
+    },
+    {
+      "id": "thigh_r",
+      "parent": "root",
+      "pivot": [
+        467,
+        830
+      ],
+      "range": [
+        -10,
+        20
+      ],
+      "length": 246
+    },
+    {
+      "id": "shin_r",
+      "parent": "thigh_r",
+      "pivot": [
+        406,
+        1076
+      ],
+      "range": [
+        -20,
+        20
+      ],
+      "length": 239
+    },
+    {
+      "id": "foot_r",
+      "parent": "shin_r",
+      "pivot": [
+        376,
+        1315
+      ],
+      "range": [
+        -10,
+        10
+      ]
+    },
+    {
+      "id": "thigh_l",
+      "parent": "root",
+      "pivot": [
+        567,
+        830
+      ],
+      "range": [
+        -10,
+        20
+      ],
+      "length": 246
+    },
+    {
+      "id": "shin_l",
+      "parent": "thigh_l",
+      "pivot": [
+        606,
+        1076
+      ],
+      "range": [
+        -20,
+        20
+      ],
+      "length": 239
+    },
+    {
+      "id": "foot_l",
+      "parent": "shin_l",
+      "pivot": [
+        632,
+        1315
+      ],
+      "range": [
+        -10,
+        10
+      ]
+    }
+  ],
+  "status": "V4 pilot: ankle pivots moved to y=1315 to match retained sneakers. All other proposed pivots retained; subject to app approval."
+}

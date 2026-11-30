@@ -18,11 +18,11 @@
    }
   },
   "wave": {
-   "note": "Right hand up, waving.",
+   "note": "Right hand up beside the head, waving (kept inside the round picture).",
    "r": {
-    "upperarm": 60,
-    "forearm": 70,
-    "hand": 5,
+    "upperarm": 20,
+    "forearm": 133,
+    "hand": 2,
     "hand_shape": "open"
    },
    "l": {
@@ -81,11 +81,11 @@
    "head": -3
   },
   "fist_pump": {
-   "note": "Right fist up beside the head.",
+   "note": "Right fist up beside the head (inside the round picture).",
    "r": {
-    "upperarm": 35,
-    "forearm": 105,
-    "hand": 3,
+    "upperarm": 15,
+    "forearm": 145,
+    "hand": 0,
     "hand_shape": "fist_front"
    },
    "l": {
@@ -165,11 +165,11 @@
    "head": 4
   },
   "rock": {
-   "note": "Rock on: right hand up, index and little finger raised.",
+   "note": "Rock on: right hand up beside the head, index and little finger raised.",
    "r": {
-    "upperarm": 35,
-    "forearm": 105,
-    "hand": 3,
+    "upperarm": 15,
+    "forearm": 145,
+    "hand": 0,
     "hand_shape": "rock"
    },
    "l": {

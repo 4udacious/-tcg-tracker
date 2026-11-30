@@ -45,11 +45,11 @@ type Ramp = 'skin' | 'hair' | 'cloth' | 'eyes'
 export interface Layer { path: string; tint: Tint | null; clip?: string }
 
 /** Hats the hair is pressed flat under. */
-const covering = (c: AvatarConfig) => c.hat !== 'none' && c.hat !== 'headband'
+export const covering = (c: AvatarConfig) => c.hat !== 'none' && c.hat !== 'headband'
 
 const SPECIAL_SOLID: Record<string, string> = { holo: '#b08ad8', gold: '#d9a93a' }
 
-function tintFor(c: AvatarConfig, slot: string, key: string | undefined): Tint | null {
+export function tintFor(c: AvatarConfig, slot: string, key: string | undefined): Tint | null {
   if (!key) return null
   if (key === 'hairColor' && c.hairSpecial !== 'none') {
     // The hair itself in the gradient; brows and facial hair in a plain colour beside it.
@@ -96,22 +96,23 @@ export function colorsUsed(slot: string, id: string): string[] {
   return p ? [...new Set(Object.values(p.tint as Record<string, string>))] : []
 }
 
+/** One stage's layers for a character (the manifest's stage names: 'hair_back', 'face', 'hat'...). */
+export function stageItems(stage: string, c: AvatarConfig): Layer[] {
+  const slot = STAGE_SLOT[stage] ?? stage
+  const p = partOf(c, slot)
+  if (!p) return []
+  return stageLayers(stage, p, c).map((l) => {
+    const layer: Layer = { path: `${p.slot}/${p.id}/${l}.png`, tint: tintFor(c, p.slot, (p.tint as Record<string, string>)[l]) }
+    if (p.slot === 'facial' && p.id === 'stubble' && PART.has(`face:${c.face}`)) layer.clip = `face/${c.face}/fill.png`
+    return layer
+  })
+}
+
 /** The layers to stack for a character, back to front, each with what colours it. */
 export function layersFor(raw: unknown): Layer[] {
   const c = normalize(raw)
   const stages = [...manifest.order].sort((a, b) => (manifest.z as Record<string, number>)[a] - (manifest.z as Record<string, number>)[b])
-  const out: Layer[] = []
-  for (const stage of stages) {
-    const slot = STAGE_SLOT[stage] ?? stage
-    const p = partOf(c, slot)
-    if (!p) continue
-    for (const l of stageLayers(stage, p, c)) {
-      const layer: Layer = { path: `${p.slot}/${p.id}/${l}.png`, tint: tintFor(c, p.slot, (p.tint as Record<string, string>)[l]) }
-      if (p.slot === 'facial' && p.id === 'stubble' && PART.has(`face:${c.face}`)) layer.clip = `face/${c.face}/fill.png`
-      out.push(layer)
-    }
-  }
-  return out
+  return stages.flatMap((stage) => stageItems(stage, c))
 }
 
 /* ───────────── colour ───────────── */
