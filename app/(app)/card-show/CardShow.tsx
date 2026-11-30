@@ -19,11 +19,12 @@ import { ItemTile, collectionItems, idsOf, one, type TradeItem } from '../vendin
 import type { CollectionCard, OwnedBox, UnopenedPack } from '../vending/CollectionPanel'
 import CardShowBanner from './CardShowBanner'
 import CoinFlip, { type FlipResult } from './CoinFlip'
+import FloorPlan from './FloorPlan'
 import MyTable from './MyTable'
 import Offers from './Offers'
 import TableView, { Bubble, HostFaces, OfferComposer, type OfferDraft } from './TableView'
 import {
-  clock, clothOf, reasonText, timeLeft, type DealerAnswer, type Floor, type Listing, type MyTableData, type ShowOffer, type TableCard, type TableDetail,
+  clock, reasonText, type DealerAnswer, type Floor, type Listing, type MyTableData, type ShowOffer, type TableDetail,
 } from './types'
 
 type View = 'floor' | 'mine' | 'offers'
@@ -231,7 +232,6 @@ export default function CardShow({ admin, initialView, initialFloor, initialMine
     </button>
   )
 
-  const others = floor.tables.filter((t) => !t.mine)
   return (
     <div className="space-y-4 pb-16">
       <CardShowBanner hero adminsOnly={!settings.open} />
@@ -252,15 +252,7 @@ export default function CardShow({ admin, initialView, initialFloor, initialMine
         <TableView table={table} now={now} onBack={() => setTable(null)} onHold={hold} onUnhold={unhold}
           onOffer={(listings, binder) => setCompose({ listings, binder })} />
       ) : (
-        <section className="space-y-2">
-          {others.length === 0 && <p className="text-sm text-muted">No tables are up yet.</p>}
-          <ul className="space-y-2.5">
-            {others.map((t) => <li key={t.id}><Booth t={t} now={now} busy={busy} onOpen={() => openTable(t.id)} /></li>)}
-          </ul>
-          {floor.mine?.open && (
-            <button type="button" onClick={() => openTable(floor.mine!.id)} className="w-full text-xs text-muted underline pt-1">See your own table as visitors do</button>
-          )}
-        </section>
+        <FloorPlan tables={floor.tables} busy={busy} onOpen={(t) => openTable(t.id)} />
       ))}
 
       {view === 'mine' && (
@@ -328,36 +320,6 @@ export default function CardShow({ admin, initialView, initialFloor, initialMine
           onClose={(done) => { setFlip(null); setAnswer(null); if (done) refreshPage(); reload() }} />
       )}
     </div>
-  )
-}
-
-/** A table on the floor: its cloth, its host, a few things from its case standing on it, and what's there. */
-function Booth({ t, now, busy, onOpen }: { t: TableCard; now: number; busy: boolean; onOpen: () => void }) {
-  const cloth = clothOf(t)
-  const counts = [t.case_count ? `${t.case_count} in the case` : '', t.sealed_count ? `${t.sealed_count} sealed` : '', t.binder_count ? `${t.binder_count} in the binder` : ''].filter(Boolean)
-  return (
-    <button type="button" onClick={onOpen} disabled={busy} className="group w-full text-left rounded-2xl overflow-hidden bg-card border border-card-border hover:border-ink/30 transition-colors disabled:opacity-70">
-      <span className="relative block h-24 overflow-hidden" style={{ background: `linear-gradient(180deg, ${cloth} 0 62%, color-mix(in srgb, ${cloth} 72%, black) 62%)` }}>
-        <span className="absolute inset-0 opacity-25" style={{ backgroundImage: 'repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 1px, transparent 1px 44px)' }} aria-hidden />
-        <span className="absolute left-3 top-3"><HostFaces t={t} size={44} /></span>
-        {/* What's on the table, standing up along its front edge. */}
-        <span className="absolute right-3 bottom-[34%] flex items-end gap-1.5">
-          {t.images.slice(0, 4).map((src, i) => (
-            <span key={i} className="block w-9 rounded-[3px] bg-slate-100 p-[2px] shadow-md ring-1 ring-black/20 transition-transform group-hover:-translate-y-0.5" style={{ transform: `rotate(${[-4, 2, -1, 4][i]}deg)` }}>
-              <img src={src} alt="" className="w-full aspect-[245/342] object-cover rounded-[2px]" loading="lazy" />
-            </span>
-          ))}
-        </span>
-        {t.kind === 'npc' && <span className="absolute left-3 bottom-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/25">Dealer</span>}
-        {t.kind === 'member' && t.ends_at && <span className="absolute left-3 bottom-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-medium text-white/90">up {timeLeft(t.ends_at, now)}</span>}
-      </span>
-      <span className="block px-3 py-2.5">
-        <span className="block font-display font-semibold text-[15px] leading-tight truncate">{t.name}</span>
-        <span className="block text-[11px] text-muted truncate">{t.host}{t.subtitle ? ` · ${t.subtitle}` : ''}</span>
-        {t.pitch && <span className="block text-xs mt-1 line-clamp-2">{t.pitch}</span>}
-        {counts.length > 0 && <span className="block mt-1 font-mono text-[10px] text-muted">{counts.join(' · ')}</span>}
-      </span>
-    </button>
   )
 }
 

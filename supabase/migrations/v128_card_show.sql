@@ -1112,7 +1112,7 @@ returns jsonb language sql stable security definer set search_path to 'public' a
     'item', public.show_item_json(p))
 $$;
 
-/** A table as the floor shows it: who, what kind, how much is on it, a few pictures. */
+/** A table as the floor plan shows it: who (a member's trainer sprite), what kind, how much is on it, and the best few things out (display). */
 create or replace function public.show_table_card(p_table bigint, p_me uuid)
 returns jsonb language sql stable security definer set search_path to 'public' as $$
   select jsonb_build_object(
@@ -1123,16 +1123,22 @@ returns jsonb language sql stable security definer set search_path to 'public' a
     'subtitle', coalesce(n.title, case when p.username is not null then '@' || p.username end),
     'pitch', coalesce(n.pitch, t.note),
     'faces', coalesce(to_jsonb(n.faces), '[]'::jsonb), 'avatar_url', p.avatar_url,
+    'icon', (select ti.file from public.trainer_icons ti where ti.id = p.trainer_icon_id),
     'ends_at', t.ends_at, 'open', coalesce(t.npc_key is not null or t.ends_at > now(), false),
     'case_count', (select count(*) from public.show_items i where i.table_id = t.id and i.status = 'listed' and i.section = 'case'
                     and (t.npc_key is not null or public.show_item_ok(i.id, t.user_id))),
     'sealed_count', (select count(*) from public.show_items i where i.table_id = t.id and i.status = 'listed' and i.section = 'sealed'
                     and (t.npc_key is not null or public.show_item_ok(i.id, t.user_id))),
     'binder_count', case when t.user_id is not null then (select count(*) from public.trade_binder_free_items(t.user_id)) else 0 end,
-    'images', coalesce((select jsonb_agg(img) from (
-        select public.show_item_json(i) ->> 'image_url' img from public.show_items i
+    'display', coalesce((select jsonb_agg(jsonb_build_object('url', j ->> 'image_url',
+          'kind', case when j ->> 'kind' <> 'card' then j ->> 'kind' when j ->> 'grade' is not null then 'slab' else 'card' end,
+          'grade', (j ->> 'grade')::int) order by z.rank) from (
+        select public.show_item_json(i) j, row_number() over (
+                 order by coalesce(i.npc_grade, (select c.grade from public.user_cards c where c.id = i.user_card_id and c.graded_at is not null), -1) desc,
+                          i.price desc nulls last, i.id) rank
+          from public.show_items i
          where i.table_id = t.id and i.status = 'listed' and (t.npc_key is not null or public.show_item_ok(i.id, t.user_id))
-         order by i.section, coalesce(i.npc_grade, -1) desc, i.price desc nulls last, i.id limit 4) z where img is not null), '[]'::jsonb))
+         order by rank limit 4) z where j ->> 'image_url' is not null), '[]'::jsonb))
   from public.show_tables t
   left join public.show_npcs n on n.key = t.npc_key
   left join public.profiles p on p.id = t.user_id

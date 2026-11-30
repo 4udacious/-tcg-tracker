@@ -33,6 +33,9 @@ export interface Listing {
   table_name?: string
 }
 
+/** Something out on a table, as the floor plan draws it lying there: a slab, a card, a pack or a box. */
+export type Shown = { url: string; kind: 'card' | 'slab' | 'pack' | 'box'; grade: number | null }
+
 /** A table as the floor shows it. */
 export interface TableCard {
   id: number
@@ -46,12 +49,15 @@ export interface TableCard {
   pitch: string | null
   faces: string[]
   avatar_url: string | null
+  /** A member's trainer sprite (public/Trainers). */
+  icon: string | null
   ends_at: string | null
   open: boolean
   case_count: number
   sealed_count: number
   binder_count: number
-  images: string[]
+  /** A few of the best things out on it. */
+  display: Shown[]
 }
 
 /** One table, to browse. */
