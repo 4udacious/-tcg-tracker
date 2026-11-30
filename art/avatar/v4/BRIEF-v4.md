@@ -7,13 +7,15 @@ There are two deliveries:
 1. **V3.2:** fixes to the parts V4 keeps as they are: the head, hair, hats, glasses, accessories, pins and cape. They drop straight into the current app.
 2. **V4:** the body, tops, bottoms and shoes, cut at the joints, plus 12 hand gestures and a slab to hold.
 
+A third set, **V5**, comes later: the character turned three-quarters, for more dynamic poses. It gets its own brief, but V4 should be built with it in mind (see Looking ahead).
+
 ## In this package
 
 | File | What it is |
 |---|---|
 | `BRIEF-v4.md` | This brief. |
 | `rest-pose-guide.png` | The drawing pose, with every pivot and joint cap marked. |
-| `poses.png` | The 14 launch poses as stick figures. |
+| `poses.png` | The 15 launch poses as stick figures. |
 | `rig.json` | The skeleton: bones, pivots, how far each turns. The pivots are proposals measured from V3.1. Move them to fit your drawing and send the file back with the final numbers. |
 | `poses.json` | The launch poses as angles, so your reference renderer can pose your pieces. Approximate: the app's poses get tuned once the art is in. |
 | `files-v4.json` | Every file V4 needs: its path, the bone it rides on, its stacking group, what colours it, and whether it's new, kept, or kept with a V3.2 fix. |
@@ -102,7 +104,7 @@ The pivots are proposals measured from V3.1 (`rig.json`); adjust them to your dr
 
 | Bone | Parent | Pivot | Carries | Range |
 |---|---|---|---|---|
-| `root` | none | 512, 830 | Pelvis: hips and crotch | none |
+| `root` | none | 512, 830 | Pelvis: hips and crotch | −6 to 6: a hip tilt, for weight on one leg |
 | `torso` | root | 512, 780 | Chest, waist, neck; the top's torso; accessories, pins, cape | −8 to 8 |
 | `head` | torso | 512, 455 | Every head part, including the hair behind the head | −12 to 12 |
 | `upperarm_r` / `_l` | torso | 416, 500 / 608, 500 | Upper arm and sleeve | −35 to 150 |
@@ -112,7 +114,7 @@ The pivots are proposals measured from V3.1 (`rig.json`); adjust them to your dr
 | `shin_r` / `_l` | thigh | 406, 1076 / 606, 1076 | Shin and ankle; lower trouser leg | −20 to 20 |
 | `foot_r` / `_l` | shin | 376, 1283 / 632, 1283 | The shoe | −10 to 10 |
 
-The arm range runs from hanging straight down (−35) to overhead (150). The legs move only a little, for stance and weight shift. This is a front-facing rig, so knees don't really bend toward the viewer.
+The arm range runs from hanging straight down (−35) to overhead (150). The legs move only a little, for stance and weight shift. For weight on one leg, the pelvis tilts, the shoulders tilt the other way, and the app keeps the lower foot on the ground. This is a front-facing rig, so knees don't really bend toward the viewer.
 
 ## Joints
 
@@ -147,6 +149,7 @@ Rigid pieces open gaps and show hard edges at joints unless they're drawn for it
 - **No direction-specific creases at joints.** The elbow turns a full circle, so wrinkles drawn for one direction look wrong in the other. Keep folds on the middle of each piece.
 - **Overlaps that aren't joints:**
   - The torso and pelvis overlap at least 40 px at the waist, so the torso can lean without a gap. A top's hem sits over the waistband.
+  - The pelvis tilts up to 6° while the thighs turn the other way, so the thigh caps must stay hidden under the pelvis piece at every combination of the two ranges.
   - The torso's neck reaches up under the jaw to about y 400, so the head can turn ±12° without a gap.
 
 ## What gets cut
@@ -296,6 +299,7 @@ The app draws these groups back to front. A pose can move a group to the front (
 | `rock` | Right hand up, rock on | rock |
 | `ok` | OK sign beside the chin | ok |
 | `finger_guns` | Finger guns, both hands, pointing out and down | finger_gun |
+| `lean` | Weight on the right leg: hips tilted, shoulders the other way, right hand on hip | fist, relaxed |
 | `think` | Fist under the chin, other arm across the waist | fist, relaxed |
 
 New poses later are only numbers, so they need no new art unless they need a new hand shape.
@@ -341,17 +345,42 @@ Your reference renderer can pose the pieces from `rig.json` and `poses.json`. Fo
    - high-tops, boots;
    - the remaining hands;
    - the slab.
+4. **V5, later:** the three-quarter view, with its own brief.
 
 ## Not in V4
 
-These poses need limbs drawn foreshortened, pointing toward the viewer. Rotation can't make that, so they'd need extra pieces later:
+These poses need limbs drawn foreshortened, pointing toward the viewer, or the body turned. Rotation can't make that, so leave them for now:
 
 - a salute;
 - arms folded across the chest;
 - holding something out toward the viewer;
+- stepping forward, a body turned to one side;
 - sitting, kneeling, running.
 
-Leave them for now.
+Most of them come with V5.
+
+## Looking ahead: V5, the three-quarter view
+
+After V4, we plan a second set: the same character turned three-quarters, with the body angled about 30–40° toward your left. That opens up the more dynamic poses:
+
+- stepping forward;
+- the body turned;
+- reaching toward the viewer;
+- weight on one leg, with depth.
+
+It gets its own brief later, and there's nothing to draw for it now. In outline, V5 will be:
+
+- **The same character, turned:** at the same scale and height, on the same ground line. One direction is drawn and the app mirrors it for the other.
+- **The same skeleton:** the same bones, names and angle conventions, with its own pivots. It adds a few pieces drawn foreshortened (an arm reaching toward the viewer, a leg stepping forward) that a pose can swap in.
+- **Every part again in the turned view:** each head part, hair style, hat, pair of glasses, accessory and piece of clothing, cut the same way as V4.
+- **Shared with V4:** the hand gestures and the slab, since they're independent sprites, plus new gestures as poses need them.
+
+**While doing V4, please keep in mind:**
+
+- **Record the construction:** proportions, head size, line weights and the ramp. V5 has to match V4 exactly in style and scale, so update the master mannequin and note anything you adjust.
+- **Keep design details simple and clearly placed:** pockets, seams, stripes, patches and cuffs. The turned versions have to follow them.
+- **Keep the naming:** part ids, segment names and the `fill` / `fill2` / `line` layers stay the same. V5 uses the same names in a parallel folder (exact paths come with its brief).
+- **Hand gestures stand alone:** draw them so they don't depend on the body facing front. They're separate sprites, so they should work turned too.
 
 ## How the app uses it (for developers)
 

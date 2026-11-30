@@ -16,8 +16,11 @@
     512,
     830
    ],
-   "range": null,
-   "note": "Pelvis. Everything hangs off it."
+   "range": [
+    -6,
+    6
+   ],
+   "note": "Pelvis. Everything hangs off it. Tilts a little for weight on one leg; the app keeps the lower foot on the ground."
   },
   {
    "id": "torso",

@@ -20,7 +20,7 @@ The parts in the app are the artist's **V3.1** delivery: 73 parts, 158 files.
 | `art/avatar/template.svg`, `template.png` | The guide sheet to draw over. |
 | `art/avatar/reference/` | The approved style and mannequin. |
 | `art/avatar/QA-REPORT-v3.1.md` | The artist's checks, and what they left open. |
-| `art/avatar/v4/` | The brief sent to the artist for V3.2 (fixes) and V4 (body and clothes cut at the joints, so members can pose): `BRIEF-v4.md`, the proposed skeleton (`rig.json`), launch poses (`poses.json`), hand gestures and the slab (`hands.json`), and the full V4 file list (`files-v4.json`). |
+| `art/avatar/v4/` | The brief sent to the artist for V3.2 (fixes) and V4 (body and clothes cut at the joints, so members can pose), with V5 (a three-quarter view) planned: `BRIEF-v4.md`, the proposed skeleton (`rig.json`), launch poses (`poses.json`), hand gestures and the slab (`hands.json`), and the full V4 file list (`files-v4.json`). |
 
 ## Adding or redrawing a part
 

@@ -215,6 +215,27 @@
    },
    "head": 2
   },
+  "lean": {
+   "note": "Weight on the right leg: hips tilted, shoulders the other way, right hand on hip.",
+   "r": {
+    "upperarm": 20,
+    "forearm": -95,
+    "hand": 0,
+    "hand_shape": "fist"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "root": 5,
+   "torso": -4,
+   "thigh_r": -5,
+   "thigh_l": 3,
+   "shin_l": 6,
+   "head": 3
+  },
   "think": {
    "note": "Fist under the chin; the other arm across the waist.",
    "r": {
