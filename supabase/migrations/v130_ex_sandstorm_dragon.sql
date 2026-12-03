@@ -9,9 +9,12 @@
 -- Charizard past the printed number (98-100) as secret rares: S, so open_pack gives one its 2% chance, as in
 -- Aquapolis and Skyridge.
 --
--- Both open as EX Ruby & Sapphire does, with no change to open_pack: the ex are holos (H, named '... ex'), so a holo
--- pull is a Pokemon-ex one time in four (v106), and every pack holds a reverse holo in place of a common (v125).
--- Rarities are pokemontcg.io's.
+-- Both open as EX Ruby & Sapphire does: the ex are holos (H, named '... ex'), so a holo pull is a Pokemon-ex one
+-- time in four (v106), and every pack holds a reverse holo (v125). Rarities are pokemontcg.io's.
+--
+-- Nine-card packs: all three EX sets (EX Ruby & Sapphire too) now open nine cards, as their packs were sold: 5
+-- commons, 2 uncommons, the reverse holo and the rare slot, from two new columns, vending_set_info.pack_commons and
+-- pack_uncommons. Their god packs are nine holos. Every other set still opens eleven.
 --
 -- Reverse holos (rarity V, numbered '<number>_rh', as v125): every card but the Pokemon-ex and the secret rares, from
 -- TCGplayer's reverse-holo printings: EX Sandstorm 1-93; EX Dragon 1-87, and TV Reporter (88), which TCGplayer
@@ -290,11 +293,68 @@ values
 ('ex2',
 'The desert wind is picking up.
 
-EX Sandstorm digs up Hoenn''s ancient Pokemon, Lileep and Anorith, from the Claw and Root Fossils, and sets Zangoose against its rival Seviper. Fourteen holos lead it, Cacturne, Shiftry, Ludicolo and Armaldo among them, with seven Pokemon-ex, Typhlosion, Gardevoir, Aerodactyl, Raichu and more, worth two Prize cards when they fall.',
+EX Sandstorm digs up Hoenn''s ancient Pokemon, Lileep and Anorith, from the Claw and Root Fossils, and sets Zangoose against its rival Seviper. Fourteen holos lead it, Cacturne, Shiftry, Ludicolo and Armaldo among them, with seven Pokemon-ex, Typhlosion, Gardevoir, Aerodactyl, Raichu and more, worth two Prize cards when they fall. 9 cards a pack: a reverse holo in every one, and a holo or a Pokemon-ex in some.',
   0, 0),
 ('ex3',
 'Dragons take to the skies.
 
-EX Dragon brings Salamence, Flygon and Altaria with twelve holos, and nine Pokemon-ex led by Rayquaza, Latias, Latios and Dragonite. Past the printed number hide three secret rares: Charmander, Charmeleon and Charizard.',
+EX Dragon brings Salamence, Flygon and Altaria with twelve holos, and nine Pokemon-ex led by Rayquaza, Latias, Latios and Dragonite. Past the printed number hide three secret rares: Charmander, Charmeleon and Charizard. 9 cards a pack: a reverse holo in every one, and a holo, a Pokemon-ex or a secret rare in some.',
   0, 0)
 on conflict (set_code) do nothing;
+
+-- Nine-card packs for the EX sets, as they were sold: 5 commons, 2 uncommons, the reverse holo and the rare slot.
+-- vending_set_info.pack_commons and pack_uncommons set a Pokemon pack's commons and uncommons; null keeps the usual
+-- 7 commons (6 beside a reverse holo) and 3 uncommons, so every other set still opens eleven. A god pack is as many
+-- holos as the set's pack has cards: nine here, eleven elsewhere.
+alter table public.vending_set_info add column if not exists pack_commons smallint check (pack_commons between 0 and 10);
+alter table public.vending_set_info add column if not exists pack_uncommons smallint check (pack_uncommons between 0 and 10);
+comment on column public.vending_set_info.pack_commons is
+  'Commons in a Pokemon pack (v130). Null: 7, or 6 when the set has reverse holos.';
+comment on column public.vending_set_info.pack_uncommons is
+  'Uncommons in a Pokemon pack (v130). Null: 3.';
+
+update public.vending_set_info set pack_commons = 5, pack_uncommons = 2 where set_code in ('ex1', 'ex2', 'ex3');
+
+-- EX Ruby & Sapphire's description says so too, as EX Sandstorm's and EX Dragon's do (and One Piece's give theirs).
+update public.vending_set_info
+   set description = description || ' 9 cards a pack: a reverse holo in every one, and a holo or a Pokemon-ex in some.'
+ where set_code = 'ex1' and description not like '%cards a pack%';
+
+-- open_pack as v125 left it, with the pack's commons and uncommons from the set and the god pack sized to match.
+do $$
+declare d text := pg_get_functiondef('public.open_pack(bigint)'::regprocedure);
+  decl_a text := $q$v_mid char(1); v_rev boolean;$q$;
+  info_a text := $q$  select si.pack_size, si.game into v_size, v_game from public.vending_set_info si where si.set_code = v_code;$q$;
+  rev_a text := $q$  -- A set with reverse holos (v125): one in every pack, in place of a common.
+  v_rev := exists (select 1 from public.vending_cards vc where vc.set_code = v_code and vc.rarity = 'V');
+$q$;
+  god_a text := $q$  select coalesce(s.god_pack_odds, 500) into v_odds from public.vending_settings s where s.id;$q$;
+  god_n_a text := $q$vc.rarity = 'H') >= 11 then$q$;
+  god_pick_a text := $q$c.rarity = 'H' order by random() limit 11),$q$;
+  commons_a text := $q$c.rarity = 'C' order by random() limit case when v_rev then 6 else 7 end) a$q$;
+  uncommons_a text := $q$c.rarity = 'U' order by random() limit 3) b$q$;
+begin
+  if position('v_commons' in d) > 0 then return; end if;   -- already done
+  if position(decl_a in d) = 0 or position(info_a in d) = 0 or position(rev_a in d) = 0 or position(god_a in d) = 0
+     or position(god_n_a in d) = 0 or position(god_pick_a in d) = 0 or position(commons_a in d) = 0 or position(uncommons_a in d) = 0 then
+    raise exception 'open_pack has changed: update v130 by hand';
+  end if;
+  d := replace(d, decl_a, $q$v_mid char(1); v_rev boolean; v_commons int; v_uncommons int; v_cards int;$q$);
+  d := replace(d, info_a, $q$  select si.pack_size, si.game, si.pack_commons, si.pack_uncommons into v_size, v_game, v_commons, v_uncommons
+    from public.vending_set_info si where si.set_code = v_code;$q$);
+  -- The reverse-holo check moves up, ahead of the god pack, which needs the pack's size.
+  d := replace(d, rev_a, '');
+  d := replace(d, god_a, $q$  -- A set with reverse holos (v125): one in every pack, in place of a common.
+  v_rev := exists (select 1 from public.vending_cards vc where vc.set_code = v_code and vc.rarity = 'V');
+  -- The pack's commons and uncommons (v130): the set's own (the EX sets' nine-card packs: 5 and 2), else 7, 6 beside
+  -- a reverse holo, and 3. A god pack is as many holos as the pack has cards.
+  v_commons := coalesce(v_commons, case when v_rev then 6 else 7 end);
+  v_uncommons := coalesce(v_uncommons, 3);
+  v_cards := v_commons + v_uncommons + case when v_rev then 1 else 0 end + 1;
+  select coalesce(s.god_pack_odds, 500) into v_odds from public.vending_settings s where s.id;$q$);
+  d := replace(d, god_n_a, $q$vc.rarity = 'H') >= v_cards then$q$);
+  d := replace(d, god_pick_a, $q$c.rarity = 'H' order by random() limit v_cards),$q$);
+  d := replace(d, commons_a, $q$c.rarity = 'C' order by random() limit v_commons) a$q$);
+  d := replace(d, uncommons_a, $q$c.rarity = 'U' order by random() limit v_uncommons) b$q$);
+  execute d;
+end $$;

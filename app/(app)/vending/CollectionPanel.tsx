@@ -536,9 +536,11 @@ export default function CollectionPanel({
   // if nobody taps, it turns itself rather than leaving the pack stalled.
   const [lastFlipped, setLastFlipped] = useState(false)
   const onLastCard = reveal != null && revealed === reveal.length - 1
-  // A god pack is a pack of nothing but holos (v55). An ordinary pack has
-  // one rare slot, so a full pack of them can only be one.
-  const godPack = reveal != null && reveal.length >= 11 && reveal.every((c) => c.rarity === 'H')
+  // A god pack is a pack of nothing but holos (v55): eleven, or nine from an
+  // EX set's nine-card pack (v130). An ordinary pack has one rare slot, so a
+  // full pack of them can only be one; Southern Islands' three-holo packs
+  // (pack_size) are too small to count.
+  const godPack = reveal != null && reveal.length >= 9 && reveal.every((c) => c.rarity === 'H')
   useEffect(() => {
     if (!onLastCard || lastFlipped) return
     const t = setTimeout(() => setLastFlipped(true), 2600)
@@ -2219,7 +2221,7 @@ export default function CollectionPanel({
                   {godPack ? (
                     <div className="text-center">
                       <p className="font-display font-black tracking-[0.3em] text-2xl vm-god">GOD PACK</p>
-                      <p className="text-amber-100/70 text-xs mt-1">Eleven holos, every one of them sharp.</p>
+                      <p className="text-amber-100/70 text-xs mt-1">{reveal.length === 9 ? 'Nine' : 'Eleven'} holos, every one of them sharp.</p>
                     </div>
                   ) : (
                     <p className="text-white font-display font-semibold">Pack opened</p>
@@ -2257,9 +2259,9 @@ export default function CollectionPanel({
             // The camera pushes in with every card, so the pack builds toward
             // its last slot - which is where the rare sits. The first card is
             // a quarter size, far off in the dark; each one after is the same
-            // ratio closer (about ×1.14 a card in an eleven-card pack), so the
-            // approach feels steady rather than all happening at the end, and
-            // the last card arrives filling the screen. The frame stays the
+            // ratio closer (about ×1.14 a card in an eleven-card pack, ×1.18 in
+            // a nine), so the approach feels steady rather than all happening
+            // at the end, and the last card arrives filling the screen. The frame stays the
             // size of that final card; only the subject grows inside it, so
             // nothing below it ever gets shoved down the screen.
             const t = n > 1 ? idx / (n - 1) : 1
