@@ -43,7 +43,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ file: strin
   const supabase = await createClient()
   const read = (cols: string) => supabase.from('profiles').select(cols).eq('id', m[1]).maybeSingle()
   let { data, error } = await read('avatar, avatar_url, display_name, username, trainer_icons(file)')
-  // Before v129 there's no avatar column: everyone's old picture, as before.
+  // Before v132 there's no avatar column: everyone's old picture, as before.
   if (error?.code === '42703') ({ data, error } = await read('avatar_url, display_name, username, trainer_icons(file)'))
   const p = data as { avatar?: unknown; avatar_url: string | null; display_name: string | null; username: string | null; trainer_icons: unknown } | null
   if (!p) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } })

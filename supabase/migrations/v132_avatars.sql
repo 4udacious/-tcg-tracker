@@ -1,4 +1,4 @@
--- v129: avatars. A member builds a character from drawn parts (lib/avatar/parts.ts, public/avatar/parts/), and it
+-- v132: avatars. A member builds a character from drawn parts (lib/avatar/parts.ts, public/avatar/parts/), and it
 -- replaces their picture everywhere. Until they build one, their trainer sprite or Discord photo shows as before.
 --
 --   · profiles.avatar: the character, as the studio saves it: a part id per slot and a palette index per colour
