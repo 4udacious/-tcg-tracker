@@ -42,7 +42,7 @@ export const SET_NAMES: Record<string, string> = {
   op07: '500 Years in the Future', op08: 'Two Legends',
   eb01: 'Memorial Collection', eb02: 'Anime 25th Collection', eb03: 'Heroines Edition',
   si1: 'Southern Islands',
-  ecard1: 'Expedition', ecard2: 'Aquapolis', ecard3: 'Skyridge', ex1: 'EX Ruby & Sapphire',
+  ecard1: 'Expedition', ecard2: 'Aquapolis', ecard3: 'Skyridge', ex1: 'EX Ruby & Sapphire', ex2: 'EX Sandstorm', ex3: 'EX Dragon',
 }
 
 /** Plank face, its lit edge, and the back wall the shelf hangs on. */
