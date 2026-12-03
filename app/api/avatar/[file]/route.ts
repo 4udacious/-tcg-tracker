@@ -1,7 +1,10 @@
 import type { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { avatarKey } from '@/lib/avatar/compose'
-import { avatarPicture } from '@/lib/avatar/compose.server'
+import { avatarPicture, posedPicture } from '@/lib/avatar/compose.server'
+import { RIG_ENABLED } from '@/lib/avatar/rig'
+import { normalize } from '@/lib/avatar/parts'
+import { pickSlabCard, type ShowcaseCard } from '@/lib/avatar/slab'
 
 /*
  * A member's picture: /api/avatar/<member id>.webp (components/MemberPic.tsx).
@@ -50,13 +53,31 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ file: strin
 
   if (p.avatar) {
     const key = avatarKey(p.avatar)
-    const etag = `"${key}-${full ? 'f' : 'b'}${size}"`
+    const c = normalize(p.avatar)
+    // Holding a slab: the card in it is from their showcase, which can change without the avatar changing. So the
+    // picture is checked each time (never kept for good), and its tag names the card.
+    const slab = RIG_ENABLED && c.pose === 'show_slab'
+    const card = slab ? pickSlabCard((await supabase.rpc('get_showcase', { p_user: m[1] })).data as ShowcaseCard[] | null, c.slab) : null
+    const etag = `"${key}-${full ? 'f' : 'b'}${size}${card ? `-${card.image_url}` : ''}"`
+    const picCache = slab ? 'private, no-cache' : cache
     if (req.headers.get('if-none-match') === etag) {
-      return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cache } })
+      return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': picCache } })
     }
     try {
-      const img = await avatarPicture(p.avatar, { crop: full ? 'full' : 'bust', size, key })
-      return new Response(new Uint8Array(img), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': cache, ETag: etag } })
+      let img: Buffer
+      if (RIG_ENABLED) {
+        let cardImg: { id: string; image: Buffer } | null = null
+        if (card?.image_url) {
+          const r = await fetch(new URL(card.image_url, req.nextUrl.origin))
+          if (r.ok) cardImg = { id: card.image_url, image: Buffer.from(await r.arrayBuffer()) }
+        }
+        // Posed; if that fails, the same character standing as in V3 rather than a hole.
+        img = await posedPicture(p.avatar, { crop: full ? 'full' : 'bust', size, key, card: cardImg })
+          .catch((e) => { console.error('avatar: could not pose', m[1], e); return avatarPicture(p.avatar, { crop: full ? 'full' : 'bust', size, key }) })
+      } else {
+        img = await avatarPicture(p.avatar, { crop: full ? 'full' : 'bust', size, key })
+      }
+      return new Response(new Uint8Array(img), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': picCache, ETag: etag } })
     } catch (e) {
       // A part that won't load shouldn't leave a hole: their old picture instead, and not kept for long.
       console.error('avatar: could not draw', m[1], e)

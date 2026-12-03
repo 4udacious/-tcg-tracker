@@ -10,9 +10,11 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
 import { BUST, FULL, TILE, colorsUsed, type Box } from '@/lib/avatar/compose'
-import { drawAvatar, preload } from '@/lib/avatar/compose.client'
+import { drawAvatar, drawPosed, preload } from '@/lib/avatar/compose.client'
+import { POSED_FULL, POSE_TILE, RIG_ENABLED, poseReady } from '@/lib/avatar/rig'
+import { cardImageOk, pickSlabCard, type ShowcaseCard } from '@/lib/avatar/slab'
 import {
-  CLOTH, EYES, HAIR, HAIR_SPECIAL, PARTS, SKIN, normalize, randomConfig,
+  CLOTH, EYES, HAIR, HAIR_SPECIAL, PARTS, SKIN, SLAB_BEST, normalize, randomConfig,
   type AvatarConfig, type ColorSlot, type Slot,
 } from '@/lib/avatar/parts'
 
@@ -36,11 +38,15 @@ type Row =
   | { kind: 'part'; slot: Slot; label: string }
   | { kind: 'color'; slot: ColorSlot; label: string; palette: string[]; show?: (c: AvatarConfig) => boolean }
   | { kind: 'hairSpecial'; label: string }
+  | { kind: 'slab'; label: string }
 
 /** A colour row shows only while something on the character is drawn in it. */
 const uses = (slot: Slot, color: ColorSlot) => (c: AvatarConfig) => colorsUsed(slot, c[slot]).includes(color)
 
-const TABS: { id: string; label: string; rows: Row[] }[] = [
+/** The Pose tab, once the posable parts are in (rig.ts). */
+const POSE_TAB = { id: 'pose', label: 'Pose', rows: [{ kind: 'part', slot: 'pose', label: 'Pose' } as Row, { kind: 'slab', label: 'Card in the slab' } as Row] }
+
+const BASE_TABS: { id: string; label: string; rows: Row[] }[] = [
   { id: 'face', label: 'Face', rows: [
     { kind: 'color', slot: 'skin', label: 'Skin', palette: SKIN },
     { kind: 'part', slot: 'face', label: 'Face shape' },
@@ -79,6 +85,7 @@ const TABS: { id: string; label: string; rows: Row[] }[] = [
     { kind: 'color', slot: 'bgColor', label: 'Colour', palette: CLOTH, show: (c) => ['solid', 'dots', 'stripes'].includes(c.bg) },
   ] },
 ]
+const tabsNow = () => (RIG_ENABLED ? [POSE_TAB, ...BASE_TABS] : BASE_TABS)
 
 /** A config's identity, for comparing and for redrawing only when it changes. */
 const ident = (c: AvatarConfig) => JSON.stringify(normalize(c))
@@ -93,15 +100,19 @@ function lockedUsed(c: AvatarConfig, items: Map<string, StudioItem>): StudioItem
 const fmt = (n: number) => (Math.round(n * 100) / 100).toString()
 
 /** A canvas showing a character, redrawn whenever it changes. */
-function AvatarCanvas({ config, box, px, bg, full, className, style }: {
+function AvatarCanvas({ config, box, px, bg, full, className, style, card }: {
   config: AvatarConfig; box: Box; px: [number, number]; bg?: boolean; full?: boolean; className?: string; style?: React.CSSProperties
+  /** The card a slab shows, if the pose holds one. */
+  card?: string | null
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const key = ident(config)
   useEffect(() => {
-    if (ref.current) drawAvatar(ref.current, config, box, { bg, full })
+    if (!ref.current) return
+    if (RIG_ENABLED) drawPosed(ref.current, config, box, { bg, full, pose: config.pose, card })
+    else drawAvatar(ref.current, config, box, { bg, full })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, box, bg, full])
+  }, [key, box, bg, full, card])
   return <canvas ref={ref} width={px[0]} height={px[1]} className={className} style={style} aria-hidden />
 }
 
@@ -114,7 +125,13 @@ function LockChip({ item }: { item: StudioItem }) {
   )
 }
 
-export default function Studio({ initial }: { initial: StudioState }) {
+/** `only`: limit some slots to these parts (the preview of the posable pilot, which has only some clothes). */
+export default function Studio({ initial, only, showcase = [] }: {
+  initial: StudioState; only?: Partial<Record<Slot, string[]>>
+  /** Their showcase, for the card the slab pose holds. */
+  showcase?: ShowcaseCard[]
+}) {
+  const TABS = tabsNow()
   const router = useRouter()
   const toast = useToast()
   const hadAvatar = !!initial.avatar
@@ -127,6 +144,8 @@ export default function Studio({ initial }: { initial: StudioState }) {
   const [built, setBuilt] = useState(hadAvatar)
 
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items])
+  const card = pickSlabCard(showcase, config.slab)?.image_url ?? null
+  const shownCards = showcase.filter((x) => cardImageOk(x.image_url))
   const locked = lockedUsed(config, byKey)
   const dirty = !built || ident(config) !== ident(saved)
   const current = TABS.find((t) => t.id === tab) ?? TABS[0]
@@ -176,11 +195,13 @@ export default function Studio({ initial }: { initial: StudioState }) {
     <div className="space-y-4 pb-44">
       {/* The character, head to toe, and as the round picture */}
       <div className="bg-card border border-card-border rounded-2xl p-3 flex gap-3 items-end">
-        <AvatarCanvas config={config} box={FULL} px={[440, 660]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-[2/3]" />
+        {RIG_ENABLED
+          ? <AvatarCanvas card={card} config={config} box={POSED_FULL} px={[440, 440]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-square" />
+          : <AvatarCanvas card={card} config={config} box={FULL} px={[440, 660]} bg full className="rounded-xl w-[min(55vw,220px)] h-auto aspect-[2/3]" />}
         <div className="flex-1 min-w-0 space-y-3 pb-1">
           <div className="flex items-center gap-2">
-            <AvatarCanvas config={config} box={BUST} px={[128, 128]} bg className="rounded-full w-16 h-16 border border-card-border" />
-            <AvatarCanvas config={config} box={BUST} px={[64, 64]} bg className="rounded-full w-8 h-8 border border-card-border" />
+            <AvatarCanvas card={card} config={config} box={BUST} px={[128, 128]} bg className="rounded-full w-16 h-16 border border-card-border" />
+            <AvatarCanvas card={card} config={config} box={BUST} px={[64, 64]} bg className="rounded-full w-8 h-8 border border-card-border" />
           </div>
           <p className="text-[11px] text-muted leading-snug">Your round picture, as the feed and member list show it.</p>
           <p className="font-mono text-xs"><span className="text-signal font-semibold">{fmt(balance)}</span> <span className="text-muted">tokens</span></p>
@@ -223,6 +244,33 @@ export default function Studio({ initial }: { initial: StudioState }) {
               </section>
             )
           }
+          if (row.kind === 'slab') {
+            if (config.pose !== 'show_slab') return null
+            return (
+              <section key="slab" className="space-y-2">
+                <h3 className="text-xs font-semibold text-muted uppercase tracking-wide">{row.label}</h3>
+                {shownCards.length === 0 ? (
+                  <p className="text-xs text-muted">Put a card in your showcase and your trainer holds it up in a slab.</p>
+                ) : (
+                  <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1">
+                    {[{ slot: SLAB_BEST, image_url: pickSlabCard(showcase, SLAB_BEST)?.image_url ?? null, name: 'Your best', grade: null }, ...shownCards].map((x) => {
+                      const on = config.slab === x.slot
+                      return (
+                        <button key={x.slot} onClick={() => set({ slab: x.slot })} aria-pressed={on} title={x.name ?? undefined}
+                          className={`relative shrink-0 w-16 rounded-xl border-2 bg-paper overflow-hidden p-1 ${on ? 'border-ink' : 'border-card-border'}`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {x.image_url && <img src={x.image_url} alt="" className="w-full aspect-[63/88] object-cover rounded" loading="lazy" />}
+                          <span className="block text-[10px] leading-tight pt-1 truncate">
+                            {x.slot === SLAB_BEST ? 'Your best' : x.grade ? `Graded ${x.grade}` : 'Raw'}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+            )
+          }
           if (row.kind === 'hairSpecial') {
             return (
               <section key="hairSpecial" className="space-y-2">
@@ -234,7 +282,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
                     return (
                       <button key={p.id} onClick={() => set({ hairSpecial: p.id })} aria-pressed={on}
                         className={`relative w-[4.5rem] rounded-xl border-2 bg-paper overflow-hidden ${on ? 'border-ink' : 'border-card-border'}`}>
-                        <AvatarCanvas config={{ ...config, hairSpecial: p.id }} box={TILE.hair} px={[144, 144]} className="w-full h-auto aspect-square" />
+                        <AvatarCanvas card={card} config={{ ...config, hairSpecial: p.id }} box={TILE.hair} px={[144, 144]} className="w-full h-auto aspect-square" />
                         <span className="block text-[10px] leading-tight px-1 pb-1 truncate">{p.id === 'none' ? 'Palette' : p.name}</span>
                         {item && <LockChip item={item} />}
                       </button>
@@ -244,7 +292,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
               </section>
             )
           }
-          const parts = PARTS[row.slot]
+          const parts = PARTS[row.slot].filter((p) => (row.slot !== 'pose' || poseReady(p.id)) && (!only?.[row.slot] || only[row.slot]!.includes(p.id)))
           return (
             <section key={row.slot} className="space-y-2">
               <h3 className="text-xs font-semibold text-muted uppercase tracking-wide">{row.label}</h3>
@@ -255,7 +303,7 @@ export default function Studio({ initial }: { initial: StudioState }) {
                   return (
                     <button key={p.id} onClick={() => set({ [row.slot]: p.id } as Partial<AvatarConfig>)} aria-pressed={on} title={item && !item.owned && item.how ? item.how : p.name}
                       className={`relative shrink-0 w-[4.5rem] rounded-xl border-2 bg-paper overflow-hidden ${on ? 'border-ink' : 'border-card-border'}`}>
-                      <AvatarCanvas config={{ ...config, [row.slot]: p.id }} box={TILE[row.slot] ?? BUST} px={[144, 144]} bg={row.slot === 'bg'}
+                      <AvatarCanvas card={card} config={{ ...config, [row.slot]: p.id }} box={row.slot === 'pose' ? POSE_TILE : TILE[row.slot] ?? BUST} px={[144, 144]} bg={row.slot === 'bg'}
                         className="w-full h-auto aspect-square" />
                       <span className="block text-[10px] leading-tight px-1 pb-1 truncate">{p.name}</span>
                       {item && <LockChip item={item} />}

@@ -1,0 +1,259 @@
+{
+ "status": "APPROXIMATE. These are for checking your pieces against; the app's poses are tuned once the art is in.",
+ "convention": "A bone's angle is its turn from the rest pose, about its pivot, relative to its parent. On _r bones a positive angle turns clockwise on screen (an arm rises out to the side); _l bones are mirrored (counter-clockwise), so the same numbers on both sides make a symmetric pose. head, torso and root: positive is clockwise on screen.",
+ "poses": {
+  "idle": {
+   "note": "The V3 look: arms relaxed at the sides.",
+   "r": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   }
+  },
+  "wave": {
+   "note": "Right hand up beside the head, waving (kept inside the round picture).",
+   "r": {
+    "upperarm": 20,
+    "forearm": 133,
+    "hand": 2,
+    "hand_shape": "open"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -4
+  },
+  "cheer": {
+   "note": "Both fists up.",
+   "r": {
+    "upperarm": 115,
+    "forearm": 20,
+    "hand": 0,
+    "hand_shape": "fist_front"
+   },
+   "l": {
+    "upperarm": 115,
+    "forearm": 20,
+    "hand": 0,
+    "hand_shape": "fist_front"
+   },
+   "thigh": 6
+  },
+  "hips": {
+   "note": "Hands on hips.",
+   "r": {
+    "upperarm": 20,
+    "forearm": -95,
+    "hand": 0,
+    "hand_shape": "fist"
+   },
+   "l": {
+    "upperarm": 20,
+    "forearm": -95,
+    "hand": 0,
+    "hand_shape": "fist"
+   }
+  },
+  "point": {
+   "note": "Right arm pointing out to the side; left hand on hip.",
+   "r": {
+    "upperarm": 53,
+    "forearm": 0,
+    "hand": 0,
+    "hand_shape": "point"
+   },
+   "l": {
+    "upperarm": 20,
+    "forearm": -95,
+    "hand": 0,
+    "hand_shape": "fist"
+   },
+   "head": -3
+  },
+  "fist_pump": {
+   "note": "Right fist up beside the head (inside the round picture).",
+   "r": {
+    "upperarm": 15,
+    "forearm": 145,
+    "hand": 0,
+    "hand_shape": "fist_front"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -3,
+   "torso": -3
+  },
+  "peace": {
+   "note": "Peace sign beside the chin: the forearm folds straight up in front of the upper arm.",
+   "r": {
+    "upperarm": -27,
+    "forearm": 180,
+    "hand": -3,
+    "hand_shape": "peace"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -5,
+   "front": [
+    "lowerarm_r"
+   ]
+  },
+  "thumbs_up": {
+   "note": "Thumbs up in front of the chest.",
+   "r": {
+    "upperarm": -10,
+    "forearm": -125,
+    "hand": 0,
+    "hand_shape": "thumbs"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   }
+  },
+  "show_slab": {
+   "note": "Holding up a graded slab with your own card in it, beside the head.",
+   "r": {
+    "upperarm": 30,
+    "forearm": 154,
+    "hand": 0,
+    "hand_shape": "grip"
+   },
+   "l": {
+    "upperarm": 20,
+    "forearm": -95,
+    "hand": 0,
+    "hand_shape": "fist"
+   },
+   "head": -3,
+   "prop": "slab",
+   "front": [
+    "lowerarm_r"
+   ]
+  },
+  "shrug": {
+   "note": "Palms up, shoulders easy.",
+   "r": {
+    "upperarm": -15,
+    "forearm": 80,
+    "hand": 5,
+    "hand_shape": "palm_up"
+   },
+   "l": {
+    "upperarm": -15,
+    "forearm": 80,
+    "hand": 5,
+    "hand_shape": "palm_up"
+   },
+   "head": 4
+  },
+  "rock": {
+   "note": "Rock on: right hand up beside the head, index and little finger raised.",
+   "r": {
+    "upperarm": 15,
+    "forearm": 145,
+    "hand": 0,
+    "hand_shape": "rock"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -3
+  },
+  "ok": {
+   "note": "OK sign beside the chin.",
+   "r": {
+    "upperarm": -27,
+    "forearm": 180,
+    "hand": -3,
+    "hand_shape": "ok"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "head": -4,
+   "front": [
+    "lowerarm_r"
+   ]
+  },
+  "finger_guns": {
+   "note": "Finger guns, both hands, pointing out and down.",
+   "r": {
+    "upperarm": -10,
+    "forearm": 45,
+    "hand": 8,
+    "hand_shape": "finger_gun"
+   },
+   "l": {
+    "upperarm": -10,
+    "forearm": 45,
+    "hand": 8,
+    "hand_shape": "finger_gun"
+   },
+   "head": 2
+  },
+  "lean": {
+   "note": "Weight on the right leg: hips tilted, shoulders the other way, right hand on hip.",
+   "r": {
+    "upperarm": 20,
+    "forearm": -95,
+    "hand": 0,
+    "hand_shape": "fist"
+   },
+   "l": {
+    "upperarm": -18,
+    "forearm": -2,
+    "hand": -2,
+    "hand_shape": "relaxed"
+   },
+   "root": 5,
+   "torso": -4,
+   "thigh_r": -5,
+   "thigh_l": 3,
+   "shin_l": 6,
+   "head": 3
+  },
+  "think": {
+   "note": "Fist under the chin; the other arm across the waist.",
+   "r": {
+    "upperarm": -30,
+    "forearm": -165,
+    "hand": 0,
+    "hand_shape": "fist"
+   },
+   "l": {
+    "upperarm": -20,
+    "forearm": -110,
+    "hand": 0,
+    "hand_shape": "relaxed"
+   },
+   "head": 3
+  }
+ }
+}

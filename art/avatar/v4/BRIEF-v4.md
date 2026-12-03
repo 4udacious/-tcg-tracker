@@ -263,22 +263,23 @@ The app draws these groups back to front. A pose can move a group to the front (
 1. `back`: the cape
 2. `hair_back`: hair behind the head
 3. `acc_back`: the backpack itself
-4. `leg_r`, then `leg_l`, each as: body shin, shoe, trouser shin, body thigh, trouser thigh
-5. `pelvis`: body pelvis, then the bottoms' pelvis
-6. `torso`: body torso, then the top's torso
-7. `upperarm_r`, `upperarm_l`: body upper arm, then the sleeve
-8. `torso_over`:
+4. The bare body: each leg's shin then thigh, the pelvis, the torso (so no skin cap ever shows past clothes drawn to the same size)
+5. Shoes
+6. Bottoms: each leg's shin then thigh (hems over the shoes), then the pelvis
+7. The top's torso
+8. `upperarm_r`, `upperarm_l`: body upper arm, then the sleeve
+9. `torso_over`:
    - accessories worn on the front;
    - the cape's clasp;
    - pins;
    - a top's `over_` piece.
-9. `lowerarm_r`, `lowerarm_l`, each as:
+10. `lowerarm_r`, `lowerarm_l`, each as:
    - the slab (back, card, front);
    - the hand;
    - body forearm;
    - sleeve forearm (the cuff covers the wrist).
-10. `head`: face, cheeks, eyes, brows, mouth, facial hair, front hair, glasses, hat
-11. `front`: whatever a pose moves here
+11. `head`: face, cheeks, eyes, brows, mouth, facial hair, front hair, glasses, hat
+12. `front`: whatever a pose moves here
 
 ## Launch poses
 
