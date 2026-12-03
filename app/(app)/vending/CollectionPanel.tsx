@@ -347,12 +347,16 @@ const BINDERS: Record<string, Binder> = {
   // cover's split of ruby red and sapphire blue: a ruby spine, a sapphire
   // body, and the EX logo's gold for the foil.
   ex1:   { cover: '/binders/ruby-sapphire.webp', spine: '#7f1d1d', body: '#1e3a8a', foil: '#fcd34d', fit: 'cover', pos: '50% 50%' },
-  // EX Sandstorm (v130): no binder art yet, so its Seviper wrapper stands in. The wrapper's bronze foil as a dark
-  // bronze body, kept clear of Team Rocket's black and Neo Revelation's burgundy, with the sand logo's gold.
-  ex2:   { cover: '/packs/sandstorm-seviper.webp', spine: '#3b2410', body: '#7c4a1e', foil: '#fcd34d', fit: 'contain' },
-  // EX Dragon (v130): no binder art yet, so its Rayquaza wrapper stands in. The wrapper's flame orange, kept clear of
-  // Expedition's redder orange, with Rayquaza's green for the foil.
-  ex3:   { cover: '/packs/dragon-rayquaza.webp', spine: '#7c2d12', body: '#ea580c', foil: '#86efac', fit: 'contain' },
+  // EX Sandstorm (v130): its cover, Cradily and Armaldo drawn in black and white under the logo, cut from a picture
+  // of the binder. A graphite body rather than that binder's white, because the open binder's header puts the set
+  // name in white on it; lighter than Team Rocket's near-black, with the drawing's silver for the foil.
+  ex2:   { cover: '/binders/sandstorm.webp', spine: '#27272a', body: '#52525b', foil: '#e4e4e7', fit: 'cover', pos: '50% 50%' },
+  // EX Dragon (v130): its poster, Salamence, Flygon, Latias and Latios round the diagonal DRAGON logo. The poster is
+  // wider than the window and the logo runs corner to corner, so instead of cropping it the cover is the whole
+  // poster, less its legal line, on a strip of the poster's own frame green at the bottom (under the nameplate),
+  // shaped to the window as Expedition's is. That frame green for the body, kept clear of Skyridge's emerald, with
+  // the logo's lime for the foil.
+  ex3:   { cover: '/binders/dragon.webp', spine: '#1c2e27', body: '#2f4a3f', foil: '#d9f99d', fit: 'cover', pos: '50% 0%' },
   // The real Southern Islands collection box, which was its binder: the island
   // in a deep-blue sea, framed in orange ferns. Ocean-teal body (kept clear of
   // the Base Set and Neo Genesis blues) with the ferns' orange for the foil.
