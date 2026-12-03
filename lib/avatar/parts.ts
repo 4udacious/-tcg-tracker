@@ -1,11 +1,11 @@
 /*
  * Avatars: what a member's character is made of. A config is a handful of part ids and palette indexes, saved on
- * their profile (profiles.avatar, v129) and drawn from the artist's parts by compose.ts, the same way in the studio
+ * their profile (profiles.avatar, v132) and drawn from the artist's parts by compose.ts, the same way in the studio
  * and in every picture.
  *
  * Most parts are free. Some are earned, by something done in the battle game or with cards ('earn': the database
- * decides, avatar_inventory), and some are bought with tokens ('shop': priced in avatar_items, v129). The ids of
- * those are listed in LOCKED below, and v129 lists the same ones; a config naming one its owner doesn't have isn't
+ * decides, avatar_inventory), and some are bought with tokens ('shop': priced in avatar_items, v132). The ids of
+ * those are listed in LOCKED below, and v132 lists the same ones; a config naming one its owner doesn't have isn't
  * saved (avatar_save).
  */
 
@@ -74,7 +74,7 @@ export const PARTS: Record<Slot, Part[]> = {
 /** Special hair colours, bought: drawn as a gradient in place of a palette colour. */
 export const HAIR_SPECIAL: Part[] = [free('none', 'Palette'), shop('holo', 'Holo hair'), shop('gold', 'Gold hair')]
 
-/** Every earned or bought part, as `slot:id` (hair colours as `hairSpecial:id`): what v129's avatar_items lists. */
+/** Every earned or bought part, as `slot:id` (hair colours as `hairSpecial:id`): what v132's avatar_items lists. */
 export const LOCKED: string[] = [
   ...Object.entries(PARTS).flatMap(([slot, ps]) => ps.filter((p) => p.unlock).map((p) => `${slot}:${p.id}`)),
   ...HAIR_SPECIAL.filter((p) => p.unlock).map((p) => `hairSpecial:${p.id}`),

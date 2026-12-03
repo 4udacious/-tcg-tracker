@@ -1,0 +1,848 @@
+{
+ "version": 1,
+ "status": "Fill in as you deliver: name, the skin tone you used, and for each pose its face point [x, y] (between the eyes), head height (crown to chin, px) and, for show_off, slab_window [x, y, width, height]. Leave a pose out until it is drawn.",
+ "canvas": {
+  "width": 1024,
+  "height": 1536,
+  "ground_y": 1450,
+  "format": "PNG-32 RGBA, sRGB, transparent background, no ground shadow"
+ },
+ "skin_tones": {
+  "1": "#FFE3CC",
+  "2": "#EDBB92",
+  "3": "#D9A07A",
+  "4": "#C08560",
+  "5": "#A06A47",
+  "6": "#5B3826"
+ },
+ "poses": [
+  "neutral",
+  "challenge",
+  "battle_won",
+  "victory",
+  "defeated",
+  "show_off"
+ ],
+ "characters": [
+  {
+   "id": "c01",
+   "name": null,
+   "gender": "male",
+   "age": "young",
+   "build": "average",
+   "skin": 2,
+   "poses": {
+    "neutral": {
+     "file": "c01/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c01/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c01/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c01/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c01/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c01/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c02",
+   "name": null,
+   "gender": "female",
+   "age": "young",
+   "build": "average",
+   "skin": 2,
+   "poses": {
+    "neutral": {
+     "file": "c02/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c02/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c02/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c02/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c02/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c02/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c03",
+   "name": null,
+   "gender": "male",
+   "age": "young",
+   "build": "average",
+   "skin": 1,
+   "poses": {
+    "neutral": {
+     "file": "c03/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c03/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c03/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c03/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c03/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c03/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c04",
+   "name": null,
+   "gender": "female",
+   "age": "young",
+   "build": "average",
+   "skin": null,
+   "poses": {
+    "neutral": {
+     "file": "c04/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c04/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c04/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c04/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c04/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c04/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c05",
+   "name": null,
+   "gender": "male",
+   "age": "young",
+   "build": "athletic",
+   "skin": 6,
+   "poses": {
+    "neutral": {
+     "file": "c05/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c05/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c05/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c05/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c05/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c05/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c06",
+   "name": null,
+   "gender": "female",
+   "age": "young",
+   "build": "athletic",
+   "skin": 5,
+   "poses": {
+    "neutral": {
+     "file": "c06/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c06/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c06/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c06/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c06/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c06/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c07",
+   "name": null,
+   "gender": "male",
+   "age": "young",
+   "build": "heavier",
+   "skin": 4,
+   "poses": {
+    "neutral": {
+     "file": "c07/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c07/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c07/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c07/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c07/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c07/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c08",
+   "name": null,
+   "gender": "female",
+   "age": "young",
+   "build": "heavier",
+   "skin": 3,
+   "poses": {
+    "neutral": {
+     "file": "c08/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c08/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c08/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c08/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c08/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c08/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c09",
+   "name": null,
+   "gender": "male",
+   "age": "middle",
+   "build": "buff",
+   "skin": 3,
+   "poses": {
+    "neutral": {
+     "file": "c09/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c09/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c09/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c09/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c09/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c09/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c10",
+   "name": null,
+   "gender": "female",
+   "age": "middle",
+   "build": "average",
+   "skin": 2,
+   "poses": {
+    "neutral": {
+     "file": "c10/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c10/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c10/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c10/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c10/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c10/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c11",
+   "name": null,
+   "gender": "female",
+   "age": "middle",
+   "build": "buff",
+   "skin": 6,
+   "poses": {
+    "neutral": {
+     "file": "c11/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c11/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c11/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c11/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c11/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c11/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c12",
+   "name": null,
+   "gender": "male",
+   "age": "middle",
+   "build": "heavier",
+   "skin": 5,
+   "poses": {
+    "neutral": {
+     "file": "c12/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c12/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c12/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c12/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c12/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c12/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c13",
+   "name": null,
+   "gender": "female",
+   "age": "middle",
+   "build": "heavier",
+   "skin": 4,
+   "poses": {
+    "neutral": {
+     "file": "c13/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c13/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c13/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c13/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c13/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c13/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c14",
+   "name": null,
+   "gender": "male",
+   "age": "middle",
+   "build": "average",
+   "skin": 4,
+   "poses": {
+    "neutral": {
+     "file": "c14/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c14/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c14/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c14/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c14/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c14/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c15",
+   "name": null,
+   "gender": "male",
+   "age": "older",
+   "build": "average",
+   "skin": 1,
+   "poses": {
+    "neutral": {
+     "file": "c15/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c15/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c15/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c15/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c15/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c15/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c16",
+   "name": null,
+   "gender": "female",
+   "age": "older",
+   "build": "average",
+   "skin": 5,
+   "poses": {
+    "neutral": {
+     "file": "c16/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c16/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c16/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c16/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c16/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c16/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c17",
+   "name": null,
+   "gender": "male",
+   "age": "older",
+   "build": "heavier",
+   "skin": 6,
+   "poses": {
+    "neutral": {
+     "file": "c17/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c17/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c17/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c17/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c17/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c17/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c18",
+   "name": null,
+   "gender": "female",
+   "age": "older",
+   "build": "heavier",
+   "skin": 3,
+   "poses": {
+    "neutral": {
+     "file": "c18/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c18/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c18/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c18/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c18/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c18/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c19",
+   "name": null,
+   "gender": "male",
+   "age": "older",
+   "build": "athletic",
+   "skin": 4,
+   "poses": {
+    "neutral": {
+     "file": "c19/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c19/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c19/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c19/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c19/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c19/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  },
+  {
+   "id": "c20",
+   "name": null,
+   "gender": "female",
+   "age": "older",
+   "build": "athletic",
+   "skin": 2,
+   "poses": {
+    "neutral": {
+     "file": "c20/neutral.png",
+     "face": null,
+     "head": null
+    },
+    "challenge": {
+     "file": "c20/challenge.png",
+     "face": null,
+     "head": null
+    },
+    "battle_won": {
+     "file": "c20/battle_won.png",
+     "face": null,
+     "head": null
+    },
+    "victory": {
+     "file": "c20/victory.png",
+     "face": null,
+     "head": null
+    },
+    "defeated": {
+     "file": "c20/defeated.png",
+     "face": null,
+     "head": null
+    },
+    "show_off": {
+     "file": "c20/show_off.png",
+     "face": null,
+     "head": null,
+     "slab_window": null
+    }
+   }
+  }
+ ]
+}

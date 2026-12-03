@@ -5,7 +5,7 @@ import type { ShowcaseCard } from '@/lib/avatar/slab'
 
 export const dynamic = 'force-dynamic'
 
-/** The avatar studio: build the character that's your picture everywhere (lib/avatar/, v129). */
+/** The avatar studio: build the character that's your picture everywhere (lib/avatar/, v132). */
 export default async function AvatarPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
