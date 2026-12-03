@@ -1,0 +1,100 @@
+{
+ "status": "Fill in wrist, drawn_for and (grip) grip_point for each sprite as you draw it.",
+ "canvas": {
+  "width": 400,
+  "height": 400,
+  "scale": "The same pixel scale as the 1024 x 1536 body: a hand here is the size of a V3.1 hand."
+ },
+ "side": "Draw the character's right hand. The app mirrors it for the left.",
+ "fields": {
+  "wrist": "The wrist pivot, in sprite pixels.",
+  "drawn_for": "The direction of the forearm you drew the hand for, in degrees out from straight down (rig.json's convention for the right arm)."
+ },
+ "shapes": {
+  "relaxed": {
+   "pose": "idle",
+   "drawn_for": 15,
+   "wrist": null,
+   "look": "Fingers loosely curled, palm toward the thigh."
+  },
+  "fist": {
+   "pose": "hips, show_slab (left), think",
+   "drawn_for": -40,
+   "wrist": null,
+   "look": "A closed fist seen from the side (thumb side), that reads from any angle."
+  },
+  "fist_front": {
+   "pose": "cheer, fist_pump",
+   "drawn_for": 170,
+   "wrist": null,
+   "look": "A balled-up fist raised with the knuckles toward the viewer, thumb wrapped across the front."
+  },
+  "open": {
+   "pose": "wave",
+   "drawn_for": 165,
+   "wrist": null,
+   "look": "Open hand, palm toward the viewer, fingers together, thumb out."
+  },
+  "point": {
+   "pose": "point",
+   "drawn_for": 88,
+   "wrist": null,
+   "look": "Index finger out along the arm."
+  },
+  "peace": {
+   "pose": "peace",
+   "drawn_for": 188,
+   "wrist": null,
+   "look": "Index and middle fingers up in a V, palm toward the viewer."
+  },
+  "thumbs": {
+   "pose": "thumbs_up",
+   "drawn_for": -100,
+   "wrist": null,
+   "look": "Fist with the thumb straight up (screen up when the forearm points across the body)."
+  },
+  "grip": {
+   "pose": "show_slab",
+   "drawn_for": -140,
+   "wrist": null,
+   "grip_point": null,
+   "look": "Holding the slab by its lower edge: thumb in front, fingers behind."
+  },
+  "palm_up": {
+   "pose": "shrug",
+   "drawn_for": 100,
+   "wrist": null,
+   "look": "Open hand, palm up, fingers slightly spread."
+  },
+  "ok": {
+   "pose": "ok",
+   "drawn_for": 188,
+   "wrist": null,
+   "look": "Thumb and index finger making a circle, the other three fingers up, palm toward the viewer."
+  },
+  "rock": {
+   "pose": "rock",
+   "drawn_for": 175,
+   "wrist": null,
+   "look": "Index and little finger up, middle and ring fingers folded under the thumb, back of the hand toward the viewer."
+  },
+  "finger_gun": {
+   "pose": "finger_guns",
+   "drawn_for": 70,
+   "wrist": null,
+   "look": "Index finger out along the arm, thumb up, other fingers curled."
+  }
+ },
+ "props": {
+  "slab": {
+   "canvas": {
+    "width": 400,
+    "height": 560
+   },
+   "grip_point": null,
+   "window": null,
+   "look": "A graded card case, upright, facing the viewer: clear plastic case, a label strip at the top, an empty window for the card.",
+   "window_note": "The window's rectangle [x, y, width, height] in sprite pixels, card-shaped (63 x 88). The app puts the member's own card there, between back.png and front.png."
+  }
+ }
+}

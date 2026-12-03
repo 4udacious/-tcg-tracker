@@ -1,0 +1,1860 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "format": "PNG-32, sRGB, full canvas"
+  },
+  "bust": {
+    "x": 252,
+    "y": 100,
+    "size": 520
+  },
+  "line_color": "#2A2230",
+  "ramp": {
+    "highlight": "#E0E0E0",
+    "base": "#A0A0A0",
+    "shadow": "#606060"
+  },
+  "order": [
+    "back",
+    "hair_back",
+    "acc_back",
+    "body",
+    "shoes",
+    "bottom",
+    "top",
+    "back_front",
+    "acc",
+    "pin",
+    "face",
+    "cheeks",
+    "eyes",
+    "brows",
+    "mouth",
+    "facial",
+    "hair",
+    "glasses",
+    "hat"
+  ],
+  "z": {
+    "back": 10,
+    "hair_back": 20,
+    "acc_back": 30,
+    "body": 40,
+    "shoes": 50,
+    "bottom": 60,
+    "top": 70,
+    "acc": 80,
+    "pin": 90,
+    "face": 100,
+    "cheeks": 110,
+    "eyes": 120,
+    "brows": 130,
+    "mouth": 140,
+    "facial": 150,
+    "hair": 160,
+    "glasses": 170,
+    "hat": 180,
+    "back_front": 75
+  },
+  "parts": [
+    {
+      "slot": "body",
+      "id": "base",
+      "name": "Body",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "skin"
+      },
+      "note": "Neck, arms, hands, legs and bare feet; no head. Slim, athletic, neutral build; no clothing marks."
+    },
+    {
+      "slot": "face",
+      "id": "round",
+      "name": "Round face",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "skin"
+      },
+      "note": "Face, jaw, ears and nose; no eyes, brows or mouth (separate parts)."
+    },
+    {
+      "slot": "face",
+      "id": "oval",
+      "name": "Oval face",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "skin"
+      },
+      "note": "Face, jaw, ears and nose; no eyes, brows or mouth (separate parts)."
+    },
+    {
+      "slot": "face",
+      "id": "square",
+      "name": "Square face",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "skin"
+      },
+      "note": "Face, jaw, ears and nose; no eyes, brows or mouth (separate parts)."
+    },
+    {
+      "slot": "eyes",
+      "id": "round",
+      "name": "Round",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "eyeColor"
+      },
+      "note": "fill = the irises only; whites, lashes, pupils and shine in line."
+    },
+    {
+      "slot": "eyes",
+      "id": "sparkle",
+      "name": "Sparkle",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "eyeColor"
+      },
+      "note": "fill = the irises only; whites, lashes, pupils and shine in line."
+    },
+    {
+      "slot": "eyes",
+      "id": "sleepy",
+      "name": "Sleepy",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "eyeColor"
+      },
+      "note": "fill = the irises only; whites, lashes, pupils and shine in line."
+    },
+    {
+      "slot": "eyes",
+      "id": "sharp",
+      "name": "Sharp",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "eyeColor"
+      },
+      "note": "fill = the irises only; whites, lashes, pupils and shine in line."
+    },
+    {
+      "slot": "eyes",
+      "id": "wink",
+      "name": "Wink",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "eyeColor"
+      },
+      "note": "fill = the open eye's iris. The viewer's right eye is closed (a curved lash line)."
+    },
+    {
+      "slot": "eyes",
+      "id": "happy",
+      "name": "Happy (both closed)",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "brows",
+      "id": "soft",
+      "name": "Soft",
+      "unlock": "free",
+      "layers": [
+        "fill"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "brows",
+      "id": "thick",
+      "name": "Thick",
+      "unlock": "free",
+      "layers": [
+        "fill"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "brows",
+      "id": "angled",
+      "name": "Determined",
+      "unlock": "free",
+      "layers": [
+        "fill"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "brows",
+      "id": "raised",
+      "name": "Raised",
+      "unlock": "free",
+      "layers": [
+        "fill"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "mouth",
+      "id": "smile",
+      "name": "Smile",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "mouth",
+      "id": "grin",
+      "name": "Grin",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "mouth",
+      "id": "laugh",
+      "name": "Laugh",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "mouth",
+      "id": "smirk",
+      "name": "Smirk",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "mouth",
+      "id": "flat",
+      "name": "Flat",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "mouth",
+      "id": "tongue",
+      "name": "Cheeky",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "mouth",
+      "id": "o",
+      "name": "Surprised",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "cheeks",
+      "id": "blush",
+      "name": "Blush",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Soft and semi-transparent is fine here."
+    },
+    {
+      "slot": "cheeks",
+      "id": "freckles",
+      "name": "Freckles",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Soft and semi-transparent is fine here."
+    },
+    {
+      "slot": "hair",
+      "id": "short",
+      "name": "Short",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "hair",
+      "id": "spiky",
+      "name": "Spiky",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "hair",
+      "id": "sidepart",
+      "name": "Side part",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "hair",
+      "id": "buzz",
+      "name": "Buzz",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "hair",
+      "id": "bob",
+      "name": "Bob",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line",
+        "back_fill",
+        "back_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor",
+        "back_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "hair",
+      "id": "long",
+      "name": "Long",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line",
+        "back_fill",
+        "back_line",
+        "back_hat_fill",
+        "back_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor",
+        "back_fill": "hairColor",
+        "back_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat. back_hat_* replaces back_* with a covering hat (headband excluded)."
+    },
+    {
+      "slot": "hair",
+      "id": "ponytail",
+      "name": "Ponytail",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line",
+        "back_fill",
+        "back_line",
+        "back_hat_fill",
+        "back_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor",
+        "back_fill": "hairColor",
+        "back_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat. back_hat_* replaces back_* with a covering hat (headband excluded)."
+    },
+    {
+      "slot": "hair",
+      "id": "buns",
+      "name": "Buns",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line",
+        "back_fill",
+        "back_line",
+        "back_hat_fill",
+        "back_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor",
+        "back_fill": "hairColor",
+        "back_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat. back_hat_* replaces back_* with a covering hat (headband excluded)."
+    },
+    {
+      "slot": "hair",
+      "id": "curly",
+      "name": "Curly",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "hair",
+      "id": "afro",
+      "name": "Afro",
+      "unlock": "free",
+      "layers": [
+        "front_fill",
+        "front_line",
+        "front_hat_fill",
+        "front_hat_line",
+        "back_fill",
+        "back_line"
+      ],
+      "tint": {
+        "front_fill": "hairColor",
+        "front_hat_fill": "hairColor",
+        "back_fill": "hairColor"
+      },
+      "note": "front_hat_* is the same style pressed flat on top, for under a hat."
+    },
+    {
+      "slot": "facial",
+      "id": "stubble",
+      "name": "Stubble",
+      "unlock": "free",
+      "layers": [
+        "fill"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "facial",
+      "id": "mustache",
+      "name": "Mustache",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "facial",
+      "id": "beard",
+      "name": "Beard",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hairColor"
+      }
+    },
+    {
+      "slot": "hat",
+      "id": "cap",
+      "name": "Cap",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "hair": "front_hat"
+    },
+    {
+      "slot": "hat",
+      "id": "capback",
+      "name": "Cap, backwards",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "hair": "front_hat"
+    },
+    {
+      "slot": "hat",
+      "id": "beanie",
+      "name": "Beanie",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "hair": "front_hat"
+    },
+    {
+      "slot": "hat",
+      "id": "bucket",
+      "name": "Bucket hat",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "hair": "front_hat"
+    },
+    {
+      "slot": "hat",
+      "id": "headband",
+      "name": "Headband",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "hair": "front"
+    },
+    {
+      "slot": "hat",
+      "id": "crown",
+      "name": "Gem Mint crown",
+      "unlock": "earn",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Gold, with a small \"10\" on the front.",
+      "hair": "front_hat"
+    },
+    {
+      "slot": "hat",
+      "id": "party",
+      "name": "Party hat",
+      "unlock": "shop",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "note": "Stripes and pom-pom fixed (line).",
+      "hair": "front_hat"
+    },
+    {
+      "slot": "hat",
+      "id": "tophat",
+      "name": "Top hat",
+      "unlock": "shop",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "hatColor"
+      },
+      "note": "Black hat fixed (line); only the band is tinted (fill).",
+      "hair": "front_hat"
+    },
+    {
+      "slot": "glasses",
+      "id": "round",
+      "name": "Round glasses",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Clear lenses as a faint white, semi-transparent."
+    },
+    {
+      "slot": "glasses",
+      "id": "square",
+      "name": "Square glasses",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Clear lenses as a faint white, semi-transparent."
+    },
+    {
+      "slot": "glasses",
+      "id": "shades",
+      "name": "Shades",
+      "unlock": "free",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "glasses",
+      "id": "stars",
+      "name": "Star shades",
+      "unlock": "shop",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "glasses",
+      "id": "hearts",
+      "name": "Heart shades",
+      "unlock": "shop",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "top",
+      "id": "tee",
+      "name": "T-shirt",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor"
+      },
+      "note": "Short sleeves, crew neck."
+    },
+    {
+      "slot": "top",
+      "id": "hoodie",
+      "name": "Hoodie",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor"
+      },
+      "note": "Hood down behind the neck, drawstrings, front pocket."
+    },
+    {
+      "slot": "top",
+      "id": "jacket",
+      "name": "Jacket",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "fill2",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor",
+        "fill2": "top2Color"
+      },
+      "note": "Open zip jacket (fill) over a tee (fill2)."
+    },
+    {
+      "slot": "top",
+      "id": "varsity",
+      "name": "Varsity jacket",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "fill2",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor",
+        "fill2": "top2Color"
+      },
+      "note": "Body (fill), sleeves and ribbing (fill2), a plain unbranded round chest patch."
+    },
+    {
+      "slot": "top",
+      "id": "sweater",
+      "name": "Sweater",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "fill2",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor",
+        "fill2": "top2Color"
+      },
+      "note": "One band across the chest (fill2)."
+    },
+    {
+      "slot": "top",
+      "id": "tank",
+      "name": "Tank top",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor"
+      }
+    },
+    {
+      "slot": "top",
+      "id": "track",
+      "name": "Track jacket",
+      "unlock": "shop",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "topColor"
+      },
+      "note": "White stripes down the sleeves fixed (line)."
+    },
+    {
+      "slot": "bottom",
+      "id": "jeans",
+      "name": "Jeans",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "bottomColor"
+      }
+    },
+    {
+      "slot": "bottom",
+      "id": "joggers",
+      "name": "Joggers",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "bottomColor"
+      }
+    },
+    {
+      "slot": "bottom",
+      "id": "shorts",
+      "name": "Shorts",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "bottomColor"
+      }
+    },
+    {
+      "slot": "bottom",
+      "id": "skirt",
+      "name": "Skirt",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "bottomColor"
+      }
+    },
+    {
+      "slot": "shoes",
+      "id": "sneakers",
+      "name": "Sneakers",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "shoeColor"
+      },
+      "note": "White soles and laces fixed (line)."
+    },
+    {
+      "slot": "shoes",
+      "id": "hightops",
+      "name": "High-tops",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "shoeColor"
+      },
+      "note": "White soles, laces and plain unbranded ankle patch fixed (line)."
+    },
+    {
+      "slot": "shoes",
+      "id": "boots",
+      "name": "Boots",
+      "unlock": "shop",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Brown leather, fixed."
+    },
+    {
+      "slot": "acc",
+      "id": "backpack",
+      "name": "Backpack",
+      "unlock": "free",
+      "layers": [
+        "back_fill",
+        "back_line",
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "back_fill": "accColor",
+        "fill": "accColor"
+      },
+      "note": "back_* = the pack behind the body; fill/line = the straps over the shoulders."
+    },
+    {
+      "slot": "acc",
+      "id": "scarf",
+      "name": "Scarf",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "accColor"
+      }
+    },
+    {
+      "slot": "acc",
+      "id": "crossbody",
+      "name": "Crossbody bag",
+      "unlock": "free",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "accColor"
+      }
+    },
+    {
+      "slot": "acc",
+      "id": "headphones",
+      "name": "Headphones",
+      "unlock": "shop",
+      "layers": [
+        "fill",
+        "line"
+      ],
+      "tint": {
+        "fill": "accColor"
+      },
+      "note": "Around the neck."
+    },
+    {
+      "slot": "acc",
+      "id": "chain",
+      "name": "Gold chain",
+      "unlock": "shop",
+      "layers": [
+        "line"
+      ],
+      "tint": {}
+    },
+    {
+      "slot": "acc",
+      "id": "summit",
+      "name": "Summit scarf",
+      "unlock": "earn",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Red, fixed: earned for beating the trainer at the summit."
+    },
+    {
+      "slot": "pin",
+      "id": "gym",
+      "name": "Gym badge pin",
+      "unlock": "earn",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Small, on the left of the chest (the viewer's right), around x 560, y 600."
+    },
+    {
+      "slot": "pin",
+      "id": "elite",
+      "name": "Elite Four pin",
+      "unlock": "earn",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Small, on the left of the chest (the viewer's right), around x 560, y 600."
+    },
+    {
+      "slot": "pin",
+      "id": "defender",
+      "name": "Machine defender pin",
+      "unlock": "earn",
+      "layers": [
+        "line"
+      ],
+      "tint": {},
+      "note": "Small, on the left of the chest (the viewer's right), around x 560, y 600."
+    },
+    {
+      "slot": "back",
+      "id": "cape",
+      "name": "Champion's cape",
+      "unlock": "earn",
+      "layers": [
+        "line",
+        "front_line"
+      ],
+      "tint": {},
+      "note": "Rear cape widens at shoulders; front_line is clasp, rendered in back_front after top."
+    }
+  ],
+  "files": [
+    {
+      "path": "body/base/fill.png",
+      "z": 40,
+      "tint": "skin"
+    },
+    {
+      "path": "body/base/line.png",
+      "z": 40,
+      "tint": null
+    },
+    {
+      "path": "face/round/fill.png",
+      "z": 100,
+      "tint": "skin"
+    },
+    {
+      "path": "face/round/line.png",
+      "z": 100,
+      "tint": null
+    },
+    {
+      "path": "face/oval/fill.png",
+      "z": 100,
+      "tint": "skin"
+    },
+    {
+      "path": "face/oval/line.png",
+      "z": 100,
+      "tint": null
+    },
+    {
+      "path": "face/square/fill.png",
+      "z": 100,
+      "tint": "skin"
+    },
+    {
+      "path": "face/square/line.png",
+      "z": 100,
+      "tint": null
+    },
+    {
+      "path": "eyes/round/fill.png",
+      "z": 120,
+      "tint": "eyeColor"
+    },
+    {
+      "path": "eyes/round/line.png",
+      "z": 120,
+      "tint": null
+    },
+    {
+      "path": "eyes/sparkle/fill.png",
+      "z": 120,
+      "tint": "eyeColor"
+    },
+    {
+      "path": "eyes/sparkle/line.png",
+      "z": 120,
+      "tint": null
+    },
+    {
+      "path": "eyes/sleepy/fill.png",
+      "z": 120,
+      "tint": "eyeColor"
+    },
+    {
+      "path": "eyes/sleepy/line.png",
+      "z": 120,
+      "tint": null
+    },
+    {
+      "path": "eyes/sharp/fill.png",
+      "z": 120,
+      "tint": "eyeColor"
+    },
+    {
+      "path": "eyes/sharp/line.png",
+      "z": 120,
+      "tint": null
+    },
+    {
+      "path": "eyes/wink/fill.png",
+      "z": 120,
+      "tint": "eyeColor"
+    },
+    {
+      "path": "eyes/wink/line.png",
+      "z": 120,
+      "tint": null
+    },
+    {
+      "path": "eyes/happy/line.png",
+      "z": 120,
+      "tint": null
+    },
+    {
+      "path": "brows/soft/fill.png",
+      "z": 130,
+      "tint": "hairColor"
+    },
+    {
+      "path": "brows/thick/fill.png",
+      "z": 130,
+      "tint": "hairColor"
+    },
+    {
+      "path": "brows/angled/fill.png",
+      "z": 130,
+      "tint": "hairColor"
+    },
+    {
+      "path": "brows/raised/fill.png",
+      "z": 130,
+      "tint": "hairColor"
+    },
+    {
+      "path": "mouth/smile/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "mouth/grin/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "mouth/laugh/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "mouth/smirk/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "mouth/flat/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "mouth/tongue/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "mouth/o/line.png",
+      "z": 140,
+      "tint": null
+    },
+    {
+      "path": "cheeks/blush/line.png",
+      "z": 110,
+      "tint": null
+    },
+    {
+      "path": "cheeks/freckles/line.png",
+      "z": 110,
+      "tint": null
+    },
+    {
+      "path": "hair/short/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/short/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/short/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/short/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/spiky/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/spiky/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/spiky/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/spiky/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/sidepart/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/sidepart/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/sidepart/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/sidepart/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/buzz/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buzz/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/buzz/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buzz/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/bob/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/bob/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/bob/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/bob/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/bob/back_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/bob/back_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "hair/long/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/long/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/long/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/long/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/long/back_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/long/back_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "hair/ponytail/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/ponytail/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/ponytail/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/ponytail/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/ponytail/back_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/ponytail/back_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "hair/buns/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buns/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/buns/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buns/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/buns/back_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buns/back_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "hair/curly/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/curly/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/curly/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/curly/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/afro/front_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/afro/front_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/afro/front_hat_fill.png",
+      "z": 160,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/afro/front_hat_line.png",
+      "z": 160,
+      "tint": null
+    },
+    {
+      "path": "hair/afro/back_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/afro/back_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "facial/stubble/fill.png",
+      "z": 150,
+      "tint": "hairColor"
+    },
+    {
+      "path": "facial/mustache/fill.png",
+      "z": 150,
+      "tint": "hairColor"
+    },
+    {
+      "path": "facial/mustache/line.png",
+      "z": 150,
+      "tint": null
+    },
+    {
+      "path": "facial/beard/fill.png",
+      "z": 150,
+      "tint": "hairColor"
+    },
+    {
+      "path": "facial/beard/line.png",
+      "z": 150,
+      "tint": null
+    },
+    {
+      "path": "hat/cap/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/cap/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/capback/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/capback/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/beanie/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/beanie/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/bucket/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/bucket/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/headband/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/headband/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/crown/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/party/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/party/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "hat/tophat/fill.png",
+      "z": 180,
+      "tint": "hatColor"
+    },
+    {
+      "path": "hat/tophat/line.png",
+      "z": 180,
+      "tint": null
+    },
+    {
+      "path": "glasses/round/line.png",
+      "z": 170,
+      "tint": null
+    },
+    {
+      "path": "glasses/square/line.png",
+      "z": 170,
+      "tint": null
+    },
+    {
+      "path": "glasses/shades/line.png",
+      "z": 170,
+      "tint": null
+    },
+    {
+      "path": "glasses/stars/line.png",
+      "z": 170,
+      "tint": null
+    },
+    {
+      "path": "glasses/hearts/line.png",
+      "z": 170,
+      "tint": null
+    },
+    {
+      "path": "top/tee/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/tee/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "top/hoodie/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/hoodie/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "top/jacket/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/jacket/fill2.png",
+      "z": 70,
+      "tint": "top2Color"
+    },
+    {
+      "path": "top/jacket/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "top/varsity/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/varsity/fill2.png",
+      "z": 70,
+      "tint": "top2Color"
+    },
+    {
+      "path": "top/varsity/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "top/sweater/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/sweater/fill2.png",
+      "z": 70,
+      "tint": "top2Color"
+    },
+    {
+      "path": "top/sweater/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "top/tank/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/tank/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "top/track/fill.png",
+      "z": 70,
+      "tint": "topColor"
+    },
+    {
+      "path": "top/track/line.png",
+      "z": 70,
+      "tint": null
+    },
+    {
+      "path": "bottom/jeans/fill.png",
+      "z": 60,
+      "tint": "bottomColor"
+    },
+    {
+      "path": "bottom/jeans/line.png",
+      "z": 60,
+      "tint": null
+    },
+    {
+      "path": "bottom/joggers/fill.png",
+      "z": 60,
+      "tint": "bottomColor"
+    },
+    {
+      "path": "bottom/joggers/line.png",
+      "z": 60,
+      "tint": null
+    },
+    {
+      "path": "bottom/shorts/fill.png",
+      "z": 60,
+      "tint": "bottomColor"
+    },
+    {
+      "path": "bottom/shorts/line.png",
+      "z": 60,
+      "tint": null
+    },
+    {
+      "path": "bottom/skirt/fill.png",
+      "z": 60,
+      "tint": "bottomColor"
+    },
+    {
+      "path": "bottom/skirt/line.png",
+      "z": 60,
+      "tint": null
+    },
+    {
+      "path": "shoes/sneakers/fill.png",
+      "z": 50,
+      "tint": "shoeColor"
+    },
+    {
+      "path": "shoes/sneakers/line.png",
+      "z": 50,
+      "tint": null
+    },
+    {
+      "path": "shoes/hightops/fill.png",
+      "z": 50,
+      "tint": "shoeColor"
+    },
+    {
+      "path": "shoes/hightops/line.png",
+      "z": 50,
+      "tint": null
+    },
+    {
+      "path": "shoes/boots/line.png",
+      "z": 50,
+      "tint": null
+    },
+    {
+      "path": "acc/backpack/back_fill.png",
+      "z": 30,
+      "tint": "accColor"
+    },
+    {
+      "path": "acc/backpack/back_line.png",
+      "z": 30,
+      "tint": null
+    },
+    {
+      "path": "acc/backpack/fill.png",
+      "z": 80,
+      "tint": "accColor"
+    },
+    {
+      "path": "acc/backpack/line.png",
+      "z": 80,
+      "tint": null
+    },
+    {
+      "path": "acc/scarf/fill.png",
+      "z": 80,
+      "tint": "accColor"
+    },
+    {
+      "path": "acc/scarf/line.png",
+      "z": 80,
+      "tint": null
+    },
+    {
+      "path": "acc/crossbody/fill.png",
+      "z": 80,
+      "tint": "accColor"
+    },
+    {
+      "path": "acc/crossbody/line.png",
+      "z": 80,
+      "tint": null
+    },
+    {
+      "path": "acc/headphones/fill.png",
+      "z": 80,
+      "tint": "accColor"
+    },
+    {
+      "path": "acc/headphones/line.png",
+      "z": 80,
+      "tint": null
+    },
+    {
+      "path": "acc/chain/line.png",
+      "z": 80,
+      "tint": null
+    },
+    {
+      "path": "acc/summit/line.png",
+      "z": 80,
+      "tint": null
+    },
+    {
+      "path": "pin/gym/line.png",
+      "z": 90,
+      "tint": null
+    },
+    {
+      "path": "pin/elite/line.png",
+      "z": 90,
+      "tint": null
+    },
+    {
+      "path": "pin/defender/line.png",
+      "z": 90,
+      "tint": null
+    },
+    {
+      "path": "back/cape/line.png",
+      "z": 10,
+      "tint": null
+    },
+    {
+      "path": "hair/long/back_hat_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/long/back_hat_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "hair/ponytail/back_hat_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/ponytail/back_hat_line.png",
+      "z": 20,
+      "tint": null
+    },
+    {
+      "path": "back/cape/front_line.png",
+      "z": 75,
+      "tint": null
+    },
+    {
+      "path": "hair/buns/back_hat_fill.png",
+      "z": 20,
+      "tint": "hairColor"
+    },
+    {
+      "path": "hair/buns/back_hat_line.png",
+      "z": 20,
+      "tint": null
+    }
+  ],
+  "not_drawn": {
+    "hair:bald": "no files: nothing is drawn",
+    "hairSpecial:holo, hairSpecial:gold": "no files: the code paints the hair fill with a gradient",
+    "bg:*": "no files: backgrounds are drawn by the code",
+    "none": "every optional slot can be empty"
+  }
+}

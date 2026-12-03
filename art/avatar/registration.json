@@ -1,0 +1,83 @@
+{
+  "canvas": {
+    "width": 1024,
+    "height": 1536
+  },
+  "reference": "reference/master-mannequin.png",
+  "transform": {
+    "scale": 0.86,
+    "offset_x": 72,
+    "offset_y": 156
+  },
+  "center_x": 512,
+  "eye_centers": [
+    [
+      466,
+      331
+    ],
+    [
+      555,
+      331
+    ]
+  ],
+  "bust": {
+    "x": 252,
+    "y": 100,
+    "size": 520
+  },
+  "guides": [
+    {
+      "y": 80,
+      "label": "maximum hair / hat"
+    },
+    {
+      "y": 186,
+      "label": "skull top"
+    },
+    {
+      "y": 331,
+      "label": "eye centres"
+    },
+    {
+      "y": 430,
+      "label": "chin"
+    },
+    {
+      "y": 466,
+      "label": "shoulders"
+    },
+    {
+      "y": 560,
+      "label": "armpits"
+    },
+    {
+      "y": 761,
+      "label": "waist / shirt hem"
+    },
+    {
+      "y": 827,
+      "label": "wrists"
+    },
+    {
+      "y": 866,
+      "label": "crotch"
+    },
+    {
+      "y": 921,
+      "label": "fingertips"
+    },
+    {
+      "y": 1076,
+      "label": "knees"
+    },
+    {
+      "y": 1283,
+      "label": "ankles"
+    },
+    {
+      "y": 1450,
+      "label": "ground / soles"
+    }
+  ],
+  "note": "Approximate landmarks measured from approved raster. The registered master silhouette is authoritative; no independent part translation."
+}
