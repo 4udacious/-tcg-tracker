@@ -709,7 +709,7 @@ function chordPcs(name) {
 const voicing = (pcs) => pcs.length <= 4 ? pcs : [pcs[0], pcs[1], ...pcs.slice(3)].slice(-4)
 const PC_NAME = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 /** A whole passage moved by some semitones (notes keep their articulation marks; chords keep their quality). */
-const transpose = (track, k) => track.map((n) => { if (n === '.' || n === '-') return n; const [, b, art] = /^(.+?)([~^v!]?)$/.exec(n), m = MIDI(b) + k; return PC_NAME[m % 12] + (Math.floor(m / 12) - 1) + art })
+const transpose = (track, k) => track.map((n) => { if (n === '.' || n === '-') return n; const [, b, art] = /^(.+?)([~^v!/x]?)$/.exec(n), m = MIDI(b) + k; return PC_NAME[m % 12] + (Math.floor(m / 12) - 1) + art })
 const transposeChords = (cs, k) => cs.map((c) => { const [, r, q] = /^([A-G][#b]?)(.*)$/.exec(c); return PC_NAME[(MIDI(r + '4') + k) % 12] + q })
 Object.assign(SONGS.vs, { chordLen: 8, chords: 'Em Em Em'.split(' ') })
 Object.assign(SONGS.battle, { chordLen: 8, chords: 'Am F G E Am F G E'.split(' '), arp: true })
@@ -871,6 +871,7 @@ const CHANNELS = {   // gain, stereo position, reverb send
   horn:  { g: 0.5,  pan: -0.4,  rev: 0.20 },   // a second line answering the melody
   perc:  { g: 0.22, pan: -0.45, rev: 0.12 },   // tambourine and the like
   fx:    { g: 0.30, pan: 0,     rev: 0.50 },   // risers
+  hand:  { g: 0.25, pan: 0.38,  rev: 0.12 },   // hand drums: congas, the bodhrán
 }
 /**
  * A song may ask for an echo on some channels (`echo: { lead: 0.2, horn:
@@ -1216,6 +1217,68 @@ const INST = {
     oscAt(ac, 'square', f, t, end, -6).connect(flt); oscAt(ac, 'square', f, t, end, 6).connect(flt)
     flt.connect(g).connect(ch)
   },
+  /**
+   * Steel pan: a struck, tuned dish. A sine whose brightness (an FM index on
+   * a 1:1 modulator) flares at the strike and fades, the dish's tuned octave
+   * ringing beside it, and the rubber mallet's soft knock. A long note (or
+   * one marked '~') is rolled, as pan players hold a note: a quick tremolo in
+   * level and brightness, like a run of fast strikes.
+   */
+  steelpan(ac, ch, t, f, dur, v, art) {
+    const roll = dur >= 0.3 || art === '~', len = roll ? dur + 0.25 : Math.max(0.45, Math.min(1.1, dur * 2.5)), end = t + len + 0.05
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42 * v, t + 0.003)
+    if (roll) { g.gain.setTargetAtTime(0.31 * v, t + 0.01, 0.12); g.gain.setTargetAtTime(0, t + dur, 0.07) } else g.gain.exponentialRampToValueAtTime(0.001, t + len)
+    const car = oscAt(ac, 'sine', f, t, end), mod = oscAt(ac, 'sine', f, t, end), idx = ac.createGain()
+    idx.gain.setValueAtTime(f * 1.4, t); idx.gain.exponentialRampToValueAtTime(f * 0.2, t + 0.18)
+    mod.connect(idx).connect(car.frequency)
+    const oct = oscAt(ac, 'sine', f * 2.005, t, Math.min(end, t + 0.7)), og = ac.createGain(); og.gain.setValueAtTime(0.3, t); og.gain.exponentialRampToValueAtTime(0.002, t + 0.6)
+    oct.connect(og).connect(g)
+    let out = car
+    if (roll) {   // the roll: level and brightness pulsing, about fourteen strikes a second
+      const rg = ac.createGain(); rg.gain.value = 0.68
+      const lfo = oscAt(ac, 'sine', 14, t, end), lg = ac.createGain(), ig = ac.createGain(); lg.gain.value = 0.32; ig.gain.value = f * 0.35
+      lfo.connect(lg).connect(rg.gain); lfo.connect(ig).connect(idx.gain)
+      car.connect(rg); out = rg
+    }
+    noiseHit(ac, g, t, { type: 'lowpass', f: 1400, len: 0.025, vol: 0.45 })
+    out.connect(g).connect(ch)
+  },
+  /**
+   * Fiddle: one player, not a section. Two saws a hair apart through the
+   * body's resonance, a scratch of rosin as the bow bites, and a fast,
+   * narrow vibrato once the note holds. Quick notes are bowed short, as a
+   * jig's are.
+   */
+  fiddle(ac, ch, t, f, dur, v, art) {
+    const g = ac.createGain(), end = adsr(g.gain, t, dur * 0.94, 0.2 * v, 0.012, 0.12, 0.7, 0.05)
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(8000, f * 7); lp.Q.value = 0.8
+    const body = ac.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 2900; body.gain.value = 6; body.Q.value = 1.2
+    const lg = vibrato(ac, t, end, dur, 6.2, f * 0.006, 'sine', Math.min(0.15, dur * 0.4))
+    for (const det of [-3, 4]) { const o = oscAt(ac, 'sawtooth', f, t, end, det); articulate(o, f, t, dur, art); lg?.connect(o.frequency); o.connect(lp) }
+    noiseHit(ac, lp, t, { type: 'bandpass', f: Math.min(6000, f * 4), q: 1.2, len: 0.035, vol: 0.18 })
+    lp.connect(body).connect(g).connect(ch)
+  },
+  /** Tin whistle: nearly a pure tone (a triangle, its edges softened), a breathy chiff as each note starts, and the breath's vibrato on long ones. */
+  whistle(ac, ch, t, f, dur, v, art) {
+    const g = ac.createGain(), end = adsr(g.gain, t, dur * 0.95, 0.13 * v, 0.008, 0.08, 0.85, 0.04)
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 3); lp.Q.value = 0.5
+    const lg = vibrato(ac, t, end, dur, 5.5, f * 0.005, 'sine', Math.min(0.2, dur * 0.5))
+    const o = oscAt(ac, 'triangle', f, t, end); articulate(o, f, t, dur, art); lg?.connect(o.frequency); o.connect(lp)
+    noiseHit(ac, g, t, { type: 'bandpass', f: Math.min(9000, f * 2), q: 1.5, len: 0.04, vol: 0.5 })
+    lp.connect(g).connect(ch)
+  },
+  /**
+   * Accordion: free reeds, two to a note, one a little sharp and one a
+   * little flat (the "wet" tuning that makes a box shimmer), through its
+   * muffled tone; the bellows push each note in quickly and hold it.
+   */
+  accordion(ac, ch, t, f, dur, v) {
+    const g = ac.createGain(), end = adsr(g.gain, t, dur, 0.1 * v, 0.015, 0.06, 0.85, 0.05)
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(5000, f * 6); lp.Q.value = 0.9
+    oscAt(ac, 'sawtooth', f, t, end, -11).connect(lp)
+    const sq = oscAt(ac, 'square', f, t, end, 12), sg = ac.createGain(); sg.gain.value = 0.6; sq.connect(sg).connect(lp)
+    lp.connect(g).connect(ch)
+  },
   /** Synth bass: saw and sine sub, a resonant filter that snaps shut. */
   bass(ac, ch, t, f, dur, v) {
     const g = ac.createGain(), flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 4
@@ -1258,6 +1321,24 @@ const KIT = {
   r: (ac, m, t, v = 1) => { noiseHit(ac, m.cym, t, { type: 'bandpass', f: 5400, q: 2.2, len: 0.45, vol: 0.32 * v }); toneHit(ac, m.cym, t, { f: 3150, f1: 3100, len: 0.22, vol: 0.05 * v }) },
   /** Side stick: the rim's woody click. */
   k: (ac, m, t, v = 1) => { noiseHit(ac, m.snare, t, { type: 'bandpass', f: 2600, q: 4, len: 0.03, vol: 0.75 * v }); toneHit(ac, m.snare, t, { type: 'triangle', f: 1700, f1: 1500, len: 0.025, vol: 0.25 * v }) },
+  /** Kick and clap together: a four-on-the-floor groove's backbeat. */
+  Q: (ac, m, t, v = 1) => { KIT.K(ac, m, t, v); KIT.X(ac, m, t, v) },
+  /** Congas: the high drum open ('n'), the low one open ('m'), and the high one slapped ('u'), sharp and short. */
+  n: (ac, m, t, v = 1) => { toneHit(ac, m.hand, t, { f: 372, f1: 335, len: 0.2, vol: 0.56 * v }); noiseHit(ac, m.hand, t, { type: 'bandpass', f: 2200, q: 1, len: 0.02, vol: 0.25 * v }) },
+  m: (ac, m, t, v = 1) => { toneHit(ac, m.hand, t, { f: 250, f1: 218, len: 0.26, vol: 0.6 * v }); noiseHit(ac, m.hand, t, { type: 'bandpass', f: 1600, q: 1, len: 0.02, vol: 0.22 * v }) },
+  u: (ac, m, t, v = 1) => { noiseHit(ac, m.hand, t, { type: 'bandpass', f: 2800, q: 1.5, len: 0.04, vol: 0.48 * v }); toneHit(ac, m.hand, t, { f: 430, f1: 385, len: 0.05, vol: 0.28 * v }) },
+  /** Cowbell: two square tones a fifth-ish apart through a band, a dry clank. */
+  w: (ac, m, t, v = 1) => {
+    const g = ac.createGain(), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 1.4
+    g.gain.setValueAtTime(0.2 * v, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.22)
+    for (const f of [562, 845]) oscAt(ac, 'square', f, t, t + 0.24).connect(bp)
+    bp.connect(g).connect(m.perc)
+  },
+  /** Shaker: a short hiss of seeds. */
+  z: (ac, m, t, v = 1) => noiseHit(ac, m.perc, t, { type: 'bandpass', f: 6800, q: 0.9, len: 0.05, vol: 0.3 * v }),
+  /** Bodhrán, the frame drum: a deep open stroke on the beat ('B') and the lighter tipped strokes between ('b'). */
+  B: (ac, m, t, v = 1) => { toneHit(ac, m.hand, t, { f: 112, f1: 74, len: 0.28, vol: 0.9 * v }); noiseHit(ac, m.hand, t, { type: 'lowpass', f: 900, len: 0.05, vol: 0.35 * v }) },
+  b: (ac, m, t, v = 1) => toneHit(ac, m.hand, t, { f: 150, f1: 116, len: 0.12, vol: 0.45 * v }),
 }
 /** A riser: noise swept up through a filter as it swells, over `len` seconds, into the next section's downbeat. */
 function riser(ac, ch, t, len) {
@@ -1662,8 +1743,12 @@ function schedulePart(ac, out, song, t0) {
     // Other instruments on the bass line ([instrument, octaves, velocity]): piano octaves over low strings, say.
     for (const [inst, oct, vel] of song.bassDoubles ?? []) play(inst, M.keys, t, m + 12 * oct, d, vel, '', 2)
   })
-  // A second percussion lane, under the kit (a tambourine, a ride): a one-bar pattern, or as long as the part, in the drums' letters.
-  if (song.perc) for (let i = 0; i < song.lead.length; i++) { const c = song.perc[i % song.perc.length]; if (c === 'P') timp(T(i), i, 1); else if (KIT[c]) hit(c, T(i), 1, 1) }
+  // Percussion lanes, under the kit (a tambourine, a ride; or congas, a cowbell and a shaker at once): one pattern, or a list of them,
+  // each a bar long (or as long as the part), in the drums' letters. The first lane is colour; any more are ornaments, shed first.
+  for (const [k, lane] of [song.perc ?? []].flat().entries()) if (lane) for (let i = 0; i < song.lead.length; i++) {
+    const c = lane[i % lane.length], lvl = k ? 2 : 1
+    if (c === 'P') timp(T(i), i, lvl); else if (KIT[c]) hit(c, T(i), 1, lvl)
+  }
   // A riser over the part's last `riser` bars, into the next part's downbeat.
   if (song.riser) { const t1 = t0 + span, t = t1 - song.riser * song.chordLen * step; at(t, () => kitVoice(ac, M, (m) => riser(ac, m.fx, t, t1 - t)), 2) }
   // Drums, as written; then sixteenth-note hats between the steps, and a tom fill closing the loop.
@@ -2133,6 +2218,136 @@ SONGS.battleHSA = { file: null, loop: true, bpm: 164, div: 4, chordLen: 16,
       lead: bars(REST16, '- - - - - - - - B4 . D5 . F#5 . B5 .', 'A#5 . . . . . . . C#6 . . . E6 . . .', 'C#6 . . . E6 . . . F#6 . . . . . . .'),
       bass: bars('B1 . . . . . . . B1 . . B1 . . B1 .', 'B1 . . . . . . . B1 . . B1 . . B1 .', drive('F#1'), 'F#1 . F#2 . F#1 . F#2 . F#1 F#2 F#1 F#2 F#1 F#2 F#1 F#2'),
       drums: 'P...h...S...h...' + 'P...h...S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSSSSS' },
+  ] }
+
+/*
+ * The trainer battle for Hoenn and Sinnoh, third version: SONGS.battleHSC, a
+ * carnival road march. Unlike A or B, but as quick on its feet. Soca:
+ *   - F major, a four-on-the-floor kick with the clap on two and four, open
+ *     hats on the off-beats, congas, a cowbell playing the clave and a shaker;
+ *   - the hook on steel pan (long notes rolled, as pan players hold them), a
+ *     second pan in harmony, a horn section answering, a guitar strumming on
+ *     the off-beats and a calypso bass walking up and down each chord;
+ *   - a turn to D minor: the horns take a tune of their own over a pan figure;
+ *   - a percussion breakdown, swelling into a riser;
+ *   - the hook with the whole band, the horns under the pan and stabbing,
+ *     turning on C7 back to the top.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
+ */
+/** A bar of calypso bass: root, third, fifth, octave, sixth, fifth, in threes and twos (minor or dominant: the flat seventh for the sixth). */
+const calypso = (n, q = '') => {
+  const [third, top] = q === 'm' ? [3, 10] : q === '7' ? [4, 10] : [4, 9]
+  const [a, b, c, d, e] = [third, 7, 12, top, 7].map((k) => transpose([n], k)[0])
+  return `${n} . . ${a} . . ${b} . ${c} . . ${d} . . ${e} .`
+}
+const HSC_CHORDS = 'F Bb C F Dm Gm C7 F'.split(' ')
+const HSC_GROOVE = 'K.o.Q.o.K.o.Q.o.'
+/** Congas, the cowbell on the clave (three-two), and a shaker. */
+const HSC_PERC = ['..n.m..n..n.mmn.', 'w..w..w...w.w...', 'z.zzz.zz']
+/** The hook, on steel pan: rising figures, each landing on a rolled note, two of them left open for the horns. */
+const HSC_HOOK = bars('F5 . A5 . C6 . . A5 . . C6 . D6 . C6 .', 'D6~ . . . . . . . - - Bb5 . C6 . D6 .',
+  'E6 . . C6 . . G5 . C6 . E6 . G6 . E6 .', 'F6~ . . . . . . . - - - - - - - -',
+  'F6 . . E6 . . D6 . A5 . D6 . E6 . F6 .', 'G6 . . F6 . . D6 . Bb5 . A5 . G5 . Bb5 .',
+  'C6 . . E6 . . G6 . Bb6v . . . A6 . G6 .', 'F6~ . . . . . . . - - - - - - - -')
+const HSC_ANSWER = bars(REST16, REST16, REST16, '- - - - - - - - A4 . C5 . D5! . F5/ .', REST16, REST16, REST16, '- - - - - - - - C6 . A5 . G5! . F5v .')
+const HSC_BASS = bars(calypso('F1'), calypso('Bb1'), calypso('C2', '7'), calypso('F1'), calypso('D2', 'm'), calypso('G1', 'm'), calypso('C2', '7'), calypso('F1'))
+const HSC_A = { chords: HSC_CHORDS, lead: HSC_HOOK, counter: HSC_ANSWER, bass: HSC_BASS, drums: HSC_GROOVE.repeat(7) + 'K.o.Q.o.K.o.TTtt' }
+SONGS.battleHSC = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'steelpan', harmInst: 'steelpan', bassInst: 'bass', comp: false, glock: false, hats16: false, crash: true, fill: '',
+  chank: '..x...x...x...x.', perc: HSC_PERC, echo: { lead: 0.14 }, vol: 0.95,
+  intro: { chords: ['C7', 'C7'], leadInst: 'horns', harmInst: 'horns', chank: '', riser: 1,
+    lead: bars(REST16, 'G5 . A5 . Bb5 . B5 . C6 . . . - - - -'),
+    bass: bars('C2 . . . . . . . C2 . . . C2 . . .', 'G1 . A1 . Bb1 . B1 . C2 . . . - - - -'),
+    drums: 'K...Q...K...Q...' + 'K...Q...K...TTtt' },
+  sections: [
+    HSC_A,
+    { // D minor: the horns take a tune of their own, the pans playing a figure through the chords under them; octave bass
+      chords: 'Dm Bb C A7 Dm Bb Gm A7'.split(' '), leadInst: 'horns', harmInst: 'horns',
+      ostinato: '2 - 1 2 - 1 2 - 0 - 1 2 - 1 3 -'.split(' '), ostinatoInst: 'steelpan',
+      lead: bars('A4 . . . . . D5 . . . F5 . . . E5 .', 'D5 . . . . . . . F5 . . . D5 . Bb4 .',
+        'C5 . . . . . E5 . . . G5 . . . F5 .', 'E5~ . . . . . . . C#5 . E5 . G5 . A5 .',
+        'A5 . . . . . F5 . . . D5 . . . A4 .', 'Bb4 . . . D5 . . . F5 . . . Bb5 . . .',
+        'Bb5 . . . A5 . . . G5 . . . D5 . . .', 'E5^ . . . . . . . C#5 . . . A4 . . .'),
+      bass: bars(pump('D2'), pump('Bb1'), pump('C2'), pump('A1'), pump('D2'), pump('Bb1'), pump('G1'), 'A1 . A2 . A1 . A2 . C#2 . E2 . G2 . A2 .'),
+      drums: 'K.o.Q.oKK.o.Q.o.'.repeat(7) + 'K.o.Q.o.SSSSTTtt' },
+    { // Percussion breakdown: congas, cowbell, shaker and the kick, the pan rolling up through C7, swelling into a riser
+      chords: 'Dm Bb Gm C7'.split(' '), chank: '', dyn: [0.7, 1], riser: 1, perc: ['u.nnm.nnu.nnm.mm', 'w..w..w...w.w...', 'zzzz'],
+      lead: bars(REST16, REST16, 'G5~ . . . . . . . Bb5~ . . . . . . .', 'C6 . . . . . E6 . . . G6 . . . . .'),
+      bass: bars('D2 . . . . . . . - - - - D2 . . .', 'Bb1 . . . . . . . - - - - Bb1 . . .', 'G1 . . . . . . . - - - - G1 . . .', 'C2 . . . C2 . . . C2 . C2 . C2 C2 C2 C2'),
+      drums: 'K...K...K...K...'.repeat(3) + 'K...K...SSSSSSSS' },
+    { // The hook with the whole band: the horns an octave under the pan and stabbing, the shaker in sixteenths; the last bar turns on C7 back to the top
+      ...HSC_A, counter: null, doubles: [['horns', -1, 0.42]], stabs: '....x.......x..v', stabInst: 'horns', perc: [HSC_PERC[0], HSC_PERC[1], 'zzzz'],
+      chords: [...HSC_CHORDS.slice(0, 7), 'C7'],
+      lead: [...HSC_HOOK.slice(0, 48), ...bars('F6~ . . . . . . . A5 . C6 . D6 . F6/ .'), ...HSC_HOOK.slice(64, 112), ...bars('F6~ . . . . . . . E6 . C6 . Bb5 . G5 .')],
+      bass: [...HSC_BASS.slice(0, 112), ...bars(calypso('C2', '7'))],
+      drums: HSC_GROOVE.repeat(7) + 'K.o.Q.o.SSSSTTtt' },
+  ] }
+
+/*
+ * The trainer battle for Hoenn and Sinnoh, fourth version: SONGS.battleHSD, a
+ * Celtic folk-rock jig, in six-eight where the others are in four:
+ *   - E minor, three steps a beat (div 3), six to a bar;
+ *   - the tune on fiddle, an accordion in harmony under it and playing the
+ *     "pah" of an oom-pah on each beat's last eighth, a bodhrán (the frame
+ *     drum) on every eighth, the bass on the beats;
+ *   - two strains, each played twice as jigs are (A A B B): the second time
+ *     through, a tin whistle doubles the fiddle an octave up, and the B strain
+ *     turns folk-rock, a power guitar and a rock beat under twin fiddles;
+ *   - a break of bodhrán and box, the whistle climbing, swelling into a riser;
+ *   - then the change a session makes between tunes: both strains a fourth
+ *     higher, in A minor, the whistle on top; the last bar turns on B7 back to
+ *     E minor for the loop.
+ * 138 bpm (dotted quarters), eighth-note grid, 6 steps a bar: a 3.5 s intro, then a 45 s loop.
+ */
+/** A bar of bass on a chord's root: oom-pah's "oom", the root and the fifth below on the beats; or the jig's own rhythm, long-short, long-short. */
+const oom = (n) => `${n} . . ${transpose([n], -5)[0]} . .`
+const jigBass = (n) => `${n} . ${n} ${transpose([n], -5)[0]} . ${n}`
+const HSD_A = bars('B5 . E5 G5 F#5 E5', 'F#5 . D5 A5 . D5', 'G5~ . A5 B5 C6 B5', 'A5 . F#5 D5 E5 F#5',
+  'G5~ . E5 B5 . E5', 'F#5 E5 D5 A5 . F#5', 'G5 F#5 E5 D5 E5 G5', 'F#5 . . D#5 E5 F#5')
+const HSD_A2 = [...HSD_A.slice(0, 36), ...bars('A5 G5 F#5 D#5 E5 F#5', 'E5 . . . G5 A5')]
+const HSD_B = bars('B5 . D6 G6 . D6', 'F#6 . E6 D6 . A5', 'B5 . E6 G6 F#6 E6', 'F#6 . D6 A5 . F#5',
+  'G5~ . C6 E6 . C6', 'D6~ . B5 G5 A5 B5', 'C6 B5 A5 E6 . C6', 'B5 . . A5 F#5 D#5')
+const HSD_B2 = [...HSD_B.slice(0, 36), ...bars('A5 B5 C6 B5 A5 F#5', 'E5 . . E5 . .')]
+const HSD_A_CHORDS = 'Em D Em Bm Em D C B7'.split(' '), HSD_B_CHORDS = 'G D Em D C G Am B7'.split(' ')
+const HSD_ROCK = { harmInst: 'fiddle', leadDouble: 'whistle', leadDoubleOct: 1, leadDoubleVel: 0.35, power: true, perc: 'B.bB.b' }
+SONGS.battleHSD = { file: null, loop: true, bpm: 138, div: 3, chordLen: 6,
+  leadInst: 'fiddle', harmInst: 'accordion', bassInst: 'bass', comp: false, glock: false, hats16: false, power: false, crash: true, fill: '',
+  stabs: '..x..x', stabInst: 'accordion', perc: 'BbbBbb', vol: 1.1,
+  intro: { chords: 'Em Em C B7'.split(' '), stabs: '', riser: 1,
+    lead: bars('- - - - - -', '- - - - - -', 'E5 . . E5 F#5 G5', 'A5 . F#5 D#5 F#5 A5'),
+    bass: bars('E2 . . . . .', 'E2 . . . . .', 'C2 . . . . .', 'B1 . . . . .'),
+    drums: '......' + '......' + 'K..K..' + 'K.TTtt' },
+  sections: [
+    { // The A strain on fiddle, the box under it
+      chords: HSD_A_CHORDS, lead: HSD_A, bass: bars(...['E2', 'D2', 'E2', 'B1', 'E2', 'D2', 'C2', 'B1'].map(oom)),
+      drums: 'K.hS.h'.repeat(7) + 'K.hSSS' },
+    { // Again, the whistle an octave up; it comes home to E minor
+      chords: [...HSD_A_CHORDS.slice(0, 6), 'B7', 'Em'], lead: HSD_A2, leadDouble: 'whistle', leadDoubleOct: 1, leadDoubleVel: 0.35,
+      bass: bars(...['E2', 'D2', 'E2', 'B1', 'E2', 'D2', 'B1', 'E2'].map(jigBass)),
+      drums: 'K.KS.h'.repeat(7) + 'K.SSSS' },
+    { // The B strain, folk-rock: twin fiddles and the whistle, power guitar and a rock beat
+      ...HSD_ROCK, chords: HSD_B_CHORDS, lead: HSD_B,
+      bass: bars(...['G1', 'D2', 'E2', 'D2', 'C2', 'G1', 'A1', 'B1'].map(jigBass)),
+      drums: 'KhhShh'.repeat(7) + 'SSSTTt' },
+    { // Again, coming home to E minor
+      ...HSD_ROCK, chords: [...HSD_B_CHORDS.slice(0, 6), 'B7', 'Em'], lead: HSD_B2,
+      bass: bars(...['G1', 'D2', 'E2', 'D2', 'C2', 'G1', 'B1', 'E2'].map(jigBass)),
+      drums: 'KhhShh'.repeat(6) + 'KhSSSS' + 'C..K..' },
+    { // The break: bodhrán and box, the whistle climbing to the new key's leading note, swelling into a riser
+      chords: 'Em C D E7'.split(' '), leadInst: 'whistle', padInst: 'accordion', stabs: '', dyn: [0.7, 1], riser: 1,
+      lead: bars('B5 . . . . .', 'C6 . . E6 . .', 'D6 . . F#6 . .', 'G#6 . . . . .'),
+      bass: bars('E2 . . . . .', 'C2 . . . . .', 'D2 . . . . .', 'E2 . . E2 . E2'),
+      drums: '......'.repeat(3) + 'K.SSSS' },
+    { // The A strain a fourth higher, in A minor: the whistle on top, the fiddle an octave under, the whole band
+      ...HSD_ROCK, harmInst: 'accordion', leadInst: 'whistle', leadDouble: null, doubles: [['fiddle', -1, 0.5]],
+      chords: transposeChords(HSD_A_CHORDS, 5), lead: transpose(HSD_A, 5),
+      bass: bars(...['A1', 'G1', 'A1', 'E2', 'A1', 'G1', 'F1', 'E2'].map(jigBass)),
+      drums: 'KhhShh'.repeat(7) + 'KhSSTT' },
+    { // The B strain in A minor, fiddle and whistle together; its last bar turns on B7 back to E minor
+      ...HSD_ROCK, leadDoubleOct: 0, leadDoubleVel: 0.4,
+      chords: [...transposeChords(HSD_B_CHORDS.slice(0, 7), 5), 'B7'], lead: [...transpose(HSD_B.slice(0, 42), 5), ...HSD_B.slice(42)],
+      bass: bars(...['C2', 'G1', 'A1', 'G1', 'F1', 'C2', 'D2', 'B1'].map(jigBass)),
+      drums: 'KhhShh'.repeat(7) + 'SSSTTt' },
   ] }
 
 /*
