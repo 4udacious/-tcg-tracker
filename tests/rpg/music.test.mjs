@@ -17,10 +17,13 @@ test('music: every song\'s parts line up, and every note and chord reads', async
         for (const [label, p] of parts) {
           const where = `${name}${label ? ` (${label})` : ''}`, L = p.lead.length
           if (p.bass?.length && p.bass.length !== L) out.push(`${where}: bass ${p.bass.length} steps, lead ${L}`)
+          if (p.counter && p.counter.length !== L) out.push(`${where}: counter-line ${p.counter.length} steps, lead ${L}`)
           if (p.drums.length !== L) out.push(`${where}: drums ${p.drums.length} steps, lead ${L}`)
           if (p.chords && p.chords.length * p.chordLen < L) out.push(`${where}: chords cover ${p.chords.length * p.chordLen} of ${L} steps`)
-          for (const n of [...p.lead, ...(p.bass ?? [])]) if (n !== '.' && n !== '-' && Number.isNaN(MIDI(/^(.+?)([~^v!]?)$/.exec(n)[1]))) out.push(`${where}: note ${n}`)
-          for (const c of p.chords ?? []) if (!/^([A-G][#b]?)(m|dim|aug)?(maj7|7)?$/.test(c)) out.push(`${where}: chord ${c}`)
+          for (const n of [...p.lead, ...(p.bass ?? []), ...(p.counter ?? [])]) if (n !== '.' && n !== '-' && Number.isNaN(MIDI(TOK_RE.exec(n)[1]))) out.push(`${where}: note ${n}`)
+          for (const c of p.chords ?? []) if (!CHORD_RE.test(c)) out.push(`${where}: chord ${c}`)
+          for (const k of ['drums', 'perc']) for (const c of p[k] ?? '') if (c !== '.' && c !== '-' && !KIT[c]) out.push(`${where}: ${k} letter ${c}`)
+          for (const k of ['leadInst', 'harmInst', 'padInst', 'bassInst', 'leadDouble', 'counterInst', 'stabInst']) if (p[k] && !INST[p[k]]) out.push(`${where}: ${k} ${p[k]}`)
         }
       }
       // The League's music, as the Elite Four battles play it: each member's intro, then the Elite Four or Champion theme.
