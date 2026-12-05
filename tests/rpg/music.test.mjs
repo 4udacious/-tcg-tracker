@@ -23,7 +23,7 @@ test('music: every song\'s parts line up, and every note and chord reads', async
           for (const n of [...p.lead, ...(p.bass ?? []), ...(p.counter ?? [])]) if (n !== '.' && n !== '-' && Number.isNaN(MIDI(TOK_RE.exec(n)[1]))) out.push(`${where}: note ${n}`)
           for (const c of p.chords ?? []) if (!CHORD_RE.test(c)) out.push(`${where}: chord ${c}`)
           for (const k of ['drums', 'perc']) for (const c of p[k] ?? '') if (c !== '.' && c !== '-' && !KIT[c]) out.push(`${where}: ${k} letter ${c}`)
-          for (const k of ['leadInst', 'harmInst', 'padInst', 'bassInst', 'leadDouble', 'counterInst', 'stabInst']) if (p[k] && !INST[p[k]]) out.push(`${where}: ${k} ${p[k]}`)
+          for (const k of ['leadInst', 'harmInst', 'padInst', 'bassInst', 'leadDouble', 'counterInst', 'stabInst', 'ostinatoInst']) if (p[k] && !INST[p[k]]) out.push(`${where}: ${k} ${p[k]}`)
         }
       }
       // The League's music, as the Elite Four battles play it: each member's intro, then the Elite Four or Champion theme.
