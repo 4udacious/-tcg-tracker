@@ -8540,14 +8540,16 @@ async function run(id) {
    * carry one, a 2-on-1. Either way your first two Pokémon fight.
    */
   /**
-   * Trainer battles play one of two themes, picked at random each time (not from the game's own rolls, which it would shift;
-   * the demos keep the first): trainer battle A or B in Kanto and Johto, and in Hoenn and Sinnoh their refreshed versions,
-   * SONGS.battleHSA and SONGS.battleHSB. Those come with the music change of their own; a game without them plays A or B there too.
+   * Trainer battles play a theme picked at random each time (not from the game's own rolls, which it would shift; the demos
+   * keep the first): trainer battle A or B in Kanto and Johto, and in Hoenn and Sinnoh any of the region's four, A and B
+   * refreshed (SONGS.battleHSA, SONGS.battleHSB), a soca road march (battleHSC) and a Celtic jig (battleHSD). Those come with
+   * the music change of their own; the region plays whichever of them the game has, and A or B while it has fewer than two.
    */
-  const HS_TRAINER_THEMES = ['battleHSA', 'battleHSB']
+  const HS_TRAINER_THEMES = ['battleHSA', 'battleHSB', 'battleHSC', 'battleHSD']
   const trainerTheme = () => {
-    const two = inHS() && HS_TRAINER_THEMES.every((n) => SONGS[n]) ? HS_TRAINER_THEMES : ['battle', 'battleB']
-    return two[demo || Math.random() < 0.5 ? 0 : 1]
+    const hs = inHS() ? HS_TRAINER_THEMES.filter((n) => SONGS[n]) : []
+    const pool = hs.length >= 2 ? hs : ['battle', 'battleB']
+    return pool[demo ? 0 : Math.floor(Math.random() * pool.length)]
   }
   async function duoEncounter(demoPlan, variant = 'tag', state = 'in') {
     toolsEnabled(false)

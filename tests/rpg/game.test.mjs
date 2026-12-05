@@ -376,12 +376,12 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     let st = await tapAs('wild'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     st = await tapAs('scalper'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     assert.deepEqual(await page.evaluate(() => [localStorage.getItem('vvm-wild'), localStorage.getItem('vvm-trainers')]), ['off', 'off'])
-    // Trainer battles pick one of the two trainer themes at random; in Hoenn and Sinnoh, one of that region's two (once its music is in).
-    const themes = () => page.evaluate(() => [...new Set(Array.from({ length: 60 }, () => window.__vvm.trainerTheme()))].sort())
+    // Trainer battles pick one of the two trainer themes at random; in Hoenn and Sinnoh, any of that region's own (once its music is in).
+    const themes = () => page.evaluate(() => [...new Set(Array.from({ length: 120 }, () => window.__vvm.trainerTheme()))].sort())
     assert.deepEqual(await themes(), ['battle', 'battleB'])
     await page.evaluate(() => window.__vvm.setRegion('hs'))
-    const hsMusic = await page.evaluate(() => !!(SONGS.battleHSA && SONGS.battleHSB))
-    assert.deepEqual(await themes(), hsMusic ? ['battleHSA', 'battleHSB'] : ['battle', 'battleB'])
+    const hsMusic = await page.evaluate(() => ['battleHSA', 'battleHSB', 'battleHSC', 'battleHSD'].filter((n) => SONGS[n]))
+    assert.deepEqual(await themes(), hsMusic.length >= 2 ? hsMusic : ['battle', 'battleB'])
     await page.evaluate(() => window.__vvm.setRegion('kj'))
     assert.deepEqual(await themes(), ['battle', 'battleB'], 'back in Kanto and Johto: A or B again')
     assert.deepEqual(g.errors, [])
