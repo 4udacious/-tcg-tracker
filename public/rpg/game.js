@@ -8539,8 +8539,16 @@ async function run(id) {
    * on deck. 'solo': one scalper with two out at once, or, when they only
    * carry one, a 2-on-1. Either way your first two Pokémon fight.
    */
-  /** Trainer battles play one of two themes, picked at random each time (not from the game's own rolls, which it would shift; the demos keep the first). */
-  const trainerTheme = () => (demo || Math.random() < 0.5 ? 'battle' : 'battleB')
+  /**
+   * Trainer battles play one of two themes, picked at random each time (not from the game's own rolls, which it would shift;
+   * the demos keep the first): trainer battle A or B in Kanto and Johto, and in Hoenn and Sinnoh their refreshed versions,
+   * SONGS.battleHSA and SONGS.battleHSB. Those come with the music change of their own; a game without them plays A or B there too.
+   */
+  const HS_TRAINER_THEMES = ['battleHSA', 'battleHSB']
+  const trainerTheme = () => {
+    const two = inHS() && HS_TRAINER_THEMES.every((n) => SONGS[n]) ? HS_TRAINER_THEMES : ['battle', 'battleB']
+    return two[demo || Math.random() < 0.5 ? 0 : 1]
+  }
   async function duoEncounter(demoPlan, variant = 'tag', state = 'in') {
     toolsEnabled(false)
     if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party first'); toolsEnabled(true); return }
