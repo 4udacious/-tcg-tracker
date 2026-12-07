@@ -2523,6 +2523,52 @@ SONGS.e4IntroHS = { file: null, loop: true, bpm: 104, div: 4, chordLen: 14, vol:
   ] }
 
 /*
+ * The Champion's intro for Hoenn and Sinnoh: SONGS.championIntroHS, under the
+ * VS splash and Wallace's or Cynthia's words, before the Champion's battle
+ * (SONGS.champion). Where the Elite Four's intro is the battle slowed down,
+ * this one foreshadows the Champion's: F minor, the strings and the piano,
+ * and the semitone it hammers on (C leaning on D-flat), here held and sung.
+ *   - A fanfare: brass climbing the F minor chord to the D-flat, which falls
+ *     a semitone to C, the piano ripping up into the loop.
+ *   - The hush: violins alone over a choir, a piano figure and a low-string
+ *     pedal, leaning on the semitone again and again (C on D-flat, F on
+ *     G-flat, C on D-flat over C7).
+ *   - The rise: the Neapolitan's warmth (D-flat, E-flat, G-flat), the
+ *     violins an octave up with the brass under them and in harmony, the
+ *     strings trembling, piano flourishes, through a diminished seventh on E
+ *     to C7, and the semitone once more.
+ * Quieter than the battle, so it stays under the words.
+ * 92 bpm, sixteenth-note grid, 16 steps a bar: a 5.2 s fanfare, then a 42 s loop.
+ */
+SONGS.championIntroHS = { file: null, loop: true, bpm: 92, div: 4, chordLen: 16, vol: 0.95,
+  leadInst: 'violins', harm: false, harmInst: 'brass', padInst: 'choir', bassInst: 'lowstrings',
+  comp: false, glock: false, hats16: false, power: false, crash: false, fill: '',
+  intro: { chordLen: 8, chords: 'Fm Fm Db C'.split(' '), leadInst: 'brass', doubles: [['brass', -1, 0.4]], padInst: 'brass', crash: true, riser: 1, runs: '. . . f'.split(' '),
+    lead: bars('F4 . . . C5 . . . F5 . . . Ab5 . C6 .', 'Db6 . . . . . . . C6~ . . . . . . .'),
+    bass: bars('F1 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . C2 . . . C2 . C2 .'),
+    drums: 'P.......P...P.P.' + 'P.......PPPPPPPP' },
+  sections: [
+    { // The hush: violins alone over a choir, a piano figure and a pedal, leaning on the semitone
+      chords: 'Fm Fm Db Db Bbm Bbm C C7'.split(' '), ostinato: '0 - 1 - 2 - 3 - 2 - 1 - 2 - 1 -'.split(' '),
+      lead: bars('C5 . . . . . . . Db5 . . . C5 . . .', 'Ab4 . . . . . . . F4 . . . . . . .',
+        'F5 . . . . . . . Gb5 . . . F5 . . .', 'Db5 . . . . . . . Ab4 . . . . . . .',
+        'Bb4 . . . Db5 . . . F5 . . . Bb5 . . .', 'Ab5 . . . . . . . Gb5 . . . F5 . . .',
+        'E5 . . . . . . . G5 . . . . . . .', 'Bb5 . . . . . . . Db6 . . . C6 . . .'),
+      bass: bars('F1 . . . . . . . . . . . . . . .', 'F1 . . . . . . . C2 . . . . . . .', 'Db2 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . Ab1 . . . . . . .',
+        'Bb1 . . . . . . . . . . . . . . .', 'Bb1 . . . . . . . F1 . . . . . . .', 'C2 . . . . . . . . . . . . . . .', 'C2 . . . . . . . C2 . . . C2 . C2 .'),
+      drums: 'P.......k.......' + '........k.......'.repeat(3) + 'P.......k.......' + '........k.......'.repeat(2) + '........k...PPPP' },
+    { // The rise: the Neapolitan's warmth, brass under the violins, the strings trembling, through E diminished to C7
+      chords: 'Db Eb Fm Fm Gb Db Edim7 C7'.split(' '), doubles: [['brass', -1, 0.45]], harm: true, trem: 'x x x x x x x x'.split(' '), runs: '. . . f . . . f'.split(' '), crash: true,
+      lead: bars('Ab5 . . . . . . . F5 . . . Ab5 . . .', 'Bb5 . . . . . . . G5 . . . Bb5 . . .',
+        'C6 . . . . . . . . . . . Ab5 . C6 .', 'F6 . . . . . . . Eb6 . . . C6 . . .',
+        'Db6 . . . . . . . Bb5 . . . Gb5 . . .', 'Ab5 . . . . . . . F5 . . . Db6 . . .',
+        'Db6 . . . . . . . Bb5 . . . G5 . . .', 'C6 . . . . . . . Db6 . . . C6 . . .'),
+      bass: bars('Db2 . . . . . . . Db2 . . . Ab1 . . .', 'Eb2 . . . . . . . Eb2 . . . Bb1 . . .', 'F1 . . . . . . . F1 . . . C2 . . .', 'F1 . . . . . . . F1 . . . Eb2 . . .',
+        'Gb1 . . . . . . . Gb1 . . . Db2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'E1 . . . . . . . E1 . . . G1 . . .', 'C2 . . . . . . . C2 . C2 . C2 . C2 .'),
+      drums: 'P.......S.......' + 'K.......S...K...' + ('K.......S.......' + 'K.......S...K...').repeat(2) + 'K.......S.......' + 'P.......P.......' },
+  ] }
+
+/*
  * The endgame challenge battle: veterans and the daily challenge (rematch
  * tickets and double battles have SONGS.rematch). Its own piece, in B-flat
  * minor (no other theme's key) at 166 bpm, on the sixteenth grid:

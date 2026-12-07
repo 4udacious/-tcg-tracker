@@ -77,6 +77,17 @@
    "loopEnd": 24,
    "gain": 1
   },
+  "championIntroHS": {
+   "file": "championIntroHS.6888bd4e.m4a",
+   "mp3": "championIntroHS.4320c44f.mp3",
+   "sig": "65bfc795",
+   "rate": 44100,
+   "samples": 2203083,
+   "loop": true,
+   "loopStart": 5.217392,
+   "loopEnd": 46.956531,
+   "gain": 1
+  },
   "e4Agatha": {
    "file": "e4Agatha.0b0545f5.m4a",
    "mp3": "e4Agatha.76df9527.mp3",
