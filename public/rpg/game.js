@@ -5408,6 +5408,8 @@ HOENN_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 
 SINNOH_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 0.6, ringFast: 0.78 } : { tellRate: 0.7, ringFast: 0.68 }))
 /** A gym by its number: Johto 0-7, Kanto 8-15, Hoenn 16-23, Sinnoh 24-31. */
 const gymAt = (n) => (n >= 16 ? HS_GYMS[n - 16] : GYMS[n])
+/** A gym battle's music: Hoenn and Sinnoh's leaders have their own (SONGS.gymHS, with the music change), else the gym battle. */
+const gymTheme = (n) => (n >= 16 && SONGS.gymHS ? 'gymHS' : 'gym')
 
 /**
  * Whether a leader who switches (`switches`: Lance, Red, Alex's last battle)
@@ -9198,7 +9200,7 @@ async function run(id) {
     await W(1400)
     await talk(L, L.intro)
     vsHide()
-    Sound.music('gym')
+    Sound.music(gymTheme(n))
     const team = gymTeam(n)
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: L, plan: demoPlan?.turns, planD: demoPlan?.defend })
     if (out.result === 'won') {
