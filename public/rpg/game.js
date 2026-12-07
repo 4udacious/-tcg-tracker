@@ -2233,6 +2233,71 @@ SONGS.wild = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
   ] }
 
 /*
+ * The wild battle for Hoenn and Sinnoh: SONGS.wildHS, the wild battle
+ * (SONGS.wild, and the original 8-bar loop, SONGS.wildClassic) refreshed as
+ * trainer battle A was (SONGS.battleHSA). The original's shape, so it's
+ * familiar: a call on the five, the theme twice, a bridge that lifts into the
+ * relative major, and a build back to the top. New in it:
+ *   - E minor, a step up from the original's D minor and a little faster, on
+ *     its chords (one, flat six, flat seven, five; then the four for the
+ *     seven);
+ *   - a new theme in the original's rhythm, opening on the original's call
+ *     (up the chord, then down by step) before it goes its own way, and
+ *     keeping its turn into the five;
+ *   - the theme on a horn section, with a ping-pong echo and a handheld-era
+ *     synth pluck an octave over it, and a tambourine on the backbeat;
+ *   - again on violins with the horns under them, flute runs in its long
+ *     notes, an octave bass and sixteenth hats, climbing into the bridge;
+ *   - the bridge in G major: a new tune on the synth, echoing, a flute under
+ *     it, over a tonewheel organ, congas and the ride, half-time, with a
+ *     walking bass;
+ *   - the build: the synth pluck's arpeggio, timpani and the call hammered
+ *     on the horns, swelling into a riser and back to the top.
+ * 168 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 40 s loop.
+ */
+const WILDHS_THEME = x2(bars('E5 . G5 B5 . A5 G5 F#5', 'G5 . C6 . B5 . G5 E5', 'F#5 . A5 . D6 . C6 B5', 'B5 . . . F#5 . D#5 F#5',
+  'G5 . B5 E6 . D6 B5 G5', 'E6 . D6 C6 . G5 A5 B5', 'C6 . A5 . E6 . D6 C6', 'D#6 . B5 . F#5 . . -'))
+const WILDHS_CHORDS = 'Em C D B Em C Am B'.split(' ')
+/** Flute runs in the theme's long notes, the second time through. */
+const WILDHS_RUNS = bars(REST16, '- - - - - - - - - - G6 F#6 E6 D6 C6 B5', REST16, '- - B5 C6 D#6 E6 F#6 . . . - - - - - -',
+  REST16, '- - - - - - - - - - E6 D6 C6 B5 A5 G5', REST16, REST16)
+SONGS.wildHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
+  leadInst: 'horns', leadDouble: 'pluck', leadDoubleOct: 1, leadDoubleVel: 0.22, harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: '', echo: { lead: 0.12 }, leadVel: 1.05,
+  intro: { chords: ['B7', 'B7'], power: false, leadDouble: null, riser: 1,
+    lead: bars('B4 . . B4 . . B4 . D#5 . . D#5 . . F#5 .', 'A5~ . . . . . . . - - - - - - - -'),
+    bass: bars('B1 . . B1 . . B1 . B1 . . B1 . . B1 .', 'B1 . . . . . . . - - - - - - - -'),
+    drums: 'P..P..P.S..S..S.' + 'P...S...TTttSSSS' },
+  sections: [
+    { // The theme, on horns, a synth pluck over them, the tambourine on the backbeat
+      chords: WILDHS_CHORDS, lead: WILDHS_THEME, perc: '....j.......j...',
+      bass: bars(drive('E2'), drive('C2'), drive('D2'), drive('B1'), drive('E2'), drive('C2'), drive('A1'), 'B1 . . B2 . . B1 . D#2 . . F#2 . . A2 .'),
+      drums: 'K.h.S.hKK.h.S.hK'.repeat(7) + 'K.h.S.hKTTttSSSS' },
+    { // Again: violins, the horns under them, flute runs, octave bass, sixteenth hats; the last bar climbs into the bridge
+      chords: WILDHS_CHORDS, leadInst: 'violins', leadDouble: null, doubles: [['horns', -1, 0.45]], hats16: true,
+      counter: WILDHS_RUNS, counterInst: 'flute', counterVel: 0.7, perc: 'j.j.j.j.j.j.j.j.',
+      lead: [...WILDHS_THEME.slice(0, 112), ...bars('D#6 . B5 . F#5 . A5 . B5 . D#6 . F#6 . A6 .')],
+      bass: bars(pump('E2'), pump('C2'), pump('D2'), pump('B1'), pump('E2'), pump('C2'), pump('A1'), 'B1 . B2 . B1 . B2 . D#2 . F#2 . A2 . B2 .'),
+      drums: 'K.hKS.hgK.hKS.hg'.repeat(7) + 'K.hKS.hgSSSSTTtt' },
+    { // The bridge: G major, half-time, the synth echoing over an organ, a flute under it, congas and the ride
+      chords: 'Cmaj7 D Bm7 Em7 Am7 D G B7'.split(' '), leadInst: 'synth', leadDouble: 'flute', leadDoubleOct: -1, leadDoubleVel: 0.5,
+      padInst: 'b3', power: false, echo: { lead: 0.2 }, perc: ['n.m..nm.n.m..um.', 'r.r.r.r.r.r.r.r.'],
+      lead: bars('G6 . . . . . E6 . B5 . . . C6 . D6 .', 'E6 . . . . . D6 . A5 . . . F#5 . A5 .',
+        'B5 . . . . . D6 . F#6 . . . A6 . . .', 'G6 . . . . . . . F#6 . E6 . D6 . B5 .',
+        'C6 . . . . . E6 . A6 . . . G6 . E6 .', 'F#6 . . . . . E6 . D6 . . . A5 . C6 .',
+        'B5 . . . D6 . G6 . . . . . F#6 . E6 .', 'D#6~ . . . . . . . F#6 . . . A6 . . .'),
+      bass: bars(walk('C2', 'E2', 'G2', 'E2'), walk('D2', 'F#2', 'A2', 'A#1'), walk('B1', 'D2', 'F#2', 'D#2'), walk('E2', 'G2', 'B2', 'G#1'),
+        walk('A1', 'C2', 'E2', 'C#2'), walk('D2', 'F#2', 'A2', 'F#2'), walk('G1', 'B1', 'D2', 'A#1'), walk('B1', 'D#2', 'F#2', 'A2')),
+      drums: ('K.....h.S.....h.' + 'K.....h.S.K...h.').repeat(3) + 'K.....h.S.....h.' + 'K.....h.S.SSTTtt' },
+    { // The build: the pluck's arpeggio, timpani and the call hammered on the horns, swelling into a riser and back to the top
+      chords: 'Em Em B7 B7'.split(' '), leadDouble: null, power: false, ostinato: '0 1 2 3 2 1 0 1'.split(' '), ostinatoInst: 'pluck', ostinatoOct: 1,
+      dyn: [0.65, 1], riser: 1,
+      lead: bars(REST16, 'E5 . . E5 . . G5 . B5 . . . - - - -', 'D#5 . . D#5 . . F#5 . A5 . . . - - - -', 'B5 . . B5 . . D#6 . F#6 . . . . . . .'),
+      bass: bars('E2 . . . . . . . E2 . . E2 . . E2 .', 'E2 . . . . . . . E2 . . E2 . . E2 .', drive('B1'), 'B1 . B2 . B1 . B2 . B1 B2 B1 B2 B1 B2 B1 B2'),
+      drums: 'P..P..P.S...h...' + 'P..P..P.S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSSSSS' },
+  ] }
+
+/*
  * The endgame challenge battle: veterans and the daily challenge (rematch
  * tickets and double battles have SONGS.rematch). Its own piece, in B-flat
  * minor (no other theme's key) at 166 bpm, on the sixteenth grid:

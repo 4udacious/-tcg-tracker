@@ -385,6 +385,17 @@
    "loopEnd": 45,
    "gain": 1
   },
+  "wildHS": {
+   "file": "wildHS.376c732a.m4a",
+   "mp3": "wildHS.9c016e63.mp3",
+   "sig": "5e393c96",
+   "rate": 44100,
+   "samples": 2022300,
+   "loop": true,
+   "loopStart": 2.857143,
+   "loopEnd": 42.857143,
+   "gain": 1
+  },
   "win": {
    "file": "win.b1a8447b.m4a",
    "mp3": "win.2345ccb1.mp3",
