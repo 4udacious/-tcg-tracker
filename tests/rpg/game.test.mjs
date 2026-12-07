@@ -382,8 +382,11 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     await page.evaluate(() => window.__vvm.setRegion('hs'))
     const hsMusic = await page.evaluate(() => ['battleHSA', 'battleHSB'].filter((n) => SONGS[n]))
     assert.deepEqual(await themes(), hsMusic.length >= 2 ? hsMusic : ['battle', 'battleB'])
+    // Wild battles: the region's own wild theme there, once its music is in.
+    assert.equal(await page.evaluate(() => window.__vvm.wildTheme()), await page.evaluate(() => (SONGS.wildHS ? 'wildHS' : 'wild')))
     await page.evaluate(() => window.__vvm.setRegion('kj'))
     assert.deepEqual(await themes(), ['battle', 'battleB'], 'back in Kanto and Johto: A or B again')
+    assert.equal(await page.evaluate(() => window.__vvm.wildTheme()), 'wild', 'and the wild battle')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

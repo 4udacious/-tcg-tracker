@@ -8552,6 +8552,8 @@ async function run(id) {
     const pool = hs.length >= 2 ? hs : ['battle', 'battleB']
     return pool[demo ? 0 : Math.floor(Math.random() * pool.length)]
   }
+  /** Wild battles: the region's own wild theme in Hoenn and Sinnoh (SONGS.wildHS, with the music change), else the wild battle. */
+  const wildTheme = () => (inHS() && SONGS.wildHS ? 'wildHS' : 'wild')
   async function duoEncounter(demoPlan, variant = 'tag', state = 'in') {
     toolsEnabled(false)
     if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party first'); toolsEnabled(true); return }
@@ -10180,7 +10182,7 @@ async function run(id) {
     C.e = { x: er.x, y: er.y }
 
     if (kind === 'wild') {
-      Sound.music('wild')
+      Sound.music(wildTheme())
       $('enemy').style.visibility = 'visible'
       await anim($('enemy'), [{ transform: 'translateX(-230px)', filter: 'brightness(0)' }, { transform: 'none', filter: 'brightness(0)', offset: .75 }, { transform: 'none', filter: 'brightness(1)' }], { duration: 760, easing: 'ease-out' }).finished
       $('enemy').getAnimations().forEach((a) => a.cancel())
@@ -11631,7 +11633,7 @@ async function run(id) {
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
   window.__vvm = { gainExp, trackHold, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
-    box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
+    box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },
