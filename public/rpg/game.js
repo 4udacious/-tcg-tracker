@@ -5408,8 +5408,11 @@ HOENN_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 
 SINNOH_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 0.6, ringFast: 0.78 } : { tellRate: 0.7, ringFast: 0.68 }))
 /** A gym by its number: Johto 0-7, Kanto 8-15, Hoenn 16-23, Sinnoh 24-31. */
 const gymAt = (n) => (n >= 16 ? HS_GYMS[n - 16] : GYMS[n])
-/** A gym battle's music: Hoenn and Sinnoh's leaders have their own (SONGS.gymHS, with the music change), else the gym battle. */
-const gymTheme = (n) => (n >= 16 && SONGS.gymHS ? 'gymHS' : 'gym')
+/**
+ * A gym battle's music, its intro under the leader's words or the battle: Hoenn and Sinnoh's leaders have their own
+ * (SONGS.gymIntroHS and SONGS.gymHS, with the music change), else the gym's.
+ */
+const gymTheme = (n, intro = false) => { const name = intro ? 'gymIntro' : 'gym'; return n >= 16 && SONGS[name + 'HS'] ? name + 'HS' : name }
 
 /**
  * Whether a leader who switches (`switches`: Lance, Red, Alex's last battle)
@@ -9189,7 +9192,7 @@ async function run(id) {
   async function gymBattle(n, demoPlan) {
     const L = gymAt(n)
     toolsEnabled(false)
-    Sound.music('gymIntro')   // the fanfare, then the intro loop under their words
+    Sound.music(gymTheme(n, true))   // the fanfare, then the intro loop under their words
     await wipeTrainer(async () => {
       setScene([L.scene]); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', L.color)
