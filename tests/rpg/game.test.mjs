@@ -350,9 +350,11 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
       const back = { league: v.leagueNow(), badges: v.badges.length }
       return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-1).min], roles: [H.at(-1).role, S.at(-1).role],
         regions: [...new Set(HS_GYMS.map((L) => L.region))], numbers: HS_GYMS.map((L) => L.gym).join(), badges: HS_GYMS.map((L) => L.badge).join(), at0, at8, champ, at16, done, back, kj,
-        music: [0, 15, 16, 31].flatMap((n) => [gymTheme(n, true), gymTheme(n)]), gymHS: !!SONGS.gymHS && !!SONGS.gymIntroHS }
+        music: [0, 15, 16, 31].flatMap((n) => [gymTheme(n, true), gymTheme(n)]), gymHS: !!SONGS.gymHS && !!SONGS.gymIntroHS,
+        e4: [H[0], S[0], H.at(-1), S.at(-1)].map((L, k) => LEAGUES[k % 2 ? 'sinnoh' : 'hoenn'].battle(L)), eliteHS: !!SONGS.eliteHS }
     })
     assert.deepEqual(r.n, [16, 5, 5]); assert.deepEqual(r.bad, [], 'every leader: art, team (with sprites and cries), signature moves and badge')
+    assert.deepEqual(r.e4, [...(r.eliteHS ? ['eliteHS', 'eliteHS'] : ['elite', 'kantoElite']), 'champion', 'champion'], "the region's Elite Fours play its own theme, once the music change is in; the Champions keep theirs")
     const kjGym = ['gymIntro', 'gym', 'gymIntro', 'gym']
     assert.deepEqual(r.music, [...kjGym, ...(r.gymHS ? ['gymIntroHS', 'gymHS', 'gymIntroHS', 'gymHS'] : kjGym)], "the region's gyms play its own gym intro and theme, once the music change is in")
     assert.deepEqual(r.aces, [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 76], "each gym's ace at the cap its badge lifts (HS_GYM_CAP)")

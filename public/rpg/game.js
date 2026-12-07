@@ -5380,8 +5380,9 @@ SINNOH_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 's
 const HOENN_CARD = { short: 'THE HOENN LEAGUE', city: 'EVER GRANDE CITY', summonName: 'HOENN LEAGUE TICKET', face: 'gymFace:wallace', color: '#22d3ee', tag: 'LEAGUE' }
 const SINNOH_CARD = { short: 'THE SINNOH LEAGUE', city: 'POKéMON LEAGUE', summonName: 'SINNOH LEAGUE TICKET', face: 'gymFace:cynthia', color: '#fde68a', tag: 'LEAGUE' }
 Object.assign(LEAGUES, {
-  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? 'champion' : 'elite') },
-  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' ? 'champion' : 'kantoElite') },
+  // Both regions' Elite Fours have their own theme (SONGS.eliteHS, with the music change); until then, Johto's and Kanto's.
+  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? 'champion' : SONGS.eliteHS ? 'eliteHS' : 'elite') },
+  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' ? 'champion' : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
 })
 // The aces fight with their signature moves.
 ;[...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE].forEach((L) => { if (L.sig) TRAINER_MOVES[L.team.at(-1)] ??= L.sig })
