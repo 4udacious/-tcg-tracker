@@ -166,14 +166,14 @@
    "gain": 1
   },
   "eliteHS": {
-   "file": "eliteHS.47257473.m4a",
-   "mp3": "eliteHS.28b526ee.mp3",
-   "sig": "ccb3f139",
+   "file": "eliteHS.db7d260c.m4a",
+   "mp3": "eliteHS.1cc56132.mp3",
+   "sig": "0cba9dce",
    "rate": 44100,
-   "samples": 1849050,
+   "samples": 3298050,
    "loop": true,
    "loopStart": 2.5,
-   "loopEnd": 38.928571,
+   "loopEnd": 71.785714,
    "gain": 1
   },
   "encounter": {

@@ -2409,9 +2409,15 @@ SONGS.gymHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
  *   - the chorus: 4/4 at last, half-time, a broad tune on the violins and
  *     brass over a choir and trembling strings, through A-flat, B-flat and
  *     G minor (six, seven, five);
+ *   - the duel: 7/8 again, in F minor, the violins and the brass trading
+ *     phrases over the riff and the ride;
+ *   - the hush: half-time, bells over a choir and the piano, the strings
+ *     trembling, swelling from almost nothing into a riser, turning on A7;
+ *   - the chorus once more, a whole step higher, in D minor, with the whole
+ *     band and bells on the tune, turning on G7 back to C minor;
  *   - a build in 7/8 again: a piano ostinato, timpani and the verse's opening
  *     on the horns, swelling into a riser and back to the top.
- * 168 bpm, sixteenth-note grid: a 2.5 s intro, then a 36 s loop.
+ * 168 bpm, sixteenth-note grid: a 2.5 s intro, then a 69 s loop.
  */
 /** A 7/8 bar of the riff on one bass note: low, octave, low, octave, low, then a turn (semitones from the note). */
 const riff7 = (n, a, b) => { const [hi, x, y] = [12, a, b].map((k) => transpose([n], k)[0]); return `${n} . ${hi} . ${n} . ${hi} . ${n} . ${x} . ${y} .` }
@@ -2421,8 +2427,13 @@ const E4HS_THEME = bars('G5 . . . Ab5 . . . G5 . . . Eb5 .', 'C6 . . . B5 . . . 
   'Eb6 . . . . . . . C6 . . . Ab5 .', 'G5 . . . Ab5 . . . C6 . . . Eb6 .',
   'F6 . . . Eb6 . . . C6 . . . Ab5 .', 'G5 . . . Ab5 . . . F5 . Ab5 . C6 .',
   'B5 . . . . . . . D6 . . . F6 .', 'G6~ . . . . . . . . . . . - -')
+const E4HS_CHORUS_CHORDS = 'Ab Bb Gm Cm Ab Bb Fm G'.split(' ')
+const E4HS_CHORUS = bars('C6 . . . . . . . Eb6 . . . Ab6 . . .', 'G6 . . . . . . . F6 . . . D6 . . .',
+  'D6 . . . . . Eb6 . F6 . . . G6 . . .', 'G6~ . . . . . . . Eb6 . . . C6 . . .',
+  'C6 . . . . . . . Eb6 . . . Ab6 . . .', 'F6 . . . . . . . D6 . . . Bb5 . . .',
+  'C6 . . . . . . . F6 . . . Ab6 . G6 .', 'G6~ . . . . . . . F6 . D6 . B5 . G5 .')
 SONGS.eliteHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 14,
-  leadInst: 'violins', doubles: [['horns', -1, 0.5]], harm: false, harmInst: 'brass', padInst: 'b3', power: true,
+  leadInst: 'violins', leadVel: 1.05, doubles: [['horns', -1, 0.5]], harm: false, harmInst: 'brass', padInst: 'b3', power: true,
   comp: false, glock: false, hats16: false, crash: true, fill: '',
   intro: { chords: ['Cm', 'Cm'], crash: false, riser: 1,
     lead: bars(REST14, '- - - - - - - - G4 . C5 . Eb5 .'),
@@ -2440,13 +2451,31 @@ SONGS.eliteHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 14,
       bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
       drums: E4HS_GROOVE.repeat(7) + 'K.h.S.h.SSSSSS' },
     { // The chorus: 4/4 at last, half-time and broad, over a choir and trembling strings
-      chordLen: 16, chords: 'Ab Bb Gm Cm Ab Bb Fm G'.split(' '), doubles: [['brass', -1, 0.5]], harm: true, harmInst: 'strings', padInst: 'choir',
-      trem: '. . . . x x x x'.split(' '),
-      lead: bars('C6 . . . . . . . Eb6 . . . Ab6 . . .', 'G6 . . . . . . . F6 . . . D6 . . .',
-        'D6 . . . . . Eb6 . F6 . . . G6 . . .', 'G6~ . . . . . . . Eb6 . . . C6 . . .',
-        'C6 . . . . . . . Eb6 . . . Ab6 . . .', 'F6 . . . . . . . D6 . . . Bb5 . . .',
-        'C6 . . . . . . . F6 . . . Ab6 . G6 .', 'G6~ . . . . . . . F6 . D6 . B5 . G5 .'),
+      chordLen: 16, chords: E4HS_CHORUS_CHORDS, doubles: [['brass', -1, 0.5]], harm: true, harmInst: 'strings', padInst: 'choir',
+      trem: '. . . . x x x x'.split(' '), lead: E4HS_CHORUS,
       bass: bars(pump('Ab1'), pump('Bb1'), pump('G1'), pump('C2'), pump('Ab1'), pump('Bb1'), pump('F1'), 'G1 . G2 . G1 . G2 . B1 . D2 . F2 . G2 .'),
+      drums: 'K.h.h.h.S.h.h.hK'.repeat(7) + 'K.h.h.h.S.S.TTtt' },
+    { // The duel: 7/8 again, F minor, the violins and the brass trading phrases over the riff and the ride
+      chords: 'Fm Fm Db Db Bbm Bbm C C'.split(' '), doubles: [], harm: true, harmInst: 'strings',
+      lead: bars('F5 . Ab5 . C6 . . . Db6 . C6 . Ab5 .', 'G5 . . . E5 . . . F5 . . . - -', REST14, REST14,
+        'Bb5 . Db6 . F6 . . . Gb6 . F6 . Db6 .', 'C6 . . . A5 . . . Bb5 . . . - -', REST14, REST14),
+      counter: bars(REST14, REST14, 'F4 . Ab4 . Db5 . . . Eb5 . Db5 . Ab4 .', 'C5 . . . Ab4 . . . F4 . . . - -',
+        REST14, REST14, 'E5 . G5 . C6 . . . Db6 . C6 . G5 .', 'Bb5 . . . G5 . . . E5 . C5 . E5 .'), counterInst: 'brass', counterVel: 0.85,
+      bass: bars(riff7('F2', -2, -5), riff7('F2', 3, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('Bb1', -2, -5), riff7('Bb1', 3, 7), riff7('C2', 4, 7), riff7('C2', 7, 10)),
+      drums: 'K.r.S.r.K.KrS.'.repeat(7) + 'K.r.S.r.TTttSS' },
+    { // The hush: half-time, bells over a choir and the piano, the strings trembling, swelling into a riser; A7 for D minor
+      chordLen: 16, chords: 'Ab Eb Fm Db Ab Eb Bbm A7'.split(' '), leadInst: 'bells', doubles: [['violins', 0, 0.3]], harm: true, harmInst: 'strings',
+      padInst: 'choir', power: false, ostinato: '0 1 2 1 3 1 2 1'.split(' '), trem: '. . . . x x x x'.split(' '), dyn: [0.55, 1], riser: 1, crash: false,
+      lead: bars('C6 . . . . . . . . . . . Eb6 . . .', 'Bb5 . . . . . . . G5 . . . . . . .', 'Ab5 . . . . . . . C6 . . . . . . .', 'F6 . . . . . . . . . . . . . . .',
+        'Eb6 . . . . . . . C6 . . . Ab5 . . .', 'G5 . . . . . . . Bb5 . . . Eb6 . . .', 'Db6 . . . . . . . F6 . . . . . . .', 'E6 . . . . . . . C#6 . . . A5 . . .'),
+      bass: bars('Ab1 . . . . . . . . . . . . . . .', 'Eb2 . . . . . . . . . . . . . . .', 'F1 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . . . . . . . . .',
+        'Ab1 . . . . . . . . . . . . . . .', 'Eb2 . . . . . . . . . . . . . . .', 'Bb1 . . . . . . . . . . . . . . .', 'A1 . . . . . . . A1 . . . A1 . A1 .'),
+      drums: ('P.......h.......' + '........h.......').repeat(3) + 'P.......h.......' + 'P...P...PPPPSSSS' },
+    { // The chorus once more, a whole step higher, in D minor, the whole band and bells on the tune; G7 back to C minor
+      chordLen: 16, chords: [...transposeChords(E4HS_CHORUS_CHORDS.slice(0, 7), 2), 'G7'], doubles: [['brass', -1, 0.5], ['bells', 0, 0.2]],
+      harm: true, harmInst: 'strings', padInst: 'choir', hats16: true, trem: 'x x x x x x x x'.split(' '),
+      lead: [...transpose(E4HS_CHORUS.slice(0, 112), 2), ...E4HS_CHORUS.slice(112)],
+      bass: bars(pump('Bb1'), pump('C2'), pump('A1'), pump('D2'), pump('Bb1'), pump('C2'), pump('G1'), 'G1 . G2 . G1 . G2 . B1 . D2 . F2 . G2 .'),
       drums: 'K.h.h.h.S.h.h.hK'.repeat(7) + 'K.h.h.h.S.S.TTtt' },
     { // The build, in 7/8 again: a piano ostinato, timpani, the verse's opening on the horns, into a riser
       chords: 'Cm Cm G7 G7'.split(' '), leadInst: 'horns', doubles: [], power: false, ostinato: '0 2 1 2 0 2 1 2 0 2 1 3 2 1'.split(' '),
