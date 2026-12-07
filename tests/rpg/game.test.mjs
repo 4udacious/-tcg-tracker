@@ -380,7 +380,7 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     const themes = () => page.evaluate(() => [...new Set(Array.from({ length: 120 }, () => window.__vvm.trainerTheme()))].sort())
     assert.deepEqual(await themes(), ['battle', 'battleB'])
     await page.evaluate(() => window.__vvm.setRegion('hs'))
-    const hsMusic = await page.evaluate(() => ['battleHSA', 'battleHSB', 'battleHSC', 'battleHSD'].filter((n) => SONGS[n]))
+    const hsMusic = await page.evaluate(() => ['battleHSA', 'battleHSB', 'battleHSC'].filter((n) => SONGS[n]))
     assert.deepEqual(await themes(), hsMusic.length >= 2 ? hsMusic : ['battle', 'battleB'])
     await page.evaluate(() => window.__vvm.setRegion('kj'))
     assert.deepEqual(await themes(), ['battle', 'battleB'], 'back in Kanto and Johto: A or B again')
