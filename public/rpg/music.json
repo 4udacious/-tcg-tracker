@@ -253,6 +253,17 @@
    "loopEnd": 21.428571,
    "gain": 1
   },
+  "gymIntroHS": {
+   "file": "gymIntroHS.4a8eb45c.m4a",
+   "mp3": "gymIntroHS.539b679c.mp3",
+   "sig": "fe994452",
+   "rate": 44100,
+   "samples": 1112300,
+   "loop": true,
+   "loopStart": 4.444444,
+   "loopEnd": 22.222222,
+   "gain": 1
+  },
   "hallOfFame": {
    "file": "hallOfFame.4a80378d.m4a",
    "mp3": "hallOfFame.b8442fe7.mp3",

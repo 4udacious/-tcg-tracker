@@ -2298,6 +2298,36 @@ SONGS.wildHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
   ] }
 
 /*
+ * The gym leader's intro for Hoenn and Sinnoh: SONGS.gymIntroHS, under the VS
+ * splash and the leader's words, before their battle (SONGS.gymHS). A brass
+ * fanfare on the flat six and the five, over a timpani roll, then a stately
+ * eight-bar loop that holds for as long as they talk: the battle's theme as
+ * a chorale, slow and broad, on brass with bells over it and a tonewheel
+ * organ under it, the brass answering as they will in the battle. Its second
+ * half is new: up to C minor, then down by step to D7, which leads into the
+ * battle. Quieter than the battle, so it stays under the words.
+ * 108 bpm, sixteenth-note grid, 16 steps a bar: a 4.4 s fanfare, then an 18 s loop.
+ */
+SONGS.gymIntroHS = { file: null, loop: true, bpm: 108, div: 4, chordLen: 16, vol: 0.9,
+  leadInst: 'brass', leadDouble: 'bells', leadDoubleOct: 1, leadDoubleVel: 0.2, harmInst: 'brass', padInst: 'b3',
+  counter: bars(REST16, REST16, REST16, '- - - - - - - - D5 . F#5 . A5 . C6 .', REST16, REST16, REST16, REST16), counterInst: 'horns', counterVel: 0.7,
+  comp: false, glock: false, hats16: false, crash: false, fill: '',
+  intro: { chords: ['Eb', 'D'], leadDouble: null, counter: null, padInst: 'brass', crash: true, riser: 1,
+    lead: bars('Eb5 . . . G5 . . . Bb5 . . . Eb6 . . .', 'D6~ . . . . . . . - - - - - - - -'),
+    bass: bars('Eb1 . . . . . . . . . . . . . . .', 'D1 . . . . . . . D1 . . . D1 . . .'),
+    drums: 'P...............' + 'P.......PPPPPPPP' },
+  sections: [{
+    chords: 'Gm F Eb D Cm Gm Eb D7'.split(' '),
+    lead: bars('G5 . . . D5 . G5 . Bb5 . . . A5 . G5 .', 'A5 . . . F5 . A5 . C6 . . . Bb5 . A5 .',
+      'Bb5 . . . G5 . Bb5 . Eb6 . . . D6 . C6 .', 'D6~ . . . . . . . - - - - - - - -',
+      'C6 . . . . . . . Eb6 . . . D6 . C6 .', 'Bb5 . . . . . . . D6 . . . C6 . Bb5 .',
+      'Eb6 . . . D6 . . . C6 . . . Bb5 . . .', 'A5 . . . . . . . F#5 . . . . . . .'),
+    bass: bars('G1 . . . . . . . D2 . . . . . . .', 'F1 . . . . . . . C2 . . . . . . .', 'Eb1 . . . . . . . Bb1 . . . . . . .', 'D1 . . . . . . . A1 . . . D2 . . .',
+      'C2 . . . . . . . G1 . . . . . . .', 'G1 . . . . . . . D2 . . . . . . .', 'Eb1 . . . . . . . Bb1 . . . . . . .', 'D1 . . . . . . . A1 . . . C2 . . .'),
+    drums: 'P...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.P.......'
+      + 'K...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.S...TTtt' }] }
+
+/*
  * The gym battle for Hoenn and Sinnoh: SONGS.gymHS, the region's gym leaders.
  * A new piece, not a refresh. Where the gym battle (SONGS.gym) drives a
  * three-three-two rhythm over a falling chromatic bass, this one is an arena
