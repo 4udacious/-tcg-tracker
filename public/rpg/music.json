@@ -165,6 +165,17 @@
    "loopEnd": 48,
    "gain": 1
   },
+  "eliteHS": {
+   "file": "eliteHS.47257473.m4a",
+   "mp3": "eliteHS.28b526ee.mp3",
+   "sig": "ccb3f139",
+   "rate": 44100,
+   "samples": 1849050,
+   "loop": true,
+   "loopStart": 2.5,
+   "loopEnd": 38.928571,
+   "gain": 1
+  },
   "encounter": {
    "file": "encounter.0eda07fa.m4a",
    "mp3": "encounter.257e09fe.mp3",

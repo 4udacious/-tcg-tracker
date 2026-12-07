@@ -2394,6 +2394,69 @@ SONGS.gymHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
   ] }
 
 /*
+ * The Elite Four battle for Hoenn and Sinnoh: SONGS.eliteHS, both regions'
+ * Elite Fours. A new piece, unlike the others: the gym drives three-three-
+ * two, Johto's Elite Four gallops in 12/8, Kanto's pushes three-three-three-
+ * three-two-two; this one's verse is in 7/8, a riff that never settles,
+ * until its chorus breaks into a broad 4/4.
+ *   - C minor at 168 bpm. The verse is a 2+2+3 riff (fourteen sixteenths a
+ *     bar), the bass and power guitar on it together, two bars on each
+ *     chord, turning down and then up;
+ *   - over it, violins with the horns an octave under, in unison, no harmony,
+ *     over a tonewheel organ;
+ *   - the verse again, darker, through the Neapolitan (D-flat), a choir under
+ *     it, the brass in harmony and horn stabs on the long group;
+ *   - the chorus: 4/4 at last, half-time, a broad tune on the violins and
+ *     brass over a choir and trembling strings, through A-flat, B-flat and
+ *     G minor (six, seven, five);
+ *   - a build in 7/8 again: a piano ostinato, timpani and the verse's opening
+ *     on the horns, swelling into a riser and back to the top.
+ * 168 bpm, sixteenth-note grid: a 2.5 s intro, then a 36 s loop.
+ */
+/** A 7/8 bar of the riff on one bass note: low, octave, low, octave, low, then a turn (semitones from the note). */
+const riff7 = (n, a, b) => { const [hi, x, y] = [12, a, b].map((k) => transpose([n], k)[0]); return `${n} . ${hi} . ${n} . ${hi} . ${n} . ${x} . ${y} .` }
+const REST14 = '- - - - - - - - - - - - - -'
+const E4HS_GROOVE = 'K.h.S.h.K.KhS.'
+const E4HS_THEME = bars('G5 . . . Ab5 . . . G5 . . . Eb5 .', 'C6 . . . B5 . . . C6 . D6 . Eb6 .',
+  'Eb6 . . . . . . . C6 . . . Ab5 .', 'G5 . . . Ab5 . . . C6 . . . Eb6 .',
+  'F6 . . . Eb6 . . . C6 . . . Ab5 .', 'G5 . . . Ab5 . . . F5 . Ab5 . C6 .',
+  'B5 . . . . . . . D6 . . . F6 .', 'G6~ . . . . . . . . . . . - -')
+SONGS.eliteHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 14,
+  leadInst: 'violins', doubles: [['horns', -1, 0.5]], harm: false, harmInst: 'brass', padInst: 'b3', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: '',
+  intro: { chords: ['Cm', 'Cm'], crash: false, riser: 1,
+    lead: bars(REST14, '- - - - - - - - G4 . C5 . Eb5 .'),
+    bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7)),
+    drums: 'P...P...P.P.P.' + 'P...P...PPPPPP' },
+  sections: [
+    { // The verse, in 7/8: the riff, and the violins and horns in unison over the organ
+      chords: 'Cm Cm Ab Ab Fm Fm G G'.split(' '), lead: E4HS_THEME,
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('F1', 7, 3), riff7('F1', 3, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: E4HS_GROOVE.repeat(7) + 'K.h.S.h.TTttSS' },
+    { // Again, darker: through D-flat, a choir, the brass in harmony, horn stabs on the long group
+      chords: 'Cm Cm Ab Ab Db Db G7 G7'.split(' '), harm: true, padInst: 'choir', hats16: true, stabs: '........x...v.', stabInst: 'horns',
+      lead: [...E4HS_THEME.slice(0, 56), ...bars('F6 . . . Eb6 . . . Db6 . . . Ab5 .', 'F5 . . . Ab5 . . . Db6 . F6 . Ab6 .',
+        'G6 . . . . . . . F6 . . . D6 .', 'B5~ . . . . . . . . . . . - -')],
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: E4HS_GROOVE.repeat(7) + 'K.h.S.h.SSSSSS' },
+    { // The chorus: 4/4 at last, half-time and broad, over a choir and trembling strings
+      chordLen: 16, chords: 'Ab Bb Gm Cm Ab Bb Fm G'.split(' '), doubles: [['brass', -1, 0.5]], harm: true, harmInst: 'strings', padInst: 'choir',
+      trem: '. . . . x x x x'.split(' '),
+      lead: bars('C6 . . . . . . . Eb6 . . . Ab6 . . .', 'G6 . . . . . . . F6 . . . D6 . . .',
+        'D6 . . . . . Eb6 . F6 . . . G6 . . .', 'G6~ . . . . . . . Eb6 . . . C6 . . .',
+        'C6 . . . . . . . Eb6 . . . Ab6 . . .', 'F6 . . . . . . . D6 . . . Bb5 . . .',
+        'C6 . . . . . . . F6 . . . Ab6 . G6 .', 'G6~ . . . . . . . F6 . D6 . B5 . G5 .'),
+      bass: bars(pump('Ab1'), pump('Bb1'), pump('G1'), pump('C2'), pump('Ab1'), pump('Bb1'), pump('F1'), 'G1 . G2 . G1 . G2 . B1 . D2 . F2 . G2 .'),
+      drums: 'K.h.h.h.S.h.h.hK'.repeat(7) + 'K.h.h.h.S.S.TTtt' },
+    { // The build, in 7/8 again: a piano ostinato, timpani, the verse's opening on the horns, into a riser
+      chords: 'Cm Cm G7 G7'.split(' '), leadInst: 'horns', doubles: [], power: false, ostinato: '0 2 1 2 0 2 1 2 0 2 1 3 2 1'.split(' '),
+      dyn: [0.6, 1], riser: 1,
+      lead: bars(REST14, 'G5 . . . Ab5 . . . G5 . . . Eb5 .', 'B4 . . . C5 . . . D5 . . . F5 .', 'G5 . . . Ab5 . . . B5 . D6 . F6 .'),
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: 'P...P...P.P.P.' + 'P...P...P.P.P.' + E4HS_GROOVE + 'TTttTTttSSSSSS' },
+  ] }
+
+/*
  * The endgame challenge battle: veterans and the daily challenge (rematch
  * tickets and double battles have SONGS.rematch). Its own piece, in B-flat
  * minor (no other theme's key) at 166 bpm, on the sixteenth grid:
