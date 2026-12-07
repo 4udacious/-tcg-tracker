@@ -22,7 +22,7 @@ test('music: every song\'s parts line up, and every note and chord reads', async
           if (p.chords && p.chords.length * p.chordLen < L) out.push(`${where}: chords cover ${p.chords.length * p.chordLen} of ${L} steps`)
           for (const n of [...p.lead, ...(p.bass ?? []), ...(p.counter ?? [])]) if (n !== '.' && n !== '-' && Number.isNaN(MIDI(TOK_RE.exec(n)[1]))) out.push(`${where}: note ${n}`)
           for (const c of p.chords ?? []) if (!CHORD_RE.test(c)) out.push(`${where}: chord ${c}`)
-          for (const k of ['drums', 'perc']) for (const c of p[k] ?? '') if (c !== '.' && c !== '-' && !KIT[c]) out.push(`${where}: ${k} letter ${c}`)
+          for (const k of ['drums', 'perc']) for (const c of [p[k] ?? ''].flat().join('')) if (c !== '.' && c !== '-' && !KIT[c]) out.push(`${where}: ${k} letter ${c}`)
           for (const k of ['leadInst', 'harmInst', 'padInst', 'bassInst', 'leadDouble', 'counterInst', 'stabInst', 'ostinatoInst']) if (p[k] && !INST[p[k]]) out.push(`${where}: ${k} ${p[k]}`)
         }
       }
