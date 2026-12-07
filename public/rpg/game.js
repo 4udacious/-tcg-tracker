@@ -2181,70 +2181,6 @@ SONGS.battleHSA = { file: null, loop: true, bpm: 164, div: 4, chordLen: 16,
   ] }
 
 /*
- * The trainer battle for Hoenn and Sinnoh, third version: SONGS.battleHSC,
- * trainer battle B's other side. B's funk as a 70s action theme, a car chase
- * rather than a street corner. Kept from B: a minor groove at B's tempo, the
- * horn section, the flat-six-seven-to-five turnaround (C7 to B7 here, B's
- * A-flat 7 to G7) with B's funk bass bar under it, and a breakdown. New:
- *   - E minor, the hook a unison riff (horns and bass together, up the blues
- *     scale and back down, no harmony under it), two bars on each chord, as
- *     a blues moves;
- *   - a wah-wah guitar in sixteenths, "wacka-chicka", and congas;
- *   - a chase: strings soaring over jazz changes with the brass under them,
- *     flute runs in their long notes, a Rhodes on the off-beats, a disco
- *     octave bass, claps and a tambourine;
- *   - a breakdown of wah, congas, cowbell and the bass riff, swelling into a
- *     riser; then the riff again, a flute on it and the strings scooping in.
- * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
- */
-const HSC_CHORDS = 'Em7 Em7 A7 A7 Em7 Em7 C7 B7#9'.split(' ')
-/** The riff, on horns: up the blues scale and back, then up a fourth on A7, then a turnaround falling through C7 to B7's sharp nine. */
-const HSC_RIFF = bars('E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'D6 . . B5 . . A5 . G5 . E5 . - - G5 G#5',
-  'A5 . . A5 . . C6 . D6 . Eb6 . E6 . . .', 'G6 . . E6 . . D6 . C#6 . A5 . - - D5 D#5',
-  'E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'D6 . . B5 . . A5 . G5 . E5 . . . . .',
-  'G6 . . E6 . . C6 . Bb5 . . . G5 . E5 .', 'D#6^ . . . . . . . D6 . . . B5 . A5 .')
-/** The bass on the riff with the horns, then B's funk bar under the turnaround. */
-const HSC_RIFF_BASS = bars('E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'D3 . . B2 . . A2 . G2 . E2 . - - G1 G#1',
-  'A1 . . A1 . . C2 . D2 . Eb2 . E2 . . .', 'G2 . . E2 . . D2 . C#2 . A1 . - - D2 D#2',
-  'E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'D3 . . B2 . . A2 . G2 . E2 . . . E1 .', funk('C2'), funk('B1'))
-const HSC_GROOVE = 'K.hhS.hgKhhKS.oh'
-const HSC_CONGAS = '..n.m..n..u.m.n.'
-const HSC_TAMB = 'j.j.j.j.j.j.j.j.'
-/** The chase, on strings: long notes rising through the changes, a scoop into the major seventh, a trill on the last. */
-const HSC_CHASE = bars('C6 . . . . . . . E6 . . . D6 . C6 .', 'B5 . . . A5 . . . F#5 . . . A5 . C6 .',
-  'B5 . . . . . . . D6 . . . F#6 . . .', 'E6^ . . . . . . . . . . . D6 . E6 .',
-  'A6 . . . . . . . G6 . . . E6 . C6 .', 'D#6 . . . . . . . F#6 . . . A6 . . .',
-  'G6 . . . . . F#6 . E6 . . . B5 . D6 .', 'D#6~ . . . . . . . D6 . B5 . A5 . F#5 .')
-/** Flute runs in the strings' long notes. */
-const HSC_FLUTE = bars('- - A5 B5 C6 D6 E6 . - - - - - - - -', REST16, '- - G5 A5 B5 D6 F#6 . - - - - - - - -', '- - - - G6 E6 D6 B5 C6 . . . - - - -',
-  '- - C6 A5 F#5 A5 C6 E6 - - - - - - - -', '- - D#6 B5 A5 F#5 D#5 F#5 - - - - - - - -', '- - B5 D6 E6 G6 - - - - - - - - - -', REST16)
-const HSC_A = { chords: HSC_CHORDS, lead: HSC_RIFF, bass: HSC_RIFF_BASS, drums: HSC_GROOVE.repeat(7) + 'K.hhS.hgK.XXSSSS' }
-SONGS.battleHSC = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
-  leadInst: 'horns', harm: false, bassInst: 'bass', comp: false, glock: false, hats16: false, crash: true, fill: '',
-  wah: 'x.gx.gx.x.gx.gxg', perc: HSC_CONGAS, echo: { lead: 0.1, horn: 0.18 }, leadVel: 1.05, vol: 0.95,
-  intro: { chords: ['Em7', 'B7#9'], perc: '',
-    lead: bars(REST16, 'B5 . . . D6 . . . D#6 . . . - - D5 D#5'),
-    bass: bars(REST16, 'B1 . . . D2 . . . D#2 . . . - - D2 D#2'),
-    drums: 'h.h.h.hhh.h.h.hh' + 'K...K...K...TTtt' },
-  sections: [
-    HSC_A,
-    { // The chase: strings over jazz changes, the brass under them and flute runs between; a Rhodes, octave bass, claps and a tambourine
-      chords: 'Am7 D7 Gmaj7 Cmaj7 F#m7b5 B7 Em7 B7#9'.split(' '), leadInst: 'violins', leadDouble: 'brass', leadDoubleOct: -1, leadDoubleVel: 0.4, harm: true, harmInst: 'strings',
-      counter: HSC_FLUTE, counterInst: 'flute', counterVel: 0.7, comp: true, wah: '..x...x...x...x.', perc: [HSC_TAMB, HSC_CONGAS],
-      lead: HSC_CHASE,
-      bass: bars(pump('A1'), pump('D2'), pump('G1'), pump('C2'), pump('F#1'), pump('B1'), pump('E2'), 'B1 . B2 . B1 . B2 . D#2 . F#2 . A2 . B2 .'),
-      drums: 'K.ohX.ohK.ohX.oh'.repeat(7) + 'K.ohX.ohSSSSTTtt' },
-    { // Breakdown: wah, congas, cowbell and the bass riff alone, swelling into a riser; the horns climb back in
-      chords: 'Em7 Em7 Em7 B7#9'.split(' '), wah: 'xgxgxgxgxgxgxgxg', perc: ['n.nmu.nmn.nmu.mm', 'w...w...w...w...'], dyn: [0.7, 1], riser: 1,
-      lead: bars(REST16, REST16, REST16, 'B4 . . B4 . . D5 . E5 . F#5 . A5 . B5 .'),
-      bass: [...HSC_RIFF_BASS.slice(0, 16), ...bars('D3 . . B2 . . A2 . G2 . E2 . . . E2 .'), ...HSC_RIFF_BASS.slice(0, 16), ...bars('B1 . . B1 . . D2 . E2 . F#2 . A2 . B2 .')],
-      drums: 'K.hhS.hgK.hhS.hg'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
-    { // The riff again: a flute on it, the brass an octave under, the strings scooping in on two and four
-      ...HSC_A, leadDouble: 'flute', leadDoubleOct: 0, leadDoubleVel: 0.5, doubles: [['brass', -1, 0.4]], stabs: '....^.......^..v', stabInst: 'violins', perc: [HSC_CONGAS, HSC_TAMB],
-      drums: HSC_GROOVE.repeat(7) + 'K.hhS.hgSSSSTTtt' },
-  ] }
-
-/*
  * The wild battle, rearranged for the newer engine like trainer battle A (the
  * original 8-bar loop is SONGS.wildClassic, in the music picker). The melody
  * is the same, note for note, on a sixteenth grid at the same 160 bpm, in
@@ -2841,6 +2777,75 @@ SONGS.rival3 = { file: null, loop: true, bpm: 172, div: 4, chordLen: 16, vol: 0.
         'F#5 . . . A5 . . . B5 . . . D#6 . . .', 'F#6~ . . . . . . . . . . . - - - -'),
       bass: bars(chug('B1'), chug('C2'), chug('C#2'), chug('D2'), chug('D#2'), chug('E2'), chug('B1'), 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
       drums: RIVAL_CHUG.repeat(5) + 'KhKKShKKP.P.P.P.' + RIVAL_CHUG + 'PPPPPPPPSSSSSSSS' },
+  ] }
+
+/*
+ * The Hoenn & Sinnoh rival's first battle: SONGS.rivalHS, the region's
+ * answer to SONGS.rival. Trainer battle B's funk as a 70s action theme, a car
+ * chase rather than a street corner. It's in E minor, like Alex's three, so
+ * the rival's encounter music (SONGS.rivalTalk, which ends each loop on B7)
+ * hands over to it as cleanly, and its intro is E minor to B7 again. Kept
+ * from B: a minor groove at B's tempo, the horn section, the
+ * flat-six-seven-to-five turnaround (C7 to B7 here, B's A-flat 7 to G7) with
+ * B's funk bass bar under it, and a breakdown. New:
+ *   - the hook a unison riff (horns and bass together, up the blues scale and
+ *     back down, no harmony under it), two bars on each chord, as a blues
+ *     moves;
+ *   - a wah-wah guitar in sixteenths, "wacka-chicka", and congas;
+ *   - a chase: strings soaring over jazz changes with the brass under them,
+ *     flute runs in their long notes, a Rhodes on the off-beats, a disco
+ *     octave bass, claps and a tambourine;
+ *   - a breakdown of wah, congas, cowbell and the bass riff, swelling into a
+ *     riser; then the riff again, a flute on it and the strings scooping in.
+ * Until the region has a rival of their own, it plays only from the music
+ * picker.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
+ */
+const RIVAL_HS_CHORDS = 'Em7 Em7 A7 A7 Em7 Em7 C7 B7#9'.split(' ')
+/** The riff, on horns: up the blues scale and back, then up a fourth on A7, then a turnaround falling through C7 to B7's sharp nine. */
+const RIVAL_HS_RIFF = bars('E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'D6 . . B5 . . A5 . G5 . E5 . - - G5 G#5',
+  'A5 . . A5 . . C6 . D6 . Eb6 . E6 . . .', 'G6 . . E6 . . D6 . C#6 . A5 . - - D5 D#5',
+  'E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'D6 . . B5 . . A5 . G5 . E5 . . . . .',
+  'G6 . . E6 . . C6 . Bb5 . . . G5 . E5 .', 'D#6^ . . . . . . . D6 . . . B5 . A5 .')
+/** The bass on the riff with the horns, then B's funk bar under the turnaround. */
+const RIVAL_HS_RIFF_BASS = bars('E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'D3 . . B2 . . A2 . G2 . E2 . - - G1 G#1',
+  'A1 . . A1 . . C2 . D2 . Eb2 . E2 . . .', 'G2 . . E2 . . D2 . C#2 . A1 . - - D2 D#2',
+  'E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'D3 . . B2 . . A2 . G2 . E2 . . . E1 .', funk('C2'), funk('B1'))
+const RIVAL_HS_GROOVE = 'K.hhS.hgKhhKS.oh'
+const RIVAL_HS_CONGAS = '..n.m..n..u.m.n.'
+const RIVAL_HS_TAMB = 'j.j.j.j.j.j.j.j.'
+/** The chase, on strings: long notes rising through the changes, a scoop into the major seventh, a trill on the last. */
+const RIVAL_HS_CHASE = bars('C6 . . . . . . . E6 . . . D6 . C6 .', 'B5 . . . A5 . . . F#5 . . . A5 . C6 .',
+  'B5 . . . . . . . D6 . . . F#6 . . .', 'E6^ . . . . . . . . . . . D6 . E6 .',
+  'A6 . . . . . . . G6 . . . E6 . C6 .', 'D#6 . . . . . . . F#6 . . . A6 . . .',
+  'G6 . . . . . F#6 . E6 . . . B5 . D6 .', 'D#6~ . . . . . . . D6 . B5 . A5 . F#5 .')
+/** Flute runs in the strings' long notes. */
+const RIVAL_HS_FLUTE = bars('- - A5 B5 C6 D6 E6 . - - - - - - - -', REST16, '- - G5 A5 B5 D6 F#6 . - - - - - - - -', '- - - - G6 E6 D6 B5 C6 . . . - - - -',
+  '- - C6 A5 F#5 A5 C6 E6 - - - - - - - -', '- - D#6 B5 A5 F#5 D#5 F#5 - - - - - - - -', '- - B5 D6 E6 G6 - - - - - - - - - -', REST16)
+const RIVAL_HS_A = { chords: RIVAL_HS_CHORDS, lead: RIVAL_HS_RIFF, bass: RIVAL_HS_RIFF_BASS, drums: RIVAL_HS_GROOVE.repeat(7) + 'K.hhS.hgK.XXSSSS' }
+SONGS.rivalHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'horns', harm: false, bassInst: 'bass', comp: false, glock: false, hats16: false, crash: true, fill: '',
+  wah: 'x.gx.gx.x.gx.gxg', perc: RIVAL_HS_CONGAS, echo: { lead: 0.1, horn: 0.18 }, leadVel: 1.05, vol: 0.95,
+  intro: { chords: ['Em7', 'B7#9'], perc: '',
+    lead: bars(REST16, 'B5 . . . D6 . . . D#6 . . . - - D5 D#5'),
+    bass: bars(REST16, 'B1 . . . D2 . . . D#2 . . . - - D2 D#2'),
+    drums: 'h.h.h.hhh.h.h.hh' + 'K...K...K...TTtt' },
+  sections: [
+    RIVAL_HS_A,
+    { // The chase: strings over jazz changes, the brass under them and flute runs between; a Rhodes, octave bass, claps and a tambourine
+      chords: 'Am7 D7 Gmaj7 Cmaj7 F#m7b5 B7 Em7 B7#9'.split(' '), leadInst: 'violins', leadDouble: 'brass', leadDoubleOct: -1, leadDoubleVel: 0.4, harm: true, harmInst: 'strings',
+      counter: RIVAL_HS_FLUTE, counterInst: 'flute', counterVel: 0.7, comp: true, wah: '..x...x...x...x.', perc: [RIVAL_HS_TAMB, RIVAL_HS_CONGAS],
+      lead: RIVAL_HS_CHASE,
+      bass: bars(pump('A1'), pump('D2'), pump('G1'), pump('C2'), pump('F#1'), pump('B1'), pump('E2'), 'B1 . B2 . B1 . B2 . D#2 . F#2 . A2 . B2 .'),
+      drums: 'K.ohX.ohK.ohX.oh'.repeat(7) + 'K.ohX.ohSSSSTTtt' },
+    { // Breakdown: wah, congas, cowbell and the bass riff alone, swelling into a riser; the horns climb back in
+      chords: 'Em7 Em7 Em7 B7#9'.split(' '), wah: 'xgxgxgxgxgxgxgxg', perc: ['n.nmu.nmn.nmu.mm', 'w...w...w...w...'], dyn: [0.7, 1], riser: 1,
+      lead: bars(REST16, REST16, REST16, 'B4 . . B4 . . D5 . E5 . F#5 . A5 . B5 .'),
+      bass: [...RIVAL_HS_RIFF_BASS.slice(0, 16), ...bars('D3 . . B2 . . A2 . G2 . E2 . . . E2 .'), ...RIVAL_HS_RIFF_BASS.slice(0, 16), ...bars('B1 . . B1 . . D2 . E2 . F#2 . A2 . B2 .')],
+      drums: 'K.hhS.hgK.hhS.hg'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
+    { // The riff again: a flute on it, the brass an octave under, the strings scooping in on two and four
+      ...RIVAL_HS_A, leadDouble: 'flute', leadDoubleOct: 0, leadDoubleVel: 0.5, doubles: [['brass', -1, 0.4]], stabs: '....^.......^..v', stabInst: 'violins', perc: [RIVAL_HS_CONGAS, RIVAL_HS_TAMB],
+      drums: RIVAL_HS_GROOVE.repeat(7) + 'K.hhS.hgSSSSTTtt' },
   ] }
 
 /*

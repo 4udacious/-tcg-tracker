@@ -44,17 +44,6 @@
    "loopEnd": 54.285714,
    "gain": 1
   },
-  "battleHSC": {
-   "file": "battleHSC.182be508.m4a",
-   "mp3": "battleHSC.5882fdb3.mp3",
-   "sig": "459b5a6c",
-   "rate": 44100,
-   "samples": 2116800,
-   "loop": true,
-   "loopStart": 3,
-   "loopEnd": 45,
-   "gain": 1
-  },
   "caught": {
    "file": "caught.93c324ee.m4a",
    "mp3": "caught.8517242a.mp3",
@@ -339,6 +328,17 @@
    "loop": true,
    "loopStart": 5.581406,
    "loopEnd": 50.232562,
+   "gain": 1
+  },
+  "rivalHS": {
+   "file": "rivalHS.ceeea2dd.m4a",
+   "mp3": "rivalHS.257e85f5.mp3",
+   "sig": "459b5a6c",
+   "rate": 44100,
+   "samples": 2116800,
+   "loop": true,
+   "loopStart": 3,
+   "loopEnd": 45,
    "gain": 1
   },
   "rivalTalk": {
