@@ -231,6 +231,17 @@
    "loopEnd": 44.8,
    "gain": 1
   },
+  "gymHS": {
+   "file": "gymHS.d3bdabc4.m4a",
+   "mp3": "gymHS.0ee0c1b4.mp3",
+   "sig": "7e2f3694",
+   "rate": 44100,
+   "samples": 2116800,
+   "loop": true,
+   "loopStart": 3,
+   "loopEnd": 45,
+   "gain": 1
+  },
   "gymIntro": {
    "file": "gymIntro.8182748b.m4a",
    "mp3": "gymIntro.344771e3.mp3",

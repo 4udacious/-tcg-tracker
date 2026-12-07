@@ -2298,6 +2298,72 @@ SONGS.wildHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
   ] }
 
 /*
+ * The gym battle for Hoenn and Sinnoh: SONGS.gymHS, the region's gym leaders.
+ * A new piece, not a refresh. Where the gym battle (SONGS.gym) drives a
+ * three-three-two rhythm over a falling chromatic bass, this one is an arena
+ * march, straight and stamping:
+ *   - G minor at 160 bpm, over the Andalusian cadence (one, flat seven, flat
+ *     six, five): the bass steps down while the theme climbs against it, a
+ *     step higher each bar, in a march rhythm (a long note, then two short);
+ *   - the theme on a horn section with a synth over it and a tonewheel organ
+ *     under it, power guitar and octave bass, the brass answering each half
+ *     of it;
+ *   - again a minor third higher, in B-flat minor: violins with the horns
+ *     under them, a choir, horn stabs that fall off, sixteenth hats;
+ *   - a broad bridge in E-flat major, half-time, on the brass over the choir,
+ *     the strings in tremolo and timpani, turning on D7 for home;
+ *   - a build: strings in sixteenths, a galloping bass, timpani, and the
+ *     horns climbing by semitones, swelling into a riser and back to the top.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
+ */
+const GYMHS_CHORDS = 'Gm F Eb D Gm F Eb D7'.split(' ')
+const GYMHS_THEME = bars('G5 . . . D5 . G5 . Bb5 . . . A5 . G5 .', 'A5 . . . F5 . A5 . C6 . . . Bb5 . A5 .',
+  'Bb5 . . . G5 . Bb5 . Eb6 . . . D6 . C6 .', 'D6~ . . . . . . . - - - - - - - -',
+  'D6 . . . Bb5 . G5 . D5 . . . G5 . Bb5 .', 'C6 . . . A5 . F5 . C6 . . . F6 . Eb6 .',
+  'Eb6 . . . Bb5 . G5 . Eb5 . . . G5 . Bb5 .', 'C6~ . . . . . . . - - - - - - - -')
+/** The brass answering each half of the theme, in its rests. */
+const GYMHS_ANSWER = bars(REST16, REST16, REST16, '- - - - - - - - D5 . F#5 . A5 . C6 .', REST16, REST16, REST16, '- - - - - - - - D5 . F#5 . A5 . . .')
+const GYMHS_STOMP = 'K.h.S.h.KKh.S.h.'
+SONGS.gymHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'horns', leadDouble: 'synth', leadDoubleOct: 1, leadDoubleVel: 0.24, harmInst: 'strings', padInst: 'b3', power: true,
+  counter: GYMHS_ANSWER, counterInst: 'brass', counterVel: 0.8, echo: { horn: 0.15 }, leadVel: 1.1,
+  comp: false, glock: false, hats16: false, crash: true, fill: '',
+  intro: { chords: ['Eb', 'D'], power: false, leadDouble: null, counter: null, padInst: 'brass', riser: 1,
+    lead: bars('Eb5 . . . Bb5 . . . Eb6 . . . D6 . C6 .', 'D6~ . . . . . . . - - - - - - - -'),
+    bass: bars('Eb1 . . . . . . . Eb1 . . . . . . .', 'D1 . . . . . . . D1 . D1 . D1 . D1 .'),
+    drums: 'P.......P...P.P.' + 'PPPPPPPPSSSSSSSS' },
+  sections: [
+    { // The theme, on horns over the organ, the brass answering
+      chords: GYMHS_CHORDS, lead: GYMHS_THEME,
+      bass: bars(pump('G1'), pump('F1'), pump('Eb1'), pump('D1'), pump('G1'), pump('F1'), pump('Eb1'), 'D1 . D2 . D1 . D2 . F#1 . A1 . C2 . D2 .'),
+      drums: GYMHS_STOMP.repeat(7) + 'K.h.S.h.TTttSSSS' },
+    { // A minor third higher: violins, the horns under them, a choir, stabs; the last bar turns to B-flat 7, for the bridge
+      chords: [...transposeChords(GYMHS_CHORDS.slice(0, 7), 3), 'Bb7'], leadInst: 'violins', leadDouble: null, doubles: [['horns', -1, 0.45]],
+      padInst: 'choir', hats16: true, stabs: '....x.......x..v', stabInst: 'horns',
+      lead: [...transpose(GYMHS_THEME.slice(0, 112), 3), ...bars('D6~ . . . . . . . - - - - - - - -')],
+      counter: [...transpose(GYMHS_ANSWER.slice(0, 112), 3), ...bars('- - - - - - - - F5 . Ab5 . Bb5 . C6 .')],
+      bass: bars(pump('Bb1'), pump('Ab1'), pump('F#1'), pump('F1'), pump('Bb1'), pump('Ab1'), pump('F#1'), 'Bb1 . Bb2 . Bb1 . Bb2 . D2 . F2 . Ab2 . Bb2 .'),
+      drums: 'K.hKS.hgK.hKS.hg'.repeat(7) + 'K.hKS.hgSSSSTTtt' },
+    { // The bridge: E-flat major, half-time, broad brass over a choir, the strings in tremolo, timpani; D7 for home
+      chords: 'Eb Bb Cm Gm Ab Eb Cm D7'.split(' '), leadInst: 'brass', leadDouble: 'synth', leadDoubleOct: 1, leadDoubleVel: 0.22,
+      padInst: 'choir', counter: null, power: false, trem: '. . x x . . x x'.split(' '), perc: 'r.r.r.r.r.r.r.r.',
+      lead: bars('Eb6 . . . . . . . Bb5 . . . G5 . Bb5 .', 'D6 . . . . . . . F5 . . . Bb5 . D6 .',
+        'Eb6 . . . . . G6 . . . F6 . Eb6 . D6 .', 'D6 . . . . . . . Bb5 . . . . . . .',
+        'C6 . . . . . Eb6 . Ab6 . . . G6 . F6 .', 'G6 . . . . . . . Eb6 . . . Bb5 . . .',
+        'C6 . . . Eb6 . . . G6 . . . F6 . Eb6 .', 'D6~ . . . . . . . - - - - - - - -'),
+      bass: bars('Eb2 . . . . . . . Bb1 . . . . . . .', 'Bb1 . . . . . . . F2 . . . . . . .', 'C2 . . . . . . . G1 . . . . . . .', 'G1 . . . . . . . D2 . . . . . . .',
+        'Ab1 . . . . . . . Eb2 . . . . . . .', 'Eb2 . . . . . . . Bb1 . . . . . . .', 'C2 . . . . . . . G1 . . . . . . .', 'D2 . . . . . . . A1 . . . C2 . D2 .'),
+      drums: ('K...h...S...h...' + 'K...h...S...h.K.').repeat(3) + 'K...h...S...h...' + 'P.P.P.P.PPPPSSSS' },
+    { // The build: strings in sixteenths, a galloping bass, timpani, the horns climbing by semitones into a riser
+      chords: 'Gm Gm D7 D7'.split(' '), leadInst: 'horns', leadDouble: null, counter: null, padInst: 'strings', power: false,
+      ostinato: '0 1 2 3 2 1 0 1'.split(' '), ostinatoInst: 'violins', trem: 'x x x x'.split(' '), dyn: [0.6, 1], riser: 1,
+      lead: bars(REST16, 'G4 . . . A4 . . . Bb4 . . . B4 . . .', 'C5 . . . C#5 . . . D5 . . . Eb5 . . .', 'D5 . F#5 . A5 . C6 . D6 . . . . . . .'),
+      bass: bars('G1 . G1 G1 G1 . G1 G1 G1 . G1 G1 G1 . G1 G1', 'G1 . G1 G1 G1 . G1 G1 G1 . G1 G1 G1 . G1 G1',
+        'D2 . D2 D2 D2 . D2 D2 D2 . D2 D2 D2 . D2 D2', 'D2 . D2 D2 D2 . D2 D2 D2 . D2 D2 D2 . D2 D2'),
+      drums: 'P.......P.......' + 'P.......P...P.P.' + 'K.K.S.K.K.K.S.SS' + 'TTttTTttSSSSSSSS' },
+  ] }
+
+/*
  * The endgame challenge battle: veterans and the daily challenge (rematch
  * tickets and double battles have SONGS.rematch). Its own piece, in B-flat
  * minor (no other theme's key) at 166 bpm, on the sixteenth grid:
