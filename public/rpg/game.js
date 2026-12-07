@@ -2486,6 +2486,43 @@ SONGS.eliteHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 14,
   ] }
 
 /*
+ * The Elite Four's intro for Hoenn and Sinnoh: SONGS.e4IntroHS, under the VS
+ * splash and each member's words, before their battle (SONGS.eliteHS). A
+ * fanfare on the flat six and the five, brass over a timpani roll, then the
+ * battle's 7/8 verse slowed right down and held for as long as they talk:
+ *   - the riff underneath on low strings, its two-two-three marked by
+ *     timpani and a side stick;
+ *   - the tune an octave down on horns, bells an octave over them, over a
+ *     tonewheel organ;
+ *   - again, darker, through D-flat as in the battle: a choir, the brass in
+ *     harmony and answering on the long notes, and a last bar that climbs the
+ *     diminished seventh over G into C minor.
+ * Quieter than the battle, so it stays under the words.
+ * 104 bpm, sixteenth-note grid, 14 steps a bar: a 4.6 s fanfare, then a 32 s loop.
+ */
+SONGS.e4IntroHS = { file: null, loop: true, bpm: 104, div: 4, chordLen: 14, vol: 0.8,
+  leadInst: 'horns', leadVel: 1.2, leadDouble: 'bells', leadDoubleOct: 1, leadDoubleVel: 0.2, harm: false, harmInst: 'brass', padInst: 'b3', bassInst: 'lowstrings',
+  comp: false, glock: false, hats16: false, crash: false, fill: '',
+  intro: { chordLen: 16, chords: ['Ab', 'G'], leadInst: 'brass', leadDouble: null, padInst: 'brass', crash: true, riser: 1,
+    lead: bars('Ab4 . . . C5 . . . Eb5 . . . Ab5 . . .', 'G5~ . . . . . . . - - - - - - - -'),
+    bass: bars('Ab1 . . . . . . . . . . . . . . .', 'G1 . . . . . . . G1 . . . G1 . . .'),
+    drums: 'P...............' + 'P.......PPPPPPPP' },
+  sections: [
+    { // The verse, slowed: the riff on low strings, the tune on horns and bells over the organ
+      chords: 'Cm Cm Ab Ab Fm Fm G G'.split(' '), lead: transpose(E4HS_THEME, -12),
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('F1', 7, 3), riff7('F1', 3, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: ('P...k...K.h.k.' + 'K...k...K.h.k.').repeat(3) + 'P...k...K.h.k.' + 'K...k...P.PPPP' },
+    { // Again, darker, through D-flat: a choir, the brass in harmony and answering, the diminished seventh over G
+      chords: 'Cm Cm Ab Ab Db Db G7 G7'.split(' '), harm: true, padInst: 'choir',
+      lead: transpose([...E4HS_THEME.slice(0, 56), ...bars('F6 . . . Eb6 . . . Db6 . . . Ab5 .', 'F5 . . . Ab5 . . . Db6 . F6 . Ab6 .',
+        'G6 . . . . . . . F6 . . . D6 .', 'B5~ . . . . . . . . . . . - -')], -12),
+      counter: bars(REST14, REST14, '- - Ab3 . C4 . Eb4 . - - - - - -', REST14,
+        REST14, REST14, '- - G3 . B3 . D4 . - - - - - -', 'G3 . . . . . B3 . D4 . F4 . Ab4 .'), counterInst: 'brass', counterVel: 0.7,
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: ('P...k.h.K.h.k.' + 'K...k.h.K.h.k.').repeat(3) + 'P...k.h.K.h.k.' + 'K...k.h.P.PPPP' },
+  ] }
+
+/*
  * The endgame challenge battle: veterans and the daily challenge (rematch
  * tickets and double battles have SONGS.rematch). Its own piece, in B-flat
  * minor (no other theme's key) at 166 bpm, on the sixteenth grid:

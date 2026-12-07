@@ -99,6 +99,17 @@
    "loopEnd": 18.181837,
    "gain": 1
   },
+  "e4IntroHS": {
+   "file": "e4IntroHS.e5b7558c.m4a",
+   "mp3": "e4IntroHS.8c697313.mp3",
+   "sig": "b4495d66",
+   "rate": 44100,
+   "samples": 1760607,
+   "loop": true,
+   "loopStart": 4.615374,
+   "loopEnd": 36.923061,
+   "gain": 1
+  },
   "e4KantoLance": {
    "file": "e4KantoLance.18d33e74.m4a",
    "mp3": "e4KantoLance.003eeab8.mp3",
