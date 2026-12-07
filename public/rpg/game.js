@@ -8541,11 +8541,12 @@ async function run(id) {
    */
   /**
    * Trainer battles play a theme picked at random each time (not from the game's own rolls, which it would shift; the demos
-   * keep the first): trainer battle A or B in Kanto and Johto, and in Hoenn and Sinnoh any of the region's three, A and B
-   * refreshed (SONGS.battleHSA, SONGS.battleHSB) and B's funk as an action theme (battleHSC). Those come with the music change
-   * of their own; the region plays whichever of them the game has, and A or B while it has fewer than two.
+   * keep the first): trainer battle A or B in Kanto and Johto, and in Hoenn and Sinnoh the region's own A or B, both
+   * refreshed (SONGS.battleHSA, SONGS.battleHSB; the music change's third theme, SONGS.rivalHS, is the region's rival's, not
+   * a trainer's). Those come with the music change of their own; the region plays them once the game has both, and A or B
+   * until then.
    */
-  const HS_TRAINER_THEMES = ['battleHSA', 'battleHSB', 'battleHSC']
+  const HS_TRAINER_THEMES = ['battleHSA', 'battleHSB']
   const trainerTheme = () => {
     const hs = inHS() ? HS_TRAINER_THEMES.filter((n) => SONGS[n]) : []
     const pool = hs.length >= 2 ? hs : ['battle', 'battleB']
