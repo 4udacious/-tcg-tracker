@@ -66,6 +66,17 @@
    "loopEnd": 114,
    "gain": 1
   },
+  "championHS": {
+   "file": "championHS.9df23036.m4a",
+   "mp3": "championHS.8f57e2fe.mp3",
+   "sig": "69114dbf",
+   "rate": 44100,
+   "samples": 2778300,
+   "loop": true,
+   "loopStart": 2.727279,
+   "loopEnd": 60,
+   "gain": 1
+  },
   "championIntro": {
    "file": "championIntro.c5347130.m4a",
    "mp3": "championIntro.ec058930.mp3",
