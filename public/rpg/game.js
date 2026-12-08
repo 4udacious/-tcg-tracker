@@ -5381,8 +5381,8 @@ const HOENN_CARD = { short: 'THE HOENN LEAGUE', city: 'EVER GRANDE CITY', summon
 const SINNOH_CARD = { short: 'THE SINNOH LEAGUE', city: 'POKéMON LEAGUE', summonName: 'SINNOH LEAGUE TICKET', face: 'gymFace:cynthia', color: '#fde68a', tag: 'LEAGUE' }
 Object.assign(LEAGUES, {
   // Both regions' Elite Fours have their own theme (SONGS.eliteHS, with the music change); until then, Johto's and Kanto's.
-  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? 'champion' : SONGS.eliteHS ? 'eliteHS' : 'elite') },
-  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' ? 'champion' : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
+  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'elite') },
+  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
 })
 // The aces fight with their signature moves.
 ;[...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE].forEach((L) => { if (L.sig) TRAINER_MOVES[L.team.at(-1)] ??= L.sig })
@@ -5415,10 +5415,14 @@ const gymAt = (n) => (n >= 16 ? HS_GYMS[n - 16] : GYMS[n])
  */
 const gymTheme = (n, intro = false) => { const name = intro ? 'gymIntro' : 'gym'; return n >= 16 && SONGS[name + 'HS'] ? name + 'HS' : name }
 /**
- * A League member's intro under their words: their own, else Hoenn and Sinnoh's Elite Four intro (SONGS.e4IntroHS,
- * with the music change) for the region's Elite Four, else the gym leaders'.
+ * A League member's intro under their words: their own, else Hoenn and Sinnoh's (with the music change), the Elite Four
+ * intro for the region's Elite Four (SONGS.e4IntroHS) and the Champion intro for its Champions (SONGS.championIntroHS);
+ * else the gym leaders'.
  */
-const leagueIntro = (L) => L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? (L.hs && L.role !== 'CHAMPION' && SONGS.e4IntroHS ? 'e4IntroHS' : 'gymIntro')
+const leagueIntro = (L) => {
+  const hs = L.hs && (L.role === 'CHAMPION' ? 'championIntroHS' : 'e4IntroHS')
+  return L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? (hs && SONGS[hs] ? hs : 'gymIntro')
+}
 
 /**
  * Whether a leader who switches (`switches`: Lance, Red, Alex's last battle)

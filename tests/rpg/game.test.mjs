@@ -351,13 +351,14 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
       return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-1).min], roles: [H.at(-1).role, S.at(-1).role],
         regions: [...new Set(HS_GYMS.map((L) => L.region))], numbers: HS_GYMS.map((L) => L.gym).join(), badges: HS_GYMS.map((L) => L.badge).join(), at0, at8, champ, at16, done, back, kj,
         music: [0, 15, 16, 31].flatMap((n) => [gymTheme(n, true), gymTheme(n)]), gymHS: !!SONGS.gymHS && !!SONGS.gymIntroHS,
-        e4: [H[0], S[0], H.at(-1), S.at(-1)].map((L, k) => LEAGUES[k % 2 ? 'sinnoh' : 'hoenn'].battle(L)), eliteHS: !!SONGS.eliteHS,
-        intro: [H[0], S[0], H.at(-1), S.at(-1), ELITE[0], KANTO_ELITE[0]].map(leagueIntro), e4IntroHS: !!SONGS.e4IntroHS }
+        e4: [H[0], S[0], H.at(-1), S.at(-1)].map((L, k) => LEAGUES[k % 2 ? 'sinnoh' : 'hoenn'].battle(L)), eliteHS: !!SONGS.eliteHS, championHS: !!SONGS.championHS,
+        intro: [H[0], S[0], H.at(-1), S.at(-1), ELITE[0], KANTO_ELITE[0]].map(leagueIntro), e4IntroHS: !!SONGS.e4IntroHS, championIntroHS: !!SONGS.championIntroHS }
     })
     assert.deepEqual(r.n, [16, 5, 5]); assert.deepEqual(r.bad, [], 'every leader: art, team (with sprites and cries), signature moves and badge')
-    assert.deepEqual(r.e4, [...(r.eliteHS ? ['eliteHS', 'eliteHS'] : ['elite', 'kantoElite']), 'champion', 'champion'], "the region's Elite Fours play its own theme, once the music change is in; the Champions keep theirs")
-    assert.deepEqual(r.intro, [...(r.e4IntroHS ? ['e4IntroHS', 'e4IntroHS'] : ['gymIntro', 'gymIntro']), 'gymIntro', 'gymIntro', 'e4Will', 'e4Lorelei'],
-      "the region's Elite Fours' intro, once the music change is in; Kanto and Johto's members keep their own")
+    assert.deepEqual(r.e4, [...(r.eliteHS ? ['eliteHS', 'eliteHS'] : ['elite', 'kantoElite']), ...(r.championHS ? ['championHS', 'championHS'] : ['champion', 'champion'])],
+      "the region's Elite Fours and Champions play its own themes, once the music change is in")
+    assert.deepEqual(r.intro, [...(r.e4IntroHS ? ['e4IntroHS', 'e4IntroHS'] : ['gymIntro', 'gymIntro']), ...(r.championIntroHS ? ['championIntroHS', 'championIntroHS'] : ['gymIntro', 'gymIntro']), 'e4Will', 'e4Lorelei'],
+      "the region's Elite Fours' and Champions' intros, once the music change is in; Kanto and Johto's members keep their own")
     const kjGym = ['gymIntro', 'gym', 'gymIntro', 'gym']
     assert.deepEqual(r.music, [...kjGym, ...(r.gymHS ? ['gymIntroHS', 'gymHS', 'gymIntroHS', 'gymHS'] : kjGym)], "the region's gyms play its own gym intro and theme, once the music change is in")
     assert.deepEqual(r.aces, [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 76], "each gym's ace at the cap its badge lifts (HS_GYM_CAP)")
