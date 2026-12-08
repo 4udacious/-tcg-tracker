@@ -4,7 +4,8 @@
  *
  * Each path is a character package: its ZIP, or the folder it unzips to. The package's manifest.json is the source of
  * truth for which file is which palette and pose (the packages don't share one folder layout), and its standardized
- * `poses/` exports (2048 x 2048, transparent) are what's imported. CH018 and CH024 are deferred and skipped.
+ * `poses/` exports (2048 x 2048, transparent) are what's imported. CH018 and CH024 are deferred and skipped, and
+ * CH012 is left out (CH030 is the same character, redrawn).
  *
  * For every character, palette and pose it writes, under public/characters/<CH>/<palette>/:
  *   <pose>.webp       the whole figure, 640 px tall. All 24 of a character's pictures share one crop (the union of
@@ -30,7 +31,8 @@ const CATALOG = join(ROOT, 'lib', 'characters', 'catalog.json')
 const CROPS = join(ROOT, 'lib', 'characters', 'crops.json')
 
 export const POSES = ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated']
-const DEFERRED = new Set(['CH018', 'CH024'])
+// CH018 and CH024 are deferred (the handoff). CH012 is left out: CH030 is the same visor athlete, redrawn.
+const DEFERRED = new Set(['CH012', 'CH018', 'CH024'])
 const FULL_H = Number(process.env.FULL_H) || 640
 const HEAD_PX = Number(process.env.HEAD_PX) || 192
 const Q = Number(process.env.Q) || 82
@@ -41,10 +43,10 @@ const SOLID = 40
 const NAMES = {
   CH001: 'Beanie Student', CH002: 'Professional Woman', CH003: 'Elderly Explorer', CH004: 'Athlete', CH005: 'Parka Woman',
   CH006: 'Braided Hiker', CH007: 'Puffer Vest Man', CH008: 'Flannel Man', CH009: 'Outdoor Jacket Woman', CH010: 'Raincoat Woman',
-  CH012: 'Visor Athlete', CH013: 'Towel Man', CH014: 'Pink-Haired Woman', CH015: 'Cap-Wearing Boy', CH016: 'Purple Ponytail Woman',
+CH013: 'Towel Man', CH014: 'Pink-Haired Woman', CH015: 'Cap-Wearing Boy', CH016: 'Purple Ponytail Woman',
   CH017: 'Muscular Man', CH019: 'Elderly Cane Man', CH020: 'Yellow Jacket Athlete', CH021: 'Cardigan Man', CH022: 'Streetwear Athlete',
   CH023: 'Cream Overshirt Man', CH025: 'Blonde Mechanic', CH026: 'Navy Blazer Man', CH027: 'Redhead Athlete', CH028: 'Burgundy Coat Man',
-  CH029: 'Glasses Student', CH030: 'Visor Athlete II',
+  CH029: 'Glasses Student', CH030: 'Visor Athlete',
 }
 
 const slugify = (s) => String(s).toLowerCase().replace(/^\d+_/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')

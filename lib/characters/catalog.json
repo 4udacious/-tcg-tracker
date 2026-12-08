@@ -239,29 +239,6 @@
       "aspect": 0.5968
     },
     {
-      "id": "CH012",
-      "name": "Visor Athlete",
-      "palettes": [
-        {
-          "slug": "original",
-          "label": "Original"
-        },
-        {
-          "slug": "teal",
-          "label": "Teal"
-        },
-        {
-          "slug": "rust",
-          "label": "Rust"
-        },
-        {
-          "slug": "cobalt",
-          "label": "Cobalt"
-        }
-      ],
-      "aspect": 0.8776
-    },
-    {
       "id": "CH013",
       "name": "Towel Man",
       "palettes": [
