@@ -1,12 +1,14 @@
--- Members' characters: everyone picks their picture from the drawn characters (lib/characters/catalog.json), a
--- colourway and a pose, all free. It replaces the trainer sprite as the picture shown everywhere; a member who
--- hasn't picked one (or goes back to their old picture) keeps their trainer sprite or Discord photo.
+-- Members' characters: everyone picks their picture from the drawn characters (public/characters/catalog.json), a
+-- colourway and a pose, all free. They pick once, with Alex in the battle game (public/rpg/game.js, LOOK): after the
+-- orientation, or after his lesson for players who started before it. It's for keeps: members can't change it, but
+-- an admin can let one pick again (character_reset, Admin -> Roles). It replaces the trainer sprite as the picture
+-- shown everywhere; a member who hasn't picked yet keeps their trainer sprite or Discord photo.
 --
---   profiles.avatar     {"c": "CH014", "p": "mint", "pose": "neutral"}, or null for their old picture
---   profiles.avatar_at  when they last changed it: pictures are cached by it (/api/avatar/<id>.webp?v=...)
+--   profiles.avatar     {"c": "CH014", "p": "mint", "pose": "neutral"}, or null until they've picked
+--   profiles.avatar_at  when it last changed: pictures are cached by it (/api/avatar/<id>.webp?v=...)
 --
--- character_save() is how members set it (profiles_guard lets members change only their name and icon directly).
--- The app checks the choice against the catalog; this checks its shape.
+-- character_save() is how members set it (profiles_guard lets members change only their name and icon directly), and
+-- it takes a choice only while they have none. The game offers only the catalog's choices; this checks their shape.
 --
 -- The Game Corner's seats and machines now show members' pictures through /api/avatar/<id>.webp (their character,
 -- else their old picture), so the tables can also show a pose for the moment: a win, a loss.
@@ -17,25 +19,35 @@ alter table public.profiles
   add column if not exists avatar jsonb,
   add column if not exists avatar_at timestamptz;
 
-/** Members: pick a character (p_character null goes back to their old picture). */
+/**
+ * Members: pick your character, once. {ok: true, chosen} when it's taken; {ok: false, reason: 'already_chosen',
+ * chosen: the one you have} when you'd already picked (on another device, say).
+ */
 create or replace function public.character_save(p_character text, p_palette text, p_pose text default 'neutral')
 returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
-declare me uuid := auth.uid(); v jsonb;
+declare me uuid := auth.uid(); v jsonb; had jsonb;
 begin
   if me is null or not public.is_member() then raise exception 'members_only' using errcode = 'P0001'; end if;
-  if p_character is null then
-    update public.profiles set avatar = null, avatar_at = now() where id = me;
-    return null;
-  end if;
-  if p_character !~ '^CH[0-9]{3}$' then raise exception 'Unknown character' using errcode = '22023'; end if;
+  if coalesce(p_character, '') !~ '^CH[0-9]{3}$' then raise exception 'Unknown character' using errcode = '22023'; end if;
   if coalesce(p_palette, '') !~ '^[a-z0-9_]{1,40}$' then raise exception 'Unknown colourway' using errcode = '22023'; end if;
   if coalesce(p_pose, 'neutral') not in ('neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated') then
     raise exception 'Unknown pose' using errcode = '22023';
   end if;
   v := jsonb_build_object('c', p_character, 'p', p_palette, 'pose', coalesce(p_pose, 'neutral'));
-  update public.profiles set avatar = v, avatar_at = now() where id = me;
-  return v;
+  update public.profiles set avatar = v, avatar_at = now() where id = me and avatar is null;
+  if found then return jsonb_build_object('ok', true, 'chosen', v); end if;
+  select avatar into had from public.profiles where id = me;
+  return jsonb_build_object('ok', false, 'reason', 'already_chosen', 'chosen', had);
+end $$;
+
+/** Admins: let a member pick their character again, with Alex on their next tap. Their old picture shows until then. */
+create or replace function public.character_reset(p_member uuid)
+returns void
+language plpgsql security definer set search_path to 'public' as $$
+begin
+  if not public.is_admin() then raise exception 'admins_only' using errcode = 'P0001'; end if;
+  update public.profiles set avatar = null, avatar_at = now() where id = p_member;
 end $$;
 
 /** A member's picture, for a page that only has their id: their character, else their old picture. Internal. */
@@ -118,6 +130,8 @@ end $$;
 
 revoke all on function public.character_save(text, text, text) from public, anon;
 grant execute on function public.character_save(text, text, text) to authenticated;
+revoke all on function public.character_reset(uuid) from public, anon;
+grant execute on function public.character_reset(uuid) to authenticated;
 revoke all on function public.member_pic(uuid, timestamptz) from public, anon, authenticated;
 revoke all on function public.game_corner_bj_view(uuid) from public, anon, authenticated;
 revoke execute on function public.game_corner_state() from public, anon;

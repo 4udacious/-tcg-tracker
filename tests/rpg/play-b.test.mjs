@@ -1,4 +1,4 @@
-// The battle game in a real browser: the Kanto League and Alex's first rival battle, played.
+// The battle game in a real browser: the Kanto League, Alex's first rival battle, and picking your look with him, played.
 // Part of `npm run test:rpg` (see game.test.mjs).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -236,5 +236,61 @@ test('guard, heavy blows and stun, played: a red ring dodged fills the stun bar 
     assert.ok(three.done, '1v1 (broken guard): the rematch finished')
     assert.ok(three.said.some((l) => /saw an opening!/.test(l)), `1v1: the leader went for the broken guard (${three.said.filter((l) => /GUARD|opening/i.test(l)).slice(0, 4).join(' | ')})`)
     assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('your look: after the orientation Alex has you pick a character, colours and a pose, for keeps (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
+  const g = await openGame({ look: true })
+  try {
+    const { page, bot } = g
+    // Every line Alex says (#say), as it shows.
+    await page.evaluate(() => {
+      window.__said = []
+      const el = document.getElementById('say')
+      new MutationObserver(() => { const t = el.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(el, { childList: true, subtree: true, characterData: true })
+    })
+    const shown = (id) => page.evaluate((id) => document.getElementById(id)?.style.display === 'block', id)
+    await page.click('#mPlay'); await page.click('#tts')
+    for (let i = 0; i < 700 && !(await shown('pLook')); i++) await bot.step()
+    assert.ok(await shown('pLook'), 'the picker, at the end of the orientation')
+    const first = await page.evaluate(() => ({ won: window.__vvm.party.length > 0, faces: document.querySelectorAll('#lookStrip .lface').length, cols: document.querySelectorAll('#lookCols .lface').length,
+      name: document.getElementById('lookName').textContent, fig: document.getElementById('lookFig').getAttribute('src') }))
+    assert.ok(first.faces >= 20 && first.cols === 4, `every character's face, and four colours (${first.faces}, ${first.cols})`)
+    assert.match(first.fig, /^\/characters\/CH001\/original\/neutral\.webp$/, 'the first character, in their own colours, relaxed')
+    // The sixth character, their third colours, the Victory! pose (four along).
+    await page.click('#lookStrip [data-lc="5"]')
+    await page.click('#lookCols [data-lp="2"]')
+    for (let i = 0; i < 4; i++) await page.click('#pLook [data-lpose="1"]')
+    const want = await page.evaluate(async () => { const cat = (await (await fetch('/characters/catalog.json')).json()).characters; return { c: cat[5].id, p: cat[5].palettes[2].slug } })
+    assert.equal(await page.getAttribute('#lookFig', 'src'), `/characters/${want.c}/${want.p}/victory.webp`, 'the figure follows the taps')
+    // A: are you sure? B: not yet, back to looking. Then A, A.
+    await page.keyboard.press('x'); assert.ok(await shown('pLookOk'), 'asked to be sure, since it\'s for keeps')
+    await page.keyboard.press('z'); assert.ok(await shown('pLook'), 'NOT YET: back to the picker')
+    await page.keyboard.press('x'); await page.keyboard.press('x')
+    for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+    // (The game saves as the orientation ends, a moment after the machine is back on screen.)
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('vvm-save') ?? '{}').look, null, { timeout: 8000 }).catch(() => {})
+    const r = await page.evaluate(() => ({ look: window.__vvm.look, due: window.__vvm.lookDue(), said: [...window.__said], saved: JSON.parse(localStorage.getItem('vvm-save') ?? '{}').look, notes: window.__vvm.bag.notes ?? 0 }))
+    assert.deepEqual(r.look, { ...want, pose: 'victory' }, 'your look')
+    assert.deepEqual(r.saved, r.look, 'kept in the save')
+    assert.equal(r.notes, 1, "his notes came first, as before")
+    const has = (re) => r.said.some((l) => re.test(l))
+    assert.ok(has(/know you by your picture/) && has(/for keeps/), `Alex says why, and that it's for keeps (${r.said.slice(-4).join(' | ')})`)
+    assert.ok(has(/display name/) && has(/Settings/), 'and where to change your display name')
+    assert.equal(r.due, false, 'once picked, never again')
+    // A player who had the orientation and the lesson before looks came in: Alex catches them on their next tap.
+    await page.evaluate(() => { const v = window.__vvm; v.setLook(null); v.setLesson(false); window.__said.length = 0 })
+    assert.equal(await page.evaluate(() => window.__vvm.lookDue()), false, 'not before the lesson (it comes after it)')
+    await page.evaluate(() => window.__vvm.setLesson(true))
+    assert.equal(await page.evaluate(() => window.__vvm.lookDue()), true, 'due after the orientation and the lesson, with none picked')
+    await page.evaluate(() => document.getElementById('home').click())
+    for (let i = 0; i < 60 && !(await shown('pLook')); i++) await bot.step()
+    assert.ok(await shown('pLook'), 'the next tap: Alex, with the picker')
+    for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+    const late = await page.evaluate(() => ({ look: window.__vvm.look, due: window.__vvm.lookDue(), said: [...window.__said] }))
+    assert.ok(late.said.some((l) => /forgot something/.test(l)), `he says he forgot (${late.said.slice(0, 2).join(' | ')})`)
+    assert.ok(late.look?.c && !late.due, `picked (${JSON.stringify(late.look)}), and not due again`)
+    assert.deepEqual(g.errors, [])
+    assert.deepEqual(g.missing.filter((u) => /characters/.test(u)), [], 'every picture was there')
   } finally { await g.close() }
 })

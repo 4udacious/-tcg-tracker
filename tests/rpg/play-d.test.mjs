@@ -199,14 +199,15 @@ test('False Swipe: a Move Disc nearly every Pokémon learns, and it never knocks
   } finally { await g.close() }
 })
 
-test("Alex's lesson, for a player who began before the battle tactics: on their next tap, a sparring match through guard, a guard break, a heavy blow and a stun; an IRON DEFENSE disc and his notes, which start it again from the Bag", { skip: quick }, async () => {
-  const g = await openGame({ lesson: true })
+test("Alex's lesson, for a player who began before the battle tactics: on their next tap, a sparring match through guard, a guard break, a heavy blow and a stun; an IRON DEFENSE disc and his notes, which start it again from the Bag; then their look, picked with him", { skip: quick }, async () => {
+  const g = await openGame({ lesson: true, look: true })
   try {
     const { page, bot } = g
     await bot.finishTutorial()
     const before = await page.evaluate(() => {
-      // A player from before the tactics (the orientation now teaches them, and gives the gift): no lesson yet, no gift.
-      const v = window.__vvm; v.setLesson(false); delete v.bag.notes; delete v.bag['disc:IRON DEFENSE']
+      // A player from before the tactics (the orientation now teaches them, and gives the gift): no lesson yet, no gift,
+      // and no look (the orientation now has you pick one).
+      const v = window.__vvm; v.setLesson(false); delete v.bag.notes; delete v.bag['disc:IRON DEFENSE']; v.setLook(null)
       window.__autoParry = true   // testing: a PERFECT parry or jump every time, and a dodge for a heavy blow
       // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
       window.__said = []; window.__pops = []
@@ -218,7 +219,7 @@ test("Alex's lesson, for a player who began before the battle tactics: on their 
     assert.equal(before.due, true, 'due for a player who began before the tactics')
     assert.ok(await bot.encounter('', 700), 'the next tap: Alex, at the machine')
     const r = await page.evaluate(() => ({ said: window.__said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)), pops: [...window.__pops], hp: window.__vvm.party[0].hp,
-      disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue(),
+      disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue(), look: window.__vvm.look,
       saved: JSON.parse(localStorage.getItem('vvm-save') ?? '{}').lessonDone }))
     const has = (re) => r.said.some((l) => re.test(l))
     for (const [re, what] of [[/That's your guard/, 'the guard'], [/your guard's broken/, 'a guard break'], [/saw an opening!/, 'Alex going for it'], [/heavy blow/, 'the heavy blow'],
@@ -226,6 +227,8 @@ test("Alex's lesson, for a player who began before the battle tactics: on their 
     for (const p of ['GUARD BREAK!', 'HEAVY! DODGE IT', 'STUNNED!']) assert.ok(r.pops.includes(p), `and the pop: ${p}`)
     assert.equal(r.hp, before.hp, `${before.name} came out of it as it went in`)
     assert.deepEqual({ disc: r.disc, notes: r.notes, done: r.done, due: r.due, saved: r.saved }, { disc: 1, notes: 1, done: true, due: false, saved: true }, 'the gift, once, and saved')
+    assert.ok(has(/know you by your picture/) && has(/display name/), 'then Alex has them pick their look, and mentions their display name')
+    assert.ok(r.look?.c, `and it's picked (${JSON.stringify(r.look)})`)
     // Again, from the Bag: his notes. No second disc.
     for (let i = 0; i < 200 && !(await bot.atHome()); i++) await bot.step()
     await page.click('#tBag'); await page.click('[data-tab="other"]')

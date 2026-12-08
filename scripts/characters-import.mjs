@@ -12,7 +12,7 @@
  *                     their outlines), so the figure keeps its size and footing when the pose or colours change.
  *   <pose>-head.webp  the head, 192 px square, for the round member pictures. Found from the outline: the
  *                     top of whatever stands above the torso's middle. lib/characters/crops.json nudges any that miss.
- * and lib/characters/catalog.json, which lists the characters, their palettes (slug and label from the manifest)
+ * and public/characters/catalog.json (the app's lib/characters/ and the battle game read it), which lists the characters, their palettes (slug and label from the manifest)
  * and each figure's shape. Re-importing a package replaces that character; the others stay as they are.
  *
  * Alongside, scratch output it doesn't commit: a contact sheet of every head crop (characters-heads.png) to check by
@@ -27,7 +27,7 @@ import sharp from 'sharp'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'public', 'characters')
-const CATALOG = join(ROOT, 'lib', 'characters', 'catalog.json')
+const CATALOG = join(ROOT, 'public', 'characters', 'catalog.json')
 const CROPS = join(ROOT, 'lib', 'characters', 'crops.json')
 
 export const POSES = ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated']

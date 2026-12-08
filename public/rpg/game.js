@@ -4629,6 +4629,29 @@ function lessonTrainer() {
     hard: true, lesson: true, parry: 0, restores: 0, fullHeals: 0, tellRate: 0, ringFast: 1.15, stunMax: LESSON.stunMax, movesFor: (f) => RIVAL_MOVES[f.name] }
 }
 /*
+ * Your look (LOOK): who you are around the machine, picked once with Alex from the drawn characters
+ * (public/characters/catalog.json, lib/characters/ in the app): a character, their colours and a pose. A new player
+ * picks after the orientation; anyone who started before, after his lesson; and anyone who has had both without
+ * picking (the update came later, or the pick didn't save), on their next tap. It's for keeps. In the app the account
+ * keeps it (profiles.avatar, character_save, which takes it only once) and it's their picture across the app;
+ * anywhere else, the save does.
+ */
+const LOOK = {
+  poses: ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated'],
+  labels: { neutral: 'Relaxed', annoyed: 'Annoyed', challenge: 'Challenge', battle_won: 'Won', victory: 'Victory!', defeated: 'Defeated' },
+}
+const LOOK_LINES = {
+  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character, their colours and a pose. Choose well: it's for keeps!"],
+  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character, their colours and a pose. Choose well: it's for keeps!"],
+  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. If you'd like a different one, change it in Settings."],
+  already: ["Oh, you've already picked your look. I'll leave it as it is."],
+  failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
+}
+/** A look as saved: { c, p, pose }, or null. */
+const lookOf = (v) => v && typeof v.c === 'string' && /^CH[0-9]{3}$/.test(v.c) && typeof v.p === 'string' && /^[a-z0-9_]{1,40}$/.test(v.p)
+  ? { c: v.c, p: v.p, pose: LOOK.poses.includes(v.pose) ? v.pose : 'neutral' } : null
+const lookSrc = (c, p, pose, head = false) => `/characters/${c}/${p}/${pose}${head ? '-head' : ''}.webp`
+/*
  * Battle supplies the machine can stock beside the packs, as an admin sets
  * them up: whether each is sold at all, its price in tokens, and its
  * appearance rate, the chance (%) it's on the shelf when the machine is
@@ -5781,6 +5804,12 @@ async function run(id) {
   // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
   let lessonDone = false
   const lessonDue = () => !demo && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
+  // Your look (LOOK), picked once with Alex. In the app the account has the say (syncLook): picking opens once it has
+  // answered, and only if it can keep one (v136). __noLook: testing only (the harness keeps it off, as the lesson).
+  let look = null, lookOpen = !APP.on, lookCat = null
+  const lookReady = () => !demo && !look && lookOpen && !window.__noLook
+  // On a tap: once the orientation and the lesson (or trainer battles being off, so no lesson) are behind you.
+  const lookDue = () => lookReady() && tutorialDone && (lessonDone || !modeOn('trainers'))
   const rivalDue = () => rivalStep < RIVAL_BATTLES.length && rivalWait <= 0 && gapClear('ALEX') && RIVAL_BATTLES[rivalStep].due(rivalProgress(badges, champion, redBeaten))
   // Herb's and Paul's glitcher battles (STORY), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
   const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false } }
@@ -5853,7 +5882,7 @@ async function run(id) {
 
   function cap(tag, text) { $('cap').innerHTML = `<b>${tag}</b><p>${text}</p>` }
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
-  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad']) $(p).style.display = p === name ? 'block' : 'none' }
+  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk']) $(p).style.display = p === name ? 'block' : 'none' }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
   function lockDefend(mon, broken = false) {
     const on = !!mon && (cantDefend(mon) || broken)
@@ -9491,9 +9520,11 @@ async function run(id) {
     if (force.enc === 'rival' || (!demo && !('enc' in force) && rivalDue() && modeOn('trainers') && party.some((m) => m.hp > 0))) { enc = 'rival'; pity = false }
     // Before any of it, Alex's lesson, once (lessonDue).
     if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
+    // Then, with those behind you and no look picked, Alex with the look picker (lookDue).
+    else if (force.enc === 'look' || (!('enc' in force) && lookDue())) { enc = 'look'; pity = false }
     // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
-    if (!glitcher && enc !== 'rival' && enc !== 'lesson' && !demo && !('enc' in force) && modeOn('trainers') && party.some((m) => m.hp > 0)) glitcher = storyDue()
+    if (!glitcher && enc !== 'rival' && enc !== 'lesson' && enc !== 'look' && !demo && !('enc' in force) && modeOn('trainers') && party.some((m) => m.hp > 0)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
     // Either way, the other story characters keep their distance for a while.
     if (!demo && (enc === 'rival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: enc === 'rival' ? 'ALEX' : glitcher }
@@ -9522,6 +9553,7 @@ async function run(id) {
     if (enc === 'scalper') return scalperEncounter(force.plan, state)
     if (enc === 'rival') return rivalEncounter(state)
     if (enc === 'lesson') return lessonEncounter(state)
+    if (enc === 'look') return lookEncounter(state)
     if (enc === 'story') return storyEncounter(glitcher, state)
     if (enc === 'duo') return duoEncounter(force.plan, flavor() < 0.5 ? 'tag' : 'solo', state)
   }
@@ -9573,7 +9605,8 @@ async function run(id) {
         await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
         await say("And ALEX'S NOTES,", 'a key item, for a round of sparring.', 700)
       }
-      await trainerOff()
+      // Then your look (LOOK), for keeps. He steps aside for it and is off the field after.
+      if (lookReady()) await lookScene(LOOK_LINES.intro); else await trainerOff()
       tutorialDone = true; showTools(true)
       Sound.stopMusic(); await backToMachine('idle')
     } else {
@@ -11430,9 +11463,111 @@ async function run(id) {
       await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
       await say("And ALEX'S NOTES,", 'a key item, for another round.', 700)
     } else { await talk(T, LESSON_LINES.bye); await trainerOff() }
+    // Then your look (LOOK), if you haven't picked one.
+    if (lookReady()) { await trainerOn(ALEX); await lookScene(LOOK_LINES.intro, 'win') }
     // The other story characters keep their distance a while, as after a rival battle.
     storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: 'ALEX' }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /** The characters to pick your look from (LOOK): public/characters/catalog.json, read once. Null if it can't be. */
+  async function lookCatalog() {
+    lookCat ??= await fetch('/characters/catalog.json').then((r) => (r.ok ? r.json() : null)).then((j) => (Array.isArray(j?.characters) && j.characters.length ? j.characters : null)).catch(() => null)
+    return lookCat
+  }
+  /** App: your look as the account has it (it, not the save, has the say there), and whether it can keep one (v136). */
+  async function syncLook() {
+    try { const r = await vvm()?.character?.(); lookOpen = !!r; if (r) look = lookOf(r.chosen) } catch { lookOpen = false }
+  }
+  /**
+   * Alex has you pick your look (LOOK), for keeps: after the orientation, after his lesson, or on a tap
+   * (lookEncounter). He's on the field when it starts: he says why, steps aside for the picker, then sees you in it
+   * and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
+   * He's off the field when it ends. `music`: a song for the picker (the orientation's victory song carries on).
+   */
+  async function lookScene(lines, music = null) {
+    const cat = await lookCatalog()
+    if (!cat) { await trainerOff(); return false }
+    for (const c of cat.slice(0, 3)) new Image().src = lookSrc(c.id, c.palettes[0].slug, 'neutral')   // the first few, while he talks
+    await talk(ALEX, lines); await trainerOff()
+    if (music) Sound.music(music)
+    const choice = await pickLook(cat)
+    let r = { ok: true }
+    if (vvm()) r = await Promise.resolve(vvm().chooseCharacter?.(choice.c, choice.p, choice.pose)).catch(() => null) ?? { ok: false, reason: 'error' }
+    if (r.ok) look = choice
+    else if (r.reason === 'already_chosen') look = lookOf(r.chosen) ?? choice
+    // He sees you in it, you on the far side and him on yours. If it didn't save, you're not shown.
+    const st = $('lookSt')
+    if (r.ok) st.classList.add('met'); else st.style.display = 'none'
+    await trainerOn(ALEX)
+    await talk(ALEX, r.ok ? LOOK_LINES.done : r.reason === 'already_chosen' ? LOOK_LINES.already : LOOK_LINES.failed)
+    await trainerOff()
+    st.style.display = 'none'; st.classList.remove('met')
+    saveGame()
+    return r.ok
+  }
+  /** Alex catches you at the machine to pick your look (LOOK), when the orientation and his lesson didn't get to it. */
+  async function lookEncounter(state = 'in') {
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => { setScene([RIVAL_LOOKS[1].scene]); showLayer('battle') })
+    await trainerOn(ALEX)
+    await lookScene(LOOK_LINES.late, 'win')
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /**
+   * The look picker (LOOK), on both screens: the character standing on the upper one, with their round picture.
+   * Below, every character's face in a strip (tap or swipe it, or ← →), their colours (tap, or ↑ ↓), the pose (◀ ▶,
+   * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
+   */
+  async function pickLook(cat) {
+    let ci = 0, pi = 0, po = 0
+    const st = $('lookSt'), strip = $('lookStrip'), fig = $('lookFig')
+    const pal = () => cat[ci].palettes[pi], pose = () => LOOK.poses[po]
+    strip.innerHTML = cat.map((c, i) => `<button class="lface" type="button" data-lc="${i}" aria-label="${esc(c.name)}"><img alt=""></button>`).join('')
+    function draw(scroll = false) {
+      const c = cat[ci], p = pal(), L = LOOK.labels[pose()]
+      fig.src = lookSrc(c.id, p.slug, pose()); fig.alt = `${c.name}, ${p.label}, ${L}`
+      $('lookHead').src = lookSrc(c.id, p.slug, pose(), true)
+      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
+      // Each face in the colour picked, where they have one of that name, else their own.
+      strip.querySelectorAll('.lface').forEach((b, i) => {
+        const x = cat[i], u = lookSrc(x.id, x.palettes.some((y) => y.slug === p.slug) ? p.slug : x.palettes[0].slug, 'neutral', true)
+        if (b.firstChild.getAttribute('src') !== u) b.firstChild.src = u
+        b.classList.toggle('on', i === ci); b.setAttribute('aria-pressed', i === ci)
+      })
+      $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}" type="button" data-lp="${i}" aria-label="${esc(y.label)}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
+      $('lookPose').innerHTML = `${L.toUpperCase()}<small>POSE ${po + 1} OF ${LOOK.poses.length}</small>`
+      if (scroll) { const b = strip.children[ci]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) }
+      for (const d of [-1, 1]) { const n = cat[(ci + d + cat.length) % cat.length]; new Image().src = lookSrc(n.id, n.palettes.some((y) => y.slug === p.slug) ? p.slug : n.palettes[0].slug, pose()) }
+    }
+    // Another character keeps the colour, if they have one of that name.
+    const setC = (i, scroll) => { const slug = pal().slug; ci = (i + cat.length) % cat.length; pi = Math.max(0, cat[ci].palettes.findIndex((y) => y.slug === slug)); sfx('move'); draw(scroll) }
+    const setP = (i) => { const n = cat[ci].palettes.length; pi = (i + n) % n; sfx('move'); draw() }
+    const setPose = (d) => { po = (po + d + LOOK.poses.length) % LOOK.poses.length; sfx('move'); draw() }
+    const help = () => msg0('Pick a face, their colours and a pose.', "It's your picture, and it's for keeps.")
+    // Taps are clicks, so a swipe along the faces scrolls them rather than picking one.
+    const onTap = (e) => {
+      if (MODE !== 'play' || !live()) return
+      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]'), d = e.target.closest('[data-lpose]')
+      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp); else if (d) setPose(+d.dataset.lpose)
+    }
+    st.classList.remove('met'); st.style.display = 'block'
+    panel('pLook'); help(); draw(true)
+    $('pLook').addEventListener('click', onTap)
+    try {
+      for (;;) {
+        const b = await waitFor(['a', 'b', 'left', 'right', 'up', 'down'])
+        if (b === 'left' || b === 'right') { setC(ci + (b === 'left' ? -1 : 1), true); continue }
+        if (b === 'up' || b === 'down') { setP(pi + (b === 'up' ? -1 : 1)); continue }
+        if (b === 'b') { setPose(1); continue }
+        // A: for keeps, so make sure.
+        sfx('select'); panel('pLookOk'); msg0("That's you? It's for keeps:", "you can't change it later.")
+        if ((await waitFor(['a', 'b'])) === 'a') break
+        sfx('move'); panel('pLook'); help()
+      }
+    } finally { $('pLook').removeEventListener('click', onTap) }
+    sfx('select'); flash('#fff', .5, 200); panel(null); msg0('', '')
+    return { c: cat[ci].id, p: pal().slug, pose: pose() }
   }
   async function rivalEncounter(state = 'in') {
     const n = Math.min(rivalStep, RIVAL_BATTLES.length - 1), R = rivalTrainer(n), look = RIVAL_LOOKS[R.phase]
@@ -11782,7 +11917,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue }
+    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -11858,6 +11993,7 @@ async function run(id) {
     champion = !!s.champion; eliteStep = s.eliteStep ?? 0; kantoStep = s.kantoStep ?? 0; redBeaten = !!s.redBeaten; fame = s.fame ?? null; emblemSent = !!s.emblemSent; dailyWon = s.dailyWon ?? null; shareOn = s.shareOn ?? true; heals = s.heals ?? (s.healedOn ? { day: s.healedOn, used: 1 } : { day: null, used: 0 }); gifted = s.gifted ?? true; giftIds = s.giftIds ?? []
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
     lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
+    look = lookOf(s.look)   // (in the app, the account's has the say: syncLook)
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
     storyGap = { taps: 0, who: null, ...s.storyGap }
     // Only today's roamers: a save from when Raikou, Entei and Suicune roamed starts the birds fresh.
@@ -11881,6 +12017,7 @@ async function run(id) {
       for (let i = 0; i < 50 && !vvm(); i++) await W(100)
       loaded = loadGame(vvm() ? await syncSave() : readLocal())
       cloudReady = true
+      if (vvm()) syncLook()
       if (!live()) return
       if (loaded) resumed(loaded)
       if (!vvm()) return vvmShown()
@@ -11928,6 +12065,7 @@ async function run(id) {
   window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
+    lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v },
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },

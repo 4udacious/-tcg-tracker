@@ -21,6 +21,32 @@ test('index.html loads game.js at the address of this version (browsers keep eac
   assert.equal(tag, createHash('sha1').update(js).digest('hex').slice(0, 10), 'bump the ?v= tag in index.html to the first 10 hex digits of game.js\'s SHA-1')
 })
 
+test("your look (LOOK): every character's pictures are there, the poses are the app's, and Alex's lines fit", async () => {
+  const { existsSync } = await import('node:fs')
+  const cat = JSON.parse(readFileSync(new URL('../../public/characters/catalog.json', import.meta.url), 'utf8')).characters
+  // The app's poses and their names (lib/characters/index.ts), which the game's LOOK repeats.
+  const lib = readFileSync(new URL('../../lib/characters/index.ts', import.meta.url), 'utf8')
+  const poses = [...lib.match(/export const POSES = \[([^\]]+)\]/)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
+  const labels = Object.fromEntries([...lib.match(/POSE_LABELS[^{]*\{([^}]+)\}/)[1].matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
+  assert.ok(cat.length >= 20 && cat.every((c) => /^CH[0-9]{3}$/.test(c.id) && c.name && c.palettes.length === 4 && c.palettes[0].slug === 'original'), 'every character, their own colours first')
+  const missing = []
+  for (const c of cat) for (const p of c.palettes) for (const pose of poses) for (const f of [`${pose}.webp`, `${pose}-head.webp`]) {
+    if (!existsSync(new URL(`../../public/characters/${c.id}/${p.slug}/${f}`, import.meta.url))) missing.push(`${c.id}/${p.slug}/${f}`)
+  }
+  assert.deepEqual(missing, [], 'a whole figure and a head for every character, colours and pose')
+  const g = await openGame()
+  try {
+    const r = await g.page.evaluate(() => ({ poses: LOOK.poses, labels: LOOK.labels,
+      lines: Object.values(LOOK_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)),
+      read: [lookOf({ c: 'CH014', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'mint' }), lookOf({ c: 'CH14', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'Mint!' }), lookOf(null)] }))
+    assert.deepEqual(r.poses, poses, "the game's poses are the app's")
+    assert.deepEqual(r.labels, labels, 'and have the same names')
+    assert.ok(r.lines, "every one of Alex's lines fits the box")
+    assert.deepEqual(r.read, [{ c: 'CH014', p: 'mint', pose: 'victory' }, { c: 'CH014', p: 'mint', pose: 'neutral' }, null, null, null], "a saved look is read back, or ignored if it isn't one")
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('loads cleanly, and every species has its sprites and cry', async () => {
   const g = await openGame()
   try {

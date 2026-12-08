@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { checkAchievements } from '@/lib/checkAchievements'
 import MemberPic from '@/components/MemberPic'
+import { POSE_LABELS, characterById, readChoice } from '@/lib/characters'
 import { useToast } from '@/components/ui/Toast'
 
 interface TrainerIcon {
@@ -22,6 +23,8 @@ interface Profile {
   role: string
   trainer_icon_id: number | null
   trainer_icons: TrainerIcon | TrainerIcon[] | null
+  /** Their character (v136): picked once, with Alex in the battle game. */
+  avatar?: unknown
 }
 
 interface Requirement {
@@ -247,17 +250,30 @@ export default function ProfileClient({ userId, profile, achievements, progress,
             </button>
           </div>
 
-          {/* The character picker (the old trainer-sprite picker's place) */}
-          <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
-            <MemberPic id={userId} size={64} name={profile?.display_name || profile?.username} />
-            <div className="min-w-0 flex-1 space-y-2">
-              <div>
-                <p className="text-sm font-medium text-ink">Your character</p>
-                <p className="text-xs text-muted">Pick a character, their colours and a pose. They become your picture everywhere.</p>
+          {/* Their character: picked once, with Alex at the VVM (public/rpg/game.js, LOOK), so it's shown, not changed */}
+          {(() => {
+            const choice = readChoice(profile?.avatar)
+            const ch = choice ? characterById(choice.c) : null
+            const colour = ch?.palettes.find((x) => x.slug === choice?.p)?.label
+            return (
+              <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
+                <MemberPic id={userId} size={64} name={profile?.display_name || profile?.username} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm font-medium text-ink">Your character</p>
+                  {ch && choice ? (
+                    <>
+                      <p className="text-sm text-ink">{ch.name} <span className="text-muted">· {colour} · {POSE_LABELS[choice.pose]}</span></p>
+                      <p className="text-xs text-muted">You picked them with Alex at the VVM. They&rsquo;re yours for keeps.</p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted">
+                      You&rsquo;ll pick your character with Alex at the <Link href="/vending" className="underline hover:text-ink">VVM</Link>, after his battle tutorial. It&rsquo;s for keeps, and it becomes your picture across the app.
+                    </p>
+                  )}
+                </div>
               </div>
-              <Link href="/profile/character" className="inline-block bg-ink text-white text-sm font-semibold rounded-xl px-4 py-2">Choose your character</Link>
-            </div>
-          </div>
+            )
+          })()}
         </section>
       )}
 

@@ -1,15 +1,18 @@
 /*
  * The drawn characters members pick their picture from (Character Art Asset Library V2).
  *
- * catalog.json is written by `npm run characters:import` from the art packages: each character's colourways (slug
- * and label) and the shape of its figure. The pictures are in public/characters/<id>/<palette>/: <pose>.webp, the
- * whole figure (one crop per character, so it keeps its size and footing whatever the pose or colours), and
- * <pose>-head.webp, the head, square, for the round member pictures.
+ * public/characters/catalog.json is written by `npm run characters:import` from the art packages: each character's
+ * colourways (slug and label) and the shape of its figure. It's in public/ because the battle game reads it too. The
+ * pictures are beside it in public/characters/<id>/<palette>/: <pose>.webp, the whole figure (one crop per
+ * character, so it keeps its size and footing whatever the pose or colours), and <pose>-head.webp, the head,
+ * square, for the round member pictures.
  *
- * A member's choice is profiles.avatar, {"c": "CH014", "p": "mint", "pose": "neutral"}, saved by character_save()
- * (v136). All characters and colourways are free.
+ * Members pick theirs once, with Alex in the battle game (public/rpg/game.js, LOOK): after the orientation, or after
+ * his lesson for players who started before it. All characters and colourways are free. The choice is
+ * profiles.avatar, {"c": "CH014", "p": "mint", "pose": "neutral"}, saved by character_save() (v136), which takes it
+ * only once; an admin can let a member pick again (character_reset, Admin → Roles).
  */
-import catalog from './catalog.json'
+import catalog from '@/public/characters/catalog.json'
 
 export const POSES = ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated'] as const
 export type Pose = (typeof POSES)[number]

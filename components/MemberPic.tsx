@@ -26,7 +26,7 @@ export interface MemberPicProps {
   id: string | null | undefined
   /** On screen, in px. */
   size: number
-  /** Whether they've built an avatar (profiles.avatar is set), when the caller knows. */
+  /** Whether they've picked a character (profiles.avatar is set), when the caller knows. */
   hasAvatar?: boolean
   /** profiles.avatar_at, when known: the picture is cached by it. */
   avatarAt?: string | null

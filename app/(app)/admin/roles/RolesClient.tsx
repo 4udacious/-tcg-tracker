@@ -4,6 +4,8 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
+import MemberPic from '@/components/MemberPic'
+import { characterById, readChoice } from '@/lib/characters'
 
 interface Member {
   id: string
@@ -12,6 +14,8 @@ interface Member {
   role: string
   name_color: string | null
   title: string | null
+  /** Their character (v136), picked once with Alex in the battle game; undefined before v136. */
+  avatar?: unknown
 }
 
 const TITLE_MAX = 40
@@ -85,6 +89,15 @@ export default function RolesClient({ members, userRole }: Props) {
       delete next[id]
       return next
     })
+    startTransition(() => router.refresh())
+  }
+
+  /** Admins: a member picks their character again, with Alex on their next tap at the VVM (v136). */
+  async function handleResetCharacter(id: string, name: string) {
+    if (!window.confirm(`Let ${name} pick their character again? Their old picture shows until they do, next time they're at the VVM.`)) return
+    const { error } = await createClient().rpc('character_reset', { p_member: id })
+    if (error) { showToast('Failed to reset.'); return }
+    showToast(`${name} can pick their character again.`)
     startTransition(() => router.refresh())
   }
 
@@ -173,6 +186,26 @@ export default function RolesClient({ members, userRole }: Props) {
                       className="shrink-0 text-xs font-medium text-signal border border-signal/30 rounded-lg px-2.5 py-1 hover:bg-signal/10 transition-colors"
                     >
                       Save
+                    </button>
+                  )}
+                </div>
+              )
+            })()}
+
+            {member.avatar !== undefined && (() => {
+              const choice = readChoice(member.avatar)
+              const name = member.display_name ?? member.username ?? 'user'
+              return (
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="text-xs text-muted shrink-0">Character</span>
+                  <MemberPic id={member.id} size={24} name={name} />
+                  <span className="text-xs text-ink truncate flex-1 min-w-0">
+                    {choice ? characterById(choice.c)?.name ?? choice.c : member.avatar ? 'Picked (no longer in the catalog)' : <span className="text-muted">Not picked yet</span>}
+                  </span>
+                  {userRole === 'admin' && member.avatar != null && (
+                    <button onClick={() => handleResetCharacter(member.id, name)}
+                      className="shrink-0 text-xs font-medium text-muted hover:text-ink border border-card-border rounded-lg px-2.5 py-1 transition-colors">
+                      Let them pick again
                     </button>
                   )}
                 </div>

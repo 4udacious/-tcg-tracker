@@ -273,6 +273,33 @@ body { background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, -
 .showcase .slot img { display: block; image-rendering: pixelated; }
 .showcase .slot.dim { filter: brightness(.45) saturate(.6); transform: scale(.82); }
 .showcase .stagep { position: absolute; left: 30px; right: 30px; top: 150px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #8a8aa6, #4a4a60); }
+/* Your look (LOOK), picked once with Alex: the character standing on the upper screen with their round picture, and
+   below, every character's face in a strip to tap or swipe through, their colours, the pose, and A to choose. Then
+   (.met) they stand on the far side while Alex sees them in it. */
+.lookst { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; z-index: 6; background: radial-gradient(ellipse at 50% 60%, rgba(15,23,42,0), rgba(15,23,42,.35)); transition: background .4s; }
+.lookst .stagep { position: absolute; left: 60px; right: 60px; top: 196px; height: 32px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #8a8aa6, #4a4a60); }
+.lookst .region { top: 6px; font-size: 16px; }
+.lookst .region small { font-size: 9px; letter-spacing: .12em; margin-top: 2px; }
+.lookst .lfig { position: absolute; left: 160px; bottom: 28px; height: 172px; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); transition: left .45s cubic-bezier(.2,.8,.3,1), height .45s cubic-bezier(.2,.8,.3,1), bottom .45s; }
+.lookst .lhead { position: absolute; right: 6px; top: 62px; width: 62px; text-align: center; }
+.lookst .lhead img { display: block; margin: 0 auto; width: 54px; height: 54px; border-radius: 50%; background: #f1f5f9; border: 2px solid #fde68a; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.lookst .lhead small { display: block; margin-top: 3px; font-size: 7px; letter-spacing: .1em; color: #fde68a; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
+.lookst.met { background: none; }
+.lookst.met .lfig { left: 226px; height: 150px; bottom: 44px; }
+.lookst.met .stagep, .lookst.met .region, .lookst.met .lhead { display: none; }
+#pLook .lstrip { position: absolute; left: 6px; right: 6px; top: 52px; height: 40px; display: flex; gap: 4px; align-items: center; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; }
+#pLook .lstrip::-webkit-scrollbar { display: none; }
+#pLook .lface { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid #334155; background: #e2e8f0; overflow: hidden; cursor: pointer; }
+#pLook .lface img { display: block; width: 100%; height: 100%; pointer-events: none; }
+#pLook .lface.on { border: 3px solid #fde047; }
+#pLook .lrow { position: absolute; left: 6px; right: 6px; top: 96px; height: 36px; display: flex; gap: 5px; align-items: center; }
+#pLook .lcol { width: 34px; height: 34px; border-radius: 9px; }   /* colours are squares, so they don't read as more characters */
+#pLook .lpose { flex: 1; display: flex; gap: 4px; align-items: center; margin-left: 4px; }
+#pLook .lpose .chip.arrow { width: 30px; height: 30px; }
+#pLook .lpose .rlabel { flex-direction: column; gap: 1px; font-size: 11px; }
+#pLookOk .btn { top: 56px; height: 72px; width: 151px; text-align: center; padding-top: 16px; font-size: 14px; }
+#pLookOk .lyes { left: 6px; background: linear-gradient(#22c55e, #15803d); }
+#pLookOk .lno { left: 163px; background: linear-gradient(#64748b, #334155); }
 
 /* summary card, over the top screen */
 .sum { position: absolute; inset: 0; display: none; background: linear-gradient(#1e293b, #0f172a); color: #f8fafc; padding: 8px 10px; }
@@ -1234,6 +1261,13 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
                 <div class="slot" id="slot1"><img alt=""></div>
                 <div class="slot" id="slot2"><img alt=""></div>
               </div>
+              <!-- Your look (LOOK): picked once, with Alex. -->
+              <div class="lookst" id="lookSt">
+                <div class="stagep"></div>
+                <div class="region" id="lookName"></div>
+                <img class="lfig" id="lookFig" alt="">
+                <div class="lhead"><img id="lookHead" alt=""><small>YOUR PICTURE</small></div>
+              </div>
               <div class="sum" id="sum"></div>
               <div class="vs" id="vs">
                 <div class="band b1"></div><div class="band b2"></div>
@@ -1251,6 +1285,16 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
                 <div class="chips" id="chips"></div>
                 <div class="pick3" id="pick3"></div>
                 <button class="btn bChoose" id="bChoose" data-btn="a">CHOOSE</button>
+              </div>
+              <div class="panel" id="pLook">
+                <div class="lstrip" id="lookStrip"></div>
+                <div class="lrow"><span id="lookCols" style="display:contents"></span>
+                  <div class="lpose"><button class="chip arrow" data-lpose="-1" aria-label="Previous pose">◀</button><span class="rlabel" id="lookPose" aria-live="polite"></span><button class="chip arrow" data-lpose="1" aria-label="Next pose">▶</button></div></div>
+                <button class="btn bChoose" id="bLook" data-btn="a">THIS IS ME!</button>
+              </div>
+              <div class="panel" id="pLookOk">
+                <button class="btn lyes" data-btn="a">YES, THAT'S ME<small>for keeps</small><span class="key">A</span></button>
+                <button class="btn lno" data-btn="b">NOT YET<small>keep looking</small><span class="key">B</span></button>
               </div>
               <div class="panel" id="pNext">
                 <button class="btn bChoose" style="top:120px;height:50px;font-size:18px;padding-top:12px" data-btn="a">CONTINUE ▶</button>
@@ -1307,7 +1351,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
   <!-- Where your wild Pokémon come from this week. -->
   <div class="poolpanel" id="poolPanel" hidden><div class="phead"><b>WILD POOL</b><span id="poolWhen"></span></div><div class="pwhere" id="poolWhere"></div><div class="pmons" id="poolMons"></div></div>
-  <div class="devlink" id="devlink" hidden><label>Machine (shared): <select id="machineState"><option value="in">Stocked</option><option value="out">Sold out</option><option value="maint">Maintenance</option></select></label> · <label>Your next tap: <select id="nextTap"><option value="">Random</option><option value="none">Nothing</option><option value="find">Nothing, but a find</option><option value="wild">Wild Pokémon</option><option value="legend">Roaming legendary</option><option value="scalper">Trainer (1v1)</option><option value="duo">Double battle (2v2)</option><option value="rival">Rival (Alex, next battle)</option><option value="lesson">Lesson (Alex: guard, heavy blows, stun)</option></select></label><br><label>Report a timer at: <select id="reportAt"></select></label> <button id="bReport">Report</button> · <button id="bWeek">Skip to next week</button> · <button id="bLeague">Skip to the League</button> · <button id="bLevel">Level up party</button> · <button id="bNewGame">New game (delete save)</button><br>Roaming: <span id="roamers"></span><br><button id="bTogether">3 trainers tap at once</button> · <button id="bAdmin">Admin: machine items</button> · <label>Music: <select id="musicPick"><option value="">—</option><option value="wild">Wild battle</option><option value="gymIntro">Gym leader intro</option><option value="gym">Gym battle</option><option value="gymClassic">Gym battle (classic)</option><option value="e4Will">Elite Four intro: Will</option><option value="e4Koga">Elite Four intro: Koga</option><option value="e4Bruno">Elite Four intro: Bruno</option><option value="e4Karen">Elite Four intro: Karen</option><option value="elite">Elite Four battle</option><option value="eliteClassic">Elite Four battle (classic)</option><option value="championIntro">Champion intro</option><option value="champion">Champion battle</option><option value="championClassic">Champion battle (classic)</option><option value="e4Lorelei">Kanto Elite Four intro: Lorelei</option><option value="e4Agatha">Kanto Elite Four intro: Agatha</option><option value="e4KantoLance">Kanto Elite Four intro: Lance</option><option value="kantoElite">Kanto Elite Four battle</option><option value="red">Red battle</option><option value="rivalTalk">Rival encounter (dialogue)</option><option value="rival">Rival battle (1st)</option><option value="rival2">Rival battle (2nd, darker)</option><option value="rival3">Rival battle (final)</option><option value="hallOfFame">Hall of Fame</option><option value="battle">Trainer battle (A)</option><option value="battleClassic">Trainer battle (A, classic)</option><option value="wildClassic">Wild battle (classic)</option><option value="endgame">Endgame challenge battle</option><option value="battleB">Trainer battle (B)</option><option value="encounter">Encounter</option><option value="win">Win</option></select></label></div>
+  <div class="devlink" id="devlink" hidden><label>Machine (shared): <select id="machineState"><option value="in">Stocked</option><option value="out">Sold out</option><option value="maint">Maintenance</option></select></label> · <label>Your next tap: <select id="nextTap"><option value="">Random</option><option value="none">Nothing</option><option value="find">Nothing, but a find</option><option value="wild">Wild Pokémon</option><option value="legend">Roaming legendary</option><option value="scalper">Trainer (1v1)</option><option value="duo">Double battle (2v2)</option><option value="rival">Rival (Alex, next battle)</option><option value="lesson">Lesson (Alex: guard, heavy blows, stun)</option><option value="look">Your look (Alex: pick a character)</option></select></label><br><label>Report a timer at: <select id="reportAt"></select></label> <button id="bReport">Report</button> · <button id="bWeek">Skip to next week</button> · <button id="bLeague">Skip to the League</button> · <button id="bLevel">Level up party</button> · <button id="bNewGame">New game (delete save)</button><br>Roaming: <span id="roamers"></span><br><button id="bTogether">3 trainers tap at once</button> · <button id="bAdmin">Admin: machine items</button> · <label>Music: <select id="musicPick"><option value="">—</option><option value="wild">Wild battle</option><option value="gymIntro">Gym leader intro</option><option value="gym">Gym battle</option><option value="gymClassic">Gym battle (classic)</option><option value="e4Will">Elite Four intro: Will</option><option value="e4Koga">Elite Four intro: Koga</option><option value="e4Bruno">Elite Four intro: Bruno</option><option value="e4Karen">Elite Four intro: Karen</option><option value="elite">Elite Four battle</option><option value="eliteClassic">Elite Four battle (classic)</option><option value="championIntro">Champion intro</option><option value="champion">Champion battle</option><option value="championClassic">Champion battle (classic)</option><option value="e4Lorelei">Kanto Elite Four intro: Lorelei</option><option value="e4Agatha">Kanto Elite Four intro: Agatha</option><option value="e4KantoLance">Kanto Elite Four intro: Lance</option><option value="kantoElite">Kanto Elite Four battle</option><option value="red">Red battle</option><option value="rivalTalk">Rival encounter (dialogue)</option><option value="rival">Rival battle (1st)</option><option value="rival2">Rival battle (2nd, darker)</option><option value="rival3">Rival battle (final)</option><option value="hallOfFame">Hall of Fame</option><option value="battle">Trainer battle (A)</option><option value="battleClassic">Trainer battle (A, classic)</option><option value="wildClassic">Wild battle (classic)</option><option value="endgame">Endgame challenge battle</option><option value="battleB">Trainer battle (B)</option><option value="encounter">Encounter</option><option value="win">Win</option></select></label></div>
   <div class="feed" id="feed" hidden><b>At the machine</b><ul id="feedList"></ul></div>
 
   <div class="cap" id="cap"><b>DEMO</b><p>Loading…</p></div>
@@ -1321,6 +1365,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=3067abed07"></script>
+<script src="/rpg/game.js?v=b9bd175fe4"></script>
 </body>
 </html>

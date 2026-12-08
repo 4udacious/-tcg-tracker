@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import ProfileClient from '../ProfileClient'
+import type { ComponentProps } from 'react'
 
 export default async function EditProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const initialTab = (await searchParams).tab === 'achievements' ? 'achievements' : 'profile'
@@ -8,12 +9,11 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
   const { data: { user } } = await supabase.auth.getUser()
   const userId = user!.id
 
+  // Their character too (v136); before v136 there's no such column, so without it.
+  const readProfile = (cols: string) => supabase.from('profiles').select(cols).eq('id', userId).single()
   const [{ data: profile }, { data: achievements }, { data: progress }, { data: breakdown }] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('id, username, display_name, avatar_url, role, trainer_icon_id, trainer_icons(id, file, label)')
-      .eq('id', userId)
-      .single(),
+    readProfile('id, username, display_name, avatar_url, role, trainer_icon_id, trainer_icons(id, file, label), avatar')
+      .then((r) => (r.error?.code === '42703' ? readProfile('id, username, display_name, avatar_url, role, trainer_icon_id, trainer_icons(id, file, label)') : r)),
     supabase
       .from('achievements')
       .select('id, name, description, starts_at, ends_at, badge_icons(file, label), achievement_requirements(id, action, qty), user_achievements(id, completed_at, granted_by)')
@@ -44,7 +44,7 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
     <ProfileClient
       initialTab={initialTab}
       userId={userId}
-      profile={profile}
+      profile={profile as unknown as ComponentProps<typeof ProfileClient>['profile']}
       achievements={achievements ?? []}
       progress={progress ?? []}
       tokenBalance={tokenBalance}
