@@ -44,13 +44,13 @@ test("your look (LOOK): every character's pictures are there, the poses are the 
       read: [lookOf({ c: 'CH014', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'mint' }), lookOf({ c: 'CH14', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'Mint!' }), lookOf(null)],
       // On the picker's spotlight (its numbers in pickLook), the tallest's head stays under their name; beside Alex, on the screen.
       tooTall: cat.filter((c) => { const on = lookFit(c, 150, 28), met = lookFit(c, 154, 44); return 240 - on.b - on.h + (1 - c.stand - c.foot) * on.h < 44 || 240 - met.b - met.h < 0 }).map((c) => c.id),
-      // Standing, the boy is shorter than the bodybuilder: the figures aren't all one size any more.
-      sizes: [lookFit(cat.find((c) => c.name === 'Danny'), 150, 28).h, lookFit(cat.find((c) => c.name === 'Victor'), 150, 28).h] }), cat)
+      // Standing, the shortest is well below the tallest: the figures aren't all one size any more.
+      sizes: [cat.reduce((a, c) => (c.height < a.height ? c : a)), cat.reduce((a, c) => (c.height > a.height ? c : a))].map((c) => lookFit(c, 150, 28).h) }), cat)
     assert.deepEqual(r.poses, poses, "the game's poses are the app's")
     assert.deepEqual(r.labels, labels, 'and have the same names')
     assert.ok(r.lines, "every one of Alex's lines fits the box")
     assert.deepEqual(r.tooTall, [], 'everyone fits the picker and the scene with Alex at their height')
-    assert.ok(r.sizes[0] < r.sizes[1] * 0.8, `the boy stands well below the bodybuilder (${r.sizes})`)
+    assert.ok(r.sizes[0] < r.sizes[1] * 0.8, `the shortest stands well below the tallest (${r.sizes})`)
     assert.deepEqual(r.read, [{ c: 'CH014', p: 'mint', pose: 'victory' }, { c: 'CH014', p: 'mint', pose: 'neutral' }, null, null, null], "a saved look is read back, or ignored if it isn't one")
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }

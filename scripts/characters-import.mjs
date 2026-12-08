@@ -80,11 +80,11 @@ const NAMES = {
 
 /**
  * How tall each character stands beside the others, standing straight (1 is a tall man). The art draws everyone the
- * same height, the boy as tall as the bodybuilder; these put them in proportion, by eye.
+ * same height, the shortest as tall as the bodybuilder; these put them in proportion, by eye.
  */
 const HEIGHTS = {
-  CH001: 0.88, CH002: 0.92, CH003: 0.92, CH004: 1, CH005: 0.9, CH006: 0.9, CH007: 0.98, CH008: 1, CH009: 0.93,
-  CH010: 0.92, CH013: 0.96, CH014: 0.91, CH015: 0.74, CH016: 0.84, CH017: 1.04, CH019: 0.82, CH020: 0.9, CH021: 0.97,
+  CH001: 0.74, CH002: 0.92, CH003: 0.92, CH004: 1, CH005: 0.9, CH006: 0.9, CH007: 0.98, CH008: 1, CH009: 0.93,
+  CH010: 0.92, CH013: 0.96, CH014: 0.91, CH015: 0.88, CH016: 0.84, CH017: 1.04, CH019: 0.82, CH020: 0.9, CH021: 0.97,
   CH022: 0.92, CH023: 0.96, CH025: 0.91, CH026: 1, CH027: 0.93, CH028: 1.02, CH029: 0.86, CH030: 0.93,
 }
 
