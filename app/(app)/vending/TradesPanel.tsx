@@ -12,6 +12,7 @@ import Slab, { GRADE_LABEL } from './Slab'
 import { SET_NAMES } from './ShowcaseRoom'
 import { num, fmt, money } from './tokens'
 import type { CollectionCard, UnopenedPack, OwnedBox } from './CollectionPanel'
+import MemberPic from '@/components/MemberPic'
 
 /* ───────────── types (as the v100/v101 functions return them) ───────────── */
 
@@ -221,14 +222,7 @@ function ago(iso: string) {
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
 function Avatar({ m, size = 32 }: { m: Member; size?: number }) {
-  return m.avatar_url
-    ? <img src={m.avatar_url} alt="" width={size} height={size} className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />
-    : (
-      <span className="rounded-full bg-ink text-white font-display font-semibold inline-flex items-center justify-center shrink-0 ring-2 ring-white/30"
-        style={{ width: size, height: size, fontSize: size * 0.42 }}>
-        {(m.display_name || m.username || '?').slice(0, 1).toUpperCase()}
-      </span>
-    )
+  return <MemberPic id={m.id ?? m.user_id} size={size} photoUrl={m.avatar_url} name={m.display_name || m.username} />
 }
 
 function describe(item: TradeItem) {

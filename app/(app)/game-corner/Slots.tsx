@@ -6,6 +6,7 @@ import { fmt, money, num } from '../vending/tokens'
 import { capsFor, refusal, type CornerState, type Reel, type SlotMachine } from './state'
 import { centerOf, Coin, GOLD_TEXT, NOISE, SCRATCHES, SCUFFS, useCelebration, useCountUp } from './fx'
 import { sfx } from './sfx'
+import { withPose } from '@/lib/characters'
 
 const FACES: Reel[] = ['SEVEN', 'BAR', 'PIKACHU', 'BALL', 'CHERRY', 'BLANK']
 /** What a payline pays, as a multiple of its share of the bet (game_corner_slot_pays, v115). */
@@ -330,7 +331,9 @@ export default function Slots({ state, onPlayed, onHold }: { state: CornerState;
         <div className={`flex items-center gap-1.5 text-xs truncate rounded px-1 py-0.5 ${m.high ? 'text-amber-100' : 'bg-black/30'}`}
           style={m.high ? { background: 'linear-gradient(180deg,rgba(243,210,122,.22),rgba(243,210,122,.08))', boxShadow: 'inset 0 0 0 1px rgba(243,210,122,.45)' } : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {m.avatar ? <img src={m.avatar} alt="" className="w-4 h-4 rounded-full" /> : <span className="w-4 h-4 rounded-full bg-white/20" />}
+          {/* Their character cheers a win for a few seconds: a big one (more than the bet back) with everything. */}
+          {m.avatar ? <img src={withPose(m.avatar, recent && m.win ? (big ? 'victory' : 'battle_won') : null)!} alt="" className="w-5 h-5 rounded-full bg-white/10 object-cover" />
+            : <span className="w-5 h-5 rounded-full bg-white/20" />}
           <span className="truncate">{m.player}</span>
         </div>
       </div>

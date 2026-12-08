@@ -8,7 +8,7 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
   const { data: { user } } = await supabase.auth.getUser()
   const userId = user!.id
 
-  const [{ data: profile }, { data: achievements }, { data: progress }, { data: trainerIcons }, { data: breakdown }] = await Promise.all([
+  const [{ data: profile }, { data: achievements }, { data: progress }, { data: breakdown }] = await Promise.all([
     supabase
       .from('profiles')
       .select('id, username, display_name, avatar_url, role, trainer_icon_id, trainer_icons(id, file, label)')
@@ -26,10 +26,6 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
       .from('v_achievement_progress')
       .select('achievement_id, action, required_qty, current_qty')
       .eq('user_id', userId),
-    supabase
-      .from('trainer_icons')
-      .select('id, file, label')
-      .order('id'),
     // Your own balance only; token_balance takes any user and is internal.
     supabase.rpc('token_breakdown'),
   ])
@@ -51,7 +47,6 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
       profile={profile}
       achievements={achievements ?? []}
       progress={progress ?? []}
-      trainerIcons={trainerIcons ?? []}
       tokenBalance={tokenBalance}
     />
     </div>

@@ -7,6 +7,7 @@ import { capsFor, refusal, type BjHand, type BjSeat, type BjTable, type CornerSt
 import { canDouble, canSplit, cardName, handTotal, isRed, RANKS, rankOf, revealAt, SUITS, suitOf, totalLabel } from './blackjack'
 import { centerOf, Chip, ChipStack, chipsFor, GOLD_TEXT, NOISE, RAIL_LUXE, RAIL_WORN, SCUFFS, VELVET, VELVET_RED, useCelebration } from './fx'
 import { sfx } from './sfx'
+import { withPose, type Pose } from '@/lib/characters'
 
 const WORDS = {
   seat_taken: 'Someone is sitting there.',
@@ -104,6 +105,10 @@ function Spot({ seat, index, t, settled, canSit, moving, sitting, onSit }: {
   const name = seat.mine ? 'You' : seat.player ?? seat.hands[0]?.player ?? null
   const staked = money(seat.hands.reduce((a, h) => a + h.bet, 0))
   const won = settled && seat.hands.some((h) => h.result && outcome(h).good)
+  // Their character in the moment, once the hands are paid: a blackjack is a victory, a win a smile, all lost a slump.
+  const paid = settled ? seat.hands.filter((h) => h.result) : []
+  const pose: Pose | null = !paid.length ? null : paid.some((h) => h.result === 'blackjack') ? 'victory'
+    : won ? 'battle_won' : paid.every((h) => h.result === 'lose') ? 'defeated' : null
   // The shoe is at the felt's top right: cards fly further to the seats on the left.
   const from: [number, number] = [(4 - index) * 62 + 40, -150 - ARC[index]]
   return (
@@ -126,7 +131,11 @@ function Spot({ seat, index, t, settled, canSit, moving, sitting, onSit }: {
         {staked > 0 && <span className="absolute bottom-1.5 gc-motion" style={{ animation: 'gc-drop .25s ease-out' }}><ChipStack amount={staked} size={24} label={fmt(staked)} /></span>}
       </span>
       {name ? (
-        <span className={`max-w-full truncate text-[11px] ${seat.mine ? 'font-bold text-amber-200' : 'text-white/90'}`}>{name}</span>
+        <span className={`flex items-center gap-1 max-w-full min-w-0 text-[11px] ${seat.mine ? 'font-bold text-amber-200' : 'text-white/90'}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {seat.avatar && <img src={withPose(seat.avatar, pose)!} alt="" className="w-6 h-6 rounded-full bg-white/10 object-cover shrink-0" />}
+          <span className="truncate">{name}</span>
+        </span>
       ) : canSit ? (
         <button type="button" onClick={onSit} disabled={sitting} aria-label={`Sit in seat ${seat.seat}`}
           className="h-6 px-2.5 rounded-full text-[11px] font-bold text-zinc-900 disabled:opacity-50"
