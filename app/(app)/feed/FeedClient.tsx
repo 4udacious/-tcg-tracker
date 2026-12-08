@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
 import { Sheet } from '@/components/ui/Sheet'
+import MemberPic from '@/components/MemberPic'
 
 /** One row of v74's home_feed. */
 export type FeedItem = {
@@ -291,7 +292,9 @@ function FeedRow({ item, now, onReact, onZoom }: { item: FeedItem; now: number; 
     }`}>
       <div className="flex items-start gap-3">
         <Link href={item.actor_id ? `/members/${item.actor_id}` : item.href} className="shrink-0" aria-hidden tabIndex={-1}>
-          {item.actor_icon ? (
+          {item.actor_id ? (
+            <MemberPic id={item.actor_id} size={36} name={item.actor_name} />
+          ) : item.actor_icon ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/Trainers/${item.actor_icon}`} alt="" className="w-9 h-9 rounded-full object-contain bg-paper" />
           ) : item.actor_name ? (
