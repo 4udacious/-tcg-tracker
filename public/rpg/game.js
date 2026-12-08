@@ -5414,6 +5414,11 @@ const gymAt = (n) => (n >= 16 ? HS_GYMS[n - 16] : GYMS[n])
  * (SONGS.gymIntroHS and SONGS.gymHS, with the music change), else the gym's.
  */
 const gymTheme = (n, intro = false) => { const name = intro ? 'gymIntro' : 'gym'; return n >= 16 && SONGS[name + 'HS'] ? name + 'HS' : name }
+/**
+ * A League member's intro under their words: their own, else Hoenn and Sinnoh's Elite Four intro (SONGS.e4IntroHS,
+ * with the music change) for the region's Elite Four, else the gym leaders'.
+ */
+const leagueIntro = (L) => L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? (L.hs && L.role !== 'CHAMPION' && SONGS.e4IntroHS ? 'e4IntroHS' : 'gymIntro')
 
 /**
  * Whether a leader who switches (`switches`: Lance, Red, Alex's last battle)
@@ -9248,7 +9253,7 @@ async function run(id) {
     const setStep = (n) => { if (id === 'kanto') kantoStep = n; else if (id === 'hoenn') hs.hoennStep = n; else if (id === 'sinnoh') hs.sinnohStep = n; else eliteStep = n }
     toolsEnabled(false)
     // Each member's own intro under the splash and their words; Red says nothing, under the start of their theme.
-    Sound.music(L.red ? G.battle(L) : L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? 'gymIntro')
+    Sound.music(L.red ? G.battle(L) : leagueIntro(L))
     await wipeTrainer(async () => {
       setScene([L.scene]); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', L.color)
