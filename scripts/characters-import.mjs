@@ -19,7 +19,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -50,6 +50,33 @@ const NAMES = {
 const slugify = (s) => String(s).toLowerCase().replace(/^\d+_/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 const titleCase = (s) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
+/**
+ * A package's palette folder or slug as the app keys it, and its place in the list: "02_burgundy_cream" is
+ * burgundy_cream, third. Every character's first colourway is its original ("00_original_olive" included), so it's
+ * always "original".
+ */
+function palKey(raw) {
+  const m = /^(\d+)_/.exec(String(raw))
+  const slug = slugify(raw)
+  const original = slug === 'original' || slug.startsWith('original_')
+  return { slug: original ? 'original' : slug, order: original ? -1 : m ? Number(m[1]) : 50 }
+}
+
+/** Colours named in two words, kept together in a label. */
+const PAIRS = new Set(['slate blue', 'sky blue', 'sage green', 'forest green', 'warm brown', 'blue gray', 'coastal blue', 'dusty rose',
+  'deep teal', 'warm tan', 'denim blue', 'moss green', 'burnt copper', 'midnight blue', 'cobalt blue', 'rust red', 'berry red',
+  'golden brown', 'navy blue', 'light gray', 'olive green', 'royal blue', 'hunter green', 'dark teal'])
+
+/** A label for a slug the manifest doesn't name: burgundy_cream is "Burgundy & Cream", slate_blue_khaki "Slate Blue & Khaki". */
+function labelOf(slug) {
+  if (slug === 'original') return 'Original'
+  const w = slug.split('_'), groups = []
+  for (let i = 0; i < w.length; i++) {
+    if (i + 1 < w.length && PAIRS.has(`${w[i]} ${w[i + 1]}`)) { groups.push(`${w[i]} ${w[i + 1]}`); i++ } else groups.push(w[i])
+  }
+  return titleCase(groups.join(' & '))
+}
+
 /** Every file under dir, relative to it. */
 function walk(dir, base = dir) {
   return readdirSync(dir).flatMap((n) => {
@@ -69,24 +96,27 @@ function readPackage(dir) {
   const manifest = manifestPath ? JSON.parse(readFileSync(join(dir, manifestPath), 'utf8')) : null
   const root = manifestPath ? dirname(manifestPath) : ''
   const found = []
-  const visit = (node, ctx) => {
+  // The packages' manifests come in several shapes: entries with palette and pose fields (palette_slug beside a
+  // display name in the newest); entries with only an export path (<palette>/poses/<pose>.png); and entries keyed
+  // "<palette>/<pose>". All are read here.
+  const fromPath = (f) => {
+    const m = /(?:^|\/)([^/]+)\/poses\/([a-z_]+)\.png$/.exec(f)
+    return m ? { palette: m[1], pose: m[2] } : {}
+  }
+  const visit = (node, ctx, key) => {
     if (Array.isArray(node)) return node.forEach((n) => visit(n, ctx))
     if (!node || typeof node !== 'object') return
     const here = { ...ctx }
-    const pal = node.palette_slug ?? node.palette ?? node.colorway_slug ?? node.colorway ?? node.slug
-    if (typeof pal === 'string') here.palette = pal
-    else if (pal && typeof pal === 'object') { if (pal.slug) here.palette = pal.slug; if (pal.label ?? pal.name) here.label = pal.label ?? pal.name }
-    const label = node.palette_label ?? node.colorway_label ?? node.palette_name ?? node.label ?? node.display_name
-    if (typeof label === 'string' && here.palette) here.label = label
-    const pose = node.pose ?? node.pose_name ?? node.pose_key
-    const file = node.export_filename ?? node.export_path ?? node.runtime_filename ?? node.file
-    if (typeof pose === 'string' && typeof file === 'string' && here.palette) {
-      found.push({ palette: slugify(here.palette), label: here.label ?? null, pose: String(pose).replace(/\.png$/, ''), file })
+    const file = node.export_filename ?? node.export_path ?? node.export ?? node.runtime_filename
+    const keyed = typeof key === 'string' ? /^([a-z0-9_]+)\/([a-z_]+)$/.exec(key) : null
+    const path = typeof file === 'string' ? fromPath(file) : {}
+    const palette = node.palette_slug ?? (typeof node.palette === 'string' ? node.palette : null) ?? keyed?.[1] ?? path.palette
+    const pose = node.pose ?? keyed?.[2] ?? path.pose
+    const label = typeof node.palette_slug === 'string' && typeof node.palette === 'string' ? node.palette : node.palette_label ?? null
+    if (typeof pose === 'string' && typeof file === 'string' && palette) {
+      found.push({ raw: String(palette), ...palKey(palette), label, pose: String(pose).replace(/\.png$/, ''), file })
     }
-    for (const [k, v] of Object.entries(node)) {
-      if (v && typeof v === 'object') visit(v, k.match(/^\d*_?[a-z_]+$/) && !here.palette && !Array.isArray(node) && POSES.every((p) => p !== k)
-        && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).some((x) => POSES.includes(x) || /pose/.test(x)) ? { ...here, palette: k } : here)
-    }
+    for (const [k, v] of Object.entries(node)) if (v && typeof v === 'object') visit(v, here, k)
   }
   if (manifest) visit(manifest, {})
 
@@ -98,11 +128,11 @@ function readPackage(dir) {
   const resolveFile = (f, palette) => {
     const same = files.filter((x) => x.endsWith('/' + basename(f)) || x === basename(f))
     const cands = [join(root, f), f,
-      ...same.filter((x) => /(^|\/)poses\//.test(x) && x.split('/').some((seg) => slugify(seg) === palette)),
+      ...same.filter((x) => /(^|\/)poses\//.test(x) && x.split('/').includes(palette)),
       ...same.filter((x) => /(^|\/)poses\//.test(x)), ...same]
     return cands.find((c) => isFile(c) && /(^|\/)poses\//.test(c)) ?? cands.find(isFile) ?? null
   }
-  let pics = found.filter((p) => POSES.includes(p.pose)).map((p) => ({ ...p, file: resolveFile(p.file, p.palette) })).filter((p) => p.file)
+  let pics = found.filter((p) => POSES.includes(p.pose)).map((p) => ({ ...p, file: resolveFile(p.file, p.raw) })).filter((p) => p.file)
 
   // No manifest (or none this understands): the layout instead, poses/<palette>/<pose>.png or <palette>/poses/<pose>.png.
   if (!pics.length) {
@@ -114,11 +144,11 @@ function readPackage(dir) {
       if (i < 0) continue
       const palette = i + 2 < parts.length ? parts[i + 1] : parts[i - 1]
       if (!palette) continue
-      pics.push({ palette: slugify(palette), label: null, pose, file: f })
+      pics.push({ raw: palette, ...palKey(palette), label: null, pose, file: f })
     }
   }
   const seen = new Map()
-  for (const p of pics) seen.set(`${p.palette}/${p.pose}`, p)
+  for (const p of pics) { p.palette = p.slug; seen.set(`${p.palette}/${p.pose}`, p) }
   pics = [...seen.values()]
 
   const text = JSON.stringify(manifest ?? {})
@@ -127,19 +157,36 @@ function readPackage(dir) {
   return { id, name, pics, manifest }
 }
 
+/**
+ * Pictures with a background left in: a faint white-grey haze behind the figure (invisible on white, a grey cloud on
+ * dark). Its light, unsaturated, part-transparent pixels are cleared; the line art is dark, so the figure's edges
+ * stay as drawn.
+ */
+const HAZE = new Set(['CH008/original/victory'])
+
+/** A picture, decoded: RGBA, with any background haze cleared. */
+async function decode(p, id) {
+  const { data, info } = await sharp(p.path).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  if (HAZE.has(`${id}/${p.palette}/${p.pose}`)) {
+    for (let i = 0; i < data.length; i += 4) {
+      const lo = Math.min(data[i], data[i + 1], data[i + 2]), hi = Math.max(data[i], data[i + 1], data[i + 2])
+      if (data[i + 3] < 200 && lo > 100 && hi - lo < 40) data[i + 3] = 0
+    }
+  }
+  return { data, W: info.width, H: info.height }
+}
+
 /** Where the figure is: alpha as a w x h grid (downscaled to `scale` px tall) and the solid pixels' bounds. */
-async function outline(file, scale = 512) {
-  const img = sharp(file).ensureAlpha()
-  const meta = await img.metadata()
-  const { data, info } = await img.extractChannel(3).resize({ height: scale, kernel: 'nearest' }).raw().toBuffer({ resolveWithObject: true })
+async function outline({ data: rgba, W, H }, scale = 512) {
+  const { data, info } = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
+    .extractChannel(3).resize({ height: scale, kernel: 'nearest' }).raw().toBuffer({ resolveWithObject: true })
   const w = info.width, h = info.height
   let x0 = w, y0 = h, x1 = -1, y1 = -1
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (data[y * w + x] >= SOLID) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
   }
-  if (x1 < 0) throw new Error(`${file}: nothing in it (fully transparent)`)
-  const k = meta.height / h
-  return { a: data, w, h, k, W: meta.width, H: meta.height, box: { x0, y0, x1, y1 } }
+  if (x1 < 0) throw new Error('a picture with nothing in it (fully transparent)')
+  return { a: data, w, h, k: H / h, W, H, box: { x0, y0, x1, y1 } }
 }
 
 /**
@@ -181,6 +228,12 @@ function findHead(o, tall) {
   return { x: cx - side / 2, y: top + tall * 0.11 - side / 2, side }
 }
 
+/** fn over items, a few at a time (one per core). */
+async function pool(items, fn, n = Math.max(1, availableParallelism())) {
+  let i = 0
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]) }))
+}
+
 async function main() {
   const args = process.argv.slice(2)
   if (!args.length) {
@@ -199,7 +252,7 @@ async function main() {
       if (dir.endsWith('.zip')) {
         const to = join(tmp, basename(dir, '.zip'))
         mkdirSync(to, { recursive: true })
-        execFileSync('unzip', ['-q', '-o', dir, '-x', 'native/*', '*/native/*', 'sheets/*', '*/sheets/*', '-d', to])
+        execFileSync('unzip', ['-q', '-o', dir, '-x', 'native/*', '*/native/*', 'sheets/*', '*/sheets/*', '*/masks/*', 'masks/*', '-d', to])
         dir = to
       }
       const pkg = readPackage(dir)
@@ -212,15 +265,22 @@ async function main() {
     }
 
     for (const ch of byId.values()) {
-      const palettes = [...new Set(ch.pics.map((p) => p.palette))]
-      // The original first, then the manifest's order.
-      palettes.sort((a, b) => (b === 'original') - (a === 'original'))
+      if (process.env.DRY) {
+        const pals = new Map()
+        for (const p of ch.pics) pals.set(p.palette, `${p.palette}=${p.palette === 'original' ? 'Original' : p.label ?? labelOf(p.palette)}`)
+        console.log(`${ch.id} ${ch.name ?? NAMES[ch.id]}: ${ch.pics.length} pictures; ${[...pals.values()].join(', ')}`)
+        continue
+      }
+      // The original first, then the package's order.
+      const order = new Map()
+      for (const p of ch.pics) if (!order.has(p.palette)) order.set(p.palette, p.order)
+      const palettes = [...order.keys()].sort((a, b) => order.get(a) - order.get(b))
       for (const pal of palettes) {
         const missing = POSES.filter((pose) => !ch.pics.some((p) => p.palette === pal && p.pose === pose))
         if (missing.length) throw new Error(`${ch.id} ${pal}: missing ${missing.join(', ')}`)
       }
       const outlines = new Map()
-      for (const p of ch.pics) outlines.set(p, await outline(p.path))
+      await pool(ch.pics, async (p) => { outlines.set(p, await outline(await decode(p, ch.id))) })
       const sizes = new Set([...outlines.values()].map((o) => `${o.W}x${o.H}`))
       if (sizes.size > 1) throw new Error(`${ch.id}: its pictures aren't all one canvas size (${[...sizes].join(', ')})`)
       const any = outlines.values().next().value
@@ -241,29 +301,40 @@ async function main() {
       rmSync(join(OUT, ch.id), { recursive: true, force: true })
       const labels = {}
       ch.pics.sort((a, b) => palettes.indexOf(a.palette) - palettes.indexOf(b.palette) || POSES.indexOf(a.pose) - POSES.indexOf(b.pose))
-      for (const p of ch.pics) {
-        labels[p.palette] ??= p.label ?? titleCase(p.palette)
+      for (const p of ch.pics) labels[p.palette] ??= p.palette === 'original' ? 'Original' : (p.label ?? labelOf(p.palette)).replace(/ and /gi, ' & ')
+      const heads = new Map()
+      await pool(ch.pics, async (p) => {
         const o = outlines.get(p)
         const dir = join(OUT, ch.id, p.palette)
         mkdirSync(dir, { recursive: true })
-        await sharp(p.path).extract(crop).resize({ height: FULL_H, kernel: 'lanczos3' })
-          .webp({ quality: Q, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(dir, `${p.pose}.webp`))
+        // Decoded once; both pictures are cut from it.
+        const { data: raw } = await decode(p, ch.id)
+        const src = () => sharp(raw, { raw: { width: o.W, height: o.H, channels: 4 } })
+        await src().extract(crop).resize({ height: FULL_H, kernel: 'lanczos3' })
+          .webp({ quality: Q, alphaQuality: 100, effort: 5, smartSubsample: true }).toFile(join(dir, `${p.pose}.webp`))
 
         // The palettes are the same drawings recoloured, so a pose's head is where the first palette's is.
-        const fix = crops[`${ch.id}/${p.pose}`] ?? {}
+        // Defeated heads hang down, the face under the crown: lower by default. Then crops.json, by character
+        // ("CH001") and by pose ("CH001/defeated").
+        const fix = { ...(p.pose === 'defeated' ? { dy: 0.2 } : {}), ...crops[ch.id], ...crops[`${ch.id}/${p.pose}`] }
         const h = findHead(outlines.get(ch.pics.find((q) => q.palette === palettes[0] && q.pose === p.pose)), tall)
         const side = h.side * (fix.scale ?? 1)
         const hx = h.x + (fix.dx ?? 0) * h.side - (side - h.side) / 2
         const hy = h.y + (fix.dy ?? 0) * h.side
-        // Out to the canvas's edge if need be: extend with transparency rather than shift the head off centre.
+        // Out past the canvas's edge if need be: transparency there, rather than the head off centre.
         const L = Math.round(hx * o.k), T = Math.round(hy * o.k), S = Math.round(side * o.k)
-        const ext = { top: Math.max(0, -T), left: Math.max(0, -L), bottom: Math.max(0, T + S - o.H), right: Math.max(0, L + S - o.W), background: { r: 0, g: 0, b: 0, alpha: 0 } }
-        const headBuf = await sharp(await sharp(p.path).extend(ext).png().toBuffer())
-          .extract({ left: L + ext.left, top: T + ext.top, width: S, height: S })
+        const ext = { top: Math.max(0, -T), left: Math.max(0, -L), bottom: Math.max(0, T + S - o.H), right: Math.max(0, L + S - o.W) }
+        let cut = src()
+        if (ext.top || ext.left || ext.bottom || ext.right) {
+          const big = await src().extend({ ...ext, background: { r: 0, g: 0, b: 0, alpha: 0 } }).raw().toBuffer({ resolveWithObject: true })
+          cut = sharp(big.data, { raw: { width: big.info.width, height: big.info.height, channels: 4 } })
+        }
+        const headBuf = await cut.extract({ left: L + ext.left, top: T + ext.top, width: S, height: S })
           .resize(HEAD_PX, HEAD_PX, { kernel: 'lanczos3' }).png().toBuffer()
-        await sharp(headBuf).webp({ quality: Q, alphaQuality: 100, effort: 6, smartSubsample: true }).toFile(join(dir, `${p.pose}-head.webp`))
-        sheet.push({ key: `${ch.id}/${p.palette}/${p.pose}`, buf: headBuf })
-      }
+        await sharp(headBuf).webp({ quality: Q, alphaQuality: 100, effort: 5, smartSubsample: true }).toFile(join(dir, `${p.pose}-head.webp`))
+        heads.set(p, headBuf)
+      })
+      for (const p of ch.pics) sheet.push({ key: `${ch.id}/${p.palette}/${p.pose}`, buf: heads.get(p) })
       const entry = {
         id: ch.id,
         name: ch.name ?? NAMES[ch.id] ?? ch.id,

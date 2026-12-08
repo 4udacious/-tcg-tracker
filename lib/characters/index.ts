@@ -1,0 +1,57 @@
+/*
+ * The drawn characters members pick their picture from (Character Art Asset Library V2).
+ *
+ * catalog.json is written by `npm run characters:import` from the art packages: each character's colourways (slug
+ * and label) and the shape of its figure. The pictures are in public/characters/<id>/<palette>/: <pose>.webp, the
+ * whole figure (one crop per character, so it keeps its size and footing whatever the pose or colours), and
+ * <pose>-head.webp, the head, square, for the round member pictures.
+ *
+ * A member's choice is profiles.avatar, {"c": "CH014", "p": "mint", "pose": "neutral"}, saved by character_save()
+ * (v136). All characters and colourways are free.
+ */
+import catalog from './catalog.json'
+
+export const POSES = ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated'] as const
+export type Pose = (typeof POSES)[number]
+
+export const POSE_LABELS: Record<Pose, string> = {
+  neutral: 'Relaxed',
+  annoyed: 'Annoyed',
+  challenge: 'Challenge',
+  battle_won: 'Won',
+  victory: 'Victory!',
+  defeated: 'Defeated',
+}
+
+export interface Palette { slug: string; label: string }
+export interface Character { id: string; name: string; palettes: Palette[]; aspect: number }
+export interface Choice { c: string; p: string; pose: Pose }
+
+export const CHARACTERS: Character[] = (catalog as { characters: Character[] }).characters
+
+const byId = new Map(CHARACTERS.map((c) => [c.id, c]))
+
+export const characterById = (id: string | null | undefined) => (id ? byId.get(id) ?? null : null)
+
+export const isPose = (p: unknown): p is Pose => typeof p === 'string' && (POSES as readonly string[]).includes(p)
+
+/** A stored choice, if it names a character and colourway that exist (else null: their old picture is shown). */
+export function readChoice(v: unknown): Choice | null {
+  if (!v || typeof v !== 'object') return null
+  const { c, p, pose } = v as Record<string, unknown>
+  const ch = characterById(typeof c === 'string' ? c : null)
+  if (!ch || !ch.palettes.some((x) => x.slug === p)) return null
+  return { c: ch.id, p: p as string, pose: isPose(pose) ? pose : 'neutral' }
+}
+
+/** The picture of a character in a colourway and pose: `head` (square) or `full` (the whole figure, 640 px tall). */
+export function characterSrc(c: string, p: string, pose: Pose, kind: 'head' | 'full' = 'head'): string {
+  return `/characters/${c}/${p}/${pose}${kind === 'head' ? '-head' : ''}.webp`
+}
+
+/** A member picture's address (components/MemberPic, the Game Corner) with a pose for the moment, e.g. after a win. */
+export function withPose(url: string | null | undefined, pose: Pose | null | undefined): string | null {
+  if (!url) return null
+  if (!pose || !url.startsWith('/api/avatar/')) return url
+  return `${url}${url.includes('?') ? '&' : '?'}pose=${pose}`
+}

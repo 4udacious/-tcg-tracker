@@ -1,0 +1,633 @@
+{
+  "poses": [
+    "neutral",
+    "annoyed",
+    "challenge",
+    "battle_won",
+    "victory",
+    "defeated"
+  ],
+  "characters": [
+    {
+      "id": "CH001",
+      "name": "Beanie Student",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "sage_green",
+          "label": "Sage Green"
+        },
+        {
+          "slug": "sky_blue",
+          "label": "Sky Blue"
+        },
+        {
+          "slug": "lavender",
+          "label": "Lavender"
+        }
+      ],
+      "aspect": 0.79
+    },
+    {
+      "id": "CH002",
+      "name": "Professional Woman",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "slate_blue",
+          "label": "Slate Blue"
+        },
+        {
+          "slug": "burgundy_cream",
+          "label": "Burgundy & Cream"
+        },
+        {
+          "slug": "olive_tan",
+          "label": "Olive & Tan"
+        }
+      ],
+      "aspect": 0.6959
+    },
+    {
+      "id": "CH003",
+      "name": "Elderly Explorer",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal_olive",
+          "label": "Teal & Olive"
+        },
+        {
+          "slug": "burgundy_charcoal",
+          "label": "Burgundy & Charcoal"
+        },
+        {
+          "slug": "slate_blue_khaki",
+          "label": "Slate Blue & Khaki"
+        }
+      ],
+      "aspect": 0.5827
+    },
+    {
+      "id": "CH004",
+      "name": "Athlete",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "olive_tan",
+          "label": "Olive & Tan"
+        },
+        {
+          "slug": "navy_blue",
+          "label": "Navy Blue"
+        },
+        {
+          "slug": "burgundy_black",
+          "label": "Burgundy & Black"
+        }
+      ],
+      "aspect": 0.5076
+    },
+    {
+      "id": "CH005",
+      "name": "Parka Woman",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_rose",
+          "label": "Forest & Rose"
+        },
+        {
+          "slug": "slate_cream",
+          "label": "Slate & Cream"
+        },
+        {
+          "slug": "mustard_teal",
+          "label": "Mustard & Teal"
+        }
+      ],
+      "aspect": 0.7245
+    },
+    {
+      "id": "CH006",
+      "name": "Braided Hiker",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_cream",
+          "label": "Forest & Cream"
+        },
+        {
+          "slug": "slate_rust",
+          "label": "Slate & Rust"
+        },
+        {
+          "slug": "plum_charcoal",
+          "label": "Plum & Charcoal"
+        }
+      ],
+      "aspect": 0.5354
+    },
+    {
+      "id": "CH007",
+      "name": "Puffer Vest Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "rust",
+          "label": "Rust"
+        },
+        {
+          "slug": "forest_green",
+          "label": "Forest Green"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        }
+      ],
+      "aspect": 0.7117
+    },
+    {
+      "id": "CH008",
+      "name": "Flannel Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest",
+          "label": "Forest"
+        },
+        {
+          "slug": "blue",
+          "label": "Blue"
+        },
+        {
+          "slug": "golden",
+          "label": "Golden"
+        }
+      ],
+      "aspect": 0.6819
+    },
+    {
+      "id": "CH009",
+      "name": "Outdoor Jacket Woman",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "coastal_blue",
+          "label": "Coastal Blue"
+        },
+        {
+          "slug": "ochre",
+          "label": "Ochre"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        }
+      ],
+      "aspect": 0.7995
+    },
+    {
+      "id": "CH010",
+      "name": "Raincoat Woman",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_khaki",
+          "label": "Forest & Khaki"
+        },
+        {
+          "slug": "navy_slate",
+          "label": "Navy & Slate"
+        },
+        {
+          "slug": "plum_charcoal",
+          "label": "Plum & Charcoal"
+        }
+      ],
+      "aspect": 0.5968
+    },
+    {
+      "id": "CH012",
+      "name": "Visor Athlete",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "rust",
+          "label": "Rust"
+        },
+        {
+          "slug": "cobalt",
+          "label": "Cobalt"
+        }
+      ],
+      "aspect": 0.8776
+    },
+    {
+      "id": "CH013",
+      "name": "Towel Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest",
+          "label": "Forest"
+        },
+        {
+          "slug": "slate_blue",
+          "label": "Slate Blue"
+        },
+        {
+          "slug": "terracotta",
+          "label": "Terracotta"
+        }
+      ],
+      "aspect": 0.8728
+    },
+    {
+      "id": "CH014",
+      "name": "Pink-Haired Woman",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "mint",
+          "label": "Mint"
+        },
+        {
+          "slug": "blue",
+          "label": "Blue"
+        },
+        {
+          "slug": "gold",
+          "label": "Gold"
+        }
+      ],
+      "aspect": 0.7577
+    },
+    {
+      "id": "CH015",
+      "name": "Cap-Wearing Boy",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "navy",
+          "label": "Navy"
+        },
+        {
+          "slug": "olive",
+          "label": "Olive"
+        }
+      ],
+      "aspect": 0.8265
+    },
+    {
+      "id": "CH016",
+      "name": "Purple Ponytail Woman",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "lavender",
+          "label": "Lavender"
+        },
+        {
+          "slug": "mint",
+          "label": "Mint"
+        },
+        {
+          "slug": "peach",
+          "label": "Peach"
+        }
+      ],
+      "aspect": 0.7268
+    },
+    {
+      "id": "CH017",
+      "name": "Muscular Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "blue_gray",
+          "label": "Blue Gray"
+        },
+        {
+          "slug": "brown",
+          "label": "Brown"
+        },
+        {
+          "slug": "charcoal",
+          "label": "Charcoal"
+        }
+      ],
+      "aspect": 1.0337
+    },
+    {
+      "id": "CH019",
+      "name": "Elderly Cane Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        },
+        {
+          "slug": "navy",
+          "label": "Navy"
+        },
+        {
+          "slug": "warm_brown",
+          "label": "Warm Brown"
+        }
+      ],
+      "aspect": 0.8052
+    },
+    {
+      "id": "CH020",
+      "name": "Yellow Jacket Athlete",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "violet",
+          "label": "Violet"
+        },
+        {
+          "slug": "berry_red",
+          "label": "Berry Red"
+        }
+      ],
+      "aspect": 0.5657
+    },
+    {
+      "id": "CH021",
+      "name": "Cardigan Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "navy",
+          "label": "Navy"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        },
+        {
+          "slug": "warm_tan",
+          "label": "Warm Tan"
+        }
+      ],
+      "aspect": 0.6915
+    },
+    {
+      "id": "CH022",
+      "name": "Streetwear Athlete",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "cobalt",
+          "label": "Cobalt"
+        },
+        {
+          "slug": "ochre",
+          "label": "Ochre"
+        }
+      ],
+      "aspect": 0.7895
+    },
+    {
+      "id": "CH023",
+      "name": "Cream Overshirt Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "denim_blue",
+          "label": "Denim Blue"
+        },
+        {
+          "slug": "moss_green",
+          "label": "Moss Green"
+        },
+        {
+          "slug": "terracotta",
+          "label": "Terracotta"
+        }
+      ],
+      "aspect": 0.9085
+    },
+    {
+      "id": "CH025",
+      "name": "Blonde Mechanic",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_green",
+          "label": "Forest Green"
+        },
+        {
+          "slug": "burnt_copper",
+          "label": "Burnt Copper"
+        },
+        {
+          "slug": "indigo",
+          "label": "Indigo"
+        }
+      ],
+      "aspect": 0.729
+    },
+    {
+      "id": "CH026",
+      "name": "Navy Blazer Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "charcoal_and_brown",
+          "label": "Charcoal & Brown"
+        },
+        {
+          "slug": "olive_and_denim",
+          "label": "Olive & Denim"
+        },
+        {
+          "slug": "burgundy_and_slate",
+          "label": "Burgundy & Slate"
+        }
+      ],
+      "aspect": 0.7623
+    },
+    {
+      "id": "CH027",
+      "name": "Redhead Athlete",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "cobalt_blue",
+          "label": "Cobalt Blue"
+        },
+        {
+          "slug": "plum",
+          "label": "Plum"
+        },
+        {
+          "slug": "rust_red",
+          "label": "Rust Red"
+        }
+      ],
+      "aspect": 0.7006
+    },
+    {
+      "id": "CH028",
+      "name": "Burgundy Coat Man",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "deep_teal",
+          "label": "Deep Teal"
+        },
+        {
+          "slug": "midnight_blue",
+          "label": "Midnight Blue"
+        },
+        {
+          "slug": "olive",
+          "label": "Olive"
+        }
+      ],
+      "aspect": 0.8788
+    },
+    {
+      "id": "CH029",
+      "name": "Glasses Student",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "sage",
+          "label": "Sage"
+        },
+        {
+          "slug": "sky_blue",
+          "label": "Sky Blue"
+        },
+        {
+          "slug": "lavender",
+          "label": "Lavender"
+        }
+      ],
+      "aspect": 0.7186
+    },
+    {
+      "id": "CH030",
+      "name": "Visor Athlete",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "cobalt",
+          "label": "Cobalt"
+        },
+        {
+          "slug": "rust",
+          "label": "Rust"
+        }
+      ],
+      "aspect": 0.7463
+    }
+  ]
+}
