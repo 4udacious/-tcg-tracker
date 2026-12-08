@@ -4651,6 +4651,15 @@ const LOOK_LINES = {
 const lookOf = (v) => v && typeof v.c === 'string' && /^CH[0-9]{3}$/.test(v.c) && typeof v.p === 'string' && /^[a-z0-9_]{1,40}$/.test(v.p)
   ? { c: v.c, p: v.p, pose: LOOK.poses.includes(v.pose) ? v.pose : 'neutral' } : null
 const lookSrc = (c, p, pose, head = false) => `/characters/${c}/${p}/${pose}${head ? '-head' : ''}.webp`
+/**
+ * Where a character's figure goes (LOOK), from the catalog: its height in px, so their standing body is `body` px tall
+ * at height 1 (the boy shorter, the bodybuilder taller), and its bottom, so their feet are `floor` px up. A pose's
+ * raised arms or a cane don't change it: the figure is the same size in every pose.
+ */
+const lookFit = (c, body, floor) => {
+  const h = Math.round((body * (c.height ?? 1)) / (c.stand ?? 1))
+  return { h, b: Math.round(floor - (c.foot ?? 0) * h) }
+}
 /*
  * Battle supplies the machine can stock beside the packs, as an admin sets
  * them up: whether each is sold at all, its price in tokens, and its
@@ -11527,6 +11536,10 @@ async function run(id) {
     function draw(scroll = false) {
       const c = cat[ci], p = pal(), L = LOOK.labels[pose()]
       fig.src = lookSrc(c.id, p.slug, pose()); fig.alt = `${c.name}, ${p.label}, ${L}`
+      // At their height on the spotlight, and beside Alex after (he stands 150 px, about 0.98).
+      const on = lookFit(c, 150, 28), met = lookFit(c, 154, 44)
+      for (const [k, v] of [['--fh', on.h], ['--fb', on.b], ['--mh', met.h], ['--mb', met.b]]) fig.style.setProperty(k, `${v}px`)
+      fig.style.setProperty('--mid', c.mid ?? 0.5)
       $('lookHead').src = lookSrc(c.id, p.slug, pose(), true)
       $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
       // Each face in the colour picked, where they have one of that name, else their own.

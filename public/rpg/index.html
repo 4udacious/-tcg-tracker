@@ -280,12 +280,13 @@ body { background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, -
 .lookst .stagep { position: absolute; left: 60px; right: 60px; top: 196px; height: 32px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #8a8aa6, #4a4a60); }
 .lookst .region { top: 6px; font-size: 16px; }
 .lookst .region small { font-size: 9px; letter-spacing: .12em; margin-top: 2px; }
-.lookst .lfig { position: absolute; left: 160px; bottom: 28px; height: 172px; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); transition: left .45s cubic-bezier(.2,.8,.3,1), height .45s cubic-bezier(.2,.8,.3,1), bottom .45s; }
+/* --fh/--fb, --mh/--mb: the figure's height and bottom on the spotlight and beside Alex, so it stands at the character's height (lookFit); --mid: their body's middle across it. */
+.lookst .lfig { position: absolute; left: 160px; bottom: var(--fb, 28px); height: var(--fh, 172px); transform: translateX(calc(var(--mid, .5) * -100%)); transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
 .lookst .lhead { position: absolute; right: 6px; top: 62px; width: 62px; text-align: center; }
 .lookst .lhead img { display: block; margin: 0 auto; width: 54px; height: 54px; border-radius: 50%; background: #f1f5f9; border: 2px solid #fde68a; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
 .lookst .lhead small { display: block; margin-top: 3px; font-size: 7px; letter-spacing: .1em; color: #fde68a; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
 .lookst.met { background: none; }
-.lookst.met .lfig { left: 226px; height: 150px; bottom: 44px; }
+.lookst.met .lfig { left: 226px; height: var(--mh, 150px); bottom: var(--mb, 44px); transition: left .45s cubic-bezier(.2,.8,.3,1), height .45s cubic-bezier(.2,.8,.3,1), bottom .45s; }   /* only the step aside glides: browsing changes size at once */
 .lookst.met .stagep, .lookst.met .region, .lookst.met .lhead { display: none; }
 #pLook .lstrip { position: absolute; left: 6px; right: 6px; top: 52px; height: 40px; display: flex; gap: 4px; align-items: center; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; }
 #pLook .lstrip::-webkit-scrollbar { display: none; }
@@ -1365,6 +1366,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=b9bd175fe4"></script>
+<script src="/rpg/game.js?v=8346bf1469"></script>
 </body>
 </html>

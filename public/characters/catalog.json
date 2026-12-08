@@ -10,7 +10,7 @@
   "characters": [
     {
       "id": "CH001",
-      "name": "Beanie Student",
+      "name": "Riley",
       "palettes": [
         {
           "slug": "original",
@@ -29,11 +29,15 @@
           "label": "Lavender"
         }
       ],
-      "aspect": 0.79
+      "aspect": 0.79,
+      "height": 0.88,
+      "stand": 0.9375,
+      "foot": 0.02,
+      "mid": 0.4984
     },
     {
       "id": "CH002",
-      "name": "Professional Woman",
+      "name": "Janice",
       "palettes": [
         {
           "slug": "original",
@@ -52,11 +56,15 @@
           "label": "Olive & Tan"
         }
       ],
-      "aspect": 0.6959
+      "aspect": 0.6959,
+      "height": 0.92,
+      "stand": 0.9124,
+      "foot": 0.0195,
+      "mid": 0.5
     },
     {
       "id": "CH003",
-      "name": "Elderly Explorer",
+      "name": "Walter",
       "palettes": [
         {
           "slug": "original",
@@ -75,11 +83,15 @@
           "label": "Slate Blue & Khaki"
         }
       ],
-      "aspect": 0.5827
+      "aspect": 0.5827,
+      "height": 0.92,
+      "stand": 0.9542,
+      "foot": 0.0204,
+      "mid": 0.5022
     },
     {
       "id": "CH004",
-      "name": "Athlete",
+      "name": "Tyler",
       "palettes": [
         {
           "slug": "original",
@@ -98,11 +110,15 @@
           "label": "Burgundy & Black"
         }
       ],
-      "aspect": 0.5076
+      "aspect": 0.5076,
+      "height": 1,
+      "stand": 0.9444,
+      "foot": 0.0202,
+      "mid": 0.5025
     },
     {
       "id": "CH005",
-      "name": "Parka Woman",
+      "name": "Rosie",
       "palettes": [
         {
           "slug": "original",
@@ -121,11 +137,15 @@
           "label": "Mustard & Teal"
         }
       ],
-      "aspect": 0.7245
+      "aspect": 0.7245,
+      "height": 0.9,
+      "stand": 0.9413,
+      "foot": 0.0204,
+      "mid": 0.4982
     },
     {
       "id": "CH006",
-      "name": "Braided Hiker",
+      "name": "Hannah",
       "palettes": [
         {
           "slug": "original",
@@ -144,11 +164,15 @@
           "label": "Plum & Charcoal"
         }
       ],
-      "aspect": 0.5354
+      "aspect": 0.5354,
+      "height": 0.9,
+      "stand": 0.8821,
+      "foot": 0.0212,
+      "mid": 0.5
     },
     {
       "id": "CH007",
-      "name": "Puffer Vest Man",
+      "name": "Ethan",
       "palettes": [
         {
           "slug": "original",
@@ -167,11 +191,15 @@
           "label": "Burgundy"
         }
       ],
-      "aspect": 0.7117
+      "aspect": 0.7117,
+      "height": 0.98,
+      "stand": 0.9566,
+      "foot": 0.023,
+      "mid": 0.5018
     },
     {
       "id": "CH008",
-      "name": "Flannel Man",
+      "name": "Cody",
       "palettes": [
         {
           "slug": "original",
@@ -190,11 +218,15 @@
           "label": "Golden"
         }
       ],
-      "aspect": 0.6819
+      "aspect": 0.6819,
+      "height": 1,
+      "stand": 0.8982,
+      "foot": 0.0229,
+      "mid": 0.4981
     },
     {
       "id": "CH009",
-      "name": "Outdoor Jacket Woman",
+      "name": "Claire",
       "palettes": [
         {
           "slug": "original",
@@ -213,11 +245,15 @@
           "label": "Burgundy"
         }
       ],
-      "aspect": 0.7995
+      "aspect": 0.7995,
+      "height": 0.93,
+      "stand": 0.964,
+      "foot": 0.018,
+      "mid": 0.5016
     },
     {
       "id": "CH010",
-      "name": "Raincoat Woman",
+      "name": "Jess",
       "palettes": [
         {
           "slug": "original",
@@ -236,11 +272,15 @@
           "label": "Plum & Charcoal"
         }
       ],
-      "aspect": 0.5968
+      "aspect": 0.5968,
+      "height": 0.92,
+      "stand": 0.9567,
+      "foot": 0.0182,
+      "mid": 0.4981
     },
     {
       "id": "CH013",
-      "name": "Towel Man",
+      "name": "Gus",
       "palettes": [
         {
           "slug": "original",
@@ -259,11 +299,15 @@
           "label": "Terracotta"
         }
       ],
-      "aspect": 0.8728
+      "aspect": 0.8728,
+      "height": 0.96,
+      "stand": 0.9289,
+      "foot": 0.0453,
+      "mid": 0.5062
     },
     {
       "id": "CH014",
-      "name": "Pink-Haired Woman",
+      "name": "Chloe",
       "palettes": [
         {
           "slug": "original",
@@ -282,11 +326,15 @@
           "label": "Gold"
         }
       ],
-      "aspect": 0.7577
+      "aspect": 0.7577,
+      "height": 0.91,
+      "stand": 0.9566,
+      "foot": 0.023,
+      "mid": 0.5017
     },
     {
       "id": "CH015",
-      "name": "Cap-Wearing Boy",
+      "name": "Danny",
       "palettes": [
         {
           "slug": "original",
@@ -305,11 +353,15 @@
           "label": "Olive"
         }
       ],
-      "aspect": 0.8265
+      "aspect": 0.8265,
+      "height": 0.74,
+      "stand": 0.9566,
+      "foot": 0.023,
+      "mid": 0.4985
     },
     {
       "id": "CH016",
-      "name": "Purple Ponytail Woman",
+      "name": "Emma",
       "palettes": [
         {
           "slug": "original",
@@ -328,11 +380,15 @@
           "label": "Peach"
         }
       ],
-      "aspect": 0.7268
+      "aspect": 0.7268,
+      "height": 0.84,
+      "stand": 0.8907,
+      "foot": 0.019,
+      "mid": 0.5
     },
     {
       "id": "CH017",
-      "name": "Muscular Man",
+      "name": "Victor",
       "palettes": [
         {
           "slug": "original",
@@ -351,11 +407,15 @@
           "label": "Charcoal"
         }
       ],
-      "aspect": 1.0337
+      "aspect": 1.0337,
+      "height": 1.04,
+      "stand": 0.9014,
+      "foot": 0.0192,
+      "mid": 0.5
     },
     {
       "id": "CH019",
-      "name": "Elderly Cane Man",
+      "name": "Tadashi",
       "palettes": [
         {
           "slug": "original",
@@ -374,11 +434,15 @@
           "label": "Warm Brown"
         }
       ],
-      "aspect": 0.8052
+      "aspect": 0.8052,
+      "height": 0.82,
+      "stand": 0.9178,
+      "foot": 0.061,
+      "mid": 0.5029
     },
     {
       "id": "CH020",
-      "name": "Yellow Jacket Athlete",
+      "name": "Imani",
       "palettes": [
         {
           "slug": "original",
@@ -397,11 +461,15 @@
           "label": "Berry Red"
         }
       ],
-      "aspect": 0.5657
+      "aspect": 0.5657,
+      "height": 0.9,
+      "stand": 0.9428,
+      "foot": 0.036,
+      "mid": 0.5056
     },
     {
       "id": "CH021",
-      "name": "Cardigan Man",
+      "name": "Martin",
       "palettes": [
         {
           "slug": "original",
@@ -420,11 +488,15 @@
           "label": "Warm Tan"
         }
       ],
-      "aspect": 0.6915
+      "aspect": 0.6915,
+      "height": 0.97,
+      "stand": 0.9404,
+      "foot": 0.0298,
+      "mid": 0.5077
     },
     {
       "id": "CH022",
-      "name": "Streetwear Athlete",
+      "name": "Sofia",
       "palettes": [
         {
           "slug": "original",
@@ -443,11 +515,15 @@
           "label": "Ochre"
         }
       ],
-      "aspect": 0.7895
+      "aspect": 0.7895,
+      "height": 0.92,
+      "stand": 0.9305,
+      "foot": 0.0337,
+      "mid": 0.5
     },
     {
       "id": "CH023",
-      "name": "Cream Overshirt Man",
+      "name": "Ravi",
       "palettes": [
         {
           "slug": "original",
@@ -466,11 +542,15 @@
           "label": "Terracotta"
         }
       ],
-      "aspect": 0.9085
+      "aspect": 0.9085,
+      "height": 0.96,
+      "stand": 0.9043,
+      "foot": 0.0489,
+      "mid": 0.4895
     },
     {
       "id": "CH025",
-      "name": "Blonde Mechanic",
+      "name": "Becca",
       "palettes": [
         {
           "slug": "original",
@@ -489,11 +569,15 @@
           "label": "Indigo"
         }
       ],
-      "aspect": 0.729
+      "aspect": 0.729,
+      "height": 0.91,
+      "stand": 0.9265,
+      "foot": 0.0399,
+      "mid": 0.5144
     },
     {
       "id": "CH026",
-      "name": "Navy Blazer Man",
+      "name": "Ryan",
       "palettes": [
         {
           "slug": "original",
@@ -512,11 +596,15 @@
           "label": "Burgundy & Slate"
         }
       ],
-      "aspect": 0.7623
+      "aspect": 0.7623,
+      "height": 1,
+      "stand": 0.9422,
+      "foot": 0.03,
+      "mid": 0.507
     },
     {
       "id": "CH027",
-      "name": "Redhead Athlete",
+      "name": "Erin",
       "palettes": [
         {
           "slug": "original",
@@ -535,11 +623,15 @@
           "label": "Rust Red"
         }
       ],
-      "aspect": 0.7006
+      "aspect": 0.7006,
+      "height": 0.93,
+      "stand": 0.8981,
+      "foot": 0.0573,
+      "mid": 0.5197
     },
     {
       "id": "CH028",
-      "name": "Burgundy Coat Man",
+      "name": "Adrian",
       "palettes": [
         {
           "slug": "original",
@@ -558,11 +650,15 @@
           "label": "Olive"
         }
       ],
-      "aspect": 0.8788
+      "aspect": 0.8788,
+      "height": 1.02,
+      "stand": 0.9134,
+      "foot": 0.0433,
+      "mid": 0.4791
     },
     {
       "id": "CH029",
-      "name": "Glasses Student",
+      "name": "Kevin",
       "palettes": [
         {
           "slug": "original",
@@ -581,11 +677,15 @@
           "label": "Lavender"
         }
       ],
-      "aspect": 0.7186
+      "aspect": 0.7186,
+      "height": 0.86,
+      "stand": 0.9574,
+      "foot": 0.0235,
+      "mid": 0.5104
     },
     {
       "id": "CH030",
-      "name": "Visor Athlete",
+      "name": "Nina",
       "palettes": [
         {
           "slug": "original",
@@ -604,7 +704,11 @@
           "label": "Rust"
         }
       ],
-      "aspect": 0.7463
+      "aspect": 0.7463,
+      "height": 0.93,
+      "stand": 0.9556,
+      "foot": 0.0211,
+      "mid": 0.5283
     }
   ]
 }

@@ -11,9 +11,15 @@
  *   <pose>.webp       the whole figure, 640 px tall. All 24 of a character's pictures share one crop (the union of
  *                     their outlines), so the figure keeps its size and footing when the pose or colours change.
  *   <pose>-head.webp  the head, 192 px square, for the round member pictures. Found from the outline: the
- *                     top of whatever stands above the torso's middle. lib/characters/crops.json nudges any that miss.
- * and public/characters/catalog.json (the app's lib/characters/ and the battle game read it), which lists the characters, their palettes (slug and label from the manifest)
- * and each figure's shape. Re-importing a package replaces that character; the others stay as they are.
+ *                     top of whatever stands above the torso's middle. Hair, hats and ponytails lift that top above
+ *                     the face, so lib/characters/crops.json moves each crop onto the face (measured by eye, eyes a
+ *                     little above the middle): by character ("CH016") and by pose ("CH016/challenge"), added up.
+ *                     dx and dy are fractions of the square; scale zooms it (under 1 is closer).
+ * and public/characters/catalog.json (the app's lib/characters/ and the battle game read it), which lists the
+ * characters (a first name each), their palettes (slug and label from the manifest) and each figure's shape: its
+ * aspect, how tall the character stands beside the others (HEIGHTS), and where their standing (neutral) body is in
+ * the figure, so it can be shown at its height whatever the pose adds around it. Re-importing a package replaces that
+ * character; the others stay as they are.
  *
  * Alongside, scratch output it doesn't commit: a contact sheet of every head crop (characters-heads.png) to check by
  * eye before committing.
@@ -39,14 +45,47 @@ const Q = Number(process.env.Q) || 82
 /** Alpha at or above this counts as part of the figure (the edges are soft). */
 const SOLID = 40
 
-/** The approved roster's names (the handoff's table), for a manifest that doesn't carry one. */
+/**
+ * Each character's name: a first name that suits them, rather than the handoff's descriptions (in the comments).
+ * None is a name the battle game already uses (Alex, Herb, Paul, the gym leaders, the Elite Four...).
+ */
 const NAMES = {
-  CH001: 'Beanie Student', CH002: 'Professional Woman', CH003: 'Elderly Explorer', CH004: 'Athlete', CH005: 'Parka Woman',
-  CH006: 'Braided Hiker', CH007: 'Puffer Vest Man', CH008: 'Flannel Man', CH009: 'Outdoor Jacket Woman', CH010: 'Raincoat Woman',
-CH013: 'Towel Man', CH014: 'Pink-Haired Woman', CH015: 'Cap-Wearing Boy', CH016: 'Purple Ponytail Woman',
-  CH017: 'Muscular Man', CH019: 'Elderly Cane Man', CH020: 'Yellow Jacket Athlete', CH021: 'Cardigan Man', CH022: 'Streetwear Athlete',
-  CH023: 'Cream Overshirt Man', CH025: 'Blonde Mechanic', CH026: 'Navy Blazer Man', CH027: 'Redhead Athlete', CH028: 'Burgundy Coat Man',
-  CH029: 'Glasses Student', CH030: 'Visor Athlete',
+  CH001: 'Riley', // beanie student
+  CH002: 'Janice', // professional woman
+  CH003: 'Walter', // elderly explorer
+  CH004: 'Tyler', // athlete
+  CH005: 'Rosie', // parka woman
+  CH006: 'Hannah', // braided hiker
+  CH007: 'Ethan', // puffer vest man
+  CH008: 'Cody', // flannel man
+  CH009: 'Claire', // outdoor jacket woman
+  CH010: 'Jess', // raincoat woman
+  CH013: 'Gus', // towel man
+  CH014: 'Chloe', // pink-haired woman
+  CH015: 'Danny', // cap-wearing boy
+  CH016: 'Emma', // purple ponytail girl
+  CH017: 'Victor', // muscular man
+  CH019: 'Tadashi', // elderly cane man
+  CH020: 'Imani', // yellow jacket athlete
+  CH021: 'Martin', // cardigan man
+  CH022: 'Sofia', // streetwear athlete
+  CH023: 'Ravi', // cream overshirt man
+  CH025: 'Becca', // blonde mechanic
+  CH026: 'Ryan', // navy blazer man
+  CH027: 'Erin', // redhead athlete
+  CH028: 'Adrian', // burgundy coat man
+  CH029: 'Kevin', // glasses student
+  CH030: 'Nina', // visor athlete
+}
+
+/**
+ * How tall each character stands beside the others, standing straight (1 is a tall man). The art draws everyone the
+ * same height, the boy as tall as the bodybuilder; these put them in proportion, by eye.
+ */
+const HEIGHTS = {
+  CH001: 0.88, CH002: 0.92, CH003: 0.92, CH004: 1, CH005: 0.9, CH006: 0.9, CH007: 0.98, CH008: 1, CH009: 0.93,
+  CH010: 0.92, CH013: 0.96, CH014: 0.91, CH015: 0.74, CH016: 0.84, CH017: 1.04, CH019: 0.82, CH020: 0.9, CH021: 0.97,
+  CH022: 0.92, CH023: 0.96, CH025: 0.91, CH026: 1, CH027: 0.93, CH028: 1.02, CH029: 0.86, CH030: 0.93,
 }
 
 const slugify = (s) => String(s).toLowerCase().replace(/^\d+_/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
@@ -270,7 +309,7 @@ async function main() {
       if (process.env.DRY) {
         const pals = new Map()
         for (const p of ch.pics) pals.set(p.palette, `${p.palette}=${p.palette === 'original' ? 'Original' : p.label ?? labelOf(p.palette)}`)
-        console.log(`${ch.id} ${ch.name ?? NAMES[ch.id]}: ${ch.pics.length} pictures; ${[...pals.values()].join(', ')}`)
+        console.log(`${ch.id} ${NAMES[ch.id] ?? ch.name}: ${ch.pics.length} pictures; ${[...pals.values()].join(', ')}`)
         continue
       }
       // The original first, then the package's order.
@@ -316,13 +355,15 @@ async function main() {
           .webp({ quality: Q, alphaQuality: 100, effort: 5, smartSubsample: true }).toFile(join(dir, `${p.pose}.webp`))
 
         // The palettes are the same drawings recoloured, so a pose's head is where the first palette's is.
-        // Defeated heads hang down, the face under the crown: lower by default. Then crops.json, by character
-        // ("CH001") and by pose ("CH001/defeated").
-        const fix = { ...(p.pose === 'defeated' ? { dy: 0.2 } : {}), ...crops[ch.id], ...crops[`${ch.id}/${p.pose}`] }
+        // Defeated heads hang down, the face under the crown: lower by default. Then crops.json's, by character
+        // ("CH001") and by pose ("CH001/defeated"), added to it.
+        const fixes = [p.pose === 'defeated' ? { dy: 0.2 } : {}, crops[ch.id] ?? {}, crops[`${ch.id}/${p.pose}`] ?? {}]
+        const sum = (k) => fixes.reduce((t, f) => t + (f[k] ?? 0), 0)
         const h = findHead(outlines.get(ch.pics.find((q) => q.palette === palettes[0] && q.pose === p.pose)), tall)
-        const side = h.side * (fix.scale ?? 1)
-        const hx = h.x + (fix.dx ?? 0) * h.side - (side - h.side) / 2
-        const hy = h.y + (fix.dy ?? 0) * h.side
+        const side = h.side * fixes.reduce((t, f) => t * (f.scale ?? 1), 1)
+        // Zoomed about the square's middle.
+        const hx = h.x + sum('dx') * h.side - (side - h.side) / 2
+        const hy = h.y + sum('dy') * h.side - (side - h.side) / 2
         // Out past the canvas's edge if need be: transparency there, rather than the head off centre.
         const L = Math.round(hx * o.k), T = Math.round(hy * o.k), S = Math.round(side * o.k)
         const ext = { top: Math.max(0, -T), left: Math.max(0, -L), bottom: Math.max(0, T + S - o.H), right: Math.max(0, L + S - o.W) }
@@ -337,11 +378,19 @@ async function main() {
         heads.set(p, headBuf)
       })
       for (const p of ch.pics) sheet.push({ key: `${ch.id}/${p.palette}/${p.pose}`, buf: heads.get(p) })
+      // Where the standing body is in the figure, as fractions of it: its height (stand), the gap under its feet
+      // (foot) and its middle across (mid). The figure is every pose's outline together, so raised arms or a cane
+      // make it bigger than the body.
+      const nb = neutral.box, k = any.k
       const entry = {
         id: ch.id,
-        name: ch.name ?? NAMES[ch.id] ?? ch.id,
+        name: NAMES[ch.id] ?? ch.name ?? ch.id,
         palettes: palettes.map((slug) => ({ slug, label: labels[slug] })),
         aspect: +(crop.width / crop.height).toFixed(4),
+        height: HEIGHTS[ch.id] ?? 0.95,
+        stand: +(((nb.y1 + 1 - nb.y0) * k) / crop.height).toFixed(4),
+        foot: +(Math.max(0, crop.top + crop.height - (nb.y1 + 1) * k) / crop.height).toFixed(4),
+        mid: +((((nb.x0 + nb.x1 + 1) / 2) * k - crop.left) / crop.width).toFixed(4),
       }
       catalog.characters = catalog.characters.filter((c) => c.id !== ch.id).concat(entry).sort((a, b) => a.id.localeCompare(b.id))
       console.log(`${ch.id} ${entry.name}: ${palettes.length} palettes, ${ch.pics.length} pictures, figure ${crop.width}x${crop.height}`)

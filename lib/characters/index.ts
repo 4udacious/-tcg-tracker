@@ -27,7 +27,23 @@ export const POSE_LABELS: Record<Pose, string> = {
 }
 
 export interface Palette { slug: string; label: string }
-export interface Character { id: string; name: string; palettes: Palette[]; aspect: number }
+export interface Character {
+  id: string
+  /** A first name (Riley, Janice...). */
+  name: string
+  palettes: Palette[]
+  /** The whole figure's width over its height. */
+  aspect: number
+  /** How tall they stand beside the others, 1 being a tall man: the art draws everyone the same height. */
+  height: number
+  /**
+   * Their standing (neutral) body in the figure, as fractions of it: its height, the gap under its feet and its middle
+   * across. The figure is every pose's outline together, so it can be bigger than the body (raised arms, a cane).
+   */
+  stand: number
+  foot: number
+  mid: number
+}
 export interface Choice { c: string; p: string; pose: Pose }
 
 export const CHARACTERS: Character[] = (catalog as { characters: Character[] }).characters
