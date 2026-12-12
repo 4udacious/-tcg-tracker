@@ -71,6 +71,51 @@ test('a quick double tap on a phone: no double-tap scroll, and both taps still c
   } finally { await g.close() }
 })
 
+test('your aim off (accuracy down, an evasive target, confused) shows on every input, not just rings, and narrows its windows', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(async () => {
+      document.getElementById('home').style.display = 'none'; document.getElementById('battleL').style.display = 'block'
+      const v = window.__vvm, fx = document.getElementById('fx'), key = (type, k = 'x') => dispatchEvent(new KeyboardEvent(type, { key: k }))
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms))
+      /** Starts an input, reads how its pieces look (and anything else asked), then lets it finish. */
+      const look = async (sel, start, extra = () => null, finish = async () => {}) => {
+        const done = start(); let out = null
+        for (let i = 0; i < 100 && !out; i++) {
+          const els = [...document.querySelectorAll(sel)]
+          if (els.length) { await wait(60); out = { cls: [...new Set(els.flatMap((e) => [...e.classList].filter((c) => ['wobble', 'veil', 'dazzle'].includes(c))))].sort(), dazzle: els[0].dataset.dazzle ?? null, veil: els[0].dataset.veil ?? null, extra: extra(els) } }   // a frame in, once it's drawn
+          else await wait(15)
+        }
+        await finish(); await done; return out
+      }
+      const tap = async () => { key('keydown'); await wait(60); key('keyup') }
+      const zone = (els) => parseFloat(els[0].querySelector('.zone').style.height)
+      const span = (els) => [...els[0].querySelector('.arc').style.background.matchAll(/([\d.]+)deg/g)].map((m) => +m[1])[2]   // from, 0, the arc's end
+      const runs = async () => ({
+        charge: await look('.meter', () => v.chargeTap(220, 74, 0.6), zone, tap),
+        track: await look('.track', () => v.trackHold(220, 74, 250, 0.6), span),
+        stones: await look('.stone', () => v.pickStone(220, 74, 0.6)),
+        shadow: await look('.vanish', () => v.vanishTap(220, 74, 0.6), () => null, tap),
+        arrows: await look('#padCue i', () => v.swipeSeq(3, 300, 0.6)),
+      })
+      v.aim({ blind: 2, veil: 1, wobble: true }); const off = await runs()
+      v.aim({}); const plain = await look('.meter', () => v.chargeTap(220, 74), zone, tap)
+      return { off, plain, normalSpan: await look('.track', () => v.trackHold(220, 74, 250), span) }
+    })
+    for (const [k, x] of Object.entries(r.off)) {
+      assert.ok(x, `${k}: shown`)
+      assert.deepEqual(x.cls, ['dazzle', 'veil', 'wobble'], `${k}: dazzled, flickering and wobbling, like a ring`)
+      assert.equal(x.dazzle, '2', `${k}: dazzled as far as the accuracy fell`); assert.equal(x.veil, '1')
+    }
+    assert.ok(r.off.charge.extra < r.plain.extra * 0.7, `the gold zone narrower (${r.off.charge.extra}% against ${r.plain.extra}%)`)
+    assert.ok(r.off.track.extra < r.normalSpan.extra * 0.7, `the bright arc narrower (${r.off.track.extra}° against ${r.normalSpan.extra}°)`)
+    assert.deepEqual(r.plain.cls, [], 'with your aim true, none of it')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('a tracking move (Aurora Beam, Flamethrower…): holding just while the dot is in the arc is PERFECT; holding throughout or never isn\'t', async () => {
   const g = await openGame()
   try {
@@ -103,6 +148,43 @@ test('a tracking move (Aurora Beam, Flamethrower…): holding just while the dot
     assert.match(arc, /PERFECT/, `holding just while the dot is in the arc: ${arc}`)
     assert.doesNotMatch(always, /PERFECT/, `holding the whole time isn't PERFECT: ${always}`)
     assert.match(never, /MISS/, `never holding misses: ${never}`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('in a 2v2, a move\'s input against the foe on the right stays on screen: the charge meter (Shadow Ball), Stone Edge\'s stones, the track and the twin rings', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(async () => {
+      document.getElementById('home').style.display = 'none'; document.getElementById('battleL').style.display = 'block'   // the battle screen, where the inputs show
+      const v = window.__vvm, fx = document.getElementById('fx'), key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' }))
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms))
+      /** Starts an input, reads where its pieces sit (in the screen's own pixels), then lets it finish. */
+      const span = async (sel, start, finish = async () => {}) => {
+        const done = start(); let box = null
+        for (let i = 0; i < 100 && !box; i++) {
+          const els = [...fx.querySelectorAll(sel)]
+          if (els.length) box = { left: Math.min(...els.map((e) => e.offsetLeft)), right: Math.max(...els.map((e) => e.offsetLeft + e.offsetWidth)) }
+          else await wait(20)
+        }
+        await finish(); await done; return box
+      }
+      const tap = async () => { key('keydown'); await wait(80); key('keyup') }
+      const { x, y } = v.DUO_AT.e[1]
+      return {
+        x, width: fx.clientWidth,
+        charge: await span('.meter', () => v.chargeTap(x, y), tap),
+        oneOnOne: await span('.meter', () => v.chargeTap(220, 74), tap),   // a 1v1 foe's spot: as it always was
+        stones: await span('.stone', () => v.pickStone(x, y)),
+        track: await span('.track', () => v.trackHold(x, y, 300)),
+        twin: await span('.ring', () => v.twinTap(x, y, 300, 1)),
+      }
+    })
+    for (const k of ['charge', 'stones', 'track', 'twin']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
+    assert.ok(r.charge.left > r.x, 'the meter still beside the foe, on its right')
+    assert.equal(r.oneOnOne.left, 266, 'against one foe, the meter where it always was')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -375,6 +457,77 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
   } finally { await g.close() }
 })
 
+test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => {
+  const g = await openGame()
+  try {
+    await g.page.waitForTimeout(800)
+    const r = await g.page.evaluate(() => {
+      const heavy = (btn, dt) => { const x = defendResult(btn && { btn }, dt, false, 1, true); return `${x.r}${x.perfect ? '*' : ''}${x.broke ? '!' : ''}` }
+      const strong = { power: 90, type: 'normal' }, yes = () => 0, no = () => 0.99
+      return {
+        heavy: [heavy('b', 40), heavy('b', 150), heavy('b', 200), heavy('a', 20), heavy('a', 200), heavy(null, 0)],
+        taken: { perfect: takenOf({ r: 'parry', perfect: true }), parry: takenOf({ r: 'parry' }), dodged: takenOf({ r: 'dodge', perfect: true }, true),
+          parriedHeavy: takenOf({ r: 'parry' }, true), missedHeavy: takenOf({ r: 'miss' }, true), miss: takenOf({ r: 'miss' }) },
+        guard: { perfect: guardCost({ r: 'parry', perfect: true }), parry: guardCost({ r: 'parry' }), jump: guardCost({ r: 'jump' }), dodge: guardCost({ r: 'dodge' }),
+          miss: guardCost({ r: 'miss' }), heavyParry: guardCost({ r: 'parry' }, true), heavyDodge: guardCost({ r: 'dodge' }, true) },
+        stun: { perfectParry: stunFromDefend({ r: 'parry', perfect: true }), parry: stunFromDefend({ r: 'parry' }), dodged: stunFromDefend({ r: 'dodge' }, true),
+          perfectDodge: stunFromDefend({ r: 'dodge', perfect: true }, true), parriedHeavy: stunFromDefend({ r: 'parry' }, true),
+          strikes: ['PERFECT', 'GREAT', 'GOOD', 'MISS'].map((l) => stunFromStrike(l, 1)), superEff: stunFromStrike('GOOD', 2) },
+        rolls: { strong: heavyRoll(strong, null, yes), unlucky: heavyRoll(strong, null, no), weak: heavyRoll({ power: 40 }, null, yes),
+          low: heavyRoll({ ...strong, kind: 'low' }, null, yes), fast: heavyRoll({ ...strong, fast: true }, null, yes), multi: heavyRoll({ ...strong, hits: 2 }, null, yes),
+          rampage: heavyRoll({ ...strong, rampage: true }, null, yes), released: heavyRoll({ power: 150, charge: true }, null, no, true) },
+        GUARD, HEAVY, STUN, max: [stunMax(null), stunMax(GYMS[0])],
+        lesson: (() => { const T = lessonTrainer(); return { parry: T.parry, restores: T.restores, fullHeals: T.fullHeals, tellRate: T.tellRate, stun: stunMax(T), lesson: T.lesson,
+          moves: T.movesFor({ name: 'PORYGON' })?.length ?? 0, notes: !!ITEMS.notes?.lesson, lines: Object.values(LESSON_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)) } })(),
+        brick: [stunFromStrike('GOOD', 1, 'BRICK BREAK'), stunFromStrike('GOOD', 1, 'KARATE CHOP'), stunFromStrike('PERFECT', 1, 'BRICK BREAK')],
+        // A pair's picker (2v2): two foes alike, the second's guard broken.
+        exposedPick: (() => {
+          const mk = () => { const m = individual(speciesByName('MACHOP'), 30, () => 0.5); m.hp = m.stats.hp; return m }
+          const a = individual(speciesByName('MACHAMP'), 30, () => 0.5), x = mk(), y = mk(), mv = [{ name: 'KARATE CHOP', ...MOVEDEX['KARATE CHOP'] }]
+          return [duoSmartPick(a, mv, [x, y], null, () => 0, new Set([y]))?.target === y, duoSmartPick(a, mv, [x, y], null, () => 0, new Set([x]))?.target === x]
+        })(),
+        // The defence log (v127): each ring counted once, a heavy one's apart.
+        log: (() => {
+          MOVE_LOG.reset()
+          for (const [res, heavy] of [[{ r: 'parry', perfect: true }], [{ r: 'parry' }], [{ r: 'jump', perfect: true }], [{ r: 'dodge' }], [{ r: 'miss' }],
+            [{ r: 'dodge', perfect: true }, true], [{ r: 'parry', broke: true }, true], [{ r: 'miss' }, true]]) MOVE_LOG.ring(res, heavy)
+          MOVE_LOG.guardBreak(); MOVE_LOG.stun(); MOVE_LOG.stun()
+          const d = MOVE_LOG.peekDefence(); MOVE_LOG.reset(); return d
+        })(),
+      }
+    })
+    assert.deepEqual(r.heavy, ['dodge*', 'dodge', 'miss', 'parry!', 'miss', 'miss'], 'a heavy blow: dodged (PERFECT up close), or parried and your guard breaks')
+    const t = r.taken
+    assert.ok(t.perfect > 0 && t.perfect < t.parry, 'a PERFECT parry lets a sliver through, less than a plain one')
+    assert.equal(t.dodged, 0, 'a dodged heavy blow does nothing')
+    assert.ok(t.missedHeavy > t.miss && t.parriedHeavy === t.missedHeavy, 'one that lands hits harder than a normal hit, parried or not')
+    const gd = r.guard
+    assert.ok(gd.perfect > 0 && gd.perfect < gd.parry && gd.jump > 0 && gd.dodge < 0 && gd.miss === 0, `parries and jumps spend guard, a PERFECT one less; a dodge wins some back (${JSON.stringify(gd)})`)
+    assert.ok(gd.heavyParry === Infinity && gd.heavyDodge < 0, 'parrying a heavy blow breaks your guard outright')
+    assert.ok(r.GUARD.regen < gd.perfect, 'a PERFECT parry every turn still wears the guard down: you have to dodge now and then')
+    assert.ok(r.GUARD.broken > 1 && r.GUARD.back > 0 && r.GUARD.back < r.GUARD.max, 'a broken guard: the next hit lands harder, then the bar comes back part full')
+    const st = r.stun
+    assert.ok(st.perfectParry > 0 && st.parry === 0, 'a PERFECT parry fills the attacker\'s stun bar; a plain one doesn\'t')
+    assert.ok(st.perfectDodge > st.dodged && st.dodged > 0 && st.parriedHeavy === 0, 'a dodged heavy blow fills it, a PERFECT dodge most')
+    assert.ok(st.strikes[0] > st.strikes[1] && st.strikes[1] > 0 && st.strikes[2] === 0 && st.strikes[3] === 0 && st.superEff > 0, `your PERFECT and GREAT strikes fill it, and super-effective ones (${st.strikes})`)
+    assert.ok(r.max[1] > r.max[0], 'a leader\'s stun bar takes more to fill')
+    assert.ok(r.STUN.mult > 1 && r.STUN.decay > 0, 'stunned, it takes more; the bar drains a little each turn')
+    assert.deepEqual(r.rolls, { strong: true, unlucky: false, weak: false, low: false, fast: false, multi: false, rampage: false, released: true },
+      'heavy: a strong single blow now and then, a charged one always; never a low, quick or multi-hit one (a rampage\'s last hit is, by its own rule)')
+    assert.ok(r.HEAVY.hard > r.HEAVY.chance, 'leaders throw them more often')
+    const ls = r.lesson
+    assert.deepEqual({ parry: ls.parry, restores: ls.restores, fullHeals: ls.fullHeals, tellRate: ls.tellRate, lesson: ls.lesson, notes: ls.notes, lines: ls.lines },
+      { parry: 0, restores: 0, fullHeals: 0, tellRate: 0, lesson: true, notes: true, lines: true }, "Alex's lesson: no parries, Full Restores, Full Heals or tells; his notes a key item; every line fits")
+    assert.ok(ls.stun < r.STUN.max && ls.moves > 0, `a small stun bar for the lesson (${ls.stun}), Porygon with its moves`)
+    assert.ok(r.brick[0] > 0 && r.brick[1] === 0 && r.brick[2] > r.brick[0], `Brick Break rattles: it fills the stun bar even on a GOOD hit (${r.brick})`)
+    assert.ok(r.GUARD.mend > 0 && r.GUARD.chip > 0, 'DEF moves mend the guard; a foe\'s DEF drops chip it')
+    assert.deepEqual(r.exposedPick, [true, true], 'a pair goes for the Pokémon whose guard is broken')
+    assert.deepEqual(r.log, { rings: 8, perfect: 2, parries: 2, jumps: 1, dodges: 1, misses: 2, heavy: 3, heavy_dodged: 1, heavy_parried: 1, guard_breaks: 1, stuns: 2 },
+      'the defence log counts every ring once: PERFECT ones among the parries and jumps, heavy ones apart')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('rewards: evolution hold-to-stop, gym discs, packs, a disc on the shelf', async () => {
   const g = await openGame()
   try {
@@ -523,6 +676,52 @@ test('in the app: wild pools last as many days as the admin set (pool_days), cou
     assert.equal(r.period, r.want, 'three-day periods from a Monday')
     assert.ok(r.left > 0 && r.left <= 3 * 864e5, `the next change within 3 days (${r.left})`)
     assert.match(r.when, /^changes in [0-2]d \d+h$/)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('in the app: the idle screen scrolls the packs the VVM page names, and the game tells the page once the machine is on screen as it is, not before', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.evaluate(() => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+      // A slow network: the save and the machine each take a moment, and the page's cover has to wait for both.
+      window.__vvmApi = {
+        async machine() { await wait(500); return { status: 'idle', cycle_no: 7, seconds_left: 300, frozen: false, holder_id: null, holder_name: null, holder_expires: null, me: 'u1', cooldown_until: null, balance: 5, wild: true, trainers: false, heal_price: 0.5, find_chance: 0, pool_days: 7,
+          packs: [], tickets: [], supplies: [], boxes: [] } },
+        async balance() { return 5 }, async claim() { return { ok: true } }, async heartbeat() {}, async release() {}, async checkout() { return { ok: false } }, async takeItems() { return [] },
+        async awardPack() { return { ok: false } }, async awardTokens() { return { ok: false } }, async awardMilestone() { return { ok: false } },
+        async loadSave() { await wait(700); return null }, async putSave(d, rev) { return { ok: true, reason: 'ok', rev: (rev ?? 0) + 1, data: null } }, async deleteSave() {},
+        async wildSeed() { return { report: null, machines: [{ code: 'TAC-07', venue: 'Safeway', city: 'Tacoma' }] } }, async buyHeal() { return { ok: false } },
+      }
+      const m = individual(speciesByName('CHARMANDER'), 8, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+      localStorage.setItem('vvm-save:u1', JSON.stringify({ v: 1, at: Date.now(), party: [m], box: [], bag: { ball: 1 }, wallet: 5, badges: [], champion: false, eliteStep: 0, gifted: true, roam: {}, weekShift: 0, reports: {} }))
+      // What the frame shows at the moment it says it's ready.
+      window.__shown = []
+      addEventListener('message', (e) => {
+        if (e.data?.vvm !== 'shown') return
+        const w = document.getElementById('game').contentWindow, d = w.document
+        window.__shown.push({ from: e.source === w, home: d.getElementById('home').style.display, machine: !!w.__vvm.realShelf, save: !d.getElementById('tools').hidden })
+      })
+      // Two real packs, one with no art anywhere, and two names that aren't names at all.
+      const f = document.createElement('iframe'); f.id = 'game'; f.style.cssText = 'width:420px;height:900px'
+      f.src = '/rpg/index.html?app=1&u=u1&attract=fossil-lapras,neo-revelation-entei,no-such-pack,bad%20name,..%2Fx'
+      RUN++; document.body.replaceChildren(f)
+    })
+    const frame = await (await page.waitForSelector('#game')).contentFrame()
+    // Before the save and the machine are in, nothing's been said.
+    await frame.waitForFunction(() => document.getElementById('home').style.display === 'block', null, { timeout: 15000 })
+    assert.deepEqual(await page.evaluate(() => window.__shown), [], 'not while the save and the machine are still on their way')
+    await frame.waitForFunction(() => window.__vvm && window.__vvm.realShelf, null, { timeout: 15000 })
+    await page.waitForTimeout(800)
+    assert.deepEqual(await page.evaluate(() => window.__shown), [{ from: true, home: 'block', machine: true, save: true }], 'once, with the idle screen up, the save loaded and the machine read')
+    assert.equal(await frame.evaluate(() => window.__vvmShown), true, 'and the flag, for a page that came to life after')
+    const packs = await frame.evaluate(() => ({
+      rows: document.querySelectorAll('#attractRows .row').length,
+      shown: [...new Set([...document.querySelectorAll('#attractRows img')].filter((i) => i.style.display !== 'none').map((i) => i.getAttribute('src')))].sort(),
+    }))
+    assert.deepEqual(packs, { rows: 4, shown: ['/rpg/a/attract/fossil-lapras.webp', '/rpg/a/attract/neo-revelation-entei.webp'] }, 'the named packs, small copies, across all four rows; no art, left out')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -748,6 +947,7 @@ test('in the app: the real machine, checkout, packs, sealed boxes and tokens go 
             { key: 'rematch_gym_0', kind: 'item', name: 'Falkner Rematch', description: 'Rematch Falkner', price: 1, contents: null, max: 1, left_today: null },
             { key: 'double_falkner_bugsy', kind: 'item', name: 'Falkner & Bugsy Double', description: 'Double battle', price: 2, contents: null, max: 1, left_today: null },
             { key: 'double_brock_misty', kind: 'item', name: 'Brock & Misty Double', description: 'Double battle', price: 2, contents: null, max: 1, left_today: null },
+            { key: 'rematch_gym_1', kind: 'item', name: 'Bugsy Rematch', description: 'Rematch Bugsy', price: 1, contents: null, max: 1, left_today: null },
             { key: 'gym_summon', kind: 'item', name: 'Gym Summon', description: 'Your next gym', price: 3, contents: null, max: 1, left_today: null }],
           boxes: [{ box_id: 5, name: 'Jungle Booster Box', set_name: 'Jungle', packs: 36, price: 3, image: '/rpg/a/jungle-scyther.webp', quantity: 2, max: 1 }] } },
         async balance() { return balance },
@@ -824,6 +1024,11 @@ test('in the app: the real machine, checkout, packs, sealed boxes and tokens go 
     assert.ok(await frame.$('[data-buy="sup:rematch_gym_0"]'), 'the rematch, once Falkner is beaten')
     assert.ok(await frame.$('[data-buy="sup:double_falkner_bugsy"]'), 'Falkner & Bugsy, once both are beaten')
     assert.equal(await frame.evaluate(() => document.querySelector('[data-buy="sup:double_brock_misty"]')), null, 'not Brock & Misty: not beaten yet')
+    // One of each ticket at a time (v112): Bugsy's rematch and Falkner & Bugsy's double battle are in the Bag already, so theirs are greyed out; Falkner's isn't.
+    const held = await frame.evaluate(() => Object.fromEntries(['rematch_gym_1', 'double_falkner_bugsy', 'rematch_gym_0'].map((k) => [k, document.querySelector(`[data-buy="sup:${k}"] .meta`)?.textContent ?? ''])))
+    assert.match(held.rematch_gym_1, /you have one: use it first/, `a rematch ticket you hold isn't sold again (${held.rematch_gym_1})`)
+    assert.match(held.double_falkner_bugsy, /you have one: use it first/, `nor a double battle ticket (${held.double_falkner_bugsy})`)
+    assert.doesNotMatch(held.rematch_gym_0, /use it first/, `another leader's is fine (${held.rematch_gym_0})`)
     assert.equal(await frame.evaluate(() => document.querySelector('[data-buy="sup:gym_summon"]')), null, 'no Gym Summon with all 8 Johto badges, before the League')
     await page.waitForTimeout(1200); await tile.evaluate((b) => b.querySelector('b').click())
     assert.equal(await frame.evaluate(() => document.getElementById('cbSum').textContent), 'CART empty', 'a greyed-out tile never goes in the cart')
@@ -1779,7 +1984,7 @@ test('a roaming legendary gets easier to catch with every ball thrown at it, a q
   } finally { await g.close() }
 })
 
-test('a wild Pokémon is easier to catch at low HP and with a status: asleep or frozen ×2.5, paralyzed, burned or poisoned ×1.5', async () => {
+test('a wild Pokémon is easier to catch at low HP and with a status: asleep or frozen ×2.5, paralyzed, burned or poisoned ×1.5; stunned, ×1.5 more', async () => {
   const g = await openGame()
   try {
     await g.page.waitForTimeout(800)
@@ -1791,6 +1996,7 @@ test('a wild Pokémon is easier to catch at low HP and with a status: asleep or 
         full, low,
         status: ['slp', 'frz', 'par', 'brn', 'psn', 'tox'].map((s) => catchP(mon(100, s)) / full),
         lowSlp: catchP(mon(10, 'slp')), capped: shakeOdds({ max: 100, hp: 1, capture: 255, status: 'slp' }, 'great', 1.8),
+        stunned: shakeOdds(mon(100), 'ball', 1, true) ** 4 / full, stunnedSlp: shakeOdds(mon(100, 'slp'), 'ball', 1, true) ** 4 / full,
       }
     })
     assert.ok(r.low > r.full * 2, `low HP helps (${r.full.toFixed(3)} → ${r.low.toFixed(3)})`)
@@ -1799,6 +2005,8 @@ test('a wild Pokémon is easier to catch at low HP and with a status: asleep or 
     assert.ok([brn, psn, tox].every((x) => Math.abs(x - par) < 1e-9) && par > 1, 'paralysis, burn and poison help, and equally')
     assert.ok(r.lowSlp > r.low && r.lowSlp > r.status[0] * r.full, 'low HP and sleep stack')
     assert.equal(r.capped, 1, 'never above certain')
+    assert.ok(Math.abs(r.stunned - par) < 1e-9, `stunned (STUN): as much help as paralysis (${r.stunned.toFixed(3)})`)
+    assert.ok(r.stunnedSlp > slp, 'and on top of a status')
   } finally { await g.close() }
 })
 
@@ -2208,7 +2416,8 @@ test('double battles: a pair picks attacks to finish what the partner started, a
     const { page } = g
     await page.click('#mPlay'); await page.waitForTimeout(500)
     const r = await page.evaluate(() => {
-      const mk = (n, lv = 60) => { const m = individual(speciesByName(n), lv, Math.random); m.hp = m.stats.hp; return m }
+      // Middling IVs and nature for all (random ones failed this now and then, an unlucky Gyarados against lucky Arcanine).
+      const mk = (n, lv = 60) => { const m = individual(speciesByName(n), lv, () => 0.5); m.hp = m.stats.hp; return m }
       const surf = { ...MOVEDEX.SURF, name: 'SURF', kind: 'strike' }, tackle = { ...MOVEDEX.TACKLE, name: 'TACKLE', kind: 'strike' }
       const user = mk('GYARADOS'), a = mk('ARCANINE'), b = mk('ARCANINE')
       // Surf hits both of yours (SPREAD): worth it beside a Water type, not beside a Fire type it would hurt.
