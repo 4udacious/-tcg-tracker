@@ -46,6 +46,17 @@ export interface VvmMachine {
   boxes: { box_id: number; name: string; set_name: string | null; packs: number; price: number; image: string | null; quantity: number; max: number }[]
 }
 
+/** One Pokémon of a ghost team (v135), as the game sends it and the server keeps it. */
+export interface GhostMon {
+  id: number
+  name: string
+  level: number
+  shiny: boolean
+  nature: string
+  ivs: Record<'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe', number>
+  moves: string[]
+}
+
 export function makeVvmApi(userId: string) {
   const db = createClient()
   let holding = false
@@ -252,6 +263,22 @@ export function makeVvmApi(userId: string) {
       const { data } = await db.rpc('battle_award_double')
       const r = one(data as { ok: boolean; reason: string; awarded: number; balance: number } | null)
       return r ? { ...r, awarded: n(r.awarded), balance: n(r.balance) } : { ok: false, reason: 'error', awarded: 0, balance: await balance() }
+    },
+    /**
+     * Your ghost team for today (v135): the first four of your party, for
+     * other members to battle. One a day: 'already_today' (not ok) comes back
+     * with the one that's up. 'error' before v135.
+     */
+    async submitGhost(team: GhostMon[]) {
+      const { data, error } = await db.rpc('ghost_team_submit', { p_team: team })
+      const r = one(data as { ok: boolean; reason: string; day: string | null; team: GhostMon[] | null } | null)
+      return r ?? { ok: false, reason: error?.message ?? 'error', day: null, team: null }
+    },
+    /** Other members' ghost teams to battle (v135): today's, then yesterday's. Null on an error (before v135). */
+    async ghostTeams(): Promise<{ key: string; name: string; day: string; team: GhostMon[] }[] | null> {
+      const { data, error } = await db.rpc('ghost_teams_today', { p_limit: 8 })
+      if (error) return null
+      return ((data as { ghost: string; name: string; day: string; team: GhostMon[] }[] | null) ?? []).map((g) => ({ key: g.ghost, name: g.name, day: g.day, team: g.team }))
     },
     /** Real tokens into the earned bucket (capped per day). */
     async awardTokens(amount: number, source: string) {
