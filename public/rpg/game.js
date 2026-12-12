@@ -4700,6 +4700,42 @@ function rivalTrainer(n) {
     movesFor: (f) => RIVAL_MOVES[f.name] ?? (phase > 1 ? strongMoves(f) : null) }
 }
 /*
+ * Alex's Hoenn & Sinnoh look (his challenge art, red on the VS stripes): he
+ * wears it once the region is open. His welcome on your first trip there,
+ * his friendly battle in Hoenn, and the sparring lesson (lessonTrainer).
+ */
+const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
+Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
+/*
+ * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
+ * region once you have `after` of its badges, he's waiting at the machine in
+ * the battle's own look (ALEX_HS, then ALEX_HS2), with a fresh team of his
+ * own. The first after Roxanne's badge, friendly like his first in Johto
+ * (about 9 wins in 10); the second after Flannery's, his team grown up (about
+ * 3 in 4). Lose and he's back a few taps later for the same battle.
+ */
+const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
+const HS_RIVALS = [
+  { after: 1, look: ALEX_HS, low: 15, min: 19, restores: 1, tellRate: 0.23, team: ['ELECTRIKE', 'RALTS', 'PORYGON'],
+    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: new team, same Porygon. Let's see who's settling in faster."],
+    outro: ["Ha! You're a natural here too.", "Hoenn's got plenty more. I'll catch you down the road."],
+    gloat: ['Got you this time! Hoenn suits me.', "Heal up. I'll be around for a rematch."],
+    again: ['Back for another go? Good.', "Same team. Let's see what you changed."] },
+  { after: 4, look: ALEX_HS2, low: 29, min: 33, restores: 1, tellRate: 0.3, team: ['MANECTRIC', 'KIRLIA', 'METANG', 'PORYGON2'],
+    intro: ['Four badges! Flannery had me sweating too.', "My team's grown up since Rustboro. Friendly match, but I'm not holding back."],
+    outro: ['Okay, you win this round. Again.', "Porygon2 and I are heading for Mossdeep. See you out there."],
+    gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
+    again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
+]
+/** Alex for his friendly Hoenn battle n (HS_RIVALS): his first phase's difficulty, in that battle's look. */
+function hsRivalTrainer(n = 0) {
+  const B = HS_RIVALS[n], L = RIVAL_LOOKS[1], A = B.look
+  return { ...B, phase: 1, short: 'ALEX', full: 'RIVAL ALEX', title: `FRIENDLY RIVAL · HOENN ${n + 1}`, role: 'RIVAL', rival: true, hard: true, parry: PARRY.alex + n * 0.025,
+    vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, color: A.color, scene: L.scene,
+    tellRate: B.tellRate, ringFast: L.ringFast, ivs: L.ivs, movesFor: (f) => RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
+}
+/*
  * ══════════ Herb and Paul, the glitchers ══════════
  * Between their everyday camping, the two scalpers have a racket: they glitch
  * the machines into dropping product, and sell it at card shows. Four battles
@@ -4823,13 +4859,6 @@ const LESSON_LINES = {
   gift: ['Here, take this MOVE DISC: IRON DEFENSE. It wins back guard and mends a break.', "And keep my notes. They're in your Bag whenever you want another round."],
   bye: ['Good refresher. Go get them.'],
 }
-/*
- * Alex's Hoenn & Sinnoh look (his challenge art, red on the VS stripes): he
- * wears it once the region is open. His welcome on your first trip there,
- * his friendly battle in Hoenn, and the sparring lesson (lessonTrainer).
- */
-const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
-Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
 /** Alex as a sparring partner (in his Hoenn & Sinnoh look once the region is open, `hs`): no parries, Full Restores, Full Heals or tells, slower rings, a small stun bar. */
 function lessonTrainer(hs = false) {
   const A = hs ? ALEX_HS : ALEX
@@ -5556,7 +5585,7 @@ const HS_GYM_LIST = [
     intro: ["I'm Roxanne, Rustboro City's Gym Leader. I'd usually be teaching at the Trainers' School.", 'Lesson one: the basics of rock types. Shall we put what you know to the test?'],
     outro: ['...I see. I still have much to learn.', 'Please take the STONE BADGE. You earned it.'],
     gloat: ['That was a fine lesson in defense.', 'Study your type matchups and try again.'] },
-  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 15, min: 19,
+  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 13, min: 19,
     team: ['BRELOOM', 'MEDICHAM', 'HARIYAMA'],
     sig: [S_('ARM THRUST', 'fighting', 15, 'phys', 'thud', { hits: 4 }), L_('LOW SWEEP', 'fighting', 45, 'phys', 'sweep', 'thud'), S_('KNOCK OFF', 'dark', 45, 'phys', 'crunch')],
     intro: ["Brawly here! I was out riding the big waves. Now I'm riding yours!", "Let's see if you can handle the surge!"],
@@ -5738,7 +5767,7 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast:
 // Each one's tells, ring speed, IV floor and Full Restores, tuned with tests/rpg/sim.mjs to about 2 wins in 3
 // for an average player (each Champion about 1 in 3). [tellRate, ringFast, ivs, restores]
 const HS_TUNE = {
-  ROXANNE: [0.35, 0.82], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
+  ROXANNE: [0.35, 0.82], BRAWLY: [0.6, 1.1, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5],
   ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.5, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
   CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3],
@@ -6244,7 +6273,7 @@ async function run(id) {
   const nextGymCard = () => gymAt(nextGym()) && (inHS() ? nextGym() < 32 : nextGym() < 16) ? gymAt(nextGym()) : (inHS() ? HS_GYMS.at(-1) : GYMS.at(-1))
   /** The League ticket's League where you are, once there's none open now: the one ahead of you. */
   const leagueAhead = () => (inHS() ? (hs.hoenn ? 'sinnoh' : 'hoenn') : champion ? 'kanto' : 'elite')
-  const hs = { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }   // each League's Champion beaten, and who's next on its ladder
+  const hs = { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0, rival: { step: 0, wait: 0, lost: false } }   // each League's Champion beaten, and who's next on its ladder; Alex's next friendly Hoenn battle (HS_RIVALS)
   const inHS = () => region === 'hs'
   /** Hoenn and Sinnoh are open to you: Alex beaten for the last time (and the region's gyms are in the game). */
   const hsUnlocked = () => !!fame && (HS_GYMS.length > 0 || !!window.__hsOpen)   // __hsOpen: testing only
@@ -6284,6 +6313,9 @@ async function run(id) {
   const STORY_GAP = 8
   let storyGap = { taps: 0, who: null }   // taps left before another of them, and who battled last
   const gapClear = (who) => storyGap.taps <= 0 || storyGap.who === who
+  /** Alex's next friendly Hoenn battle (HS_RIVALS) is due: in Hoenn & Sinnoh, with its number of Hoenn badges. */
+  const hsRivalDue = () => inHS() && hsStarted && hs.rival.step < HS_RIVALS.length && hs.rival.wait <= 0 && gapClear('ALEX')
+    && hsBadges.filter((b) => b < 24).length >= HS_RIVALS[hs.rival.step].after
   // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
   let lessonDone = false
   const lessonDue = () => !demo && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
@@ -10068,6 +10100,7 @@ async function run(id) {
     const state = machine.state
     tickRest()   // beaten trainers' rest counts down with your taps
     if (rivalWait > 0) rivalWait--   // so does Alex's, after beating you
+    if (hs.rival.wait > 0) hs.rival.wait--   // (and in Hoenn)
     for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and Herb's and Paul's
     if (storyGap.taps > 0) storyGap.taps--   // and the gap between story battles
     let { enc, pity } = rollTap(YOU, streams[YOU], 'enc' in force ? force.enc : undefined)
@@ -10075,14 +10108,16 @@ async function run(id) {
     if ((enc === 'wild' && !modeOn('wild')) || ((enc === 'scalper' || enc === 'duo') && !modeOn('trainers'))) { enc = null; pity = false }
     // A rival battle that's due takes this tap: Alex is waiting at the machine (with trainer battles on, and a Pokémon that can fight).
     if (force.enc === 'rival' || (!demo && !('enc' in force) && rivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'rival'; pity = false }
+    // In Hoenn, his friendly battle there, once it's due (hsRivalDue).
+    if (force.enc === 'hsrival' || (!demo && !('enc' in force) && enc !== 'rival' && hsRivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'hsrival'; pity = false }
     // Before any of it, Alex's lesson, once (lessonDue).
     if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
     // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
-    if (!glitcher && enc !== 'rival' && enc !== 'lesson' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
+    if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
     // Either way, the other story characters keep their distance for a while.
-    if (!demo && (enc === 'rival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: enc === 'rival' ? 'ALEX' : glitcher }
+    if (!demo && (enc === 'rival' || enc === 'hsrival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: glitcher || 'ALEX' }
     // An empty tap may still turn up something small ("Your next tap" can ask for one; the demo's pinned taps never do).
     const found = enc ? null : force.find ? rollFind(true) : 'enc' in force ? null : rollFind()
     // Each enabled supply is on a stocked shelf with its appearance rate as the chance.
@@ -10107,6 +10142,7 @@ async function run(id) {
     if (enc === 'wild') return wildEncounter(force.plan, state, force.legend)
     if (enc === 'scalper') return scalperEncounter(force.plan, state)
     if (enc === 'rival') return rivalEncounter(state)
+    if (enc === 'hsrival') return hsRivalEncounter(state)
     if (enc === 'lesson') return lessonEncounter(state)
     if (enc === 'story') return storyEncounter(glitcher, state)
     if (enc === 'duo') return duoEncounter(force.plan, flavor() < 0.5 ? 'tag' : 'solo', state)
@@ -12061,6 +12097,42 @@ async function run(id) {
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
   /**
+   * Alex's next friendly battle in Hoenn (HS_RIVALS), in that battle's look:
+   * the VS splash and his words, then the battle. A win (a Rare Candy, maybe
+   * a pack) is the end of it; a loss brings him back a few taps later.
+   */
+  async function hsRivalEncounter(state = 'in') {
+    const n = Math.min(hs.rival.step, HS_RIVALS.length - 1), R = hsRivalTrainer(n)
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => {
+      setScene([R.scene]); showLayer('battle')
+      const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', R.color)
+      $('vsImg').src = ART[R.vs]; $('vsName').textContent = R.full; vs.querySelector('.name span').textContent = R.title; vs.style.display = 'block'
+      vsIn(vs)
+    })
+    await W(1300)
+    await talk(R, hs.rival.lost ? R.again : R.intro)
+    vsHide()
+    Sound.music(SONGS.rivalHS ? 'rivalHS' : RIVAL_LOOKS[1].theme)   // the region's rival theme, once the music change is in
+    const team = rivalTeam(R)
+    const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: R })
+    if (out.result === 'won') {
+      Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
+      await trainerOn(R, 'down'); await talk(R, R.outro, 'faceDown'); await trainerOff()
+      await out.exp?.()
+      await giveCandy(R, 1)
+      if (flavor() < 0.5) { const p = await givePack('rival'); if (p) { sfx('click'); await say('ALEX gave you', `${p}!`, 700) } }
+      Object.assign(hs.rival, { step: n + 1, lost: false, wait: 0 })
+      renderTools()
+    } else {
+      await trainerOn(R); await talk(R, R.gloat); await trainerOff()
+      Object.assign(hs.rival, { lost: true, wait: RIVAL_REMATCH_TAPS })
+      await say('ALEX headed off.', "There'll be a rematch soon.")
+    }
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /**
    * Herb's or Paul's next glitcher battle (STORY): caught at the machine as
    * it glitches, the VS splash and their words, then the battle. A win pays
    * tokens, hands back a pack from their card-show stock and moves their
@@ -12451,7 +12523,7 @@ async function run(id) {
     weekShift = s.weekShift ?? 0; Object.assign(reports, s.reports ?? {})
     // Hoenn and Sinnoh: where you were (Kanto and Johto, if the region isn't open to this save), and its progress.
     hsStarted = !!s.hsStarted; hsBadges.splice(0, hsBadges.length, ...(Array.isArray(s.hsBadges) ? s.hsBadges : []))
-    Object.assign(hs, { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {})
+    Object.assign(hs, { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {}); hs.rival = { step: 0, wait: 0, lost: false, ...(s.hs?.rival ?? {}) }
     region = s.region === 'hs' && hsStarted && hsUnlocked() ? 'hs' : 'kj'; paintRegion()
     tutorialDone = true
     { const moved = carrySummons(); if (moved) setTimeout(() => feed(moved), 0) }
@@ -12517,7 +12589,7 @@ async function run(id) {
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
   window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
-    lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
+    lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },

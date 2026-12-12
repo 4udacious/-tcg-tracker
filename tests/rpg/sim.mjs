@@ -50,7 +50,7 @@ const N = +(process.env.SIM_N ?? 2000), ONLY = process.env.SIM_ONLY ?? ''
  * the last the hardest in the game. Herb and Paul don't parry: 3 in 4, their first glitcher battles easy (their Pokémon haven't evolved yet), their last 2 in 3.
  * The leaders' aims went down when they began parrying (players asked for more of a challenge).
  */
-export const AIMS = { 'ALEX 1': 0.9, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65 }
+export const AIMS = { 'ALEX 1': 0.9, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.75, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65 }
 /** Double battles are meant to be hard: about 1 win in 3 for an average player, the Champions' pairs (`top`) 1 in 4. */
 export const PAIR_AIM = { pair: 0.33, top: 0.25 }
 
@@ -327,7 +327,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     ...KANTO_ELITE.map((L) => [L, { johto: 8, kanto: 8, champion: true, red: !!L.red }]),
   ]
   const before = (T) => order.find(([, p]) => T.due(p))[0]
-  const arrive = (c) => Math.max(5, c.story ? before(c.T).min - before(c.T).gap + 2 : c.T.min - c.T.gap)
+  const arrive = (c) => c.after ? Math.max(5, c.after.min - c.after.gap + 2) : Math.max(5, c.story ? before(c.T).min - before(c.T).gap + 2 : c.T.min - c.T.gap)
   // How many you'd have by then: three early on, a full six by Lv 30.
   const sizeAt = (lv) => (lv < 12 ? 3 : lv < 20 ? 4 : lv < 30 ? 5 : 6)
   const rows = []
@@ -342,6 +342,8 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     ...HS_GYMS.slice(8).map((L) => ({ name: L.short, group: 'Sinnoh gyms', T: L, team: leaderTeam(L), hs: true })),
     ...LEAGUES.sinnoh.members.map((L) => ({ name: L.short, group: 'Sinnoh League', T: L, team: leaderTeam(L), last: L.role === 'CHAMPION', hs: true })),
     ...RIVAL_BATTLES.map((B, n) => { const T = rivalTrainer(n); return { name: `ALEX ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), last: n === 6, story: true } }),
+    // Alex's friendly battles in Hoenn, after Roxanne and Flannery: you arrive as at his battles in Johto, a little over the last ace, with the region's Pokémon.
+    ...HS_RIVALS.map((B, n) => { const T = hsRivalTrainer(n); return { name: `ALEX HOENN ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: HS_GYMS[B.after - 1] } }),
     ...Object.keys(STORY).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Herb and Paul', T, team: leaderTeam(T, T.ivs, speciesByName), story: true } })),
     // Double battles: arriving with your best at the later of the two's ace level.
     ...PAIRS.map((P) => {
