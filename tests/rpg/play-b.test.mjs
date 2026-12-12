@@ -172,7 +172,7 @@ test('2v2: when one trainer of a tag team runs out, their partner sends in anoth
   } finally { await g.close() }
 })
 
-test('ghost teams: your first four go up once a day, and other players\' ghosts are listed at the machine and battled', { skip: quick }, async () => {
+test('ghost teams: your first four go up once a day, and other players\' ghosts turn up at the machine as trainers to battle', { skip: quick }, async () => {
   const g = await openGame()
   try {
     const { page, bot } = g
@@ -184,29 +184,22 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
       for (const m of v.party) m.hp = m.stats.hp
       v.renderTools()
     })
-    await page.evaluate(() => document.getElementById('home').click())
-    await page.waitForFunction(() => !document.getElementById('ghostBar').hidden, null, { timeout: 10000 })
-    const mine = await page.evaluate(() => ({ ghost: window.__vvm.myGhost, party: window.__vvm.party.slice(0, 4).map((m) => m.name) }))
-    assert.equal(mine.ghost.day, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }), 'today\'s ghost is up')
-    assert.ok(mine.ghost.team.length >= 1 && mine.ghost.team.length <= 4, `at most four (${mine.ghost.team.length})`)
+    await page.evaluate(() => window.__vvm.submitGhost())
+    await page.waitForFunction(() => window.__vvm.myGhost.day && window.__vvm.ghostList?.length, null, { timeout: 15000 })
+    const mine = await page.evaluate(() => window.__vvm.myGhost)
+    assert.equal(mine.day, new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }), 'today\'s ghost is up')
+    assert.ok(mine.team.length >= 1 && mine.team.length <= 4, `at most four (${mine.team.length})`)
     // Once a day: a later save with a different lead doesn't replace it.
     const again = await page.evaluate(async () => { const v = window.__vvm, was = JSON.stringify(v.myGhost.team); v.party.reverse(); await v.submitGhost(); v.party.reverse(); return JSON.stringify(v.myGhost.team) === was })
     assert.ok(again, 'the same team all day')
-    // The list: other trainers, each with up to four.
-    await page.click('#ghostBar'); await page.waitForSelector('#sheetBody [data-ghost="0"]')
-    const sheet = await page.textContent('#sheetBody')
-    assert.match(sheet, /MAYA.*SAM.*JO/s, 'the other trainers\' ghosts')
     assert.ok(await page.evaluate(() => window.__vvm.ghostList.every((x) => x.team.length >= 1 && x.team.length <= 4)), 'every ghost has one to four')
-    await page.dispatchEvent('#sheetBody [data-ghost="0"]', 'click')
-    let fought = false
-    for (let i = 0; i < 60 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
-    assert.ok(fought, 'the ghost battle started')
-    const foe = await page.evaluate(() => document.getElementById('vsName').textContent)
-    assert.equal(foe, 'MAYA')
-    for (let i = 0; i < 900; i++) { await bot.step(); if (!(await bot.inBattle()) && (await bot.atHome())) break }
+    assert.equal(await page.evaluate(() => document.getElementById('ghostBar')), null, 'no bar: ghosts are met at the machine')
+    // A tap that meets a ghost.
+    assert.ok(await bot.encounter('ghost', 900), 'a ghost battle happened on the tap')
     const r = await page.evaluate(() => ({ beat: window.__vvm.ghostBeat, saved: Object.values(localStorage).some((v) => v.includes('"ghostBeat"')) }))
-    if (g.log.some((l) => /You beat MAYA's ghost team/.test(l))) assert.ok(r.beat.keys.some((k) => k.endsWith(':MAYA')), 'won: MAYA is beaten for today')
-    else assert.ok(g.log.some((l) => /MAYA's ghost team won/.test(l)), 'lost: the ghost says so')
+    const won = g.log.some((l) => /You beat (MAYA|SAM|JO)'s ghost team/.test(l))
+    if (won) assert.equal(r.beat.keys.length, 1, 'won: that ghost is beaten for today, and won\'t turn up again today')
+    else assert.ok(g.log.some((l) => /ghost team won/.test(l)), 'lost: the ghost says so')
     assert.ok(r.saved, 'the ghosts you\'ve beaten are in the save')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }

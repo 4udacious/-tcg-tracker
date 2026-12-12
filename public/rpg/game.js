@@ -6720,10 +6720,10 @@ async function run(id) {
    */
   function openSheet(kind) {
     let view = { page: 'list' }
-    const title = () => kind === 'ghosts' ? 'Ghost teams' : kind === 'party' ? (view.page === 'stats' ? 'Stats' : `Party · ${party.length}/6`) : kind === 'bag' ? (view.page === 'target' ? 'Use item' : view.page === 'moves' ? 'Moves' : view.page === 'summon' ? 'Gym challenge' : view.page === 'elite' ? 'Elite Four' : view.page === 'sell' ? 'Sell to the VVM' : 'Bag') : view.page === 'moves' ? 'Stats & moves' : `Box · ${everyone().length}`
+    const title = () => kind === 'party' ? (view.page === 'stats' ? 'Stats' : `Party · ${party.length}/6`) : kind === 'bag' ? (view.page === 'target' ? 'Use item' : view.page === 'moves' ? 'Moves' : view.page === 'summon' ? 'Gym challenge' : view.page === 'elite' ? 'Elite Four' : view.page === 'sell' ? 'Sell to the VVM' : 'Bag') : view.page === 'moves' ? 'Stats & moves' : `Box · ${everyone().length}`
     const draw = () => {
       $('sheetTitle').textContent = title()
-      const body = kind === 'ghosts' ? ghostPage() : kind === 'party' ? (view.page === 'stats' ? statPage(view.mon) : partyList())
+      const body = kind === 'party' ? (view.page === 'stats' ? statPage(view.mon) : partyList())
         : kind === 'bag' ? (view.page === 'target' ? bagTarget(view.item) : view.page === 'summon' ? summonPage(view.item) : view.page === 'elite' ? elitePage(view.item) : view.page === 'moves' ? movesPage(view.mon, view.slot, 'Bag') : view.page === 'sell' ? sellPage(sellList, selling) : bagList()) : view.page === 'moves' ? movesPage(view.mon, view.slot, 'Box', view.release) : boxBody(view.pick)
       $('sheetBody').innerHTML = (toast ? `<div class="toast${toastBad ? ' bad' : ''}">${toast}</div>` : '') + body
     }
@@ -6747,8 +6747,6 @@ async function run(id) {
       if (a.challenge != null) { bag[summonKey(a.challenge)]--; pendingSummon = a.challenge; renderTools(); sfx('select'); sheetCloser?.(); return }
       // A rematch ticket: spent, and they turn up once the sheet closes.
       if (a.rematch != null) { if (!(bag[rematchKey(a.rematch)] > 0) || !party.some((m) => m.hp > 0)) { toast = 'Heal your party first.'; toastBad = true; draw(); return } bag[rematchKey(a.rematch)]--; pendingRematch = a.rematch; renderTools(); sfx('select'); sheetCloser?.(); return }
-      // A ghost team: it turns up once the sheet closes.
-      if (a.ghost != null) { const g = ghostList?.[a.ghost]; if (!g) return; if (!party.some((m) => m.hp > 0)) { toast = 'Heal your party first.'; toastBad = true; draw(); return } if (!modeOn('trainers')) { toast = 'Trainer battles are switched off (on the machine screen).'; toastBad = true; draw(); return } pendingGhost = g; sfx('select'); sheetCloser?.(); return }
       // A double battle ticket: two of yours have to be able to fight.
       if (a.pair != null) {
         if (!(bag[pairKey(a.pair)] > 0) || party.filter(((m) => m.hp > 0)).length < 2) { toast = party.some(((m) => m.hp > 0)) ? 'A double battle needs two Pokémon ready to fight.' : 'Heal your party first.'; toastBad = true; draw(); return }
@@ -6876,7 +6874,7 @@ async function run(id) {
     }
     toast = ''; draw(); fitSheet(); $('sheet').classList.add('open')
     anim($('sheet').firstElementChild, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 })
-    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall', 'ghost']
+    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall']
     const read = (el) => { for (const k of KEYS_) if (el.hasAttribute('data-' + k)) { const v = el.getAttribute('data-' + k); return { [k]: v === '' ? true : isNaN(+v) ? v : +v } } return null }
     $('sheetBody').onclick = (e) => {
       if (MODE !== 'play') return
@@ -8627,24 +8625,25 @@ async function run(id) {
   }
   $('dailyBar') && ($('dailyBar').onclick = (e) => { e.stopPropagation(); if (MODE !== 'play' || busy || !live()) return; guard(() => dailyEncounter(homeState))() })
 
-  /* ══════════ ghost teams: other players' teams, a day at a time ══════════ */
+  /* ══════════ ghost teams: other players' teams, met at the machine ══════════ */
   /*
-   * Once a day your team goes up as a ghost for other players to battle: the
+   * Once a day your team goes up as a ghost for other players to run into: the
    * first GHOST_MAX of your party (lead first; reorder them in PARTY), each
    * with its level, IVs, nature and equipped moves. It goes up the first time
    * the game saves on a new day (in the app, ghost_team_submit, v137: the
-   * server keeps one a day, so the team others face holds all day). The GHOST
-   * TEAMS bar at the machine lists today's ghosts (yesterday's for anyone who
-   * hasn't played yet today); pick one and it fights as that player's team
-   * would, with a trainer's smarts and its own moves. No tokens: it's for the
-   * EXP and the bragging. Outside the app the ghosts are the other trainers at
-   * the machine (OTHERS), with a team rolled for the day near your level.
+   * server keeps one a day, so the team others meet holds all day). A tap that
+   * rolls a trainer is, now and then (GHOST_CHANCE), another player's ghost
+   * instead: today's (yesterday's for anyone who hasn't played yet today), one
+   * you haven't beaten yet today. It fights as that player's team would, with
+   * a trainer's smarts and its own moves. No tokens: it's for the EXP and the
+   * bragging. Outside the app the ghosts are the other trainers at the machine
+   * (OTHERS), with a team rolled for the day near your level.
    */
-  const GHOST_MAX = 4
+  const GHOST_MAX = 4, GHOST_CHANCE = 0.35
   const GHOST_KEY = 'vvm-ghost' + (APP.uid ? ':' + APP.uid : '')
   let myGhost = { day: null, team: [] }            // your ghost: the day it went up and its team
   let ghostBeat = { day: null, keys: [] }          // ghosts you've beaten today
-  let ghostList = null, ghostAt = 0, ghostSending = false, pendingGhost = null
+  let ghostList = null, ghostAt = 0, ghostSending = false
   /** One Pokémon as a ghost carries it. */
   const ghostOf = (m) => { const u = unformed(m); return { id: u.id, name: u.name, level: u.level, shiny: !!u.shiny, nature: u.nature?.[0] ?? 'Hardy', ivs: { ...u.ivs }, moves: movesOf({ ...u }).slice(0, MAX_MOVES) } }
   /** A ghost's Pokémon, ready to battle: its own IVs, nature and level; its equipped attacks (support moves aside) as its moves. */
@@ -8698,36 +8697,23 @@ async function run(id) {
   }
   try { const s = JSON.parse(localStorage.getItem(GHOST_KEY) || 'null'); if (s?.day && Array.isArray(s.team)) myGhost = s } catch {}
   const ghostBeaten = (g) => ghostBeat.day === localDay() && ghostBeat.keys.includes(g.key)
-  const ghostOpen = () => MODE === 'play' && tutorialDone && modeOn('trainers') && !!ghostList?.length
-  function paintGhost() {
-    const b = $('ghostBar'); if (!b) return
-    const show = ghostOpen() && !busy && homeState === 'idle' && $('battleL').style.display !== 'block' && !$('sheet').classList.contains('open')
-    b.hidden = !show
-    if (show) { const left = ghostList.filter((g) => !ghostBeaten(g)).length; b.innerHTML = `<b>GHOST TEAMS</b> · ${ghostList.length} trainer${ghostList.length === 1 ? '' : 's'} today · <span>${left ? `${left} to beat` : 'all beaten!'}</span>` }
+  /** A ghost to meet on this tap, if one's due: one you haven't beaten today. */
+  function ghostDue(sure = false) {
+    if (demo || MODE !== 'play' || !tutorialDone || !modeOn('trainers') || !party.some((m) => m.hp > 0)) return null
+    const open = (ghostList ?? []).filter((g) => !ghostBeaten(g))
+    if (!open.length || (!sure && flavor() >= GHOST_CHANCE)) return null
+    return open[Math.floor(flavor() * open.length)]
   }
-  if (!demo) setInterval(() => { if (!live()) return; if (MODE === 'play' && tutorialDone && homeState === 'idle' && !busy) loadGhosts().then(paintGhost).catch(() => {}); paintGhost() }, 1000)
-  /** The ghost list (a sheet). */
-  function ghostPage() {
-    const list = ghostList ?? [], day = localDay()
-    const mine = myGhost.day === day && myGhost.team.length
-      ? `Today's is ${myGhost.team.map((m) => `${esc(m.name)} Lv ${m.level}`).join(', ')}. Tomorrow it's your first ${GHOST_MAX} again, as they are then.`
-      : `Your first ${GHOST_MAX} go up the next time the game saves (reorder them in PARTY).`
-    return `<p class="note" style="margin:0 2px 10px">Other players' teams, as they were when they went up today. Each player's ghost is their first ${GHOST_MAX} Pokémon, refreshed daily. ${mine}</p>`
-      + (list.length ? list.map((g, i) => {
-        const done = ghostBeaten(g)
-        return `<div class="prow ghost"><div class="mid" style="padding:8px 10px"><span class="nm"><b>${esc(g.name)}</b><span>${done ? 'BEATEN TODAY' : g.day && g.day !== day ? 'from yesterday' : 'today'}</span></span>
-          <span class="gmons">${g.team.map((m) => { const x = ghostMon(m); return x ? `<span><img src="${spr(x)}" alt="">${esc(x.name)} <i>Lv ${x.level}</i></span>` : '' }).join('')}</span>
-          <button class="challenge" data-ghost="${i}" style="--c:${done ? '#cbd5e1' : '#a78bfa'};margin-top:8px;padding:9px">${done ? 'BATTLE AGAIN' : 'BATTLE'}</button></div></div>`
-      }).join('') : '<p class="note">No ghost teams yet today. Check back later.</p>')
-  }
+  // Today's ghosts are read in the background (at most once a minute) while you're at the machine, so a tap can meet one.
+  if (!demo) setInterval(() => { if (live() && MODE === 'play' && tutorialDone && homeState === 'idle' && !busy) loadGhosts().catch(() => {}) }, 5000)
   /** A ghost battle: their team, their moves, a trainer's smarts. */
-  async function ghostBattle(g) {
+  async function ghostBattle(g, state = 'in') {
     const team = g.team.map(ghostMon).filter(Boolean).slice(0, GHOST_MAX)
     if (!team.length || !party.some((m) => m.hp > 0)) return
     const look = CREW[hashStr(g.key) % CREW.length]
     const T = { ...look, short: g.name, full: g.name, role: 'GHOST TEAM', title: 'GHOST TEAM', smart: true, blunder: 0, easy: false, ghost: true,
       movesFor: (f) => f.ghostMoves ?? null }
-    toolsEnabled(false); $('ghostBar').hidden = true; $('dailyBar').hidden = true
+    toolsEnabled(false); $('dailyBar').hidden = true
     Sound.music('vs')
     await wipeTrainer(async () => {
       setScene(SCALPER_SCENES, sceneRoll); showLayer('battle')
@@ -8736,7 +8722,7 @@ async function run(id) {
     })
     setTimeout(() => { if (live()) Sound.music('encounter') }, 1500)
     await W(1300)
-    await talk(T, [`${g.name}'s ghost team: ${team.length === 1 ? 'one Pokémon' : `${team.length} Pokémon`}, ace Lv ${Math.max(...team.map((m) => m.level))}.`, 'They battle the way their trainer set them up. Ready?'])
+    await talk(T, [`A ghost of ${g.name}'s team is at the machine!`, `${team.length === 1 ? 'One Pokémon' : `${team.length} Pokémon`}, ace Lv ${Math.max(...team.map((m) => m.level))}, set up the way ${g.name} left them today.`])
     vsHide()
     Sound.music('battle')
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: T })
@@ -8752,16 +8738,8 @@ async function run(id) {
     } else if (out.result === 'lost') {
       await say(`${g.name}'s ghost team won.`, 'Heal up and try again.', 900)
     }
-    Sound.stopMusic(); saveGame(); await backToMachine(homeState)
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
-  $('ghostBar') && ($('ghostBar').onclick = (e) => {
-    e.stopPropagation(); if (MODE !== 'play' || busy || !live() || !party.length) return
-    guard(async () => {
-      await loadGhosts(true)
-      const sh = openSheet('ghosts'); await sh.closed
-      if (pendingGhost) { const g = pendingGhost; pendingGhost = null; await ghostBattle(g) }
-    })()
-  })
 
   /* ══════════ rematch tickets ══════════ */
   /*
@@ -9389,6 +9367,8 @@ async function run(id) {
     if (glitcher) { enc = 'story'; pity = false }
     // Either way, the other story characters keep their distance for a while.
     if (!demo && (enc === 'rival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: enc === 'rival' ? 'ALEX' : glitcher }
+    // A trainer may be another player's ghost team instead ("Your next tap": Ghost team asks for one).
+    const ghost = enc === 'scalper' && !force.plan && (force.ghost || !('enc' in force)) ? ghostDue(!!force.ghost) : null
     // An empty tap may still turn up something small ("Your next tap" can ask for one; the demo's pinned taps never do).
     const found = enc ? null : force.find ? rollFind(true) : 'enc' in force ? null : rollFind()
     // Each enabled supply is on a stocked shelf with its appearance rate as the chance.
@@ -9411,6 +9391,7 @@ async function run(id) {
     if (found) collectFind(found)
     if (pity) feed(`<b>You</b>: after two empty taps, this one was sure to turn something up.`)
     if (enc === 'wild') return wildEncounter(force.plan, state, force.legend)
+    if (enc === 'scalper' && ghost) return ghostBattle(ghost, state)
     if (enc === 'scalper') return scalperEncounter(force.plan, state)
     if (enc === 'rival') return rivalEncounter(state)
     if (enc === 'story') return storyEncounter(glitcher, state)
@@ -11684,7 +11665,7 @@ async function run(id) {
     if ($('homeLoiterer').style.display === 'block' && modeOn('trainers')) return scalperEncounter(null, homeState)
     if (homeState !== 'idle') return toIdle()
     const v = $('nextTap').value
-    await tapMachine(!v ? {} : v === 'find' ? { enc: null, find: true } : v === 'legend' ? { enc: 'wild', legend: true } : { enc: v === 'none' ? null : v })
+    await tapMachine(!v ? {} : v === 'find' ? { enc: null, find: true } : v === 'legend' ? { enc: 'wild', legend: true } : v === 'ghost' ? { enc: 'scalper', ghost: true } : { enc: v === 'none' ? null : v })
   })
   $('bAdmin').onclick = guard(() => openAdmin())
   // Listen to any song, including ones for battles that aren't in the game yet (rivals).
