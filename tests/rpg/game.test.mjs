@@ -424,8 +424,8 @@ test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the regio
     assert.deepEqual(r.after, [1, 4], 'after Roxanne\'s badge, then Flannery\'s')
     assert.deepEqual(r.team2, [['MANECTRIC', 29], ['KIRLIA', 30], ['METANG', 31], ['PORYGON2', 33]], 'the team grown up, its ace at the cap Flannery\'s badge lifts')
     assert.ok(r.lines && r.species, 'every line fits; every Pokémon with its sprites and cry')
-    // What each pays, as the server has it (v138: hsrival:n, outside the daily limit).
-    const sql = readFileSync(new URL('../../supabase/migrations/v138_hoenn_rival_tokens.sql', import.meta.url), 'utf8')
+    // What each pays, as the server has it (v139: hsrival:n, outside the daily limit).
+    const sql = readFileSync(new URL('../../supabase/migrations/v139_hoenn_rival_tokens.sql', import.meta.url), 'utf8')
     const paid = Object.fromEntries([...sql.matchAll(/when p_key = 'hsrival:(\d)' then ([\d.]+)/g)].map((m) => [+m[1], +m[2]]))
     assert.deepEqual(r.tokens.map(Number), [paid[0], paid[1]], 'the game\'s tokens match the server\'s')
     assert.deepEqual(g.errors, [])

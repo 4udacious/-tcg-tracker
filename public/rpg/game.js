@@ -4713,7 +4713,7 @@ Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex
  * own. The first after Roxanne's badge, friendly like his first in Johto
  * (about 9 wins in 10); the second after Flannery's, his team grown up (about
  * 3 in 4). Lose and he's back a few taps later for the same battle. A win
- * pays `tokens` once (hsrival:n, v138), outside the daily battle limit.
+ * pays `tokens` once (hsrival:n, v139), outside the daily battle limit.
  */
 const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
