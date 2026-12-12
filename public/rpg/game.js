@@ -5963,7 +5963,7 @@ async function run(id) {
   /* ── reset ── */
   fx.innerHTML = ''; $('wipe').innerHTML = ''
   for (const w of ['enemy', 'player', 'trainer']) { $(w).getAnimations().forEach((a) => a.cancel()); $(w).style.visibility = 'hidden'; $(w).style.opacity = '1' }
-  $('trainer').style.display = 'none'; $('me').style.display = 'none'
+  $('trainer').style.display = 'none'
   ;['ehud', 'phud'].forEach((h) => { $(h).style.visibility = 'hidden' })
   for (const el of ['showcase', 'sum', 'vs', 'talk']) $(el).style.display = 'none'
   $('vs').getAnimations({ subtree: true }).forEach((a) => a.cancel())
@@ -6011,7 +6011,7 @@ async function run(id) {
     if (MODE === 'play') { if (which === 'battle') { CRUMBS.begin(); CRUMBS.phase('battle screen') } else if (which === 'home') CRUMBS.end() }   // crash notes: a battle on screen, or back
     // Back at the machine: let go of the battle's images, so the browser can drop their decoded frames (an animated
     // sprite is kept decoded, every frame, while it's loaded, up to ~9 MB; hidden isn't enough). The next battle sets them again.
-    if (which === 'home') for (const img of document.querySelectorAll('#enemy img, #player img, #trainer img, #me img, #vsImg')) img.removeAttribute('src')
+    if (which === 'home') for (const img of document.querySelectorAll('#enemy img, #player img, #trainer img, #vsImg')) img.removeAttribute('src')
   }
   /** The classic wild-encounter wipe: three flashes, then black bars sweep in from alternating sides. */
   async function wipeWild(swap) {
@@ -7925,9 +7925,7 @@ async function run(id) {
     if (foes.length === 1) await say(`${foes[0].owner.short} only has`, 'one Pokémon ready. 2 on 1!', 300)
     // Yours fill the slots a partner isn't using.
     const firstTwo = party.filter((m) => m.hp > 0).slice(0, 2 - allies.length)
-    if (!allies.length) await meOn('challenge')   // you, unless a partner stands on your side
     await say(`Go! ${firstTwo.map((m) => m.name).join(' and ')}!`, '', 80)
-    await meOff()
     for (let i = 0; i < firstTwo.length; i++) await enter('p', i, firstTwo[i])
     for (const [j, a] of allies.entries()) { await say(...sentOut(a.owner, a.mon), 80); await enter('p', firstTwo.length + j, a.mon, a.owner) }
     // The shared pool starts with what each of yours brings: 1, or 2 for a quick nature.
@@ -10162,37 +10160,7 @@ async function run(id) {
   }
 
   /* ── trainer on the field, and talking ── */
-  /**
-   * You, as your look (LOOK), on your side of the field in a trainer battle: in your challenge pose as it starts, then
-   * winning (battle_won) as they go down or defeated as they gloat. Nothing if you haven't picked one.
-   */
-  function meOn(pose) {
-    const c = look && lookCat?.find((x) => x.id === look.c)
-    if (!c || demo) return Promise.resolve()
-    return new Promise((res) => {
-      const el = $('me'), img = el.querySelector('img')
-      const go = () => {
-        const f = lookFit(c, 140, 0), h = f.h, w = img.naturalWidth / img.naturalHeight * h
-        // Behind your Pokémon, toward the edge, feet on your platform.
-        el.style.height = h + 'px'; el.style.width = w + 'px'; el.style.left = (52 - w * (c.mid ?? 0.5)) + 'px'; el.style.top = (200 - h - f.b) + 'px'
-        el.style.display = 'block'
-        anim(el, [{ transform: 'translateX(-200px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(res)
-      }
-      img.onload = go; img.src = lookSrc(look.c, look.p, pose)
-      if (img.complete && img.naturalWidth) { img.onload = null; go() }
-    })
-  }
-  async function meOff() {
-    if ($('me').style.display !== 'block') return
-    await anim($('me'), [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-180px)', opacity: 0 }], { duration: 340, easing: 'ease-in' }).finished
-    $('me').style.display = 'none'
-  }
   function trainerOn(T, pose = 'body') {
-    // You react on your side: cheering as they go down, defeated as they gloat (not beside a partner, who stands there).
-    if (!T.ally && (pose === 'down' || pose === 'win')) return Promise.all([trainerOnly(T, pose), meOn(pose === 'down' ? 'battle_won' : 'defeated')])
-    return trainerOnly(T, pose)
-  }
-  function trainerOnly(T, pose) {
     return new Promise((res) => {
       const el = $('trainer'), img = el.querySelector('img')
       const go = () => {
@@ -10209,7 +10177,6 @@ async function run(id) {
   }
   async function trainerOff() {
     const near = parseFloat($('trainer').style.left) < 160
-    meOff()
     await anim($('trainer'), [{ transform: 'none', opacity: 1 }, { transform: `translateX(${near ? -180 : 180}px)`, opacity: 0 }], { duration: 340, easing: 'ease-in' }).finished
     $('trainer').style.display = 'none'
   }
@@ -10609,14 +10576,12 @@ async function run(id) {
       if (m.shiny) shinySparkle({ x: pr.x, y: Math.min(pr.y, 200) })
       C.p = { x: pr.x, y: Math.min(pr.y, 200) }
       await say(`Go! ${m.name}!`, '', 100)
-      await meOff()
       sfx('ball'); $('player').style.visibility = 'visible'; flash('#fff', .5, 180)
       cry(m); await anim($('player'), [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 }).finished
       $('pname').textContent = m.name; $('plv').textContent = m.level; setHP('p', m.hp, m.stats.hp)
       $('pexp').getAnimations().forEach((a) => a.cancel()); $('pexp').style.width = (m.exp ?? 0) / expToNext(m.level) * 100 + '%'
       $('phud').style.visibility = 'visible'; anim($('phud'), [{ transform: 'translateX(180px)' }, { transform: 'none' }], { duration: 280 })
     }
-    if (kind === 'trainer') await meOn('challenge')   // you, before your first Pokémon (meOn)
     await sendOut(me); setPP(startPP(me)); showTags()   // PP: 1, or 2 for a quick nature
 
     /** A draining move: the user (its HUD `side` and spot `at`) gets back `amt` HP. */
