@@ -615,6 +615,64 @@ test('the Bag: medicine, balls, Move Discs and other in their own pockets', asyn
   } finally { await g.close() }
 })
 
+test('held items: each has its art and its numbers; given and swapped from the Bag\'s HELD pocket, taken back on the stats page; a leader\'s ace holds their type\'s', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(async () => {
+      const keys = Object.keys(HOLD_ITEMS)
+      const art = await Promise.all(keys.map((k) => fetch(ART['item:' + k]).then((x) => x.ok && /image/.test(x.headers.get('content-type') ?? '')).catch(() => false)))
+      const m = individual(speciesByName('PIKACHU'), 20, Math.random); m.hp = m.stats.hp
+      const ace = (T) => giveFoeItems(T, T.team.map((n) => individual(DATA.trainer.find((t) => t.name === n) ?? speciesByName(n), 30, Math.random))).map((x) => x.item ?? null)
+      const spent = new Set(), half = { ...m, item: 'sitrusberry', hp: Math.floor(m.stats.hp / 2) }
+      return {
+        noArt: keys.filter((k, i) => !art[i]), types: Object.keys(TYPE_ITEM).length, boosts: Object.values(HOLD_ITEMS).filter((h) => h.hold === 'type').length,
+        power: [heldPower({ item: 'magnet' }, { type: 'electric', cat: 'spec' }), heldPower({ item: 'magnet' }, { type: 'water', cat: 'spec' }), heldPower({ item: 'muscleband' }, { type: 'water', cat: 'phys' }), heldPower({ item: 'wiseglasses' }, { type: 'water', cat: 'phys' }), heldPower({}, { type: 'fire', cat: 'phys' })],
+        sash: [sashHolds({ item: 'focussash' }, 50, -10, 50, spent), sashHolds({ item: 'focussash' }, 49, -10, 50, spent), sashHolds({ item: 'focussash' }, 50, 5, 50, spent), sashHolds({ item: 'leftovers' }, 50, -1, 50, spent)],
+        sitrus: [sitrusHeal(half, m.stats.hp, spent) === Math.ceil(m.stats.hp / 4), sitrusHeal({ ...half, hp: m.stats.hp }, m.stats.hp, spent), sitrusHeal(half, m.stats.hp, new Set([half]))],
+        left: [leftoversHeal({ item: 'leftovers', hp: 50 }, 160), leftoversHeal({ item: 'leftovers', hp: 160 }, 160), leftoversHeal({ item: 'leftovers', hp: 0 }, 160)],
+        bell: bellHeal({ item: 'shellbell', hp: 10 }, 40, 100),
+        falkner: ace(GYMS[0]), lance: ace(ELITE.find((L) => L.role === 'CHAMPION')), crewOnly: [...Array(200)].map(() => giveFoeItems({ short: 'CAMPER' }, ['PIDGEY', 'BIDOOF', 'PSYDUCK'].map((n) => individual(speciesByName(n), 10, Math.random))).filter((x) => x.item).length),
+      }
+    })
+    assert.deepEqual(r.noArt, [], 'every held item has its picture')
+    assert.equal(r.types, 18); assert.equal(r.boosts, 18, 'an item for every type')
+    assert.deepEqual(r.power, [1.2, 1, 1.1, 1, 1], 'a type item powers its type, a Muscle Band physical moves, Wise Glasses special ones')
+    assert.deepEqual(r.sash, [true, false, false, false], 'the sash: only from full HP, only for a knockout')
+    assert.deepEqual(r.sitrus, [true, 0, 0], 'the berry: a quarter back at half HP, once')
+    assert.deepEqual(r.left, [10, 0, 0], 'Leftovers: a sixteenth, not at full HP or fainted'); assert.equal(r.bell, 5)
+    assert.deepEqual(r.falkner, [null, null, 'sharpbeak'], "Falkner's ace holds a SHARP BEAK"); assert.ok(r.lance.at(-1), "Lance's ace holds one")
+    assert.ok(r.crewOnly.every((n) => n <= 1) && r.crewOnly.some((n) => n === 1) && r.crewOnly.some((n) => n === 0), 'an everyday trainer: now and then one of theirs')
+
+    // The Bag: give the lead Leftovers, swap in a Charcoal (the Leftovers come back), then take it on the stats page.
+    await page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('CHARMANDER'), 12, Math.random); m.hp = m.stats.hp; v.party.push(m)
+      Object.assign(v.bag, { leftovers: 1, charcoal: 1 }); document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click()
+    })
+    await page.waitForSelector('#sheetBody [data-tab]')
+    await page.dispatchEvent('#sheetBody [data-tab="held"]', 'click'); await page.waitForTimeout(150)
+    assert.deepEqual((await page.$$eval('#sheetBody .irow b', (bs) => bs.map((b) => b.textContent))).sort(), ['CHARCOAL', 'LEFTOVERS'], 'the HELD pocket')
+    const give = async (k) => { await page.dispatchEvent(`#sheetBody [data-item="${k}"]`, 'click'); await page.waitForTimeout(150); await page.dispatchEvent('#sheetBody [data-target="0"]', 'click'); await page.waitForTimeout(150) }
+    await give('leftovers')
+    let st = await page.evaluate(() => ({ item: window.__vvm.party[0].item, bag: { ...window.__vvm.bag }, toast: document.querySelector('#sheetBody .toast')?.textContent }))
+    assert.equal(st.item, 'leftovers'); assert.equal(st.bag.leftovers, 0); assert.match(st.toast, /holding the LEFTOVERS/)
+    await page.dispatchEvent('#sheetBody [data-tab="held"]', 'click'); await page.waitForTimeout(150)
+    await give('charcoal')
+    st = await page.evaluate(() => ({ item: window.__vvm.party[0].item, bag: { ...window.__vvm.bag }, toast: document.querySelector('#sheetBody .toast')?.textContent }))
+    assert.deepEqual([st.item, st.bag.charcoal, st.bag.leftovers], ['charcoal', 0, 1], 'swapped: the Leftovers back in the Bag'); assert.match(st.toast, /LEFTOVERS went back/)
+    await page.click('#sheetClose'); await page.waitForTimeout(400); await page.evaluate(() => document.getElementById('tParty').click())
+    await page.waitForSelector('#sheetBody [data-stat="0"]')
+    assert.ok(await page.$('#sheetBody .prow .heldic'), 'the Party shows who holds what')
+    await page.dispatchEvent('#sheetBody [data-stat="0"]', 'click'); await page.waitForTimeout(150)
+    assert.match(await page.textContent('#sheetBody .svheld'), /CHARCOAL/)
+    await page.dispatchEvent('#sheetBody [data-take]', 'click'); await page.waitForTimeout(150)
+    st = await page.evaluate(() => ({ item: window.__vvm.party[0].item ?? null, charcoal: window.__vvm.bag.charcoal, row: document.querySelector('#sheetBody .svheld')?.textContent }))
+    assert.deepEqual([st.item, st.charcoal], [null, 1], 'taken back'); assert.match(st.row, /Nothing/)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('accuracy down (Flash, Sand Attack, Smokescreen, Kinesis, Mud-Slap): your strike rings are dazzled, more each stage; a foe\'s Mud-Slap lowers yours', async () => {
   const g = await openGame()
   try {
