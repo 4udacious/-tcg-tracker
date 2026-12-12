@@ -4823,9 +4823,17 @@ const LESSON_LINES = {
   gift: ['Here, take this MOVE DISC: IRON DEFENSE. It wins back guard and mends a break.', "And keep my notes. They're in your Bag whenever you want another round."],
   bye: ['Good refresher. Go get them.'],
 }
-/** Alex as a sparring partner: his first look, no parries, Full Restores, Full Heals or tells, slower rings, a small stun bar. */
-function lessonTrainer() {
-  return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: ALEX.vs, face: ALEX.face, body: ALEX.body, down: ALEX.body, faceDown: ALEX.face,
+/*
+ * Alex's Hoenn & Sinnoh look (his challenge art, red on the VS stripes): he
+ * wears it once the region is open. His welcome on your first trip there,
+ * his friendly battle in Hoenn, and the sparring lesson (lessonTrainer).
+ */
+const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
+Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
+/** Alex as a sparring partner (in his Hoenn & Sinnoh look once the region is open, `hs`): no parries, Full Restores, Full Heals or tells, slower rings, a small stun bar. */
+function lessonTrainer(hs = false) {
+  const A = hs ? ALEX_HS : ALEX
+  return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, hsLook: hs,
     hard: true, lesson: true, parry: 0, restores: 0, fullHeals: 0, tellRate: 0, ringFast: 1.15, stunMax: LESSON.stunMax, movesFor: (f) => RIVAL_MOVES[f.name] }
 }
 /*
@@ -9379,16 +9387,17 @@ async function run(id) {
   }
   /** Your first trip to Hoenn and Sinnoh: Alex explains, and you pick a new partner (Hoenn's three first), who leads your party here. */
   async function hsArrival() {
+    const A = { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body }   // in his Hoenn & Sinnoh look
     Sound.music('vs')
     await wipeTrainer(async () => { setScene(SCALPER_SCENES, sceneRoll); showLayer('battle') })
-    await trainerOn(ALEX); await talk(ALEX, ALEX.hoenn); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoenn); await trainerOff()
     const me = await pickStarter(2)
     party.unshift(me)
     const boxed = boxOverCap(); if (party.length > 6) toBox(party.pop())
     renderTools()
     await summary(me, `A fresh start: Lv ${me.level}, under the Lv ${hsCap()} cap here.`, `${me.name} joined your party!`, 'It leads your party in Hoenn and Sinnoh.')
     if (boxed) { await say(boxedLine(boxed), 'They\'ll be waiting there.', 900); feed(`<b>You</b>: ${boxedLine(boxed)}`) }
-    await trainerOn(ALEX); await talk(ALEX, ALEX.hoennPicked(me.name)); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoennPicked(me.name)); await trainerOff()
     hsStarted = true
     feed(`<b>You</b> picked ${me.name} for Hoenn and Sinnoh.`)
     Sound.stopMusic(); await backToMachine('idle')
@@ -11976,7 +11985,7 @@ async function run(id) {
    * item that starts it again, `replay`).
    */
   async function lessonEncounter(state = 'in', replay = false) {
-    const T = lessonTrainer(), look = RIVAL_LOOKS[1]
+    const T = lessonTrainer(hsUnlocked()), look = T.hsLook ? { ...RIVAL_LOOKS[1], color: ALEX_HS.color } : RIVAL_LOOKS[1]
     toolsEnabled(false)
     Sound.music('rivalTalk')
     await wipeTrainer(async () => {
