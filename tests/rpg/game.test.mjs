@@ -2346,3 +2346,24 @@ test('shiny Pokémon: every shiny sprite loads, and shininess survives evolution
   } finally { await g.close() }
 })
 
+
+test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped moves, and comes back as the same Pokémon', async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.ghostOf)
+    const r = await g.page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('GENGAR'), 42, Math.random); learnAtLevel(m)
+      const gh = v.ghostOf(m), back = v.ghostMon(gh), bad = v.ghostMon({ id: 99999, name: 'NOPE', level: 5 })
+      return { gh, same: JSON.stringify(back.stats) === JSON.stringify(m.stats), level: back.level, nature: back.nature[0], moves: (back.ghostMoves ?? []).map((x) => x.name), equipped: movesOf(m), bad,
+        clamp: v.ghostMon({ ...gh, level: 500, ivs: { hp: 99, atk: -4 } }).level, max: v.GHOST_MAX }
+    })
+    assert.equal(r.max, 4, 'four at most')
+    assert.deepEqual(Object.keys(r.gh).sort(), ['id', 'ivs', 'level', 'moves', 'name', 'nature', 'shiny'])
+    assert.ok(r.same, 'the same stats')
+    assert.equal(r.level, 42); assert.equal(r.nature, r.gh.nature)
+    assert.ok(r.moves.length && r.moves.every((n) => r.equipped.includes(n)), `its own equipped attacks (${r.moves})`)
+    assert.equal(r.bad, null, 'not a Pokémon: left out')
+    assert.equal(r.clamp, 100, 'levels capped')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
