@@ -1,0 +1,741 @@
+{
+  "poses": [
+    "neutral",
+    "annoyed",
+    "challenge",
+    "battle_won",
+    "victory",
+    "defeated"
+  ],
+  "characters": [
+    {
+      "id": "CH001",
+      "name": "Riley",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "sage_green",
+          "label": "Sage Green"
+        },
+        {
+          "slug": "sky_blue",
+          "label": "Sky Blue"
+        },
+        {
+          "slug": "lavender",
+          "label": "Lavender"
+        }
+      ],
+      "aspect": 0.79,
+      "height": 0.74,
+      "stand": 0.9375,
+      "foot": 0.02,
+      "mid": 0.4984
+    },
+    {
+      "id": "CH002",
+      "name": "Janice",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "slate_blue",
+          "label": "Slate Blue"
+        },
+        {
+          "slug": "burgundy_cream",
+          "label": "Burgundy & Cream"
+        },
+        {
+          "slug": "olive_tan",
+          "label": "Olive & Tan"
+        }
+      ],
+      "aspect": 0.6959,
+      "height": 0.92,
+      "stand": 0.9124,
+      "foot": 0.0195,
+      "mid": 0.5
+    },
+    {
+      "id": "CH003",
+      "name": "Walter",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal_olive",
+          "label": "Teal & Olive"
+        },
+        {
+          "slug": "burgundy_charcoal",
+          "label": "Burgundy & Charcoal"
+        },
+        {
+          "slug": "slate_blue_khaki",
+          "label": "Slate Blue & Khaki"
+        }
+      ],
+      "aspect": 0.5827,
+      "height": 0.92,
+      "stand": 0.9542,
+      "foot": 0.0204,
+      "mid": 0.5022
+    },
+    {
+      "id": "CH004",
+      "name": "Tyler",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "olive_tan",
+          "label": "Olive & Tan"
+        },
+        {
+          "slug": "navy_blue",
+          "label": "Navy Blue"
+        },
+        {
+          "slug": "burgundy_black",
+          "label": "Burgundy & Black"
+        }
+      ],
+      "aspect": 0.5076,
+      "height": 1,
+      "stand": 0.9444,
+      "foot": 0.0202,
+      "mid": 0.5025
+    },
+    {
+      "id": "CH005",
+      "name": "Rosie",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_rose",
+          "label": "Forest & Rose"
+        },
+        {
+          "slug": "slate_cream",
+          "label": "Slate & Cream"
+        },
+        {
+          "slug": "mustard_teal",
+          "label": "Mustard & Teal"
+        }
+      ],
+      "aspect": 0.7245,
+      "height": 0.9,
+      "stand": 0.9413,
+      "foot": 0.0204,
+      "mid": 0.4982
+    },
+    {
+      "id": "CH006",
+      "name": "Hannah",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_cream",
+          "label": "Forest & Cream"
+        },
+        {
+          "slug": "slate_rust",
+          "label": "Slate & Rust"
+        },
+        {
+          "slug": "plum_charcoal",
+          "label": "Plum & Charcoal"
+        }
+      ],
+      "aspect": 0.5354,
+      "height": 0.9,
+      "stand": 0.8821,
+      "foot": 0.0212,
+      "mid": 0.5
+    },
+    {
+      "id": "CH007",
+      "name": "Ethan",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "rust",
+          "label": "Rust"
+        },
+        {
+          "slug": "forest_green",
+          "label": "Forest Green"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        }
+      ],
+      "aspect": 0.7117,
+      "height": 0.98,
+      "stand": 0.9566,
+      "foot": 0.023,
+      "mid": 0.5018
+    },
+    {
+      "id": "CH008",
+      "name": "Cody",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest",
+          "label": "Forest"
+        },
+        {
+          "slug": "blue",
+          "label": "Blue"
+        },
+        {
+          "slug": "golden",
+          "label": "Golden"
+        }
+      ],
+      "aspect": 0.6819,
+      "height": 1,
+      "stand": 0.8982,
+      "foot": 0.0229,
+      "mid": 0.4981
+    },
+    {
+      "id": "CH009",
+      "name": "Claire",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "coastal_blue",
+          "label": "Coastal Blue"
+        },
+        {
+          "slug": "ochre",
+          "label": "Ochre"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        }
+      ],
+      "aspect": 0.7995,
+      "height": 0.93,
+      "stand": 0.964,
+      "foot": 0.018,
+      "mid": 0.5016
+    },
+    {
+      "id": "CH010",
+      "name": "Jess",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_khaki",
+          "label": "Forest & Khaki"
+        },
+        {
+          "slug": "navy_slate",
+          "label": "Navy & Slate"
+        },
+        {
+          "slug": "plum_charcoal",
+          "label": "Plum & Charcoal"
+        }
+      ],
+      "aspect": 0.5968,
+      "height": 0.92,
+      "stand": 0.9567,
+      "foot": 0.0182,
+      "mid": 0.4981
+    },
+    {
+      "id": "CH013",
+      "name": "Gus",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest",
+          "label": "Forest"
+        },
+        {
+          "slug": "slate_blue",
+          "label": "Slate Blue"
+        },
+        {
+          "slug": "terracotta",
+          "label": "Terracotta"
+        }
+      ],
+      "aspect": 0.8728,
+      "height": 0.96,
+      "stand": 0.9289,
+      "foot": 0.0453,
+      "mid": 0.5062
+    },
+    {
+      "id": "CH014",
+      "name": "Chloe",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "mint",
+          "label": "Mint"
+        },
+        {
+          "slug": "blue",
+          "label": "Blue"
+        },
+        {
+          "slug": "gold",
+          "label": "Gold"
+        }
+      ],
+      "aspect": 0.7577,
+      "height": 0.91,
+      "stand": 0.9566,
+      "foot": 0.023,
+      "mid": 0.5017
+    },
+    {
+      "id": "CH015",
+      "name": "Danny",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "navy",
+          "label": "Navy"
+        },
+        {
+          "slug": "olive",
+          "label": "Olive"
+        }
+      ],
+      "aspect": 0.8265,
+      "height": 0.88,
+      "stand": 0.9566,
+      "foot": 0.023,
+      "mid": 0.4985
+    },
+    {
+      "id": "CH016",
+      "name": "Emma",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "lavender",
+          "label": "Lavender"
+        },
+        {
+          "slug": "mint",
+          "label": "Mint"
+        },
+        {
+          "slug": "peach",
+          "label": "Peach"
+        }
+      ],
+      "aspect": 0.7268,
+      "height": 0.84,
+      "stand": 0.8907,
+      "foot": 0.019,
+      "mid": 0.5
+    },
+    {
+      "id": "CH017",
+      "name": "Victor",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "blue_gray",
+          "label": "Blue Gray"
+        },
+        {
+          "slug": "brown",
+          "label": "Brown"
+        },
+        {
+          "slug": "charcoal",
+          "label": "Charcoal"
+        }
+      ],
+      "aspect": 1.0337,
+      "height": 1.04,
+      "stand": 0.9014,
+      "foot": 0.0192,
+      "mid": 0.5
+    },
+    {
+      "id": "CH019",
+      "name": "Tadashi",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        },
+        {
+          "slug": "navy",
+          "label": "Navy"
+        },
+        {
+          "slug": "warm_brown",
+          "label": "Warm Brown"
+        }
+      ],
+      "aspect": 0.8052,
+      "height": 0.82,
+      "stand": 0.9178,
+      "foot": 0.061,
+      "mid": 0.5029
+    },
+    {
+      "id": "CH020",
+      "name": "Imani",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "violet",
+          "label": "Violet"
+        },
+        {
+          "slug": "berry_red",
+          "label": "Berry Red"
+        }
+      ],
+      "aspect": 0.5657,
+      "height": 0.9,
+      "stand": 0.9428,
+      "foot": 0.036,
+      "mid": 0.5056
+    },
+    {
+      "id": "CH021",
+      "name": "Martin",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "navy",
+          "label": "Navy"
+        },
+        {
+          "slug": "burgundy",
+          "label": "Burgundy"
+        },
+        {
+          "slug": "warm_tan",
+          "label": "Warm Tan"
+        }
+      ],
+      "aspect": 0.6915,
+      "height": 0.97,
+      "stand": 0.9404,
+      "foot": 0.0298,
+      "mid": 0.5077
+    },
+    {
+      "id": "CH022",
+      "name": "Sofia",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "cobalt",
+          "label": "Cobalt"
+        },
+        {
+          "slug": "ochre",
+          "label": "Ochre"
+        }
+      ],
+      "aspect": 0.7895,
+      "height": 0.92,
+      "stand": 0.9305,
+      "foot": 0.0337,
+      "mid": 0.5
+    },
+    {
+      "id": "CH023",
+      "name": "Ravi",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "denim_blue",
+          "label": "Denim Blue"
+        },
+        {
+          "slug": "moss_green",
+          "label": "Moss Green"
+        },
+        {
+          "slug": "terracotta",
+          "label": "Terracotta"
+        }
+      ],
+      "aspect": 0.9085,
+      "height": 0.96,
+      "stand": 0.9043,
+      "foot": 0.0489,
+      "mid": 0.4895
+    },
+    {
+      "id": "CH025",
+      "name": "Becca",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_green",
+          "label": "Forest Green"
+        },
+        {
+          "slug": "burnt_copper",
+          "label": "Burnt Copper"
+        },
+        {
+          "slug": "indigo",
+          "label": "Indigo"
+        }
+      ],
+      "aspect": 0.729,
+      "height": 0.91,
+      "stand": 0.9265,
+      "foot": 0.0399,
+      "mid": 0.5144
+    },
+    {
+      "id": "CH026",
+      "name": "Ryan",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "charcoal_and_brown",
+          "label": "Charcoal & Brown"
+        },
+        {
+          "slug": "olive_and_denim",
+          "label": "Olive & Denim"
+        },
+        {
+          "slug": "burgundy_and_slate",
+          "label": "Burgundy & Slate"
+        }
+      ],
+      "aspect": 0.7623,
+      "height": 1,
+      "stand": 0.9422,
+      "foot": 0.03,
+      "mid": 0.507
+    },
+    {
+      "id": "CH027",
+      "name": "Erin",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "cobalt_blue",
+          "label": "Cobalt Blue"
+        },
+        {
+          "slug": "plum",
+          "label": "Plum"
+        },
+        {
+          "slug": "rust_red",
+          "label": "Rust Red"
+        }
+      ],
+      "aspect": 0.7006,
+      "height": 0.93,
+      "stand": 0.8981,
+      "foot": 0.0573,
+      "mid": 0.5197
+    },
+    {
+      "id": "CH028",
+      "name": "Adrian",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "deep_teal",
+          "label": "Deep Teal"
+        },
+        {
+          "slug": "midnight_blue",
+          "label": "Midnight Blue"
+        },
+        {
+          "slug": "olive",
+          "label": "Olive"
+        }
+      ],
+      "aspect": 0.8788,
+      "height": 1.02,
+      "stand": 0.9134,
+      "foot": 0.0433,
+      "mid": 0.4791
+    },
+    {
+      "id": "CH029",
+      "name": "Kevin",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "sage",
+          "label": "Sage"
+        },
+        {
+          "slug": "sky_blue",
+          "label": "Sky Blue"
+        },
+        {
+          "slug": "lavender",
+          "label": "Lavender"
+        }
+      ],
+      "aspect": 0.7186,
+      "height": 0.86,
+      "stand": 0.9574,
+      "foot": 0.0235,
+      "mid": 0.5104
+    },
+    {
+      "id": "CH030",
+      "name": "Nina",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "teal",
+          "label": "Teal"
+        },
+        {
+          "slug": "cobalt",
+          "label": "Cobalt"
+        },
+        {
+          "slug": "rust",
+          "label": "Rust"
+        }
+      ],
+      "aspect": 0.7463,
+      "height": 0.93,
+      "stand": 0.9556,
+      "foot": 0.0211,
+      "mid": 0.5283
+    },
+    {
+      "id": "CH031",
+      "name": "Malik",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_sand",
+          "label": "Forest & Sand"
+        },
+        {
+          "slug": "plum_rose",
+          "label": "Plum & Rose"
+        },
+        {
+          "slug": "maroon_steel",
+          "label": "Maroon & Steel"
+        }
+      ],
+      "aspect": 0.6523,
+      "height": 0.95,
+      "stand": 0.9766,
+      "foot": 0.0176,
+      "mid": 0.4865
+    }
+  ]
+}

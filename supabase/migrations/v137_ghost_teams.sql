@@ -7,10 +7,12 @@
 --
 -- Days are America/Los_Angeles days, like the game's daily challenge.
 --
--- ghost_teams_today(limit) lists other members' ghosts from today, then from
+-- ghost_teams_today(limit) lists other members' ghosts, with their character, from today, then from
 -- yesterday for anyone who hasn't played yet today: at most `limit` (8 by
 -- default), in an order that's the same all day for you. A member with "show
 -- me in the feed" off is still there to battle, as TRAINER.
+--
+-- Needs v136 (profiles.avatar): a ghost looks like its member's picked character.
 --
 -- The team is rebuilt here from what the game sent, field by field, and
 -- anything out of range is dropped: at most 4 Pokémon, levels 1-100, IVs
@@ -98,14 +100,20 @@ end $fn$;
 revoke all on function public.ghost_team_submit(jsonb) from public, anon;
 grant execute on function public.ghost_team_submit(jsonb) to authenticated;
 
-/** Other members' ghosts to battle: today's first, then yesterday's. `ghost` is a key for the day, not the member's id. */
+/**
+ * Other members' ghosts to battle: today's first, then yesterday's. `ghost` is a key for the day, not the member's id.
+ * `look` is the character and colourway the member picked ({c, p}, v136's profiles.avatar), so the ghost looks like
+ * them; null if they haven't picked one.
+ */
+drop function if exists public.ghost_teams_today(integer);
 create or replace function public.ghost_teams_today(p_limit integer default 8)
-returns table (ghost text, name text, day date, team jsonb)
+returns table (ghost text, name text, day date, team jsonb, look jsonb)
 language sql stable security definer set search_path to 'public' as $fn$
   with d as (select (now() at time zone 'America/Los_Angeles')::date as today)
   select md5(g.user_id::text || ':' || g.day::text),
          case when p.show_in_feed then upper(left(coalesce(nullif(p.display_name, ''), p.username, 'TRAINER'), 12)) else 'TRAINER' end,
-         g.day, g.team
+         g.day, g.team,
+         case when p.avatar ? 'c' and p.avatar ? 'p' then jsonb_build_object('c', p.avatar->'c', 'p', p.avatar->'p') end
     from public.ghost_teams g
     join public.profiles p on p.id = g.user_id
     cross join d

@@ -11,8 +11,10 @@ import { START_TABS, START_TAB_COOKIE, type StartTab } from '@/lib/startTab'
 
 /*
  * Per-device settings: a phone and a laptop can each be set up their own way.
- * The one exception is "Show my activity", which is saved to your account
- * (v74's profiles.show_in_feed) since it decides what others see. "Start on"
+ * The exceptions are your display name and "Show my activity", which are
+ * saved to your account (profiles.display_name, v74's profiles.show_in_feed)
+ * since they decide what others see. Alex points members here for their
+ * display name when they pick their character in the battle game. "Start on"
  * is per device too, kept in a cookie (lib/startTab.ts) so `/` can redirect.
  */
 export default function SettingsPage() {
@@ -37,8 +39,12 @@ export default function SettingsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="font-display font-bold text-lg">Settings</h1>
-        <p className="text-sm text-muted">Saved on this device only.</p>
+        <p className="text-sm text-muted">Saved on this device only, except your profile and what the feed shows.</p>
       </div>
+
+      <Group title="Profile">
+        <DisplayNameRow />
+      </Group>
 
       <Group title="App">
         <StartTabRow />
@@ -157,6 +163,49 @@ function StartTabRow() {
     <Row label="Start on" hint="The tab the app opens on.">
       <Segmented value={tab} onChange={(v) => { setTab(v); saveStartTab(v) }}
         options={START_TABS.map((t) => [t.id, t.label] as [StartTab, string])} />
+    </Row>
+  )
+}
+
+/**
+ * The name the app shows for you instead of your Discord username, beside your picture. Saved to your account
+ * (members may change it directly: profiles_guard). Also on your profile's edit page.
+ */
+function DisplayNameRow() {
+  const toast = useToast()
+  const [me, setMe] = useState<{ id: string; username: string | null; saved: string } | null>(null)
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return
+      const { data } = await supabase.from('profiles').select('username, display_name').eq('id', user.id).single()
+      const p = data as { username: string | null; display_name: string | null } | null
+      setMe({ id: user.id, username: p?.username ?? null, saved: p?.display_name ?? '' }); setName(p?.display_name ?? '')
+    })
+  }, [])
+  const changed = !!me && name.trim() !== me.saved
+
+  async function save() {
+    if (!me) return
+    setBusy(true)
+    const next = name.trim()
+    const { error } = await createClient().from('profiles').update({ display_name: next || null }).eq('id', me.id)
+    setBusy(false)
+    if (error) { toast.error('Could not save that. Try again.'); return }
+    setMe({ ...me, saved: next }); setName(next)
+    toast.ok(next ? 'Display name saved.' : 'Display name cleared: your username shows instead.')
+  }
+
+  return (
+    <Row label="Display name" hint="The name everyone sees beside your picture, instead of your Discord username. Saved to your account.">
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (changed && !busy) save() }}>
+        <input type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} disabled={!me}
+          placeholder={me?.username ?? 'Your display name'} aria-label="Display name"
+          className="min-w-0 flex-1 bg-paper border border-card-border rounded-xl px-3 min-h-10 text-sm outline-none focus:border-signal focus:ring-2 focus:ring-signal/20 placeholder:text-muted" />
+        <Button type="submit" disabled={!changed || busy}>{busy ? 'Saving…' : 'Save'}</Button>
+      </form>
     </Row>
   )
 }
