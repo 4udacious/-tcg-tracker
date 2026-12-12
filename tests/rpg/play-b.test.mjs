@@ -171,3 +171,21 @@ test('2v2: when one trainer of a tag team runs out, their partner sends in anoth
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('Nincada evolves into Ninjask, and with room and a POKé BALL, Shedinja joins from its shell', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    const before = await page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('NINCADA'), 20, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+      v.party.splice(0, 9, m); v.bag.ball = 2; v.renderTools()
+      v.evolveNow(m)   // plays out while the bot taps through
+      return v.bag.ball
+    })
+    for (let i = 0; i < 200 && (await page.evaluate(() => window.__vvm.party.length)) < 2; i++) await bot.step()
+    const after = await page.evaluate(() => ({ party: window.__vvm.party.map((m) => `${m.name} ${m.level}`), balls: window.__vvm.bag.ball }))
+    assert.deepEqual(after, { party: ['NINJASK 20', 'SHEDINJA 20'], balls: before - 1 }, 'Ninjask, and a Shedinja for one POKé BALL')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
