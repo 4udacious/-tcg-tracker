@@ -477,6 +477,15 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .svt td.bar div { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .svt td.bar i { display: block; height: 100%; border-radius: 4px; }
 .svt td.iv { width: 44px; text-align: right; font: 600 11px ui-monospace, monospace; color: var(--muted); }
+.svheld { margin-top: 10px; }
+.svheld .lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.heldrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.heldrow .ic { width: 28px; height: 28px; flex: none; }
+.heldrow .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.heldrow.none .mid { font-size: 12px; color: var(--muted); }
+.heldrow small { font-size: 11px; color: var(--muted); }
+.heldrow button { flex: none; padding: 6px 10px; border: 0; border-radius: 8px; background: var(--ink); color: var(--card); font: 800 11px system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; }
+.heldic { width: 16px; height: 16px; margin-left: 4px; vertical-align: -3px; object-fit: contain; }
 .svitems { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .svitems .lbl { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
 .ibtn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border-radius: 12px; border: 0; cursor: pointer; color: #fff !important; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
@@ -1294,6 +1303,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=61f8b19b9c"></script>
+<script src="/rpg/game.js?v=d9c7fdcbd7"></script>
 </body>
 </html>

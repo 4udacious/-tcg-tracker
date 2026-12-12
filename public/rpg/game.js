@@ -4604,11 +4604,69 @@ const ITEMS = {
   rarecandy: { name: 'RARE CANDY', sub: 'raises a Pokémon one level', cls: 't-candy', candy: true },
   disc: { name: 'MOVE DISC', sub: 'a random move each restock', cls: 't-disc' },   // the shelf slot; what's bought is a 'disc:NAME'
 }
+/*
+ * Held items: one per Pokémon (`m.item`, a Bag key), given and taken in the
+ * Party, and working on their own in battle, for your Pokémon and the
+ * trainers' alike. The once-a-battle ones (the berries, the sash) aren't used
+ * up: they're ready again next battle. A Gym Leader hands over one of their
+ * type with each badge, beaten trainers now and then drop one, and a wild
+ * Pokémon may be carrying one (catch it and it's yours).
+ */
+const TYPE_ITEM = { normal: 'silkscarf', fire: 'charcoal', water: 'mysticwater', grass: 'miracleseed', electric: 'magnet', ice: 'nevermeltice', fighting: 'blackbelt',
+  poison: 'poisonbarb', ground: 'softsand', flying: 'sharpbeak', psychic: 'twistedspoon', bug: 'silverpowder', rock: 'hardstone', ghost: 'spelltag', dragon: 'dragonfang',
+  dark: 'blackglasses', steel: 'metalcoat', fairy: 'fairyfeather' }
+const TYPE_ITEM_NAME = { silkscarf: 'SILK SCARF', charcoal: 'CHARCOAL', mysticwater: 'MYSTIC WATER', miracleseed: 'MIRACLE SEED', magnet: 'MAGNET', nevermeltice: 'NEVER-MELT ICE',
+  blackbelt: 'BLACK BELT', poisonbarb: 'POISON BARB', softsand: 'SOFT SAND', sharpbeak: 'SHARP BEAK', twistedspoon: 'TWISTED SPOON', silverpowder: 'SILVER POWDER', hardstone: 'HARD STONE',
+  spelltag: 'SPELL TAG', dragonfang: 'DRAGON FANG', blackglasses: 'BLACK GLASSES', metalcoat: 'METAL COAT', fairyfeather: 'FAIRY FEATHER' }
+const HOLD_BOOST = 1.2, BAND_BOOST = 1.1
+const HOLD_ITEMS = {
+  leftovers: { name: 'LEFTOVERS', sub: 'heals 1/16 of its HP at the end of every turn', hold: 'leftovers' },
+  sitrusberry: { name: 'SITRUS BERRY', sub: 'heals 25% when its HP drops below half, once a battle', hold: 'sitrus' },
+  lumberry: { name: 'LUM BERRY', sub: 'cures a status the moment it lands, once a battle', hold: 'lum' },
+  focussash: { name: 'FOCUS SASH', sub: 'at full HP, holds on with 1 HP instead of fainting, once a battle', hold: 'sash' },
+  shellbell: { name: 'SHELL BELL', sub: 'heals 1/8 of the damage it deals', hold: 'bell' },
+  muscleband: { name: 'MUSCLE BAND', sub: 'physical moves hit 10% harder', hold: 'band', cat: 'phys', power: BAND_BOOST },
+  wiseglasses: { name: 'WISE GLASSES', sub: 'special moves hit 10% harder', hold: 'band', cat: 'spec', power: BAND_BOOST },
+  ...Object.fromEntries(Object.entries(TYPE_ITEM).map(([t, k]) => [k, { name: TYPE_ITEM_NAME[k], sub: `${t.toUpperCase()} moves hit 20% harder`, hold: 'type', type: t, power: HOLD_BOOST }])),
+}
+for (const [k, it] of Object.entries(HOLD_ITEMS)) { ITEMS[k] = { cls: 't-hold', ...it }; ART['item:' + k] ??= `/rpg/a/items/${k}.png` }
+/** What a beaten trainer may drop, and what a wild Pokémon may carry. */
+const HOLD_DROPS = ['leftovers', 'sitrusberry', 'lumberry', 'focussash', 'shellbell', 'muscleband', 'wiseglasses']
+const WILD_HOLDS = ['sitrusberry', 'sitrusberry', 'lumberry', 'lumberry', 'leftovers', 'shellbell']
+const WILD_HOLD_RATE = 0.06
+/** The held item `m` has (its ITEMS entry), or null. */
+const heldOf = (m) => (m?.item && ITEMS[m.item]?.hold ? ITEMS[m.item] : null)
+/** The damage multiplier from the attacker's held item for `mv`: a type item on its type, a Muscle Band or Wise Glasses on its kind. */
+const heldPower = (att, mv) => { const h = heldOf(att); return !h?.power ? 1 : h.hold === 'type' ? (mv.type === h.type ? h.power : 1) : mv.cat === h.cat ? h.power : 1 }
+/** Focus Sash: `m` at full HP (`from` of `max`) about to drop to 0 holds on at 1, once a battle (`spent` holds who's used theirs). */
+const sashHolds = (m, from, to, max, spent) => to <= 0 && from >= max && max > 1 && heldOf(m)?.hold === 'sash' && !spent.has(m)
+/** Sitrus Berry: what it heals now (0 if it doesn't), once a battle. */
+const sitrusHeal = (m, max, spent) => (heldOf(m)?.hold === 'sitrus' && !spent.has(m) && m.hp > 0 && m.hp <= max / 2 ? Math.ceil(max / 4) : 0)
+/** Leftovers: what it heals at the end of a turn. */
+const leftoversHeal = (m, max) => (heldOf(m)?.hold === 'leftovers' && m.hp > 0 && m.hp < max ? Math.max(1, Math.floor(max / 16)) : 0)
+/** Shell Bell: what it heals after dealing `dealt`. */
+const bellHeal = (m, dealt, max) => (heldOf(m)?.hold === 'bell' && dealt > 0 && m.hp > 0 && m.hp < max ? Math.max(1, Math.floor(dealt / 8)) : 0)
+/**
+ * A trainer's team gets its held items. A tough one (Gym Leaders, the
+ * Leagues, Alex, Herb and Paul's story battles, the pairs): the ace holds the
+ * item of the trainer's type (or its own). Anyone else: now and then one of
+ * theirs holds a berry or Leftovers. A team that already has its items keeps
+ * them. (A League's Sitrus Berry on the one before the ace was tried: it took
+ * 8 to 10 points off every League win rate, too much on top of the ace's.)
+ */
+function giveFoeItems(T, team, r = Math.random) {
+  if (!T || !team?.length || team.some((m) => m.item)) return team
+  const ace = team.at(-1)
+  if (T.hard) {
+    ace.item = TYPE_ITEM[T.type && ace.types.includes(T.type) ? T.type : ace.types[0]] ?? 'leftovers'
+  } else if (r() < 0.25) team[Math.floor(r() * team.length)].item = ['sitrusberry', 'lumberry', 'leftovers'][Math.floor(r() * 3)]
+  return team
+}
 /* The evolution items a scalper (or a pack's rare slot) can turn up. */
-const EVO_DROPS = ['thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'linkcable', 'dragonscale']
+const EVO_DROPS =['thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'linkcable', 'dragonscale']
 /* Item icons: the Scarlet/Violet Bag art, wherever an item is drawn. */
 ;(() => {
-  const css = ['ball', 'great', 'ultra', 'potion', 'super', 'hyper', 'revive', 'maxrevive', 'expshare', 'antidote', 'parlyz', 'burnheal', 'iceheal', 'fullheal', 'thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'linkcable', 'dragonscale'].map((k) => {
+  const css = ['ball', 'great', 'ultra', 'potion', 'super', 'hyper', 'revive', 'maxrevive', 'expshare', 'antidote', 'parlyz', 'burnheal', 'iceheal', 'fullheal', 'thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'linkcable', 'dragonscale', ...Object.keys(HOLD_ITEMS)].map((k) => {
     const u = `url("${ART['item:' + k]}")`
     return `.supic.${k}, .ic.${k} { background: ${u} center / contain no-repeat !important; border: 0 !important; border-radius: 0 !important; transform: none !important; box-shadow: none !important; }
 .supic.${k}::after, .ic.${k}::after { display: none !important; }
@@ -5421,7 +5479,7 @@ const PAIRS = [
   { id: 'will_karen', a: 'elite_will', b: 'elite_karen', lift: 0.07 },
   { id: 'koga_bruno', a: 'elite_koga', b: 'elite_bruno', lift: 0.09 },
   { id: 'lorelei_agatha', a: 'kanto_lorelei', b: 'kanto_agatha', lift: 0.02 },
-  { id: 'bruno_lance', a: 'kanto_bruno', b: 'kanto_lance', lift: -0.04 },
+  { id: 'bruno_lance', a: 'kanto_bruno', b: 'kanto_lance', lift: -0.07 },   // -0.04 before held items
   // Family, and the last word.
   { id: 'lance_clair', a: 'elite_lance', b: 'gym_7', top: true, lift: -0.18 },
   { id: 'koga_janine', a: 'elite_koga', b: 'gym_12', lift: 0.17 },
@@ -5872,7 +5930,7 @@ async function run(id) {
     thunder_stone: 'thunderstone', water_stone: 'waterstone', fire_stone: 'firestone', leaf_stone: 'leafstone', ice_stone: 'icestone', moon_stone: 'moonstone',
     sun_stone: 'sunstone', dusk_stone: 'duskstone', shiny_stone: 'shinystone', linking_cord: 'linkcable', dragon_scale: 'dragonscale' }
   /** Can this Bag item be sold back to the VVM (v103)? Anything but Gym Summons, League, rematch and double battle tickets and key items. */
-  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
+  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && !ITEMS[k].hold && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
   async function syncMachine() {
     const api = vvm(); if (!api) return
     const m = await api.machine().catch(() => null); if (!m || !live()) return
@@ -6397,7 +6455,7 @@ async function run(id) {
     return caseRow + `<button class="heal" data-heal ${hurt && (free || canPay) ? '' : 'disabled'}><span class="cross"></span><span>POKéMON CENTER<small>${healSub}</small></span></button>` +
       party.map((m, i) => `<div class="prow${m.hp <= 0 ? ' fainted' : ''}">
         <button class="pmain" data-stat="${i}" aria-label="${m.name}'s stats"><img src="${spr(m)}" alt=""><span class="mid">
-          <span class="nm"><b>${i + 1}. ${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${i === 0 ? '<span class="lead">LEAD</span>' : ''}${m.status ? `<span class="tags">${statusChip(m)}</span>` : ''}</b><span>Lv ${m.level}</span></span>
+          <span class="nm"><b>${i + 1}. ${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${heldOf(m) ? `<img class="heldic" src="${ART['item:' + m.item]}" alt="${heldOf(m).name}" title="Holding ${heldOf(m).name}">` : ''}${i === 0 ? '<span class="lead">LEAD</span>' : ''}${m.status ? `<span class="tags">${statusChip(m)}</span>` : ''}</b><span>Lv ${m.level}</span></span>
           ${hpBar(m)}<span class="sub">${m.nature[0]} · IV ${ivTotal(m)}/186 · tap for stats</span></span></button>
         <span class="ord">
           <button data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${m.name} up">▲</button>
@@ -6428,6 +6486,12 @@ async function run(id) {
     return `<div class="lbl">Your ${m.name} <span>${all.length} · IVs, best first</span></div>
       <div class="cmpwrap"><table class="cmp"><tr><th></th>${STAT_KEYS.map((k) => `<th>${STAT_LABEL[k]}</th>`).join('')}<th>Total</th></tr>${rows}</table></div>`
   }
+  /** The held item line on a stats page: what it holds and does, and TAKE. */
+  function heldRow(m) {
+    const h = heldOf(m)
+    if (!h) return `<div class="heldrow none"><span class="mid">Nothing. Give it one from the Bag's HELD pocket.</span></div>`
+    return `<div class="heldrow"><span class="ic ${m.item}"></span><span class="mid"><b>${h.name}</b><small>${esc(h.sub)}</small></span><button data-take="1">TAKE</button></div>`
+  }
   function statPage(m) {
     const i = party.indexOf(m)
     const [nat, up, dn] = m.nature
@@ -6442,13 +6506,14 @@ async function run(id) {
       <table class="svt"><tr><th></th><th>Stat</th><th>IV</th><th></th></tr>${rows}</table>
       ${evoText(m) ? `<p class="note">Evolves: ${evoText(m)}</p>` : ''}
       ${bondEvolves(m) ? `<div class="svbond"><span>♥ BOND</span><div><i style="width:${(m.bond ?? 0) / BOND_FULL * 100}%"></i></div><b>${m.bond ?? 0}/${BOND_FULL}</b><small>${(m.bond ?? 0) >= BOND_FULL ? 'full: it evolves at its next level-up' : 'grows as it battles with you'}</small></div>` : ''}
+      <div class="svheld"><div class="lbl">Held item</div>${heldRow(m)}</div>
       <div class="svmoves"><div class="lbl">Moves <span>change them in the Box</span></div>${movesOf(m).map((n) => `<span style="background:${TYPE_COL[moveInfo(n).type]}">${n} · ${moveCost(n)} PP</span>`).join('')}</div>
       <div class="svitems"><div class="lbl">Use an item</div>${itemButtons(m)}</div>`
   }
   /* The Bag's pockets: each item is in one, by what it is. Other holds evolution items, key items and summons. */
-  const BAG_TABS = [['medicine', 'MEDICINE'], ['balls', 'BALLS'], ['discs', 'MOVE DISCS'], ['other', 'OTHER']]
-  const pocketOf = (k, it) => (it.disc ? 'discs' : isBall(k) ? 'balls' : HEALS.includes(k) || it.cure || it.candy ? 'medicine' : 'other')
-  const POCKET_EMPTY = { medicine: 'No medicine. Potions, Revives and status cures go here.', balls: 'No Poké Balls.', discs: 'No Move Discs. Gym Leaders give them, and the VVM sells them now and then.', other: 'Nothing here. Evolution stones, key items and summons go here.' }
+  const BAG_TABS = [['medicine', 'MEDICINE'], ['balls', 'BALLS'], ['held', 'HELD'], ['discs', 'DISCS'], ['other', 'OTHER']]
+  const pocketOf = (k, it) => (it.disc ? 'discs' : it.hold ? 'held' : isBall(k) ? 'balls' : HEALS.includes(k) || it.cure || it.candy ? 'medicine' : 'other')
+  const POCKET_EMPTY = { medicine: 'No medicine. Potions, Revives and status cures go here.', balls: 'No Poké Balls.', discs: 'No Move Discs. Gym Leaders give them, and the VVM sells them now and then.', held: 'No held items. Each Gym Leader hands over one of their type with the badge, beaten trainers now and then drop one, and wild Pokémon sometimes carry one.', other: 'Nothing here. Evolution stones, key items and summons go here.' }
   let bagTab = 'medicine'   // the pocket you last looked at, for as long as the game is open
   function bagList() {
     // Only what you actually have: an item at 0 drops out of the list.
@@ -6478,6 +6543,8 @@ async function run(id) {
       }
       if (it.disc) { const n = party.filter((m) => canLearnDisc(m, it.disc) && !learn(m).learned.includes(it.disc)).length
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic disc"></span><span class="mid"><b>${it.name}</b><span class="sub blk"><i class="tychip" style="background:${TYPE_COL[moveInfo(it.disc).type]}">${moveInfo(it.disc).type}</i> ${moveDetail(it.disc)} · ${moveInfo(it.disc).cost} PP</span><span class="sub blk">${n ? `${n} of your party can learn it · tap to use` : 'nobody in your party can learn it'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
+      if (it.hold) { const holders = party.filter((m) => m.item === k).map((m) => m.name)
+        return `<button class="irow" data-item="${k}"><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${it.sub} · tap to give${holders.length ? ` · ${holders.join(', ')} ${holders.length === 1 ? 'holds' : 'hold'} one` : ''}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       if (it.evo || it.held) { const n = it.evo ? party.filter((m) => evoByItem(m, k, bag).rule).length : 0
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${it.held ? it.sub : n ? `${n === 1 ? '1 Pokémon' : `${n} Pokémon`} can evolve with it · tap to use` : `${it.sub} · nobody in your party can use it`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       if (it.cure) { const n = party.filter((m) => m.status && it.cure.includes(m.status)).length
@@ -6486,7 +6553,7 @@ async function run(id) {
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${n ? `${it.sub} · tap to use` : 'your whole party is at Lv 100'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       const usable = HEALS.includes(k)
       return `<button class="irow" data-item="${k}" ${usable && bag[k] ? '' : 'disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${usable ? it.sub + ' · tap to use' : 'throw these in wild battles'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
-    }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection.</p>`
+    }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection. Held items come from Gym Leaders (one of their type with each badge), beaten trainers and wild Pokémon that carry one.</p>`
       + (vvm()?.sellable && all.some(([k]) => sellsBack(k)) ? `<button class="challenge sellgo" data-sellpage style="--c:#facc15">SELL ITEMS BACK TO THE VVM</button>` : '')
   }
   /**
@@ -6539,6 +6606,10 @@ async function run(id) {
       <button class="challenge" data-elite="${id}" style="--c:${L.color}">CHALLENGE ${L.short}</button>`
   }
   function bagTarget(k) {
+    if (ITEMS[k].hold) return `<button class="back" data-back>◀ Bag</button><p class="note" style="margin:0 2px 8px"><b>${ITEMS[k].name}</b> ×${bag[k]} — ${esc(ITEMS[k].sub)}. Give it to which Pokémon?</p>` +
+      party.map((m, i) => { const has = heldOf(m), same = m.item === k
+        return `<button class="prow tgt${same ? ' cant' : ''}" data-target="${i}" ${same ? 'disabled' : ''}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${same ? 'already holds one' : has ? `holds ${has.name} · swap` : 'holds nothing'}</span></span>${hpBar(m)}</span></button>` }).join('') +
+      `<p class="note">A Pokémon holds one item. Give it another and the one it had goes back in your Bag. Take one off on its stats page (Party).</p>`
     if (ITEMS[k].candy) return `<button class="back" data-back>◀ Bag</button><p class="note" style="margin:0 2px 8px"><b>${ITEMS[k].name}</b> ×${bag[k]} — give it to which Pokémon?</p>` +
       party.map((m, i) => { const max = m.level >= LEVEL_CAP
         return `<button class="prow tgt${max ? ' cant' : ''}" data-target="${i}" ${max ? 'disabled' : ''}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${max ? 'already Lv 100' : `Lv ${m.level} → ${m.level + 1}`}</span></span>${hpBar(m)}</span></button>` }).join('')
@@ -6732,6 +6803,7 @@ async function run(id) {
       if (a.heal != null) { if (freeHealsLeft()) { healAll(); const left = freeHealsLeft(); toast = `Your party is fully healed, and any status is cured! ${left ? `${left} free heal${left === 1 ? '' : 's'} left today.` : `Free heals are used for today: the next one is ${healPrice.toFixed(2)} tk.`}` } else { buyHeal(); return } }
       if (a.stat != null) { view = { page: 'stats', mon: party[a.stat] }; sfx('select') }
       if (a.back != null) { view = { page: 'list' }; sfx('move') }
+      if (a.take != null && view.mon && heldOf(view.mon)) { const m = view.mon, k = m.item; bag[k] = (bag[k] ?? 0) + 1; delete m.item; sfx('move'); toast = `You took the ${ITEMS[k].name} from ${m.name}. It's back in your Bag.`; saveGame() }
       if (a.up != null && a.up > 0) { [party[a.up - 1], party[a.up]] = [party[a.up], party[a.up - 1]]; sfx('move') }
       if (a.down != null && a.down < party.length - 1) { [party[a.down + 1], party[a.down]] = [party[a.down], party[a.down + 1]]; sfx('move') }
       if (a.tab != null) { bagTab = a.tab; sfx('move') }
@@ -6752,7 +6824,16 @@ async function run(id) {
         if (!(bag[pairKey(a.pair)] > 0) || party.filter(((m) => m.hp > 0)).length < 2) { toast = party.some(((m) => m.hp > 0)) ? 'A double battle needs two Pokémon ready to fight.' : 'Heal your party first.'; toastBad = true; draw(); return }
         bag[pairKey(a.pair)]--; pendingPair = a.pair; renderTools(); sfx('select'); sheetCloser?.(); return
       }
-      if (a.target != null && ITEMS[view.item].disc) {
+      if (a.target != null && ITEMS[view.item].hold) {
+        // A held item: on it goes, and whatever it held comes back to the Bag.
+        const m = party[a.target], k = view.item
+        if (!(bag[k] > 0) || m.item === k) { draw(); return }
+        const was = heldOf(m); if (was) bag[m.item] = (bag[m.item] ?? 0) + 1
+        bag[k]--; m.item = k; sfx('select'); renderTools(); saveGame()
+        toast = `${m.name} is now holding the ${ITEMS[k].name}.${was ? ` The ${was.name} went back in your Bag.` : ''}`
+        feed(`<b>You</b> gave ${m.name} the ${ITEMS[k].name} to hold.`)
+        if (!bag[k]) view = { page: 'list' }
+      } else if (a.target != null && ITEMS[view.item].disc) {
         // A Move Disc: learned now, equipped if there's room, otherwise straight to the move editor.
         const m = party[a.target], n = ITEMS[view.item].disc, r = teach(m, n, true)
         if (r.cant || r.already) { toast = r.cant ? `${m.name} can't learn ${n}.` : `${m.name} already knows ${n}.`; toastBad = true; draw(); return }
@@ -6795,6 +6876,7 @@ async function run(id) {
         else if (a.release === 'no') { view.release = false; sfx('move') }
         else if (a.release === 'yes') {
           const m = view.mon; box.splice(box.indexOf(m), 1)
+          if (heldOf(m)) { bag[m.item] = (bag[m.item] ?? 0) + 1; delete m.item }   // its held item stays with you
           view = { page: 'list' }; sfx('dodge'); toast = `${m.name} was released. Bye, ${m.name}!`
           saveGame()
         }
@@ -6874,7 +6956,7 @@ async function run(id) {
     }
     toast = ''; draw(); fitSheet(); $('sheet').classList.add('open')
     anim($('sheet').firstElementChild, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 })
-    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall']
+    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall', 'take']
     const read = (el) => { for (const k of KEYS_) if (el.hasAttribute('data-' + k)) { const v = el.getAttribute('data-' + k); return { [k]: v === '' ? true : isNaN(+v) ? v : +v } } return null }
     $('sheetBody').onclick = (e) => {
       if (MODE !== 'play') return
@@ -7362,8 +7444,15 @@ async function run(id) {
     if (flavor() < 0.15) { const p = await givePack('trainer'); if (p) got.push(p) }
     if (flavor() < 0.08) { const k = pickOf(EVO_DROPS); bag[k] = (bag[k] ?? 0) + 1; got.push(`${aOrAn(ITEMS[k].name)}`) }
     if ((T === HERB || T === PAUL) && flavor() < 0.1) { bag.rarecandy = (bag.rarecandy ?? 0) + 1; got.push('a RARE CANDY') }   // Team Unemployed's everyday battles, 1 in 10
+    if (!demo && flavor() < 0.08) { const k = pickOf(HOLD_DROPS); bag[k] = (bag[k] ?? 0) + 1; got.push(aOrAn(ITEMS[k].name)) }   // a held item, 1 in 12
     renderTools()
     if (got.length) { sfx('click'); await say(`${T.short} dropped`, `${got.join(' and ')}!`, 700) }
+  }
+  /** A Gym Leader's held item with their badge: the one for their type (TYPE_ITEM). */
+  async function giveGymHold(L) {
+    const k = TYPE_ITEM[L.type]; if (!k) return
+    bag[k] = (bag[k] ?? 0) + 1; renderTools()
+    sfx('click'); await say(`${L.short} also gave you`, `${aOrAn(ITEMS[k].name)} to hold!`, 800)
   }
   /** Rare Candy as a battle reward: Gym Leaders, Alex and Herb's and Paul's story battles hand one over (or more). */
   async function giveCandy(T, n = 1) {
@@ -7560,6 +7649,19 @@ async function run(id) {
       if (n) { const steps = Math.max(1, Math.abs(from - m.hp)); for (let i = 1; i <= steps; i++) { await W(dur / steps); n.textContent = `${Math.round(from + (m.hp - from) * i / steps)}/${m.stats.hp}` } } else await W(dur)
       renderTools()
     }
+    /* Held items (HOLD_ITEMS), as in a 1v1: who has used their once-a-battle one, and the lines when they work. */
+    const heldSpent = new WeakSet()
+    async function heldAfterHurt(s) {
+      const amt = s && !s.gone ? sitrusHeal(s.mon, s.mon.stats.hp, heldSpent) : 0; if (!amt) return
+      heldSpent.add(s.mon); sfx('heal'); rise(s.c, '#86efac', 'dot'); await hpTo(s, s.mon.hp + amt)
+      await say(`${s.mon.name} ate its SITRUS BERRY`, 'and restored some HP!', 250)
+    }
+    async function bellRing(s, dealt) {
+      const amt = s && !s.gone ? bellHeal(s.mon, dealt, s.mon.stats.hp) : 0; if (!amt) return
+      sfx('heal'); rise(s.c, '#86efac', 'dot'); await hpTo(s, s.mon.hp + amt)
+      await say(`${s.mon.name} restored a little HP`, 'using its SHELL BELL!', 220)
+    }
+    async function sashLine(s) { heldSpent.add(s.mon); sfx('clang'); await say(`${s.mon.name} hung on`, 'using its FOCUS SASH!', 300) }
     async function enter(side, i, mon, owner = null) {
       const at = DUO_AT[side][i]
       const el = mk(`mon duo ${side}${i}`, '<img alt="">')
@@ -7608,13 +7710,14 @@ async function run(id) {
 
     // Each side's whole team (started once the field and its helpers exist): on the field and on the bench. A partner's Pokémon aren't yours.
     const foeTeam = [...foes.map((f) => f.mon), ...foeBench.map((b) => b.mon)]
+    if (!demo) for (const T of new Set([...foes, ...foeBench].map((f) => f.owner))) giveFoeItems(T, [...foes, ...foeBench].filter((f) => f.owner === T).map((f) => f.mon), rand)
     const eRow = mk('balls ebs duo'), pRow = mk('balls pbs duo')
     watchBalls(eRow, pRow, () => ({ enemy: foeTeam, enemyOut: alive('e').map((s) => s.mon), mine: party, mineOut: alive('p').filter((s) => !s.ally).map((s) => s.mon) }), () => eRow.isConnected)
 
     /* ── damage, with stages and Helping Hand ── */
     function dmgOf(att, def, mv, mult) {
       const key = mv.cat === 'spec' ? 'spa' : 'atk', side = slotOf(def)?.side
-      mult *= weatherMult(weather?.kind, mv.type) * (side && sides[side][mv.cat === 'spec' ? 'light' : 'reflect'] ? 0.5 : 1)
+      mult *= weatherMult(weather?.kind, mv.type) * (side && sides[side][mv.cat === 'spec' ? 'light' : 'reflect'] ? 0.5 : 1) * heldPower(att, mv)
       const A = (mv.cat === 'spec' ? att.stats.spa : att.stats.atk) * stageMult(S(att)[key]), D = (mv.cat === 'spec' ? def.stats.spd : def.stats.def) * stageMult(S(def)[mv.cat === 'spec' ? 'spd' : 'def'] ?? 0)
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1, eff = soften(gameMult(mv.type, def.types))
@@ -7626,7 +7729,9 @@ async function run(id) {
     async function afflict(s, st) {
       if (!s || !st || !canTake(s.mon, st)) return false
       setStatus(s.mon, st, rand); tags(s); sfx(STATUS_SFX[st])
-      await say(s.mon.name, STATUS_GOT[st], 350); return true
+      await say(s.mon.name, STATUS_GOT[st], 350)
+      if (heldOf(s.mon)?.hold === 'lum' && !heldSpent.has(s.mon)) { heldSpent.add(s.mon); s.mon.status = null; delete s.mon.sleep; sfx('heal'); tags(s); await say(`${s.mon.name} ate its LUM BERRY`, `and is no longer ${STATUS_WORD[st]}!`, 300) }
+      return true
     }
     /** At its turn: can it move? Flinch, sleep (yours: mash A to wake), freeze, paralysis, then confusion. */
     async function blockedByStatus(s) {
@@ -7886,8 +7991,12 @@ async function run(id) {
       sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); if (eff > 1 || acc.crit) shake(5, 280)
       impactFx(T.c, mv.type, eff > 1 || acc.crit); hitReact(T.el, actor.c, T.c, mv.type, eff > 1 || acc.crit)
       if (eff > 1 || acc.crit) await hitStop(mv.type)
-      await Promise.all([blink(T.el, 2), hpTo(T, mv.falseSwipe ? Math.max(1, from - dmg) : from - dmg)])   // False Swipe never knocks out
+      let to = mv.falseSwipe ? Math.max(1, from - dmg) : from - dmg   // False Swipe never knocks out
+      const sashed = sashHolds(T.mon, from, to, T.mon.stats.hp, heldSpent); if (sashed) to = 1
+      await Promise.all([blink(T.el, 2), hpTo(T, to)])
       pop(`-${from - T.mon.hp}`, T.c.x + 30, T.c.y - 30, acc.crit ? 'gold' : '')
+      if (sashed) await sashLine(T)
+      await bellRing(actor, from - T.mon.hp); if (T.mon.hp > 0) await heldAfterHurt(T)
       if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
       if (mv.recoil && actor.mon.hp > 1) { await hpTo(actor, Math.max(1, actor.mon.hp - Math.max(1, Math.round((from - T.mon.hp) * mv.recoil)))); await say(actor.mon.name, 'is damaged by recoil!', 250) }
       if (parried) return { eff, crit: false, label: acc.label, parried }
@@ -8024,8 +8133,12 @@ async function run(id) {
         sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); flash('#ef4444', hit ? .2 : .1, 140); if (!auto) buzz(hit ? (eff > 1 ? 60 : 30) : 15)
         impactFx(T.c, mv.type, hit && eff > 1); if (hit) hitReact(T.el, actor.c, T.c, mv.type, eff > 1)
         const from = T.mon.hp
-        await Promise.all([hit ? blink(T.el, 2) : null, hpTo(T, Math.max(demo ? 1 : 0, from - dmg))])
+        let to = Math.max(demo ? 1 : 0, from - dmg)
+        const sashed = sashHolds(T.mon, from, to, T.mon.stats.hp, heldSpent); if (sashed) to = 1
+        await Promise.all([hit ? blink(T.el, 2) : null, hpTo(T, to)])
         pop(`-${from - T.mon.hp}`, T.c.x + 36, T.c.y - 40, hit ? 'red' : 'red small')
+        if (sashed) await sashLine(T)
+        await bellRing(actor, from - T.mon.hp); if (T.mon.hp > 0) await heldAfterHurt(T)
         if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
         if (hit && ownPartner) await say(`${T.mon.name} got caught in it!`, '', 200)
         if (hit && T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
@@ -8443,6 +8556,9 @@ async function run(id) {
         if (s.mon.hp > 0 && t.perish && !--t.perish) { sfx('faint'); await hpTo(s, 0); await say(`${s.mon.name}'s perish count`, 'fell to 0!', 300) }
         if (t.disabled && !--t.disabled.turns) { t.disabled = null; await say(`${s.mon.name} is no longer`, 'disabled.', 250) }
         if (t.taunt && !--t.taunt) await say(`${s.mon.name}'s taunt`, 'wore off.', 250)
+        if (s.mon.hp > 0) await heldAfterHurt(s)
+        const lo = leftoversHeal(s.mon, s.mon.stats.hp)
+        if (lo) { sfx('heal'); rise(s.c, '#86efac', 'dot'); await hpTo(s, s.mon.hp + lo); await say(`${s.mon.name} restored a little HP`, 'using its LEFTOVERS!', 220) }
         if (!t.protect) t.protectRun = 0
         t.flinch = false; t.protect = false; t.counter = null; s.turns++
       }
@@ -8839,6 +8955,7 @@ async function run(id) {
       const disc = gymDisc(L); bag[discKey(disc)] = (bag[discKey(disc)] ?? 0) + 1
       sfx('click'); await say(`${L.short} gave you a MOVE DISC:`, `${disc}!`, 900)
       await giveCandy(L)
+      await giveGymHold(L)
       if (flavor() < 0.5) { const p = await givePack('gym'); if (p) await say(`${L.short} also gave you`, `${p}!`, 700) }
       renderTools()
     } else {
@@ -9835,10 +9952,29 @@ async function run(id) {
     async function afflict(m, st) {
       if (!st || !canTake(m, st)) return false
       setStatus(m, st, rand); sfx(STATUS_SFX[st]); showTags()
-      await say(who(m), STATUS_GOT[st], 400); return true
+      await say(who(m), STATUS_GOT[st], 400)
+      if (heldOf(m)?.hold === 'lum' && !heldSpent.has(m)) { heldSpent.add(m); m.status = null; delete m.sleep; sfx('heal'); showTags(); await say(`${who(m)} ate its LUM BERRY`, `and is no longer ${STATUS_WORD[st]}!`, 350) }
+      return true
     }
     /** HP bar for either side. */
     const setHPOf = async (m, to) => { const from = m.hp; m.hp = Math.max(0, Math.min(m === foe ? foe.max : m.stats.hp, to)); await drain(m === me ? 'p' : 'e', from, m.hp, m === foe ? foe.max : m.stats.hp); renderTools() }
+    /* Held items (HOLD_ITEMS): who has used their once-a-battle one, and the lines when they work. */
+    const heldSpent = new WeakSet()
+    const maxOf = (m) => (m === foe ? foe.max : m.stats.hp), spotOf = (m) => (m === me ? C.p : C.e)
+    /** After `m` loses HP: its Sitrus Berry, once it's at half or below. */
+    async function heldAfterHurt(m) {
+      const amt = sitrusHeal(m, maxOf(m), heldSpent); if (!amt) return
+      heldSpent.add(m); sfx('heal'); rise(spotOf(m), '#86efac', 'dot'); await setHPOf(m, m.hp + amt)
+      await say(`${who(m)} ate its SITRUS BERRY`, 'and restored some HP!', 300)
+    }
+    /** A Focus Sash that held: the line (the HP was already kept at 1). */
+    async function sashLine(m) { heldSpent.add(m); sfx('clang'); await say(`${who(m)} hung on`, 'using its FOCUS SASH!', 350) }
+    /** A Shell Bell: `m` dealt `dealt`, and gets an eighth of it back. */
+    async function bellRing(m, dealt) {
+      const amt = bellHeal(m, dealt, maxOf(m)); if (!amt) return
+      sfx('heal'); rise(spotOf(m), '#86efac', 'dot'); await setHPOf(m, m.hp + amt)
+      await say(`${who(m)} restored a little HP`, 'using its SHELL BELL!', 250)
+    }
     /**
      * At its turn: can it move? Says why not. Flinching, sleep (one of yours
      * can be woken early by mashing A), freezing and paralysis, then
@@ -9879,6 +10015,9 @@ async function run(id) {
       if (m.hp > 0 && t.perish && !--t.perish) { sfx('faint'); await setHPOf(m, 0); await say(`${who(m)}'s perish count`, 'fell to 0!', 350) }
       if (t.disabled && !--t.disabled.turns) { t.disabled = null; await say(`${who(m)} is no longer`, 'disabled.', 250) }
       if (t.taunt && !--t.taunt) await say(`${who(m)}'s taunt`, 'wore off.', 250)
+      if (m.hp > 0) await heldAfterHurt(m)   // a Sitrus Berry after the turn's other hurts (poison, recoil, a counter)
+      const lo = leftoversHeal(m, maxOf(m))
+      if (lo) { sfx('heal'); rise(spotOf(m), '#86efac', 'dot'); await setHPOf(m, m.hp + lo); await say(`${who(m)} restored a little HP`, 'using its LEFTOVERS!', 250) }
       if (!t.protect) t.protectRun = 0
       t.flinch = false; t.protect = false; t.counter = null; t.turns = (t.turns ?? 0) + 1; showTags()
     }
@@ -10049,6 +10188,7 @@ async function run(id) {
       await say(name, `${by > 0 ? 'rose' : 'fell'}${Math.abs(by) > 1 ? ' sharply' : ''}!`, 300)
     }
     foe.max = foe.stats.hp; foe.turn = 0
+    if (kind === 'trainer' && !demo) giveFoeItems(trainer, [foe, ...roster], rand)
     const movesFor = (f) => (f.roamer && LEGEND_MOVES[f.name]) || (kind === 'trainer' && trainer?.movesFor?.(f)) || (kind === 'trainer' && trainer?.sig && !roster.length && trainer.sig) || (kind === 'trainer' && (trainer?.region === 'kanto' || (trainer?.strong && roster.length)) && strongMoves(f)) || (kind === 'trainer' && TRAINER_MOVES[f.name]) || (f.name === 'MAGIKARP' ? MAGIKARP : WILD_MOVES[f.types[0]] ?? WILD_MOVES.normal)   // a leader's ace (their last) fights with the leader's own moves
     let restores = trainer?.hard ? trainer.restores ?? 1 : 0   // Full Restores in the bag: a Gym Leader's one, Alex's one to three
     let fullHeals = kind === 'trainer' && !demo ? FOE_FULL_HEALS(trainer) : 0   // Full Heals in the trainer's bag (FOE_FULL_HEALS)
@@ -10109,7 +10249,7 @@ async function run(id) {
     }
     function damage(att, def, mv, mult) {
       const spec = mv.cat === 'spec', guard = scr[def === me ? 'p' : 'e'][spec ? 'light' : 'reflect'] ? 0.5 : 1
-      mult *= weatherMult(weather?.kind, mv.type) * guard
+      mult *= weatherMult(weather?.kind, mv.type) * guard * heldPower(att, mv)
       const A = (spec ? att.stats.spa : att.stats.atk) * stageMult(ST(att)[spec ? 'spa' : 'atk']), D = (spec ? def.stats.spd : def.stats.def) * stageMult(ST(def)[spec ? 'spd' : 'def'] ?? 0)
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1
@@ -10233,6 +10373,7 @@ async function run(id) {
           const r = damage(me, foe, mv, parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult)
           if (mv.furyCutter && acc.label === 'MISS') t.fury = -1   // a miss starts the run over
           const from = foe.hp; foe.hp = Math.max((demo && kind === 'wild') || mv.falseSwipe ? 1 : 0, foe.hp - r.dmg)   // False Swipe never knocks out
+          const sashed = sashHolds(foe, from, foe.hp, foe.max, heldSpent); if (sashed) foe.hp = 1
           sfx(r.eff > 1 ? 'hitSuper' : r.eff < 1 ? 'hitWeak' : 'hit')
           if (r.eff > 1 || acc.crit) shake(6, 320)
           impactFx(C.e, mv.type, r.eff > 1 || acc.crit); hitReact($('enemy'), C.p, C.e, mv.type, r.eff > 1 || acc.crit)
@@ -10241,6 +10382,8 @@ async function run(id) {
           await Promise.all([blink($('enemy'), hits > 1 ? 2 : 3), drain('e', from, foe.hp, foe.max)])
           if (mv.drain) await sapHP(me, 'p', C.p, Math.round((from - foe.hp) * mv.drain))
           if (mv.recoil && me.hp > 1) { await setHPOf(me, Math.max(1, me.hp - Math.max(1, Math.round((from - foe.hp) * mv.recoil)))); await say(me.name, 'is damaged by recoil!', 250) }   // it can't knock itself out
+          if (sashed) await sashLine(foe)
+          await bellRing(me, from - foe.hp); await heldAfterHurt(foe)
           if (mv.knockOff && restores > 0 && foe.hp > 0) { restores--; sfx('flinch'); await say(`${me.name} knocked away`, `${trainer.short}'s FULL RESTORE!`, 400) }
           if (acc.crit) addBond(me, 2)
           landed++; crit ||= acc.crit; eff = r.eff; if (acc.label !== 'MISS') clean = true
@@ -10674,13 +10817,17 @@ async function run(id) {
           if (hit && mv.snd && mv.snd !== 'coin' && mv.snd !== 'shadow') sfx(mv.snd)
           const { dmg, eff } = damage(foe, me, mv, taken)
           const from = me.hp; me.hp = Math.max(0, me.hp - dmg)
+          const sashed = sashHolds(me, from, me.hp, me.stats.hp, heldSpent); if (sashed) me.hp = 1
           sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); flash('#ef4444', hit ? .25 : .12, 160); buzz(hit ? (eff > 1 ? 60 : 30) : 15)
           impactFx(C.p, mv.type, hit && eff > 1); if (hit) hitReact($('player'), C.e, C.p, mv.type, eff > 1)
           pop(`-${dmg}`, C.p.x + 40, C.p.y - 40, hit ? 'red' : 'red small')
           await Promise.all([hit ? blink($('player')) : null, drain('p', from, me.hp, me.stats.hp)])
           if (mv.drain) await sapHP(foe, 'e', C.e, Math.round((from - me.hp) * mv.drain))
           renderTools()
+          if (sashed) await sashLine(me)
+          await bellRing(foe, from - me.hp)
           if (me.hp <= 0) { panel(null); return }
+          await heldAfterHurt(me)
           if (hit && me.status === 'frz' && mv.type === 'fire') { me.status = null; showTags(); await say(who(me), STATUS_TEXT.thaw, 300) }
           if (hit) await afflict(me, statusFromHit(me, mv, rand))
         }
@@ -10928,6 +11075,7 @@ async function run(id) {
     const species = demoPlan ? DATA.wild.find((w) => w.name === demoPlan.wild) : window.__forceWild ? speciesByName(window.__forceWild) : wildFrom(YOU)   // from your seed's pool this week (__forceWild: testing only)
     const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
     if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < 1 / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
+    if (!roamer && !demoPlan && (window.__forceWildHold || Math.random() < WILD_HOLD_RATE)) foe.item = window.__forceWildHold ?? pickOf(WILD_HOLDS)   // carried, and yours if you catch it; __forceWildHold: testing only
     if (roamer) { sfx('quake'); $('homeSub').textContent = `a powerful presence... ${roamer.name} burst out!` }
     await wipeWild(async () => { setScene(WILD_SCENES, sceneRoll); showLayer('battle') })
     const out = await battle({ kind: 'wild', foe, plan: demoPlan?.turns, planD: demoPlan?.defend })
@@ -10943,6 +11091,7 @@ async function run(id) {
       $('player').style.visibility = 'hidden'; $('phud').style.visibility = 'hidden'; $('ehud').style.visibility = 'hidden'
       renderTools()
       if (demo) cap('CAUGHT', `It arrives with its own IVs and nature, rolled the moment it appeared. ${party[0].name} kept its damage — HP carries over.`)
+      if (heldOf(foe)) { sfx('click'); await say(`${foe.name} was holding`, `${aOrAn(heldOf(foe).name)}!`, 700) }
       await summary(foe, evoText(foe) ? `Evolves: ${evoText(foe)}` : 'It does not evolve.', boxed == null ? `${foe.name} joined your party!` : `${foe.name} was sent to BOX ${boxed + 1}.`, boxed == null ? `Party ${party.length}/6` : `Your party is full · BOX ${boxed + 1}: ${boxFill(boxed)}/${BOX_CAP}`)
       Sound.stopMusic()
     }
@@ -11361,7 +11510,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue }
+    const data = { v: 1, at: Date.now(), rev: saveRev, heldGift: true, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -11443,6 +11592,12 @@ async function run(id) {
     weekShift = s.weekShift ?? 0; Object.assign(reports, s.reports ?? {})
     tutorialDone = true
     { const moved = carrySummons(); if (moved) setTimeout(() => feed(moved), 0) }
+    // A save from before held items: the item each Gym Leader now hands over with the badge, for the badges already won.
+    if (!s.heldGift && badges.length) {
+      const got = badges.map((n) => TYPE_ITEM[GYMS[n]?.type]).filter(Boolean)
+      for (const k of got) bag[k] = (bag[k] ?? 0) + 1
+      if (got.length) setTimeout(() => feed(`<b>Held items are here!</b> Your Gym Leaders sent ${got.length === 1 ? 'the item' : `${got.length} items`} they now give with their badges: ${got.map((k) => ITEMS[k].name).join(', ')}. Find them in the Bag's HELD pocket.`), 0)
+    }
     $('wallet').textContent = `${wallet.toFixed(2)} tk`; renderRoamers?.(); renderPool?.(); renderTools()
     return new Date(s.at)
   }
