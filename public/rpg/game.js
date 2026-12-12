@@ -4712,17 +4712,18 @@ Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex
  * the battle's own look (ALEX_HS, then ALEX_HS2), with a fresh team of his
  * own. The first after Roxanne's badge, friendly like his first in Johto
  * (about 9 wins in 10); the second after Flannery's, his team grown up (about
- * 3 in 4). Lose and he's back a few taps later for the same battle.
+ * 3 in 4). Lose and he's back a few taps later for the same battle. A win
+ * pays `tokens` once (hsrival:n, v138), outside the daily battle limit.
  */
 const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
 const HS_RIVALS = [
-  { after: 1, look: ALEX_HS, low: 15, min: 19, restores: 1, tellRate: 0.23, team: ['ELECTRIKE', 'RALTS', 'PORYGON'],
+  { after: 1, look: ALEX_HS, low: 15, min: 19, restores: 1, tellRate: 0.23, tokens: '4.00', team: ['ELECTRIKE', 'RALTS', 'PORYGON'],
     intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: new team, same Porygon. Let's see who's settling in faster."],
     outro: ["Ha! You're a natural here too.", "Hoenn's got plenty more. I'll catch you down the road."],
     gloat: ['Got you this time! Hoenn suits me.', "Heal up. I'll be around for a rematch."],
     again: ['Back for another go? Good.', "Same team. Let's see what you changed."] },
-  { after: 4, look: ALEX_HS2, low: 29, min: 33, restores: 1, tellRate: 0.3, team: ['MANECTRIC', 'KIRLIA', 'METANG', 'PORYGON2'],
+  { after: 4, look: ALEX_HS2, low: 29, min: 33, restores: 1, tellRate: 0.3, tokens: '6.00', team: ['MANECTRIC', 'KIRLIA', 'METANG', 'PORYGON2'],
     intro: ['Four badges! Flannery had me sweating too.', "My team's grown up since Rustboro. Friendly match, but I'm not holding back."],
     outro: ['Okay, you win this round. Again.', "Porygon2 and I are heading for Mossdeep. See you out there."],
     gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
@@ -12099,7 +12100,8 @@ async function run(id) {
   /**
    * Alex's next friendly battle in Hoenn (HS_RIVALS), in that battle's look:
    * the VS splash and his words, then the battle. A win (a Rare Candy, maybe
-   * a pack) is the end of it; a loss brings him back a few taps later.
+   * a pack, and its tokens the first time: hsrival:n) moves on to the next;
+   * a loss brings him back a few taps later.
    */
   async function hsRivalEncounter(state = 'in') {
     const n = Math.min(hs.rival.step, HS_RIVALS.length - 1), R = hsRivalTrainer(n)
@@ -12121,6 +12123,7 @@ async function run(id) {
       Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
       await trainerOn(R, 'down'); await talk(R, R.outro, 'faceDown'); await trainerOff()
       await out.exp?.()
+      await payMilestone(`hsrival:${n}`, R.tokens)
       await giveCandy(R, 1)
       if (flavor() < 0.5) { const p = await givePack('rival'); if (p) { sfx('click'); await say('ALEX gave you', `${p}!`, 700) } }
       Object.assign(hs.rival, { step: n + 1, lost: false, wait: 0 })
