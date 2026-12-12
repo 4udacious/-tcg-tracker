@@ -8632,7 +8632,7 @@ async function run(id) {
    * Once a day your team goes up as a ghost for other players to battle: the
    * first GHOST_MAX of your party (lead first; reorder them in PARTY), each
    * with its level, IVs, nature and equipped moves. It goes up the first time
-   * the game saves on a new day (in the app, ghost_team_submit, v135: the
+   * the game saves on a new day (in the app, ghost_team_submit, v137: the
    * server keeps one a day, so the team others face holds all day). The GHOST
    * TEAMS bar at the machine lists today's ghosts (yesterday's for anyone who
    * hasn't played yet today); pick one and it fights as that player's team
