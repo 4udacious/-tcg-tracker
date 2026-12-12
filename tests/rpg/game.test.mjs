@@ -267,6 +267,14 @@ test('battle rules', async () => {
         // Gen 1 and 2: every non-legendary, non-mythical Pokémon from #1 to #251.
         gen12Missing: (() => { const have = new Set([...DATA.starters, ...DATA.wild, ...DATA.trainer, ...DATA.forms].map((x) => x.id)), legends = new Set([144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251])
           return Array.from({ length: 251 }, (_, i) => i + 1).filter((i) => !legends.has(i) && !have.has(i)) })(),
+        // Gen 3 and 4: every non-legendary, non-mythical Pokémon from #252 to #493, and each family's first stage turns up wild (but the starters).
+        gen34Missing: (() => { const have = new Set([...DATA.starters, ...DATA.wild, ...DATA.trainer, ...DATA.forms].map((x) => x.id)), legends = new Set([377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493])
+          return Array.from({ length: 242 }, (_, i) => i + 252).filter((i) => !legends.has(i) && !have.has(i)) })(),
+        gen34Wild: ['POOCHYENA', 'RALTS', 'FEEBAS', 'BAGON', 'BELDUM', 'SABLEYE', 'ROTOM', 'STARLY', 'SHINX', 'CRANIDOS', 'BONSLY', 'MANTYKE', 'SPIRITOMB'].filter((n) => !DATA.wild.some((w) => w.name === n)),
+        gen34Evos: [evoDue(mon('RALTS', 20))?.to, evoDue(mon('KIRLIA', 30))?.to, evoByItem(mon('KIRLIA', 25), 'shinystone', {}).rule?.to, evoByItem(mon('SNORUNT', 25), 'icestone', {}).rule?.to,
+          evoByItem(mon('CLAMPERL', 20), 'linkcable', {}).rule?.to, evoByItem(mon('CLAMPERL', 20), 'linkcable', { dragonscale: 1 }).rule?.to, evoByItem(mon('SNEASEL', 20), 'duskstone', {}).rule?.to,
+          evoDue(mon('YANMA', 33))?.to, evoDue(mon('FEEBAS', 20, { bond: 100 }))?.to, evoDue(mon('WYNAUT', 15))?.to, evoDue(mon('BAGON', 30))?.to],
+        wurmple: ['SILCOON', 'CASCOON'].includes(evoDue(mon('WURMPLE', 7))?.to),
         both: [evoDue(mon('SLOWPOKE', 37))?.to, evoByItem(mon('SLOWPOKE', 37), 'linkcable', {}).rule?.to, evoByItem(mon('POLIWHIRL', 30), 'waterstone', {}).rule?.to, evoByItem(mon('POLIWHIRL', 30), 'linkcable', {}).rule?.to],
         eevee30: evoDue(mon('EEVEE', 30)),
         more: [evoDue(mon('NATU', 25))?.to, evoByItem(mon('ONIX', 20), 'linkcable', {}).rule?.to, evoByItem(mon('GROWLITHE', 20), 'firestone', {}).rule?.to, evoByItem(mon('NIDORINO', 20), 'moonstone', {}).rule?.to, evoDue(mon('MAREEP', 15))?.to],
@@ -321,6 +329,8 @@ test('battle rules', async () => {
     assert.ok(r.rareShare > 0.08 && r.rareShare < 0.25, `share of pools with a rare: ${r.rareShare}`)
     assert.deepEqual(r.cost, { tackle: 0, doubleKick: 2, hyperBeam: 3 })
     assert.deepEqual(r.gen12Missing, [], 'every non-legendary Gen 1-2 Pokémon is in')
+    assert.deepEqual(r.gen34Missing, [], 'every non-legendary Gen 3-4 Pokémon is in'); assert.deepEqual(r.gen34Wild, [], 'and their first stages are wild')
+    assert.deepEqual(r.gen34Evos, ['KIRLIA', 'GARDEVOIR', 'GALLADE', 'FROSLASS', 'HUNTAIL', 'GOREBYSS', 'WEAVILE', 'YANMEGA', 'MILOTIC', 'WOBBUFFET', 'SHELGON']); assert.ok(r.wurmple, 'Wurmple: Silcoon or Cascoon at 7')
     assert.deepEqual(r.both, ['SLOWBRO', 'SLOWKING', 'POLIWRATH', 'POLITOED'])
     assert.equal(r.eevee30, null, "Eevee's placeholder level evolutions stay off")
     assert.deepEqual(r.more, ['XATU', 'STEELIX', 'ARCANINE', 'NIDOKING', 'FLAAFFY'])
