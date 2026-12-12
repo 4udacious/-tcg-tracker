@@ -8,7 +8,7 @@
  * square, for the round member pictures.
  *
  * Members pick theirs once, with Alex in the battle game (public/rpg/game.js, LOOK): after the orientation, or after
- * his lesson for players who started before it. All characters and colourways are free. The choice is
+ * his lesson for players who started before it. Each colourway is one member's (v138): the first to pick it. The choice is
  * profiles.avatar, {"c": "CH014", "p": "mint", "pose": "neutral"}, saved by character_save() (v136), which takes it
  * only once; an admin can let a member pick again (character_reset, Admin → Roles).
  */

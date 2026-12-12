@@ -4156,7 +4156,77 @@ const MIKA = {
     ['Wishlist: one item shorter!', 'Thanks for helping.'],
   ],
 }
-const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA]
+/*
+ * The drawn characters (public/characters/catalog.json, the ones members pick their picture from: LOOK) are everyday
+ * trainers too, in every colourway nobody has picked: drawnTrainer() dresses MALIK as one of them each time he turns
+ * up. Malik keeps his own lines in his own colourways; the others say DRAWN_LINES', with Malik's Pokémon. A colourway
+ * is one member's (v138), so once it's someone's picture it no longer turns up, and a character whose colourways are
+ * all taken doesn't either. Undressed (before the catalog loads, and in the Watch demos) he's Malik in his original.
+ */
+/** Whose team and lines a trainer has (POOLS, SOLO_DOUBLE...): MALIK's for the drawn characters he's dressed as. */
+const trainerKey = (T) => T.key ?? T.short
+const drawnArt = (c, p) => {
+  const k = `ch:${c}/${p}`, at = (pose, head = false) => `/characters/${c}/${p}/${pose}${head ? '-head' : ''}.webp`
+  Object.assign(ART, { [`${k}:vs`]: at('challenge'), [`${k}:face`]: at('neutral', true), [`${k}:body`]: at('neutral'), [`${k}:down`]: at('defeated'), [`${k}:faceDown`]: at('defeated', true), [`${k}:win`]: at('victory') })
+  return { vs: `${k}:vs`, face: `${k}:face`, body: `${k}:body`, down: `${k}:down`, faceDown: `${k}:faceDown`, win: `${k}:win`, drawn: { c, p } }
+}
+const MALIK = {
+  short: 'MALIK', full: 'SNEAKERHEAD MALIK', role: 'SNEAKERHEAD', title: 'SNEAKERHEAD · FIT CHECK', ...drawnArt('CH031', 'original'), tokens: '0.75', mon: 'AIPOM',
+  intro: [
+    ['Hold up. Fit check first.', 'Okay. Now we can battle.'],
+    ['I camped out for these shoes AND this restock.', "I'm not losing either one."],
+    ['These are trail runners.', "Which means I'll run circles around you."],
+    ['Careful, these are fresh out the box.', "Don't scuff 'em."],
+    ["I've got a color for every restock.", "Today's color says I'm winning."],
+    ['My bag has exactly two things in it.', "Snacks. And your loss. Let's go."],
+    ['Aipom, show them the handshake!', '...It took my hat. We practiced this.'],
+    ["I'm here every drop.", "You're new. I can tell by your laces."],
+  ],
+  outro: [
+    ["Okay, that's an L.", 'At least I looked good taking it.'],
+    ['Man. My kicks are still clean, though.', "That's what matters. Mostly."],
+    ['You out-paced me.', 'Respect. What size are you?'],
+    ['Fair. You earned the restock.', "I'll catch the next drop."],
+    ['Good battle.', "Next time I'm wearing my lucky pair."],
+    ['Bro. I matched my bag to my team for nothing?', 'Unreal.'],
+    ['Alright, alright.', "Just don't tell the group chat."],
+  ],
+  gloat: [
+    ['Dub! Fit AND the win.', 'That never happens. Okay, it always happens.'],
+    ['Too fast!', 'That restock is mine. Check the receipts.'],
+    ["Don't feel bad.", 'Not everyone can keep up with these.'],
+    ['Easy work.', "I didn't even crease my shoes."],
+    ['Another drop, another dub.', 'See you at the next one.'],
+  ],
+}
+/* What the other drawn characters say, dressed as everyday trainers (drawnTrainer). */
+const DRAWN_LINES = {
+  role: 'REGULAR', title: 'REGULAR · AT THE VVM',
+  intro: [
+    ["Oh! You're here for the restock too?", "Then you know how this goes. Let's battle."],
+    ["I've been waiting by this machine all morning.", "I'm not giving up my spot now."],
+    ['Nice to meet you!', "Now let's see what your team can do."],
+    ['I come here every week.', "First time someone's tried to cut in, though."],
+    ["They say the next pack's a good one.", "I'd like to be the one who opens it."],
+    ['A battle first? Sure.', 'Winner gets the machine.'],
+  ],
+  outro: [
+    ['Wow, okay. You\'re good.', 'The machine is all yours.'],
+    ["That didn't go how I pictured it.", 'Good battle, though.'],
+    ["I'll come back after the next restock.", 'Save me a pack?'],
+    ['You earned that.', "I'll be cheering from the side."],
+    ["Well, that's my morning.", "Next time I'm bringing snacks AND a better team."],
+  ],
+  gloat: [
+    ['Ha! That was close.', 'Better luck next restock!'],
+    ['Good try!', "But this machine's mine today."],
+    ['Phew. I thought I had you.', '...And I did!'],
+    ["Don't worry, it happens.", 'Come back after a rest.'],
+  ],
+  solo: [['Two at once? Okay!', "Let's see if I can keep up."], ["I've got two with me.", 'Might as well use them both.']],
+  team: ['A team-up! Great, stand next to me.', "Two of us? This machine doesn't stand a chance."],
+}
+const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA, MALIK]
 /* Their Pokémon, by the trainer level each starts turning up at (as POOLS above). */
 Object.assign(POOLS, {
   ROSE: [{ name: 'SKITTY', min: 1 }, { name: 'CHANSEY', min: 1 }, { name: 'MILTANK', min: 8 }, { name: 'BLISSEY', min: 14 }],
@@ -4169,6 +4239,7 @@ Object.assign(POOLS, {
   GRANT: [{ name: 'SLOWPOKE', min: 1 }, { name: 'NATU', min: 1 }, { name: 'PORYGON', min: 8 }, { name: 'KADABRA', min: 12 }],
   KYLE: [{ name: 'PURRLOIN', min: 1 }, { name: 'CROAGUNK', min: 1 }, { name: 'GARBODOR', min: 8 }, { name: 'LIEPARD', min: 14 }],
   MIKA: [{ name: 'DITTO', min: 1 }, { name: 'SMEARGLE', min: 1 }, { name: 'MIMIKYU', min: 10 }],
+  MALIK: [{ name: 'AIPOM', min: 1 }, { name: 'SENTRET', min: 1 }, { name: 'MEOWTH', min: 1 }, { name: 'FURRET', min: 8 }, { name: 'PERSIAN', min: 14 }],
 })
 /*
  * Late-game teams. The pools above stop at trainer level 8-14, so past that
@@ -4190,6 +4261,7 @@ for (const [who, late] of Object.entries({
   GRANT: [['SLOWPOKE', 0, 30], ['NATU', 0, 28], ['PORYGON', 0, 34], ['KADABRA', 0, 42], ['XATU', 22], ['SLOWBRO', 26], ['PORYGON2', 30], ['ALAKAZAM', 40]],
   KYLE: [['PURRLOIN', 0, 26], ['CROAGUNK', 0, 32], ['TOXICROAK', 26], ['HONCHKROW', 38]],
   MIKA: [['MR. MIME', 26], ['KANGASKHAN', 40]],
+  MALIK: [['SENTRET', 0, 26], ['MEOWTH', 0, 24], ['AIPOM', 0, 30], ['FURRET', 0, 38], ['RAPIDASH', 24], ['ELECTRODE', 30], ['CROBAT', 40]],
   HERB: [['ROTOM', 30], ['LIEPARD', 36]],
   PAUL: [['SLOWBRO', 30], ['SLAKING', 46]],
   BRIAN: [['BIDOOF', 0, 26], ['SUNKERN', 0, 26], ['BIBAREL', 22], ['GOLDUCK', 24], ['SUNFLORA', 28], ['GYARADOS', 32]],
@@ -4260,6 +4332,10 @@ const POOL_ALTS = Object.fromEntries(Object.entries({
     [['UNOWN', 1], ['EEVEE', 1, 26], ['SHUCKLE', 1], ['VAPOREON', 24], ['ESPEON', 28], ['UMBREON', 28], ['LEAFEON', 34], ['GLACEON', 34]],
     [['DITTO', 1], ['CORSOLA', 1], ['DUNSPARCE', 1], ['DELIBIRD', 8], ['MAWILE', 14], ['MIMIKYU', 26], ['TAUROS', 30]],
   ],
+  MALIK: [
+    [['SPEAROW', 1, 24], ['PICHU', 1, 20], ['YANMA', 1], ['PIKACHU', 18, 34], ['FEAROW', 20], ['RAICHU', 30], ['PIDGEOT', 36]],
+    [['RIOLU', 1, 30], ['ELEKID', 1, 22], ['VOLTORB', 1, 26], ['ELECTABUZZ', 20, 44], ['ELECTRODE', 22], ['LUCARIO', 30], ['ELECTIVIRE', 44]],
+  ],
 }).map(([who, alts]) => [who, alts.map((pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) })))]))
 /* What each says sending out two at once (as SOLO_DOUBLE above). */
 Object.assign(SOLO_DOUBLE, {
@@ -4273,6 +4349,7 @@ Object.assign(SOLO_DOUBLE, {
   GRANT: [['A controlled experiment.', 'Two variables at once.'], ['Two at once. Twice the data.', 'Excellent.']],
   KYLE: [['Two at once. Alt accounts.', "Don't report me."], ['A double battle?', 'Double ratio.']],
   MIKA: [['Two at once! A matching set!', 'Collectors always buy two.'], ['One to battle,', 'and one to keep mint in the box.']],
+  MALIK: [['Two at once. Like a pair of kicks.', 'Left and right.'], ['Double drop!', 'Both of them, same colorway.']],
 })
 /* What each says teaming up with someone in a 2v2 (Herb and Paul have their own double act: TAG_BANTER). */
 const TEAM_UP = {
@@ -4289,6 +4366,7 @@ const TEAM_UP = {
   GRANT: ["A collaboration. I'll be first author.", "Let's call this a joint study."],
   KYLE: ["Duo queue. Don't throw.", 'My alt account showed up. Let\'s go.'],
   MIKA: ['A matching set! We even look like a combo.', "Two collectors, one machine. Let's clear it."],
+  MALIK: ["Squad's here. Let's coordinate fits next time.", "You take one, I take one. Like splitting a pair."],
 }
 /* Everyone who can block the machine. In Play, who turns up is random. */
 /*
@@ -4645,6 +4723,7 @@ const LOOK_LINES = {
   late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character, their colours and a pose. Choose well: it's for keeps!"],
   done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. If you'd like a different one, change it in Settings."],
   already: ["Oh, you've already picked your look. I'll leave it as it is."],
+  taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
   failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
 }
 /** A look as saved: { c, p, pose }, or null. */
@@ -5816,6 +5895,10 @@ async function run(id) {
   // Your look (LOOK), picked once with Alex. In the app the account has the say (syncLook): picking opens once it has
   // answered, and only if it can keep one (v136). __noLook: testing only (the harness keeps it off, as the lesson).
   let look = null, lookOpen = !APP.on, lookCat = null
+  // App: the colourways other members have picked (v138: one member each), as "CH031/plum_rose". The picker greys
+  // them out, and they're not everyday trainers (drawnTrainer).
+  let lookTaken = new Set()
+  const lookFree = (c, p) => !lookTaken.has(`${c}/${p}`) && !(look && look.c === c && look.p === p)
   const lookReady = () => !demo && !look && lookOpen && !window.__noLook
   // On a tap: once the orientation and the lesson (or trainer battles being off, so no lesson) are behind you.
   const lookDue = () => lookReady() && tutorialDone && (lessonDone || !modeOn('trainers'))
@@ -5985,14 +6068,30 @@ async function run(id) {
    * unless that would leave too few to choose from.
    */
   const BEATEN_REST = 6, resting = new Map()   // trainer -> taps left
-  const restBeaten = (crew) => crew.forEach((T) => resting.set(T.short, BEATEN_REST))
+  const restBeaten = (crew) => crew.forEach((T) => resting.set(trainerKey(T), BEATEN_REST))
   const tickRest = () => { for (const [k, n] of resting) n <= 1 ? resting.delete(k) : resting.set(k, n - 1) }
+  /** The drawn characters' colourways nobody has picked, as { c, p } (catalog entry and palette); null before the catalog loads. */
+  const drawnFree = () => lookCat && lookCat.flatMap((c) => c.palettes.filter((p) => lookFree(c.id, p.slug)).map((p) => ({ c, p })))
+  /**
+   * MALIK, dressed as a drawn character in a colourway nobody has picked (as MALIK says): Malik himself, or another
+   * with DRAWN_LINES. Undressed before the catalog loads; null when every colourway is someone's.
+   */
+  function drawnTrainer() {
+    const free = drawnFree()
+    if (!free) return MALIK
+    if (!free.length) return null
+    const { c, p } = free[Math.floor(flavor() * free.length)], art = drawnArt(c.id, p.slug)
+    if (c.id === MALIK.drawn.c) return { ...MALIK, ...art, key: 'MALIK' }
+    const N = c.name.toUpperCase(), L = DRAWN_LINES
+    return { ...MALIK, ...art, key: 'MALIK', short: N, full: `${L.role} ${N}`, role: L.role, title: L.title, intro: L.intro, outro: L.outro, gloat: L.gloat, solo: L.solo, team: L.team }
+  }
   function randomTrainers(n) {
-    const fresh = SCALPERS.filter((T) => !lastCrew.includes(T) && !resting.has(T.short))
-    const pool = fresh.length >= n ? fresh : SCALPERS.filter((T) => !lastCrew.includes(T)), out = []
+    const ok = SCALPERS.filter((T) => T !== MALIK || drawnFree()?.length !== 0)
+    const fresh = ok.filter((T) => !lastCrew.includes(T) && !resting.has(trainerKey(T)))
+    const pool = fresh.length >= n ? fresh : ok.filter((T) => !lastCrew.includes(T)), out = []
     while (out.length < n) out.push(pool.splice(Math.floor(flavor() * pool.length), 1)[0])
     lastCrew = out
-    return out
+    return out.map((T) => (T === MALIK ? drawnTrainer() ?? T : T))
   }
   /**
    * The machine's screen. 'idle' is the attract screen (the default, and what
@@ -7447,7 +7546,7 @@ async function run(id) {
   function deckFor(T, lv, force, poolIx) {
     const tl = trainerLevel()
     // One of their pools: the main one or an alternate (POOL_ALTS), at random; the Watch demos keep the main one.
-    const pools = [POOLS[T.short], ...(POOL_ALTS[T.short] ?? [])], ix = force ? 0 : poolIx ?? (demo ? 0 : Math.floor(rand() * pools.length))
+    const pools = [POOLS[trainerKey(T)], ...(POOL_ALTS[trainerKey(T)] ?? [])], ix = force ? 0 : poolIx ?? (demo ? 0 : Math.floor(rand() * pools.length))
     const names = force ?? (() => {
       // Two or three, then three from trainer level 30, then three or four from 45 (the late-game teams above).
       const size = tl >= 45 ? (rand() < 0.5 ? 3 : 4) : tl >= 30 ? 3 : rand() < 0.5 ? 2 : 3
@@ -8776,8 +8875,8 @@ async function run(id) {
     if (demo) cap('TAG TEAM', "Sometimes both scalpers show up. That's a 2v2: your first two Pokémon against both of theirs.")
     await W(1500)
     if (crew[1] && crew.includes(HERB) && crew.includes(PAUL)) { const [h, p] = demoPlan ? TAG_BANTER[0] : pickOf(TAG_BANTER); await talk(HERB, [h]); await talk(PAUL, [p]) }
-    else if (crew[1]) { for (const T of crew) await talk(T, [pickOf(TEAM_UP[T.short])]) }
-    else await talk(crew[0], pickOf(SOLO_DOUBLE[crew[0].short]))
+    else if (crew[1]) { for (const T of crew) await talk(T, [pickOf(T.team ?? TEAM_UP[trainerKey(T)])]) }
+    else await talk(crew[0], pickOf(crew[0].solo ?? SOLO_DOUBLE[trainerKey(crew[0])]))
     vsHide()
     Sound.music(trainerTheme())
     const out = await duoBattle({ foes: field, bench: waiting, trainers: crew, plan: demoPlan })
@@ -8791,7 +8890,7 @@ async function run(id) {
       Sound.stopMusic(); await backToMachine(state)
     } else {
       out.cleanup()
-      for (const T of crew) { await trainerOn(T); await talk(T, pickOf(T.gloat)); await trainerOff() }
+      for (const T of crew) { await trainerOn(T, 'win'); await talk(T, pickOf(T.gloat)); await trainerOff() }
       Sound.stopMusic(); await say(`${crew.map((T) => T.short).join(' and ')} ${crew[1] ? 'are' : 'is'} still`, 'at the VVM...'); await backToMachine(state, true)
     }
   }
@@ -8843,7 +8942,7 @@ async function run(id) {
   function dailyChallenge(day = localDay()) {
     const r = rng(hashStr(`daily:${day}`)), finals = [...dailyFinals().values()]
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
-    const crew = CREW.filter((T) => POOLS[T.short])
+    const crew = CREW.filter((T) => POOLS[T.short] && T !== MALIK)   // the same for everyone, so not a drawn character (who may be someone's)
     if (r() < 1 / 3) {
       const st = DAILY_STATS[Math.floor(r() * DAILY_STATS.length)]
       const pool = shuffle(finals.slice().sort((a, b) => b.base[st.base] - a.base[st.base] || a.id - b.id).slice(0, DAILY_STAT_TOP).map((s) => s.name))
@@ -8986,7 +9085,7 @@ async function run(id) {
       feed(`<b>You</b> won a rematch with ${esc(T.full)}.`)
       renderTools()
     } else {
-      await trainerOn(T); await talk(T, words.gloat); await trainerOff()
+      await trainerOn(T, 'win'); await talk(T, words.gloat); await trainerOff()
       await say(`${T.short} won the rematch.`, 'Another ticket, another try.')
     }
     Sound.stopMusic(); saveGame(); await backToMachine('in')
@@ -9060,7 +9159,7 @@ async function run(id) {
       renderTools()
     } else {
       out.cleanup?.()
-      for (const [i, T] of crew.entries()) { await trainerOn(T); await talk(T, [words.gloat[i]]); await trainerOff() }
+      for (const [i, T] of crew.entries()) { await trainerOn(T, 'win'); await talk(T, [words.gloat[i]]); await trainerOff() }
       await say(`${pairName(crew[0], crew[1])} won.`, 'Another ticket, another try.')
     }
     Sound.stopMusic(); saveGame(); await backToMachine('in')
@@ -9124,7 +9223,7 @@ async function run(id) {
       if (flavor() < 0.5) { const p = await givePack('gym'); if (p) await say(`${L.short} also gave you`, `${p}!`, 700) }
       renderTools()
     } else {
-      await trainerOn(L); await talk(L, L.gloat); await trainerOff()
+      await trainerOn(L, 'win'); await talk(L, L.gloat); await trainerOff()
       await say(`${L.short} headed back to the ${L.city} GYM.`, 'The SUMMON was used up.')
     }
     Sound.stopMusic(); await backToMachine('idle')
@@ -9176,7 +9275,7 @@ async function run(id) {
         else { champion = true; await say("You're the new CHAMPION!", `The ${name} is spent. Kanto's gyms are open.`, 1500) }
       } else await say(`Next up: ${list[st + 1].full}.`, `Use your ${name} whenever you're ready.`, 900)
     } else {
-      await trainerOn(L); await talk(L, L.gloat); await trainerOff()
+      await trainerOn(L, 'win'); await talk(L, L.gloat); await trainerOff()
       bag[key] = Math.max(0, (bag[key] ?? 0) - 1)
       setStep(0)
       await say(`The ${name} was used up.`, st ? `The next ticket starts again from ${list[0].short}.` : 'Train up and try again.', 900)
@@ -10072,7 +10171,7 @@ async function run(id) {
         anim(el, [{ transform: `translateX(${near ? -200 : 200}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(res)
       }
       img.style.imageRendering = T.pixel ? 'pixelated' : ''
-      img.onload = go; img.src = ART[T[pose]]
+      img.onload = go; img.src = ART[T[pose] ?? T.body]
       if (img.complete && img.naturalWidth) { img.onload = null; go() }
     })
   }
@@ -11485,7 +11584,10 @@ async function run(id) {
   }
   /** App: your look as the account has it (it, not the save, has the say there), and whether it can keep one (v136). */
   async function syncLook() {
-    try { const r = await vvm()?.character?.(); lookOpen = !!r; if (r) look = lookOf(r.chosen) } catch { lookOpen = false }
+    try {
+      const r = await vvm()?.character?.(); lookOpen = !!r
+      if (r) { look = lookOf(r.chosen); lookTaken = new Set(Array.isArray(r.taken) ? r.taken : []) }
+    } catch { lookOpen = false }
   }
   /**
    * Alex has you pick your look (LOOK), for keeps: after the orientation, after his lesson, or on a tap
@@ -11499,9 +11601,15 @@ async function run(id) {
     for (const c of cat.slice(0, 3)) new Image().src = lookSrc(c.id, c.palettes[0].slug, 'neutral')   // the first few, while he talks
     await talk(ALEX, lines); await trainerOff()
     if (music) Sound.music(music)
-    const choice = await pickLook(cat)
-    let r = { ok: true }
-    if (vvm()) r = await Promise.resolve(vvm().chooseCharacter?.(choice.c, choice.p, choice.pose)).catch(() => null) ?? { ok: false, reason: 'error' }
+    let choice, r
+    for (;;) {
+      choice = await pickLook(cat); r = { ok: true }
+      if (vvm()) r = await Promise.resolve(vvm().chooseCharacter?.(choice.c, choice.p, choice.pose)).catch(() => null) ?? { ok: false, reason: 'error' }
+      if (r.reason !== 'taken') break
+      // Someone got there first (v138): Alex says so, and it's back to the picker without them.
+      lookTaken.add(`${choice.c}/${choice.p}`)
+      await trainerOn(ALEX); await talk(ALEX, LOOK_LINES.taken); await trainerOff()
+    }
     if (r.ok) look = choice
     else if (r.reason === 'already_chosen') look = lookOf(r.chosen) ?? choice
     // He sees you in it, you on the far side and him on yours. If it didn't save, you're not shown.
@@ -11532,6 +11640,9 @@ async function run(id) {
     let ci = 0, pi = 0, po = 0
     const st = $('lookSt'), strip = $('lookStrip'), fig = $('lookFig')
     const pal = () => cat[ci].palettes[pi], pose = () => LOOK.poses[po]
+    // Colourways are one member's each (v138): someone else's is shown, greyed and TAKEN, but can't be chosen.
+    const free = (c, y) => lookFree(c.id, y.slug), anyFree = (c) => c.palettes.some((y) => free(c, y))
+    ci = Math.max(0, cat.findIndex(anyFree)); pi = Math.max(0, cat[ci].palettes.findIndex((y) => free(cat[ci], y)))
     strip.innerHTML = cat.map((c, i) => `<button class="lface" type="button" data-lc="${i}" aria-label="${esc(c.name)}"><img alt=""></button>`).join('')
     function draw(scroll = false) {
       const c = cat[ci], p = pal(), L = LOOK.labels[pose()]
@@ -11541,20 +11652,26 @@ async function run(id) {
       for (const [k, v] of [['--fh', on.h], ['--fb', on.b], ['--mh', met.h], ['--mb', met.b]]) fig.style.setProperty(k, `${v}px`)
       fig.style.setProperty('--mid', c.mid ?? 0.5)
       $('lookHead').src = lookSrc(c.id, p.slug, pose(), true)
-      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
+      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())}${free(c, p) ? '' : ' (TAKEN)'} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
       // Each face in the colour picked, where they have one of that name, else their own.
       strip.querySelectorAll('.lface').forEach((b, i) => {
         const x = cat[i], u = lookSrc(x.id, x.palettes.some((y) => y.slug === p.slug) ? p.slug : x.palettes[0].slug, 'neutral', true)
         if (b.firstChild.getAttribute('src') !== u) b.firstChild.src = u
-        b.classList.toggle('on', i === ci); b.setAttribute('aria-pressed', i === ci)
+        b.classList.toggle('on', i === ci); b.setAttribute('aria-pressed', i === ci); b.classList.toggle('taken', !anyFree(x))
       })
-      $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}" type="button" data-lp="${i}" aria-label="${esc(y.label)}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
+      $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}${free(c, y) ? '' : ' taken'}" type="button" data-lp="${i}" aria-label="${esc(y.label)}${free(c, y) ? '' : ', taken'}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
+      $('lookSt').classList.toggle('taken', !free(c, p))
       $('lookPose').innerHTML = `${L.toUpperCase()}<small>POSE ${po + 1} OF ${LOOK.poses.length}</small>`
       if (scroll) { const b = strip.children[ci]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) }
       for (const d of [-1, 1]) { const n = cat[(ci + d + cat.length) % cat.length]; new Image().src = lookSrc(n.id, n.palettes.some((y) => y.slug === p.slug) ? p.slug : n.palettes[0].slug, pose()) }
     }
     // Another character keeps the colour, if they have one of that name.
-    const setC = (i, scroll) => { const slug = pal().slug; ci = (i + cat.length) % cat.length; pi = Math.max(0, cat[ci].palettes.findIndex((y) => y.slug === slug)); sfx('move'); draw(scroll) }
+    const setC = (i, scroll) => {
+      const slug = pal().slug; ci = (i + cat.length) % cat.length
+      const ps = cat[ci].palettes, same = ps.findIndex((y) => y.slug === slug)
+      pi = same >= 0 && free(cat[ci], ps[same]) ? same : Math.max(0, ps.findIndex((y) => free(cat[ci], y)), same)
+      sfx('move'); draw(scroll)
+    }
     const setP = (i) => { const n = cat[ci].palettes.length; pi = (i + n) % n; sfx('move'); draw() }
     const setPose = (d) => { po = (po + d + LOOK.poses.length) % LOOK.poses.length; sfx('move'); draw() }
     const help = () => msg0('Pick a face, their colours and a pose.', "It's your picture, and it's for keeps.")
@@ -11573,13 +11690,14 @@ async function run(id) {
         if (b === 'left' || b === 'right') { setC(ci + (b === 'left' ? -1 : 1), true); continue }
         if (b === 'up' || b === 'down') { setP(pi + (b === 'up' ? -1 : 1)); continue }
         if (b === 'b') { setPose(1); continue }
-        // A: for keeps, so make sure.
+        // A: for keeps, so make sure. Not someone else's colours.
+        if (!free(cat[ci], pal())) { sfx('thud'); msg0('Someone already has those colours.', 'Pick another colourway or character.'); continue }
         sfx('select'); panel('pLookOk'); msg0("That's you? It's for keeps:", "you can't change it later.")
         if ((await waitFor(['a', 'b'])) === 'a') break
         sfx('move'); panel('pLook'); help()
       }
     } finally { $('pLook').removeEventListener('click', onTap) }
-    sfx('select'); flash('#fff', .5, 200); panel(null); msg0('', '')
+    sfx('select'); flash('#fff', .5, 200); panel(null); msg0('', ''); st.classList.remove('taken')
     return { c: cat[ci].id, p: pal().slug, pose: pose() }
   }
   async function rivalEncounter(state = 'in') {
@@ -11608,7 +11726,7 @@ async function run(id) {
       rivalStep = n + 1; rivalLost = false; rivalWait = 0
       renderTools()
     } else {
-      await trainerOn(R); await talk(R, R.gloat); await trainerOff()
+      await trainerOn(R, 'win'); await talk(R, R.gloat); await trainerOff()
       rivalLost = true; rivalWait = RIVAL_REMATCH_TAPS
     }
     // The first battle, win or lose: Alex hands over the EXP. SHARE.
@@ -11664,7 +11782,7 @@ async function run(id) {
       Object.assign(s, { step: n + 1, wait: 0, lost: false })
       if (n === S.battles.length - 1) await say(`${T.short} is done glitching.`, 'The machines run a little better now.', 900)
     } else {
-      await trainerOn(T); await talk(T, T.gloat); await trainerOff()
+      await trainerOn(T, 'win'); await talk(T, T.gloat); await trainerOff()
       Object.assign(s, { lost: true, wait: RIVAL_REMATCH_TAPS })
       await say(`${T.short} ran off`, 'with a bag of glitched packs...')
     }
@@ -11736,7 +11854,7 @@ async function run(id) {
       await backToMachine(state)
     } else {
       Sound.stopMusic()
-      await trainerOn(T); await talk(T, pickOf(T.gloat)); await trainerOff()
+      await trainerOn(T, 'win'); await talk(T, pickOf(T.gloat)); await trainerOff()
       await say(`${T.short} is still`, 'at the VVM...')
       await backToMachine(state, true)
       $('homeLoiterer').src = ART[T.body]
@@ -12025,6 +12143,7 @@ async function run(id) {
   setInterval(() => { if (live() && !busy) saveGame() }, 30000)
   // In the app: the real machine. Its state and holder are read now and every few seconds while you're on the idle screen,
   // and supplies you bought (here or on the app's VVM page) come into the Bag when you open the game or come back to it.
+  if (!demo) lookCatalog()   // the drawn characters, for the everyday trainers dressed as them (drawnTrainer)
   if (APP.on) {
     ;(async () => {
       for (let i = 0; i < 50 && !vvm(); i++) await W(100)
@@ -12078,7 +12197,7 @@ async function run(id) {
   window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
-    lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v },
+    lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, lookCatalog,
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },

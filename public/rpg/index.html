@@ -295,6 +295,11 @@ body { background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, -
 #pLook .lface.on { border: 3px solid #fde047; }
 #pLook .lrow { position: absolute; left: 6px; right: 6px; top: 96px; height: 36px; display: flex; gap: 5px; align-items: center; }
 #pLook .lcol { width: 34px; height: 34px; border-radius: 9px; }   /* colours are squares, so they don't read as more characters */
+/* Someone else's colours (v138): greyed and crossed, still there to look at. */
+#pLook .lface.taken img { filter: grayscale(1) opacity(.45); }
+#pLook .lcol.taken { position: relative; }
+#pLook .lcol.taken::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 2px solid #ef4444; transform: rotate(-45deg); }
+#lookSt.taken #lookFig { filter: grayscale(1) opacity(.55); }
 #pLook .lpose { flex: 1; display: flex; gap: 4px; align-items: center; margin-left: 4px; }
 #pLook .lpose .chip.arrow { width: 30px; height: 30px; }
 #pLook .lpose .rlabel { flex-direction: column; gap: 1px; font-size: 11px; }
@@ -1366,6 +1371,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=8346bf1469"></script>
+<script src="/rpg/game.js?v=617f89a6c6"></script>
 </body>
 </html>
