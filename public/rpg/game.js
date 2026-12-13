@@ -4329,7 +4329,7 @@ const MIKA = {
     ['The collection will survive.', 'Barely. But it will.'],
     ['You can have this one.', 'I have... let me check... four already.'],
     ['My display case stays empty a while longer.', "That's okay. It's a nice display case."],
-    ['Respect.', 'Want to see my binder? It helps me cope.'],
+    ['Fine. Well played.', 'Want to see my binder? It helps me cope.'],
   ],
   gloat: [
     ['Another one for the shelf!', 'Collection status: one step closer.'],
@@ -4352,6 +4352,8 @@ const STELLA = {
     ['Mercury is in retrograde.', 'So technically, anything I do today is not my fault.'],
     ["My horoscope said 'a stranger will challenge you.'", 'Hi, stranger.'],
     ['I charged these packs under the full moon.', "You're not touching them."],
+    ["My tarot pulled the Tower this morning.", "I think the Tower is you."],
+    ["Your aura is giving... beige.", "Let's fix that with a battle."],
   ],
   outro: [
     ['The stars lied to me.', 'Again.'],
@@ -4360,12 +4362,15 @@ const STELLA = {
     ['It was the retrograde.', "I'm almost sure it was the retrograde."],
     ['Your energy is very... winning.', "I don't love it."],
     ['I need to redo my birth chart.', 'Someone clearly got the time wrong.'],
+    ["The moon is void of course.", "I shouldn't have battled at all today."],
+    ["I'll light a candle about this.", "Several candles."],
   ],
   gloat: [
     ['Written in the stars.', 'Literally. I wrote it down this morning.'],
     ['Never battle a Virgo on a Tuesday.', "That's free advice."],
     ['The cards never lie.', 'The tarot ones, I mean.'],
     ['Cosmic alignment, babe.', 'Better luck next eclipse.'],
+    ["The universe provides.", "Today it provided you."],
   ],
 }
 const RICO = {
@@ -4377,6 +4382,8 @@ const RICO = {
     ['Ear protection on.', "I can't hear your excuses."],
     ['My crew bet me I couldn\'t pull a chase card on break.', "They're about to pay up."],
     ["I torque bolts to spec all day.", 'I can torque you to spec too.'],
+    ["Hold short of the machine.", "You're not cleared to approach."],
+    ["My hands smell like jet fuel.", "My Pokémon smell like victory."],
   ],
   outro: [
     ["That's a ground stop for me.", 'Back to the hangar.'],
@@ -4385,12 +4392,15 @@ const RICO = {
     ['Writing this up as a maintenance issue.', 'Not a skill issue.'],
     ["You'd make a good crew chief.", "Don't tell my crew chief."],
     ['Grounded.', 'Fully, completely grounded.'],
+    ["Turbulence. That's all that was.", "Heavy turbulence."],
+    ["I'm logging this one as a bird strike.", "A really strong bird."],
   ],
   gloat: [
     ['Cleared for takeoff.', "You're cleared for the exit."],
     ['Tightened that up nicely.', 'Thanks for the practice.'],
     ['Back on schedule.', 'Wheels up in five.'],
     ['Signed, sealed, airworthy.', 'Unlike your strategy.'],
+    ["Smooth landing.", "Not a single bounce."],
   ],
 }
 const BIGFOOT = {
@@ -4402,6 +4412,8 @@ const BIGFOOT = {
     ['No photos.', "I've had enough blurry ones taken, thanks."],
     ['They say I\'m a myth.', "Let's see how mythical this beating feels."],
     ['Size eighteen. Wide.', "I've been standing in front of this machine since dawn."],
+    ["I've been sitting on this bench for hours.", "Everyone thought I was a very hairy coat."],
+    ["My cousin is the Yeti.", "He says hi. Then he says battle."],
   ],
   outro: [
     ['Ugh.', 'Back into the trees, I guess.'],
@@ -4410,12 +4422,15 @@ const BIGFOOT = {
     ['I need a long nap in a cave.', 'Like, a whole winter.'],
     ["Tell anyone and I'll deny it.", "Well. I'll just not exist."],
     ['Okay. Good battle.', 'Now forget you ever saw me.'],
+    ["Back to hiding.", "I'm good at hiding. Not at this."],
+    ["Ow. My big feet.", "My big, sad feet."],
   ],
   gloat: [
     ['Ha! Bigfoot wins!', 'Put THAT in a grainy video.'],
     ['Big feet, bigger wins.', 'Sorry, champ.'],
     ['Never doubt the cryptid.', "We've been around a while."],
     ['Real enough for you?', 'Thought so.'],
+    ["ROAR!", "Sorry. That's how Bigfoot says 'good game.'"],
   ],
 }
 const UNC = {
@@ -4427,6 +4442,8 @@ const UNC = {
     ["I've been doing card shows since before you were born.", 'Since before your PARENTS were born.'],
     ["Sunglasses stay on.", "Can't let you read my poker face."],
     ["Cash, trade or battle.", "And I don't take trades."],
+    ["You want this pack?", "Unc's price is one battle. Non-negotiable."],
+    ["I've got slabs older than you.", "Let me show you how it's done."],
   ],
   outro: [
     ['Okay, okay.', "Unc's closing the table early today."],
@@ -4435,12 +4452,15 @@ const UNC = {
     ["That's coming out of my booth fee.", 'Unc is going to need a minute.'],
     ['I need to sit down.', 'Good thing I brought a folding chair.'],
     ["Respect. You've got that dealer's eye.", "Don't let it go to your head."],
+    ["I'm marking everything down.", "Including my confidence."],
+    ["Back to the booth.", "Somebody's got to sell those binders."],
   ],
   gloat: [
     ["Unc's still got it!", 'Tell your friends. Table forty-two.'],
     ['Sold!', 'To the man in the sunglasses.'],
     ["That's a no-deal, nephew.", 'Better luck at the next show.'],
     ['Old school beats new school.', 'Every time.'],
+    ["That's what experience looks like.", "Thirty years of card shows."],
   ],
 }
 const GARY = {
@@ -4452,20 +4472,25 @@ const GARY = {
     ['Nice try, agent.', "I know who sent you."],
     ['This hat blocks the signal.', 'The signal that tells them I\'m winning.'],
     ['Why do you think it says VVM?', "Think about it. Really think about it."],
+    ["I've mapped every restock in the county.", "There is a PATTERN."],
+    ["Keep your voice down.", "The machine's listening."],
   ],
   outro: [
     ['This was staged.', 'Classic false flag.'],
     ["They got to my Pokémon.", "It's always the Pokémon."],
     ["You're with them, aren't you?", "...You don't have to answer that."],
     ['I need to update the board.', 'More string. So much more string.'],
-    ["Fine. You win.", "Which is EXACTLY what they'd want."],
+    ['So you win. Convenient.', "Which is EXACTLY what they'd want."],
     ['Do your own research.', 'Starting with how you just did that.'],
+    ["They switched my Pokémon with lookalikes.", "There's no other explanation."],
+    ["This is going on the forum.", "In all caps."],
   ],
   gloat: [
     ['The truth always wins!', 'Write that down.'],
     ['They tried to stop me.', 'They failed.'],
     ['Exposed!', 'Just like the restock schedule.'],
     ["Told you I'd figure it out.", 'Nobody listens.'],
+    ["Can't stop the truth.", "Can't stop me either."],
   ],
 }
 const JESS = {
@@ -4477,6 +4502,8 @@ const JESS = {
     ["My heart rate's already at 160.", 'Might as well battle.'],
     ['Quick battle?', "I'm on a strict cool-down schedule."],
     ['Coming through! On your left!', '...Oh. You want to battle. Sure!'],
+    ["My bike's locked to the sign.", "So I've got time for exactly one battle."],
+    ["Clipless pedals, clipless battle.", "That makes sense, I promise."],
   ],
   outro: [
     ['Bonked.', 'Completely bonked.'],
@@ -4485,12 +4512,15 @@ const JESS = {
     ['Okay, that was a hill.', "I didn't train for hills."],
     ['GG. Ride safe.', "I'm going to sit on the curb for a while."],
     ["That's not going on my ride log.", 'Ever.'],
+    ["Flat tire.", "On me. Emotionally."],
+    ["I'm calling a rest stop.", "Indefinitely."],
   ],
   gloat: [
     ['Personal best!', 'Logging it right now.'],
     ['Dropped you!', 'Should have drafted behind me.'],
     ['Easy spin.', 'Barely broke a sweat.'],
     ['King of the mountain!', 'Queen, actually.'],
+    ["Sprint finish!", "Photo not needed."],
   ],
 }
 const NIA = {
@@ -4502,6 +4532,8 @@ const NIA = {
     ['Left at front door? Nope.', 'Left at vending machine. By me.'],
     ['Scanner says this restock is mine.', "Scanners don't lie."],
     ["I'm on the clock. You're on my list.", 'Delivered, in three... two...'],
+    ["My van's double-parked.", "So this has to be fast."],
+    ["You signed for a battle.", "It's out for delivery."],
   ],
   outro: [
     ['Ugh. Delivery attempted.', 'Recipient not available.'],
@@ -4510,12 +4542,15 @@ const NIA = {
     ['Return to sender.', "That's me. I'm the sender."],
     ['Okay. Lunch break.', 'An unplanned, very sad lunch break.'],
     ['Good battle.', 'Please tip your courier anyway.'],
+    ["Damaged in transit.", "That's me. I'm damaged."],
+    ["Rescheduling delivery.", "To never."],
   ],
   gloat: [
     ['Delivered!', 'Right to your doorstep.'],
     ['Signed and stamped.', 'You can keep the receipt.'],
     ['Ahead of schedule!', 'As always.'],
     ['Express shipping.', 'Express beating, too.'],
+    ["Tracking says:", "You lost. Delivered at the door."],
   ],
 }
 const OWEN = {
@@ -4527,6 +4562,8 @@ const OWEN = {
     ['I walk six dogs a day.', 'I can handle one trainer.'],
     ["Don't worry, they're friendly.", 'My Pokémon? Less so.'],
     ['Treat pouch: full. Poop bags: full.', 'Ready for anything.'],
+    ["Biscuit picked you out.", "She has great instincts."],
+    ["Hold on, let me untangle these leashes.", "Okay. Battle."],
   ],
   outro: [
     ['The pups are disappointed.', "So am I. Mostly them."],
@@ -4534,13 +4571,16 @@ const OWEN = {
     ["Good battle. Want to pet the dogs?", "They're the real winners here."],
     ['Ugh. I need to sit down.', 'Biscuit, stop licking my face.'],
     ['Bad Pokémon.', 'No treats tonight.'],
-    ["That's fine.", 'The dogs still love me. Right? Right?'],
+    ['It\'s fine. Totally fine.', 'The dogs still love me. Right? Right?'],
+    ["The pups are judging me.", "Corgis judge the hardest."],
+    ["Biscuit, we're going home.", "No, you can't keep the trainer."],
   ],
   gloat: [
     ['Good boy!', 'And good girl! Everyone gets a treat!'],
     ['Heel!', 'That means you, by the way.'],
     ['Walked all over you.', 'Six legs at a time.'],
     ['Who\'s a good trainer?', "Not you. It's me."],
+    ["Fetch!", "Go get your dignity, it's over there."],
   ],
 }
 const STERLING = {
@@ -4552,6 +4592,8 @@ const STERLING = {
     ['Let\'s circle back to you losing.', 'Effective immediately.'],
     ['I don\'t battle.', 'I restructure.'],
     ['Consider this a hostile takeover.', 'Of the machine. And of you.'],
+    ["I'll have my people battle your people.", "I am my people."],
+    ["Do you know who I am?", "No? You will in a minute."],
   ],
   outro: [
     ['Unacceptable.', 'Someone is getting fired. Possibly me.'],
@@ -4560,12 +4602,15 @@ const STERLING = {
     ['Do you want a job?', "No? Smart. Neither do I, today."],
     ['Q4 is ruined.', 'All because of you.'],
     ['Fine.', "I'll tell the shareholders we're pivoting."],
+    ["I'm calling an emergency meeting.", "Agenda item one: what just happened."],
+    ["Cancel my three o'clock.", "And my four o'clock. I need a minute."],
   ],
   gloat: [
     ['Merger complete.', 'Your team is now my team.'],
     ['Synergy.', 'Look it up.'],
     ['Results speak for themselves.', 'Mine say I won.'],
     ['Profits are up.', 'Your morale is down.'],
+    ["Another quarter, another win.", "Write it in the annual report."],
   ],
 }
 const BRODY = {
@@ -4577,20 +4622,25 @@ const BRODY = {
     ['Full turnout gear. In this heat.', "So let's make it fast."],
     ['The crew wants me back with a hit.', "I'm not going back empty-handed."],
     ['Stop, drop and battle.', "That's not the saying. Let's go anyway."],
+    ["We got a call about a blocked machine.", "Oh. That's me. I'm the blockage."],
+    ["Ladder truck is parked outside.", "Means I'm in a rush. Let's go."],
   ],
   outro: [
     ['Fire\'s out.', 'Mine, unfortunately.'],
     ['The crew is never letting this go.', 'Never.'],
     ['I need to hydrate.', 'Like, a whole hydrant.'],
-    ['Good battle.', 'Stay safe out there, okay?'],
+    ['Hats off. Helmets off, I mean.', 'Stay safe out there, okay?'],
     ['Back to the station.', "I'll say the machine was empty."],
     ['That one stung.', 'Like smoke in the eyes.'],
+    ["Calling for backup.", "Too late for backup."],
+    ["Engine 42, heading home.", "Quietly."],
   ],
   gloat: [
     ['Hosed!', 'Sorry. Firefighter humor.'],
     ['Situation under control.', 'You can go home now.'],
     ['Another save for Engine 42!', 'Well, a win. Close enough.'],
     ['Put that out quick.', 'Just like the toaster fire on Tuesday.'],
+    ["All clear!", "Nothing left but smoke."],
   ],
 }
 const CHAD = {
@@ -4602,6 +4652,8 @@ const CHAD = {
     ["You lift, bro?", "Doesn't matter. You're about to."],
     ['Rest day? Never heard of it.', "Today's a battle day."],
     ['Spot me on this battle?', "Just kidding. I don't need a spot."],
+    ["Pre-workout is kicking in.", "Bad timing for you, bro."],
+    ["Look at these traps.", "Battle traps. Get it?"],
   ],
   outro: [
     ['Bro.', 'Bro, I spilled my shaker.'],
@@ -4610,12 +4662,15 @@ const CHAD = {
     ['I need a recovery day.', 'Maybe two. Maybe a month.'],
     ['My muscles are fine.', "It's my feelings that are sore."],
     ['Back to the gym.', 'To lift my spirits. Literally.'],
+    ["I need to bulk.", "Battle bulk. That's a thing now."],
+    ["Bro... that was heavy.", "Like, heavy heavy."],
   ],
   gloat: [
     ['Light weight, bro!', 'LIGHT WEIGHT!'],
     ['Gains!', 'All gains, no pain.'],
     ["That's a PR!", 'Personal record for beating people.'],
     ['Do you even battle, bro?', 'Kidding. Mostly.'],
+    ["Feel the burn, bro!", "That's the burn of losing."],
   ],
 }
 const SKYE = {
@@ -4627,20 +4682,25 @@ const SKYE = {
     ['Trail mix? No?', "More for me. Let's battle."],
     ['I packed everything I need.', 'Including a winning team.'],
     ['Altitude training pays off.', "Let's find out how much."],
+    ["My boots are still muddy.", "Don't make me wipe them on you."],
+    ["I've got a compass, a map and a team.", "I never get lost. You will."],
   ],
   outro: [
     ['Okay. I hit the wall.', 'The metaphorical one.'],
     ['My legs are jelly.', 'Three days on a trail will do that.'],
     ['I need to set up camp.', 'Right here. On this bench.'],
     ['You were the summit.', 'And I ran out of water.'],
-    ['Good battle.', "Want some trail mix? It's mostly raisins now."],
+    ['Nice climbing, partner.', "Want some trail mix? It's mostly raisins now."],
     ['Back to base camp.', 'To rethink everything.'],
+    ["I took a wrong turn.", "Somewhere around my first move."],
+    ["Okay. I'm making camp.", "Wake me for the next restock."],
   ],
   gloat: [
     ['Summit reached!', 'The view is great up here.'],
     ['Strong legs, strong team.', 'Nature provides.'],
     ['Sorry, the trail goes up.', 'You went down.'],
     ['That was a nice little hike.', 'Thanks for the exercise.'],
+    ["Trailblazer!", "You're welcome to follow my tracks."],
   ],
 }
 const THEO = {
@@ -4652,6 +4712,8 @@ const THEO = {
     ['My laptop has twelve battle sims running.', 'All of them say I win.'],
     ['Okay, user.', "Let's troubleshoot your battle skills."],
     ['Ping me when you\'re ready.', '...Never mind, I can see you\'re ready.'],
+    ["My phone has fourteen unread alerts.", "None of them are as urgent as this."],
+    ["Your team looks unpatched.", "Let me run a quick audit."],
   ],
   outro: [
     ['Blue screen.', 'Full blue screen.'],
@@ -4660,12 +4722,15 @@ const THEO = {
     ['I need to reboot.', 'Mentally.'],
     ['GG.', "I'll be in the server room. Crying."],
     ['Patch notes:', 'Theo lost. Fixes coming soon.'],
+    ["Escalating to tier two.", "Tier two is also me. Crying."],
+    ["The server's down.", "So am I."],
   ],
   gloat: [
     ['Resolved!', 'Please rate your experience.'],
     ['Have you tried being better?', 'Just a suggestion.'],
     ['Problem solved.', 'The problem was you.'],
     ['Update complete.', 'You have been uninstalled.'],
+    ["Ticket closed.", "Thank you for contacting IT."],
   ],
 }
 const MANNY = {
@@ -4677,6 +4742,8 @@ const MANNY = {
     ["Everything I touch gets seared.", "You're next on the grill."],
     ["I've got tickets stacked to the ceiling.", 'You can wait your turn. Or battle.'],
     ['Mise en place: done.', 'Battle: firing now.'],
+    ["Flat-top's hot, apron's on.", "You're the special of the day."],
+    ["I've got sauce on my shirt and fire in my heart.", "Fire it up."],
   ],
   outro: [
     ['Eighty-six my winning streak.', "It's gone."],
@@ -4684,13 +4751,16 @@ const MANNY = {
     ['Chef is going to yell at me.', "Not for this. He'll find something."],
     ['That one burned.', 'Like the garlic I forgot this morning.'],
     ['Okay. Back to the line.', 'Twelve covers waiting.'],
-    ['Respect.', 'Come by the kitchen, I owe you a plate.'],
+    ['Chef\'s kiss. Honestly.', 'Come by the kitchen, I owe you a plate.'],
+    ["Kitchen nightmare.", "Mine."],
+    ["Somebody 86 me.", "I mean it this time."],
   ],
   gloat: [
     ['Order up!', 'One loss, extra crispy.'],
     ['Cooked!', 'Well done. You, I mean.'],
     ['Hot pan, hotter hands!', "That's how we do it."],
     ['Served!', 'Back of the line, please.'],
+    ["Plated and garnished.", "Chef's choice: me."],
   ],
 }
 const ROXY = {
@@ -4702,6 +4772,8 @@ const ROXY = {
     ["Round one. Ding ding!", "Hope you've been training."],
     ["I've got a tag-team breakdown on my phone.", 'You look like a first-round finish.'],
     ["Don't tap out early.", 'I want my money\'s worth.'],
+    ["I bought ringside seats for this.", "Front row to your loss."],
+    ["Let's hear it for the challenger!", "...Boo. Okay. Let's go."],
   ],
   outro: [
     ['Robbery!', 'The judges were paid off!'],
@@ -4710,12 +4782,15 @@ const ROXY = {
     ['I need a rematch.', 'Five rounds this time.'],
     ['Somebody get me an ice pack.', "And my sports drink. Wait, I spilled it."],
     ["I'm going to the after-party.", 'To be sad there.'],
+    ["I need to watch the replay.", "In slow motion. Many times."],
+    ["Somebody throw in the towel.", "Mine. I mean, mine."],
   ],
   gloat: [
     ['KNOCKOUT!', 'And the crowd goes WILD!'],
     ['Still undefeated!', 'In my head, anyway.'],
     ['Flawless victory!', 'Wrong game. Still true.'],
     ['Tap, tap, tap!', "That's you tapping out."],
+    ["And STILL!", "Champion of the vending machine!"],
   ],
 }
 const LUNA = {
@@ -4727,20 +4802,25 @@ const LUNA = {
     ['I set sail at dawn for this restock.', "Well, I took the bus. Same thing."],
     ["I've got two booster packs and a dream.", 'And a battle. Ready?'],
     ["I'll fight for my friends!", "...And for the alt-art. Mostly the alt-art."],
+    ["Gum-gum... battle!", "Okay, that's not a real move. Yet."],
+    ["I read three hundred chapters last night.", "I'm fully powered up."],
   ],
   outro: [
     ['Waaah!', 'My whole arc is ruined!'],
-    ["That's fine.", 'Every great hero loses before the time skip.'],
+    ["It's okay!", 'Every great hero loses before the time skip.'],
     ['I need to train for two years.', 'Then I\'ll be back.'],
     ['Okay. You\'re strong.', "Want to join my crew? We have snacks."],
     ['My packs... my beautiful packs...', "I'll get them next episode."],
     ["Not crying!", "It's sea spray. Obviously."],
+    ["To be continued...", "Next episode: Luna's revenge!"],
+    ["My bounty just went down.", "Way down."],
   ],
   gloat: [
     ['Shishishi!', 'Victory to the crew!'],
     ['Set sail!', 'Next stop: the next restock!'],
     ['Treasure secured!', 'X marks the spot.'],
     ["That's the power of friendship!", 'And good type matchups.'],
+    ["King of the pirates!", "Queen. Queen of the pirates!"],
   ],
 }
 const JAY = {
@@ -4752,20 +4832,25 @@ const JAY = {
     ['These are grails, bro.', 'Size ten. Never worn. Until today.'],
     ['Release day energy!', "Let's run it."],
     ["I've got the bot running for the next drop.", "Meanwhile, you and me."],
+    ["Don't step on my shoes.", "That's rule number one."],
+    ["I checked the restock calendar twice.", "Today's the drop. Mine."],
   ],
   outro: [
     ['Creased.', 'My shoes AND my pride.'],
     ['Took the L.', 'The big L.'],
     ["That's resale value I'll never see.", 'Pain.'],
-    ['Okay. Respect.', 'Nice kicks, by the way.'],
+    ['Clean. Real clean.', 'Nice kicks, by the way.'],
     ['I need to sit with my boxes.', 'They understand me.'],
     ['Back to the queue.', 'There is always another queue.'],
+    ["Bricked.", "This whole day is bricked."],
+    ["I'm going back to resale.", "At least there I know the prices."],
   ],
   gloat: [
     ['W!', 'Big W.'],
     ['Cop, not drop.', 'That\'s me. I copped.'],
     ['Fresh out the box!', 'And fresh off a win.'],
     ["Can't touch this drip.", 'Or my team.'],
+    ["Laced up and locked in.", "Too fresh for you."],
   ],
 }
 const LOLO = {
@@ -4777,20 +4862,25 @@ const LOLO = {
     ['Have you eaten?', "Battle first. Then you eat."],
     ['My grandkids say these cards are valuable.', "Let's see what's in this machine."],
     ["My knees are old.", 'My Pokémon are not.'],
+    ["In my day, we didn't have packs.", "We had marbles. Same rules. Battle!"],
+    ["Apo, carry my bag for me after.", "But first, we battle."],
   ],
   outro: [
     ['Ay, nako.', 'Not my lucky day after all.'],
     ['You beat your Lolo!', "I'm so proud. Also a little sad."],
-    ['Okay, okay.', "I'll go back to my scratchers."],
+    ['Sige, sige.', "I'll go back to my scratchers."],
     ['Good battle, apo.', 'Now go home and eat something.'],
     ['Lost again.', "Don't tell your Lola."],
     ['My luck ran out.', "It'll come back. It always comes back."],
+    ["Lola will laugh at me.", "She always does."],
+    ["Ah, well.", "Win some, lose some. Mostly lose, today."],
   ],
   gloat: [
     ['Lucky number seven!', 'Lolo wins!'],
     ['Respect your elders, apo.', 'Ha!'],
     ['Fifty years of luck.', "Can't beat that."],
     ['Jackpot!', 'Now come, I buy you merienda.'],
+    ["Lolo still has it!", "Even with these old knees."],
   ],
 }
 const CODY = {
@@ -4802,20 +4892,25 @@ const CODY = {
     ['Game day!', 'And I always win on game day.'],
     ["I've got a binder of all-stars.", 'And a team of them, too.'],
     ['My grading submissions are back.', "Everything's a ten. Like this battle's going to be."],
+    ["I've got a box break at three.", "You're my warm-up."],
+    ["Rookie season?", "Mine was fifteen years ago. Let's go."],
   ],
   outro: [
     ["That's a PSA one.", 'Poor condition. Like me.'],
     ['Fumbled.', 'Right at the goal line.'],
     ['Bench me, coach.', "I'm done for today."],
     ['Off-season starts now.', "I'll be back next year."],
-    ['GG.', 'Want to trade? I have doubles of everything.'],
+    ['Good game, good game.', 'Want to trade? I have doubles of everything.'],
     ["I'm going to need a timeout.", 'Several timeouts.'],
+    ["Traded to the bench.", "Mid-season."],
+    ["That card's going back in the sleeve.", "Along with my feelings."],
   ],
   gloat: [
     ['Touchdown!', 'Spike the Poké Ball!'],
     ['Gem mint victory.', 'Grade ten.'],
     ['Hall of fame material.', 'Me, I mean.'],
-    ['And the crowd goes wild!', 'The crowd is me.'],
+    ['Hear that roar?', 'The crowd is me.'],
+    ["MVP!", "Most Valuable Pokémon trainer."],
   ],
 }
 const MAX = {
@@ -4827,6 +4922,8 @@ const MAX = {
     ['Is this thing on?', "Oh, it's a battle. Great."],
     ["Tough crowd. Tough machine.", "Let's see how tough you are."],
     ['I bombed at the open mic last night.', "I'm not bombing twice in a row."],
+    ["My therapist said to try new things.", "So: battling strangers. Here we go."],
+    ["I'm workshopping a bit about you.", "It's mostly about you losing."],
   ],
   outro: [
     ['I bombed.', 'Again. Twice in two days.'],
@@ -4835,12 +4932,15 @@ const MAX = {
     ['Wow. Tough crowd.', 'The toughest.'],
     ["I'll workshop it.", 'The battle. And my whole life.'],
     ['That\'s going in my sad bit.', 'Thanks for the material.'],
+    ["Heckled by a vending machine crowd.", "New low."],
+    ["That's my closer, and it flopped.", "Goodnight, everybody."],
   ],
   gloat: [
     ['Killed it!', "And I'm here all week!"],
     ['Ba-dum-tss!', "That's your loss, folks."],
     ['Standing ovation!', "Okay, it's just me standing."],
     ['Thank you, thank you!', "Don't forget to like and follow."],
+    ["Laugh track, please!", "Ha. Ha. Ha."],
   ],
 }
 const KEI = {
@@ -4852,6 +4952,8 @@ const KEI = {
     ["Keys are in my pocket.", "Engine's still warm. Let's race."],
     ['Ever drifted a hairpin?', "That's what this battle's going to feel like."],
     ["They call me the ghost of the pass.", "Because you won't see me coming."],
+    ["My car's idling outside.", "Engines like it when I win fast."],
+    ["I take this corner every night.", "I know every line. Including yours."],
   ],
   outro: [
     ['Spun out.', 'On the last corner, too.'],
@@ -4860,12 +4962,15 @@ const KEI = {
     ['Okay. You\'re fast.', 'Faster than me. For now.'],
     ['I\'m going to sit here a while.', "And think about my racing line."],
     ['Engine blown.', "Calling a tow truck. For my pride."],
+    ["I'm out of gas.", "Literally and emotionally."],
+    ["Lost the lead on the last stretch.", "Classic Kei."],
   ],
   gloat: [
     ['Drifted right past you!', 'See you at the finish.'],
-    ['Never lost on this road.', 'Still undefeated.'],
+    ['Never lost on this road.', 'And today wasn\'t the day.'],
     ['Full throttle!', "Couldn't keep up, huh?"],
     ['Eat my exhaust.', 'Respectfully.'],
+    ["Checkered flag.", "Mine, as usual."],
   ],
 }
 const BENJI = {
@@ -4877,20 +4982,25 @@ const BENJI = {
     ['Look at my binder! Look at it!', "Okay, now battle me."],
     ['I traded a sticker for a holo.', "I'm unstoppable."],
     ['My mom says I have one hour.', "That's plenty!"],
+    ["I've got a trade list on my phone.", "You're not on it. You're on my battle list!"],
+    ["My friends dared me to battle you.", "They're watching. Don't make me look bad!"],
   ],
   outro: [
     ['Aww, man!', 'That wasn\'t a fair trade!'],
     ["I'm telling my mom.", "...Not about losing. About how cool you are."],
-    ['Okay, okay.', "I'll trade you a rematch for a pack?"],
+    ['Fine, fine.', "I'll trade you a rematch for a pack?"],
     ['My binder still looks cool.', 'Right?'],
-    ['Back to step eleven.', 'Ugh.'],
+    ['Back to step eleven.', 'Nooooo.'],
     ['You\'re really good!', 'Can I have your autograph?'],
+    ["My friends saw that.", "Ugh, they're never going to let me forget it."],
+    ["Aw. I thought I had you.", "Like, really thought."],
   ],
   gloat: [
     ['YES! I WON!', 'Wait till I tell everyone at school!'],
     ['Best trade ever!', 'I traded nothing for a win!'],
     ["Step twelve: complete!", 'On to step thirteen!'],
     ['I told you I was good!', 'Mom! Did you see that?'],
+    ["High five!", "Up top! Too slow!"],
   ],
 }
 const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI]
@@ -5178,7 +5288,7 @@ Object.assign(SOLO_DOUBLE, {
   RICO: [['Twin engines.', 'Both running hot.'], ['Two at once.', 'Redundant systems. Very safe.']],
   BIGFOOT: [['Two of us. Two blurry photos.', 'Nobody will believe either.'], ['I brought a friend from the woods.', "Say hi. Or don't. He's shy."]],
   UNC: [['Two-for-one deal!', 'Today only.'], ['Bundle pricing.', 'You get two beatings for the price of one.']],
-  GARY: [['Two at once.', "That's what THEY don't want you to see."], ["A double battle. Coincidence?", 'No such thing.']],
+  GARY: [['A pair of them.', "That's what THEY don't want you to see."], ["A double battle. Coincidence?", 'No such thing.']],
   JESS: [['Tandem ride!', 'Keep up.'], ['Two wheels, two Pokémon.', "Let's roll."]],
   NIA: [['Two packages, one stop.', 'Efficient.'], ['Double delivery!', 'Sign for both.']],
   OWEN: [['Two on the leash.', 'Easy.'], ['These two always walk together.', "They'll battle together too."]],
@@ -5190,12 +5300,12 @@ Object.assign(SOLO_DOUBLE, {
   MANNY: [['Two pans on the fire!', 'Order up, times two.'], ['Double ticket!', 'Fire both.']],
   ROXY: [['Tag team match!', 'Tag in!'], ['Two-on-two!', 'Main event energy!']],
   LUNA: [['My crew is here!', 'Nakama, assemble!'], ['Two of us!', 'The strongest duo on the seas!']],
-  JAY: [['A matching pair!', 'Left and right.'], ['Two pairs, one drop.', "Let's go."]],
+  JAY: [['A matching pair!', 'Left and right.'], ['Two pairs, one drop.', 'Cop both.']],
   LOLO: [['Two lucky tickets!', 'Double the luck.'], ['Ay, two at once.', 'Like my two favorite grandkids.']],
   CODY: [['Two-man break!', 'Split the box.'], ['A double-header!', 'Play ball!']],
   MAX: [['Double act!', "I'm the funny one."], ['A two-person sketch.', "Don't laugh. Actually, please laugh."]],
   KEI: [['Tandem drift.', 'Stay on my bumper.'], ['Two cars on the pass.', 'Only one finishes first.']],
-  BENJI: [['Two at once!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
+  BENJI: [['Double up!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
 })
 Object.assign(TEAM_UP, {
   STELLA: ['Our signs are compatible. I checked.', 'Team up? The stars say yes.'],
