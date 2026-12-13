@@ -9091,6 +9091,27 @@ async function run(id) {
   }
   // Today's ghosts are read in the background (at most once a minute) while you're at the machine, so a tap can meet one.
   if (!demo) setInterval(() => { if (live() && MODE === 'play' && tutorialDone && homeState === 'idle' && !busy) loadGhosts().catch(() => {}) }, 5000)
+  /*
+   * What a ghost says when you meet it: what its player wrote in the app's Settings (Battle game -> Ghost team intro,
+   * ghost_intro_set: one or two lines of up to GHOST_INTRO_LEN), or else one of these, the same one all day for that
+   * ghost. They're the player talking, through their team.
+   */
+  const GHOST_INTRO_LEN = 70
+  const GHOST_INTROS = [
+    ["I'm not here right now, but my team is.", 'Leave a message after the battle.'],
+    ['You found my ghost team!', "Beat it and you've beaten me. Sort of."],
+    ['This is my team from this morning.', "Let's see if it holds up."],
+    ["My team's on autopilot today.", "Don't go easy on them."],
+    ['Boo! A ghost team.', "Spooky, right? Okay, let's battle."],
+    ["I set this team up before I left.", "Show me what you've got."],
+    ["I can't battle you myself today.", 'So my team will.'],
+    ['Think you can beat my team?', "They've been waiting all day for this."],
+  ]
+  /** The ghost's own lines, tidied as the server does (Play mode has none), or the day's default for it. */
+  function ghostIntro(g) {
+    const own = (Array.isArray(g.intro) ? g.intro : []).map((l) => (typeof l === 'string' ? l.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, GHOST_INTRO_LEN) : '')).filter(Boolean).slice(0, 2)
+    return own.length ? own : GHOST_INTROS[hashStr(`${g.key}:intro`) % GHOST_INTROS.length]
+  }
   /** A ghost battle: their team, their moves, a trainer's smarts. */
   async function ghostBattle(g, state = 'in') {
     const team = g.team.map(ghostMon).filter(Boolean).slice(0, GHOST_MAX)
@@ -9109,7 +9130,8 @@ async function run(id) {
     })
     setTimeout(() => { if (live()) Sound.music('encounter') }, 1500)
     await W(1300)
-    await talk(T, [`A ghost of ${g.name}'s team is at the machine!`, `${team.length === 1 ? 'One Pokémon' : `${team.length} Pokémon`}, ace Lv ${Math.max(...team.map((m) => m.level))}, set up the way ${g.name} left them today.`])
+    await talk(T, ghostIntro(g))
+    await say(`A ghost of ${g.name}'s team: ${team.length === 1 ? 'one Pokémon' : `${team.length} Pokémon`}, ace Lv ${Math.max(...team.map((m) => m.level))}.`, '', 900)
     vsHide()
     Sound.music('battle')
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: T })
@@ -12322,7 +12344,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, lookCatalog,

@@ -320,7 +320,7 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
     // Each ghost looks like its player: give them all one character's colourway, and that's who turns up.
     const want = await page.evaluate(async () => {
       const cat = await (await fetch('/characters/catalog.json')).json(), c = cat.characters[0], p = c.palettes.at(-1)
-      for (const x of window.__vvm.ghostList) x.look = { c: c.id, p: p.slug }
+      for (const x of window.__vvm.ghostList) { x.look = { c: c.id, p: p.slug }; x.intro = ['Hello from my ghost team!'] }
       return `/characters/${c.id}/${p.slug}/challenge.webp`
     })
     // A tap that meets a ghost.
@@ -329,6 +329,7 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
     await page.evaluate(() => document.getElementById('home').click())
     await page.waitForFunction(() => document.getElementById('vs').style.display === 'block' && /GHOST/.test(document.getElementById('vs').textContent), null, { timeout: 15000 })
     assert.equal(new URL(await page.evaluate(() => document.getElementById('vsImg').src)).pathname, want, 'the ghost is dressed as its player\'s character')
+    await page.waitForFunction(() => document.getElementById('say')?.textContent === 'Hello from my ghost team!', null, { timeout: 15000 })   // and says what its player wrote
     let fought = false
     for (let i = 0; i < 60 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
     assert.ok(fought, 'a ghost battle happened on the tap')

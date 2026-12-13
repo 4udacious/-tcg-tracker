@@ -12,6 +12,9 @@
 -- default), in an order that's the same all day for you. A member with "show
 -- me in the feed" off is still there to battle, as TRAINER.
 --
+-- A ghost greets you with its member's own intro (Settings -> Battle game: up to two lines of up to 70 characters,
+-- ghost_intro_get / ghost_intro_set), or with one of the game's default intros when they haven't written one.
+--
 -- Needs v136 (profiles.avatar): a ghost looks like its member's picked character.
 --
 -- The team is rebuilt here from what the game sent, field by field, and
@@ -25,6 +28,19 @@ create table if not exists public.ghost_teams (
   updated_at  timestamptz not null default now()
 );
 create index if not exists ghost_teams_day on public.ghost_teams (day desc);
+
+-- What your ghost says when someone meets it: one or two lines, or none for the game's defaults.
+create table if not exists public.ghost_intros (
+  user_id     uuid primary key references public.profiles(id) on delete cascade,
+  lines       text[] not null check (array_length(lines, 1) between 1 and 2),
+  updated_at  timestamptz not null default now()
+);
+alter table public.ghost_intros enable row level security;
+drop policy if exists ghost_intros_select on public.ghost_intros;
+create policy ghost_intros_select on public.ghost_intros
+  for select to authenticated using (user_id = auth.uid() or public.is_mod());
+revoke all on public.ghost_intros from anon;
+revoke insert, update, delete, truncate, references, trigger on public.ghost_intros from authenticated;
 
 alter table public.ghost_teams enable row level security;
 drop policy if exists ghost_teams_select on public.ghost_teams;
@@ -100,22 +116,60 @@ end $fn$;
 revoke all on function public.ghost_team_submit(jsonb) from public, anon;
 grant execute on function public.ghost_team_submit(jsonb) to authenticated;
 
+/** Your ghost's intro: its lines, or an empty array for the game's defaults. */
+create or replace function public.ghost_intro_get()
+returns text[]
+language sql stable security definer set search_path to 'public' as $fn$
+  select coalesce((select i.lines from public.ghost_intros i where i.user_id = auth.uid()), '{}'::text[])
+$fn$;
+revoke all on function public.ghost_intro_get() from public, anon;
+grant execute on function public.ghost_intro_get() to authenticated;
+
+/**
+ * Sets your ghost's intro: up to two lines, each trimmed, its control characters and runs of spaces tidied, and at
+ * most 70 characters. Blank lines are dropped; none left (or null) goes back to the game's defaults. Returns what's
+ * saved.
+ */
+create or replace function public.ghost_intro_set(p_lines text[])
+returns text[]
+language plpgsql security definer set search_path to 'public' as $fn$
+declare me uuid := auth.uid(); clean text[] := '{}'; l text;
+begin
+  if me is null or not public.is_member() then raise exception 'members_only' using errcode = 'P0001'; end if;
+  foreach l in array coalesce(p_lines, '{}'::text[]) loop
+    l := btrim(regexp_replace(regexp_replace(coalesce(l, ''), '[[:cntrl:]]', ' ', 'g'), '\s+', ' ', 'g'));
+    if l <> '' then clean := clean || left(l, 70); end if;
+    exit when array_length(clean, 1) = 2;
+  end loop;
+  if coalesce(array_length(clean, 1), 0) = 0 then
+    delete from public.ghost_intros where user_id = me;
+  else
+    insert into public.ghost_intros (user_id, lines, updated_at) values (me, clean, now())
+    on conflict (user_id) do update set lines = excluded.lines, updated_at = now();
+  end if;
+  return clean;
+end $fn$;
+revoke all on function public.ghost_intro_set(text[]) from public, anon;
+grant execute on function public.ghost_intro_set(text[]) to authenticated;
+
 /**
  * Other members' ghosts to battle: today's first, then yesterday's. `ghost` is a key for the day, not the member's id.
- * `look` is the character and colourway the member picked ({c, p}, v136's profiles.avatar), so the ghost looks like
+ * `intro` is what they wrote for their ghost to say (null: the game's defaults). `look` is the character and colourway the member picked ({c, p}, v136's profiles.avatar), so the ghost looks like
  * them; null if they haven't picked one.
  */
 drop function if exists public.ghost_teams_today(integer);
 create or replace function public.ghost_teams_today(p_limit integer default 8)
-returns table (ghost text, name text, day date, team jsonb, look jsonb)
+returns table (ghost text, name text, day date, team jsonb, look jsonb, intro text[])
 language sql stable security definer set search_path to 'public' as $fn$
   with d as (select (now() at time zone 'America/Los_Angeles')::date as today)
   select md5(g.user_id::text || ':' || g.day::text),
          case when p.show_in_feed then upper(left(coalesce(nullif(p.display_name, ''), p.username, 'TRAINER'), 12)) else 'TRAINER' end,
          g.day, g.team,
-         case when p.avatar ? 'c' and p.avatar ? 'p' then jsonb_build_object('c', p.avatar->'c', 'p', p.avatar->'p') end
+         case when p.avatar ? 'c' and p.avatar ? 'p' then jsonb_build_object('c', p.avatar->'c', 'p', p.avatar->'p') end,
+         i.lines
     from public.ghost_teams g
     join public.profiles p on p.id = g.user_id
+    left join public.ghost_intros i on i.user_id = g.user_id
     cross join d
    where public.is_member() and auth.uid() is not null and g.user_id <> auth.uid()
      and g.day >= d.today - 1
