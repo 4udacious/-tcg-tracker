@@ -137,5 +137,9 @@
   "CH030/defeated": {"dx": -0.23, "dy": 0.17},
   "CH031": {"dy": -0.11, "scale": 0.74},
   "CH031/challenge": {"dx": -0.04},
-  "CH031/defeated": {"dy": -0.12, "scale": 1.2}
+  "CH031/defeated": {"dy": -0.12, "scale": 1.2},
+  "CH032": {"dy": -0.1, "scale": 0.74},
+  "CH032/defeated": {"dy": -0.14},
+  "CH033": {"dy": -0.1, "scale": 0.74},
+  "CH033/defeated": {"dy": -0.14}
 }

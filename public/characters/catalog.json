@@ -736,6 +736,52 @@
       "stand": 0.9766,
       "foot": 0.0176,
       "mid": 0.4865
+    },
+    {
+      "id": "CH032",
+      "name": "Bea",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_marigold",
+          "label": "Forest & Marigold"
+        },
+        {
+          "slug": "cobalt_coral",
+          "label": "Cobalt & Coral"
+        }
+      ],
+      "aspect": 0.6647,
+      "height": 0.9,
+      "stand": 0.9824,
+      "foot": 0.0117,
+      "mid": 0.4789
+    },
+    {
+      "id": "CH033",
+      "name": "Rafael",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "burgundy_slate",
+          "label": "Burgundy & Slate"
+        },
+        {
+          "slug": "deep_teal_stone",
+          "label": "Deep Teal & Stone"
+        }
+      ],
+      "aspect": 0.4883,
+      "height": 0.97,
+      "stand": 0.9727,
+      "foot": 0.0195,
+      "mid": 0.48
     }
   ]
 }
