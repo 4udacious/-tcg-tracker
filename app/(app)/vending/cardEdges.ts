@@ -1563,7 +1563,7 @@ export const CARD_EDGES: Record<string, string> = {
   '/cards/op09-049.webp': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
   '/cards/op09-050_p1.webp': 'a99cbaaa9bbb976bbaba9a76b98997878876',
   '/cards/op09-050.webp': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-  '/cards/op09-051_p1.webp': 'b9aca7a9978a7689ab99a847998bcd87977a',
+  '/cards/op09-051_p1.webp': 'b9aca7a9978a76889b99a947998bcd87977a',
   '/cards/op09-051_p2.webp': '788ccdeecdcca9bbbc777dde9ab8bbabb989',
   '/cards/op09-051_p3.webp': 'a75a75a75a64842a86b97a75964864a75a74',
   '/cards/op09-051.webp': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
