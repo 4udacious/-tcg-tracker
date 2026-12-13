@@ -56,6 +56,34 @@ test("your look (LOOK): every character's pictures are there, the poses are the 
   } finally { await g.close() }
 })
 
+test("the drawn characters' colourways nobody has picked are everyday trainers (MALIK, dressed), and a taken one never turns up", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.drawnTrainer, null, { timeout: 15000 })
+    const r = await page.evaluate(async () => {
+      const v = window.__vvm, cat = await v.lookCatalog(), all = cat.flatMap((c) => c.palettes.map((p) => `${c.id}/${p.slug}`))
+      const roll = (n) => Array.from({ length: n }, () => v.drawnTrainer())
+      const art = (T) => ART[T.body].split('/').slice(2, 4).join('/')
+      // Every colourway but Malik's Plum & Rose and all of Riley's is someone's... then all of them.
+      v.setLook({ c: 'CH001', p: 'original', pose: 'neutral' })
+      v.setLookTaken(all.filter((k) => k !== 'CH031/plum_rose' && !k.startsWith('CH001/')))
+      const some = roll(60)
+      v.setLook(null); v.setLookTaken(all)
+      const none = v.drawnTrainer()
+      v.setLookTaken([])
+      const free = roll(200)
+      return { some: [...new Set(some.map(art))].sort(), someMalik: some.filter((T) => art(T) === 'CH031/plum_rose').every((T) => T.short === 'MALIK' && T.intro === MALIK.intro),
+        none, kinds: new Set(free.map((T) => T.short)).size, others: free.filter((T) => T.short !== 'MALIK').every((T) => T.intro === DRAWN_LINES.intro && trainerKey(T) === 'MALIK' && ART[T.vs] && ART[T.face] && ART[T.down] && ART[T.faceDown] && ART[T.win]) }
+    })
+    assert.ok(r.some.length >= 2 && r.some.every((k) => k === 'CH031/plum_rose' || (k.startsWith('CH001/') && k !== 'CH001/original')), `only free colourways, not yours or anyone's (${r.some})`)
+    assert.ok(r.someMalik, 'Malik in his own colours is himself, with his lines')
+    assert.equal(r.none, null, "nobody when every colourway is someone's")
+    assert.ok(r.kinds >= 10 && r.others, `many characters, with the everyday lines, Malik's team and every picture (${r.kinds})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('loads cleanly, and every species has its sprites and cry', async () => {
   const g = await openGame()
   try {
@@ -2456,3 +2484,28 @@ test('shiny Pokémon: every shiny sprite loads, and shininess survives evolution
   } finally { await g.close() }
 })
 
+
+test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped moves, and comes back as the same Pokémon', async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.ghostOf)
+    const r = await g.page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('GENGAR'), 42, Math.random); learnAtLevel(m)
+      const gh = v.ghostOf(m), back = v.ghostMon(gh), bad = v.ghostMon({ id: 99999, name: 'NOPE', level: 5 })
+      return { gh, same: JSON.stringify(back.stats) === JSON.stringify(m.stats), level: back.level, nature: back.nature[0], moves: (back.ghostMoves ?? []).map((x) => x.name), equipped: movesOf(m), bad,
+        clamp: v.ghostMon({ ...gh, level: 500, ivs: { hp: 99, atk: -4 } }).level, max: v.GHOST_MAX,
+        own: v.ghostIntro({ key: 'k', intro: ['  Hi\tthere  ', '', 'x'.repeat(90), 'third'] }), def: v.ghostIntro({ key: 'k' }), def2: v.ghostIntro({ key: 'k', intro: ['   '] }), defs: v.GHOST_INTROS }
+    })
+    assert.equal(r.max, 4, 'four at most')
+    assert.deepEqual(Object.keys(r.gh).sort(), ['id', 'ivs', 'level', 'moves', 'name', 'nature', 'shiny'])
+    assert.ok(r.same, 'the same stats')
+    assert.equal(r.level, 42); assert.equal(r.nature, r.gh.nature)
+    assert.ok(r.moves.length && r.moves.every((n) => r.equipped.includes(n)), `its own equipped attacks (${r.moves})`)
+    assert.equal(r.bad, null, 'not a Pokémon: left out')
+    assert.equal(r.clamp, 100, 'levels capped')
+    assert.deepEqual(r.own, ['Hi there', 'x'.repeat(70)], 'a player\'s own intro: tidied, two lines, 70 characters each')
+    assert.ok(r.defs.some((d) => JSON.stringify(d) === JSON.stringify(r.def)), 'none written: one of the defaults')
+    assert.deepEqual(r.def2, r.def, 'blank lines count as none, and a ghost keeps the same default')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
