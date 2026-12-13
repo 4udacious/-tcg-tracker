@@ -401,33 +401,35 @@ test('Hoenn and Sinnoh: every Gen 3 and 4 Pokémon, their evolutions and their n
   } finally { await g.close() }
 })
 
-test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the region is open, and his two friendly Hoenn battles", async () => {
+test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the region is open, and his three friendly Hoenn battles", async () => {
   const g = await openGame()
   try {
     const { page } = g
     await page.click('#mPlay'); await page.waitForTimeout(1200)
     const r = await page.evaluate(async () => {
       const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src })
-      const art = await Promise.all([ALEX_HS, ALEX_HS2].flatMap((A) => [A.vs, A.face, A.body]).map((k) => img(ART[k])))
+      const art = await Promise.all([ALEX_HS, ALEX_HS2, ALEX_HS3].flatMap((A) => [A.vs, A.face, A.body]).map((k) => img(ART[k])))
       const plain = lessonTrainer(), hs = lessonTrainer(true), R = hsRivalTrainer(0), R2 = hsRivalTrainer(1)
-      const team = window.__vvm.rivalTeam(R), team2 = window.__vvm.rivalTeam(R2)
-      return { art, plain: [plain.vs, plain.face, plain.body], hs: [hs.vs, hs.face, hs.body, hs.parry, hs.lesson], R: [R.vs, R.face, R.body, R.rival, R.hard], R2: [R2.vs, R2.face, R2.body], tokens: HS_RIVALS.map((B) => B.tokens), after: HS_RIVALS.map((B) => B.after), team2: team2.map((m) => [m.name, m.level]),
+      const team = window.__vvm.rivalTeam(R), team2 = window.__vvm.rivalTeam(R2), team3 = window.__vvm.rivalTeam(hsRivalTrainer(2))
+      return { art, plain: [plain.vs, plain.face, plain.body], hs: [hs.vs, hs.face, hs.body, hs.parry, hs.lesson], R: [R.vs, R.face, R.body, R.rival, R.hard], R2: [R2.vs, R2.face, R2.body], R3: (({ vs, face, body }) => [vs, face, body])(hsRivalTrainer(2)), tokens: HS_RIVALS.map((B) => B.tokens), after: HS_RIVALS.map((B) => B.after), team2: team2.map((m) => [m.name, m.level]), team3: team3.map((m) => [m.name, m.level]),
         team: team.map((m) => [m.name, m.level]), lines: HS_RIVALS.every((B) => ['intro', 'outro', 'gloat', 'again'].every((k) => B[k].length && B[k].every((l) => l.length < 110))),
         species: HS_RIVALS.flatMap((B) => B.team).every((n) => { const s = speciesByName(n); return s && ART[s.id] && ART[s.id + 'b'] && ART['cry:' + s.id] }) }
     })
-    assert.deepEqual(r.art, [true, true, true, true, true, true], 'both looks\' VS, face and body pictures load')
+    assert.deepEqual(r.art, Array(9).fill(true), 'all three looks\' VS, face and body pictures load')
     assert.deepEqual(r.plain, ['alexVs', 'alexFace', 'alexBody'], 'the lesson before Hoenn is open: his first look')
     assert.deepEqual(r.hs, ['alexHsVs', 'alexHsFace', 'alexHsBody', 0, true], 'once Hoenn is open: his Hoenn & Sinnoh look, the same lesson')
     assert.deepEqual(r.R, ['alexHsVs', 'alexHsFace', 'alexHsBody', true, true], 'his Hoenn battle: the same look, a rival who fights like a leader')
     assert.deepEqual(r.team, [['ELECTRIKE', 15], ['RALTS', 17], ['PORYGON', 19]], 'a fresh team, its ace at the cap Roxanne\'s badge lifts')
     assert.deepEqual(r.R2, ['alexHs2Vs', 'alexHs2Face', 'alexHs2Body'], 'his second Hoenn battle: its own look')
-    assert.deepEqual(r.after, [1, 4], 'after Roxanne\'s badge, then Flannery\'s')
+    assert.deepEqual(r.team3, [['MANECTRIC', 49], ['ROTOM', 50], ['GARDEVOIR', 50], ['METAGROSS', 51], ['PORYGON2', 53]], 'the third, just under the Hoenn League\'s cap')
+    assert.deepEqual(r.R3, ['alexHs3Vs', 'alexHs3Face', 'alexHs3Body'], 'the third: arms wide')
+    assert.deepEqual(r.after, [1, 4, 8], 'after Roxanne\'s badge, then Flannery\'s, then Juan\'s')
     assert.deepEqual(r.team2, [['MANECTRIC', 29], ['KIRLIA', 30], ['METANG', 31], ['PORYGON2', 33]], 'the team grown up, its ace at the cap Flannery\'s badge lifts')
     assert.ok(r.lines && r.species, 'every line fits; every Pokémon with its sprites and cry')
     // What each pays, as the server has it (v139: hsrival:n, outside the daily limit).
     const sql = readFileSync(new URL('../../supabase/migrations/v139_hoenn_rival_tokens.sql', import.meta.url), 'utf8')
     const paid = Object.fromEntries([...sql.matchAll(/when p_key = 'hsrival:(\d)' then ([\d.]+)/g)].map((m) => [+m[1], +m[2]]))
-    assert.deepEqual(r.tokens.map(Number), [paid[0], paid[1]], 'the game\'s tokens match the server\'s')
+    assert.deepEqual(r.tokens.map(Number), [paid[0], paid[1], paid[2]], 'the game\'s tokens match the server\'s')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

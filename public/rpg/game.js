@@ -5545,13 +5545,16 @@ Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex
 /*
  * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
  * region once you have `after` of its badges, he's waiting at the machine in
- * the battle's own look (ALEX_HS, then ALEX_HS2), with a fresh team of his
+ * the battle's own look (ALEX_HS, ALEX_HS2, ALEX_HS3), with a fresh team of his
  * own. The first after Roxanne's badge, friendly like his first in Johto
  * (about 9 wins in 10); the second after Flannery's, his team grown up (about
- * 3 in 4). Lose and he's back a few taps later for the same battle. A win
+ * 3 in 4); the third after Juan's, just before the League (about 2 in 3). Lose and he's back a few taps later for the same battle. A win
  * pays `tokens` once (hsrival:n, v139), outside the daily battle limit.
  */
 const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
+/** His third look (arms wide), for the third battle. */
+const ALEX_HS3 = { vs: 'alexHs3Vs', face: 'alexHs3Face', body: 'alexHs3Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs3Vs: '/rpg/a/alex-hs3-vs.jpg', alexHs3Face: '/rpg/a/alex-hs3-face.jpg', alexHs3Body: '/rpg/a/alex-hs3-body.png' })
 Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
 const HS_RIVALS = [
   { after: 1, look: ALEX_HS, low: 15, min: 19, restores: 1, tellRate: 0.23, tokens: '4.00', team: ['ELECTRIKE', 'RALTS', 'PORYGON'],
@@ -5564,13 +5567,18 @@ const HS_RIVALS = [
     outro: ['Okay, you win this round. Again.', "Porygon2 and I are heading for Mossdeep. See you out there."],
     gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
     again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
+  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '8.00', team: ['MANECTRIC', 'ROTOM', 'GARDEVOIR', 'METAGROSS', 'PORYGON2'],
+    intro: ['Eight badges. The Hoenn League is right there.', "One last friendly match before we both take it on. Everything I've got."],
+    outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
+    gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
+    again: ['Back already? Good.', "Let's see if you're ready for the League this time."] },
 ]
 /** Alex for his friendly Hoenn battle n (HS_RIVALS): his first phase's difficulty, in that battle's look. */
 function hsRivalTrainer(n = 0) {
   const B = HS_RIVALS[n], L = RIVAL_LOOKS[1], A = B.look
   return { ...B, phase: 1, short: 'ALEX', full: 'RIVAL ALEX', title: `FRIENDLY RIVAL · HOENN ${n + 1}`, role: 'RIVAL', rival: true, hard: true, parry: PARRY.alex + n * 0.025,
     vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, color: A.color, scene: L.scene,
-    tellRate: B.tellRate, ringFast: L.ringFast, ivs: L.ivs, movesFor: (f) => RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
+    tellRate: B.tellRate, ringFast: B.ringFast ?? L.ringFast, ivs: B.ivs ?? L.ivs, movesFor: (f) => RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
 }
 /*
  * ══════════ Herb and Paul, the glitchers ══════════
