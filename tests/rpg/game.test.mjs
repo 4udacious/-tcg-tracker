@@ -2332,6 +2332,26 @@ test('the wild pool turns over at midnight on Monday in Seattle, and its countdo
   } finally { await g.close() }
 })
 
+test('every everyday trainer and scalper has their own lines: eight intros, eight outros and five gloats or more, none another trainer also says', async () => {
+  const g = await openGame()
+  try {
+    await g.page.waitForTimeout(800)
+    const r = await g.page.evaluate(() => {
+      const said = new Map(), repeats = [], short = []
+      const norm = (l) => l.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
+      for (const T of SCALPERS) {
+        if (!(T.intro?.length >= 8 && T.outro?.length >= 8 && T.gloat?.length >= 5)) short.push(T.short)
+        const lines = [...T.intro, ...T.outro, ...T.gloat, ...(SOLO_DOUBLE[T.short] ?? [])].flat().concat(TEAM_UP[T.short] ?? [])
+        for (const l of lines) { const k = norm(l); if (said.has(k) && said.get(k) !== T.short) repeats.push(`${T.short}: "${l}" (also ${said.get(k)})`); said.set(k, T.short) }
+      }
+      return { short, repeats }
+    })
+    assert.deepEqual(r.short, [], 'every trainer has at least 8 intros, 8 outros and 5 gloats')
+    assert.deepEqual(r.repeats, [], 'no line is shared between two trainers')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('everyday trainers grow up with you: evolved teams late, their earliest stages retired, three or four Pokémon', async () => {
   const g = await openGame()
   try {
