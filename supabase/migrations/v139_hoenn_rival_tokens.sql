@@ -1,9 +1,10 @@
--- Alex's two friendly battles in Hoenn pay tokens like his other rival
+-- Alex's three friendly battles in Hoenn pay tokens like his other rival
 -- battles: outside the daily battle-token limit (battle_tokens_per_day) and
 -- the monthly earning cap, once per account each (battle_award_milestone, v77).
 --
 --   hsrival:0   after Roxanne's badge    4 tokens
 --   hsrival:1   after Flannery's badge   6 tokens
+--   hsrival:2   after Juan's badge       8 tokens
 -- (the game's own numbers: public/rpg/game.js, HS_RIVALS)
 --
 -- Their win also posts to the home feed (battle_feed_label, v81), with the
@@ -39,6 +40,7 @@ language sql immutable as $$
     when p_key = 'rival:6' then 20
     when p_key = 'hsrival:0' then 4
     when p_key = 'hsrival:1' then 6
+    when p_key = 'hsrival:2' then 8
     when p_key = 'herb:0' then 2.5
     when p_key = 'herb:1' then 4
     when p_key = 'herb:2' then 7
@@ -93,7 +95,7 @@ language sql immutable as $$
       when k.kind = 'sinnoh' then 'Sinnoh League'
       when p_key = 'rival:6' then 'The last battle, and Mewtwo'
       when k.kind = 'rival' then 'Rival battle ' || (k.arg::int + 1) || ' of 7'
-      when k.kind = 'hsrival' then 'Friendly rival battle ' || (k.arg::int + 1) || ' of 2 · Hoenn'
+      when k.kind = 'hsrival' then 'Friendly rival battle ' || (k.arg::int + 1) || ' of 3 · Hoenn'
       when k.kind in ('herb', 'paul') then 'Glitcher battle ' || (k.arg::int + 1) || ' of 4'
     end,
     case
@@ -101,7 +103,7 @@ language sql immutable as $$
       when k.kind in ('elite', 'kanto', 'hoenn', 'sinnoh') then '/rpg/a/gym-' || lower(k.arg) || '-face.jpg'
       when k.kind = 'rival' then '/rpg/a/rival-' || (array[1, 1, 1, 2, 2, 3, 3])[k.arg::int + 1] || '-face.jpg'
       when k.kind in ('herb', 'paul') then '/rpg/a/' || k.kind || '-face.jpg'
-      when k.kind = 'hsrival' then (array['/rpg/a/alex-hs-face.jpg', '/rpg/a/alex-hs2-face.jpg'])[k.arg::int + 1]
+      when k.kind = 'hsrival' then (array['/rpg/a/alex-hs-face.jpg', '/rpg/a/alex-hs2-face.jpg', '/rpg/a/alex-hs3-face.jpg'])[k.arg::int + 1]
     end,
     p_key in ('elite:LANCE', 'kanto:RED', 'rival:6', 'hoenn:WALLACE', 'sinnoh:CYNTHIA')
   from k left join g on k.kind = 'gym' and g.i::text = k.arg
