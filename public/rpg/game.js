@@ -4721,7 +4721,7 @@ const LOOK = {
 const LOOK_LINES = {
   intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character, their colours and a pose. Choose well: it's for keeps!"],
   late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character, their colours and a pose. Choose well: it's for keeps!"],
-  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. If you'd like a different one, change it in Settings."],
+  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it, or your pose, in Settings."],
   already: ["Oh, you've already picked your look. I'll leave it as it is."],
   taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
   failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
