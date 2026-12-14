@@ -2968,7 +2968,7 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  */
 const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
 const HEAVY = { power: 80, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
-const STUN = { max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
+const STUN = { tutorial: 20, max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
 /** The first heavy blow, guard break and stun of a visit get a line of explanation; after that, just the pop. */
 const COMBAT_HINTS = new Set()
 /** A foe's stun bar: a leader's (and Alex's, Herb's and Paul's) takes more to fill. */
@@ -5009,7 +5009,77 @@ for (const T of NEW_CREW) {
   const k = T.short.toLowerCase()
   Object.assign(ART, { [T.vs]: `/rpg/a/crew-${k}-vs.jpg`, [T.face]: `/rpg/a/crew-${k}-face.jpg`, [T.body]: `/rpg/a/crew-${k}-body.webp`, [T.down]: `/rpg/a/crew-${k}-down.webp`, [T.faceDown]: `/rpg/a/crew-${k}-facedown.jpg` })
 }
-const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA, ...NEW_CREW]
+/*
+ * The drawn characters (public/characters/catalog.json, the ones members pick their picture from: LOOK) are everyday
+ * trainers too, in every colourway nobody has picked: drawnTrainer() dresses MALIK as one of them each time he turns
+ * up. Malik keeps his own lines in his own colourways; the others say DRAWN_LINES', with Malik's Pokémon. A colourway
+ * is one member's (v138), so once it's someone's picture it no longer turns up, and a character whose colourways are
+ * all taken doesn't either. Undressed (before the catalog loads, and in the Watch demos) he's Malik in his original.
+ */
+/** Whose team and lines a trainer has (POOLS, SOLO_DOUBLE...): MALIK's for the drawn characters he's dressed as. */
+const trainerKey = (T) => T.key ?? T.short
+const drawnArt = (c, p) => {
+  const k = `ch:${c}/${p}`, at = (pose, head = false) => `/characters/${c}/${p}/${pose}${head ? '-head' : ''}.webp`
+  Object.assign(ART, { [`${k}:vs`]: at('challenge'), [`${k}:face`]: at('neutral', true), [`${k}:body`]: at('neutral'), [`${k}:down`]: at('defeated'), [`${k}:faceDown`]: at('defeated', true), [`${k}:win`]: at('victory') })
+  return { vs: `${k}:vs`, face: `${k}:face`, body: `${k}:body`, down: `${k}:down`, faceDown: `${k}:faceDown`, win: `${k}:win`, drawn: { c, p } }
+}
+const MALIK = {
+  short: 'MALIK', full: 'SNEAKERHEAD MALIK', role: 'SNEAKERHEAD', title: 'SNEAKERHEAD · FIT CHECK', ...drawnArt('CH031', 'original'), tokens: '0.75', mon: 'AIPOM',
+  intro: [
+    ['Hold up. Fit check first.', 'Okay. Now we can battle.'],
+    ['I camped out for these shoes AND this restock.', "I'm not losing either one."],
+    ['These are trail runners.', "Which means I'll run circles around you."],
+    ['Careful, these are fresh out the box.', "Don't scuff 'em."],
+    ["I've got a color for every restock.", "Today's color says I'm winning."],
+    ['My bag has exactly two things in it.', "Snacks. And your loss. Let's go."],
+    ['Aipom, show them the handshake!', '...It took my hat. We practiced this.'],
+    ["I'm here every drop.", "You're new. I can tell by your laces."],
+  ],
+  outro: [
+    ["Okay, that's an L.", 'At least I looked good taking it.'],
+    ['Man. My kicks are still clean, though.', "That's what matters. Mostly."],
+    ['You out-paced me.', 'Respect. What size are you?'],
+    ['Fair. You earned the restock.', "I'll catch the next drop."],
+    ['Good battle.', "Next time I'm wearing my lucky pair."],
+    ['Bro. I matched my bag to my team for nothing?', 'Unreal.'],
+    ['Alright, alright.', "Just don't tell the group chat."],
+  ],
+  gloat: [
+    ['Dub! Fit AND the win.', 'That never happens. Okay, it always happens.'],
+    ['Too fast!', 'That restock is mine. Check the receipts.'],
+    ["Don't feel bad.", 'Not everyone can keep up with these.'],
+    ['Easy work.', "I didn't even crease my shoes."],
+    ['Another drop, another dub.', 'See you at the next one.'],
+  ],
+}
+/* What the other drawn characters say, dressed as everyday trainers (drawnTrainer). */
+const DRAWN_LINES = {
+  role: 'REGULAR', title: 'REGULAR · AT THE VVM',
+  intro: [
+    ["Oh! You're here for the restock too?", "Then you know how this goes. Let's battle."],
+    ["I've been waiting by this machine all morning.", "I'm not giving up my spot now."],
+    ['Nice to meet you!', "Now let's see what your team can do."],
+    ['I come here every week.', "First time someone's tried to cut in, though."],
+    ["They say the next pack's a good one.", "I'd like to be the one who opens it."],
+    ['A battle first? Sure.', 'Winner gets the machine.'],
+  ],
+  outro: [
+    ['Wow, okay. You\'re good.', 'The machine is all yours.'],
+    ["That didn't go how I pictured it.", 'Good battle, though.'],
+    ["I'll come back after the next restock.", 'Save me a pack?'],
+    ['You earned that.', "I'll be cheering from the side."],
+    ["Well, that's my morning.", "Next time I'm bringing snacks AND a better team."],
+  ],
+  gloat: [
+    ['Ha! That was close.', 'Better luck next restock!'],
+    ['Good try!', "But this machine's mine today."],
+    ['Phew. I thought I had you.', '...And I did!'],
+    ["Don't worry, it happens.", 'Come back after a rest.'],
+  ],
+  solo: [['Two at once? Okay!', "Let's see if I can keep up."], ["I've got two with me.", 'Might as well use them both.']],
+  team: ['A team-up! Great, stand next to me.', "Two of us? This machine doesn't stand a chance."],
+}
+const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA, MALIK, ...NEW_CREW]
 /* Their Pokémon, by the trainer level each starts turning up at (as POOLS above). */
 Object.assign(POOLS, {
   ROSE: [{ name: 'SKITTY', min: 1 }, { name: 'CHANSEY', min: 1 }, { name: 'MILTANK', min: 8 }, { name: 'BLISSEY', min: 14 }],
@@ -5022,6 +5092,7 @@ Object.assign(POOLS, {
   GRANT: [{ name: 'SLOWPOKE', min: 1 }, { name: 'NATU', min: 1 }, { name: 'PORYGON', min: 8 }, { name: 'KADABRA', min: 12 }],
   KYLE: [{ name: 'PURRLOIN', min: 1 }, { name: 'CROAGUNK', min: 1 }, { name: 'GARBODOR', min: 8 }, { name: 'LIEPARD', min: 14 }],
   MIKA: [{ name: 'DITTO', min: 1 }, { name: 'SMEARGLE', min: 1 }, { name: 'MIMIKYU', min: 10 }],
+  MALIK: [{ name: 'AIPOM', min: 1 }, { name: 'SENTRET', min: 1 }, { name: 'MEOWTH', min: 1 }, { name: 'FURRET', min: 8 }, { name: 'PERSIAN', min: 14 }],
 })
 /*
  * Late-game teams. The pools above stop at trainer level 8-14, so past that
@@ -5043,6 +5114,7 @@ for (const [who, late] of Object.entries({
   GRANT: [['SLOWPOKE', 0, 30], ['NATU', 0, 28], ['PORYGON', 0, 34], ['KADABRA', 0, 42], ['XATU', 22], ['SLOWBRO', 26], ['PORYGON2', 30], ['ALAKAZAM', 40]],
   KYLE: [['PURRLOIN', 0, 26], ['CROAGUNK', 0, 32], ['TOXICROAK', 26], ['HONCHKROW', 38]],
   MIKA: [['MR. MIME', 26], ['KANGASKHAN', 40]],
+  MALIK: [['SENTRET', 0, 26], ['MEOWTH', 0, 24], ['AIPOM', 0, 30], ['FURRET', 0, 38], ['RAPIDASH', 24], ['ELECTRODE', 30], ['CROBAT', 40]],
   HERB: [['ROTOM', 30], ['LIEPARD', 36]],
   PAUL: [['SLOWBRO', 30], ['SLAKING', 46]],
   BRIAN: [['BIDOOF', 0, 26], ['SUNKERN', 0, 26], ['BIBAREL', 22], ['GOLDUCK', 24], ['SUNFLORA', 28], ['GYARADOS', 32]],
@@ -5113,6 +5185,10 @@ const POOL_ALTS = Object.fromEntries(Object.entries({
     [['UNOWN', 1], ['EEVEE', 1, 26], ['SHUCKLE', 1], ['VAPOREON', 24], ['ESPEON', 28], ['UMBREON', 28], ['LEAFEON', 34], ['GLACEON', 34]],
     [['DITTO', 1], ['CORSOLA', 1], ['DUNSPARCE', 1], ['DELIBIRD', 8], ['MAWILE', 14], ['MIMIKYU', 26], ['TAUROS', 30]],
   ],
+  MALIK: [
+    [['SPEAROW', 1, 24], ['PICHU', 1, 20], ['YANMA', 1], ['PIKACHU', 18, 34], ['FEAROW', 20], ['RAICHU', 30], ['PIDGEOT', 36]],
+    [['RIOLU', 1, 30], ['ELEKID', 1, 22], ['VOLTORB', 1, 26], ['ELECTABUZZ', 20, 44], ['ELECTRODE', 22], ['LUCARIO', 30], ['ELECTIVIRE', 44]],
+  ],
 }).map(([who, alts]) => [who, alts.map((pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) })))]))
 /* What each says sending out two at once (as SOLO_DOUBLE above). */
 Object.assign(SOLO_DOUBLE, {
@@ -5126,6 +5202,7 @@ Object.assign(SOLO_DOUBLE, {
   GRANT: [['A controlled experiment.', 'Two variables at once.'], ['Two at once. Twice the data.', 'Excellent.']],
   KYLE: [['Two at once. Alt accounts.', "Don't report me."], ['A double battle?', 'Double ratio.']],
   MIKA: [['Two at once! A matching set!', 'Collectors always buy two.'], ['One to battle,', 'and one to keep mint in the box.']],
+  MALIK: [['Two at once. Like a pair of kicks.', 'Left and right.'], ['Double drop!', 'Both of them, same colorway.']],
 })
 /* What each says teaming up with someone in a 2v2 (Herb and Paul have their own double act: TAG_BANTER). */
 /*
@@ -5164,6 +5241,7 @@ const TEAM_UP = {
   GRANT: ["A collaboration. I'll be first author.", "Let's call this a joint study."],
   KYLE: ["Duo queue. Don't throw.", 'My alt account showed up. Let\'s go.'],
   MIKA: ['A matching set! We even look like a combo.', "Two collectors, one machine. Let's clear it."],
+  MALIK: ["Squad's here. Let's coordinate fits next time.", "You take one, I take one. Like splitting a pair."],
 }
 /*
  * The new everyday trainers' Pokémon (NEW_CREW): a main pool and two alternates each,
@@ -5415,6 +5493,8 @@ const ALEX = {
   gift: ['Here, take these: five Potions and five Poké Balls.', "Potions patch your team up. Balls are for the wild ones that jump out around the machine."],
   again: ['Ready for round two?', "Same plan: you take yours, I'll take Porygon."],
   won: ["That's how it's done! You're a natural.", "They'll be back. They always are. Now you know how to send them packing."],
+  // After the orientation's win: the lesson (LESSON) was in it, so its gift.
+  notes: ['Take these too: my notes on guard, heavy blows and stun, and an IRON DEFENSE disc.', 'Tap the notes in your Bag any time you want to spar with me and Porygon.'],
   lost: ['Ah, they got us this time.', "Heal up and we'll go again. I'm not going anywhere."],
   // Your first trip to Hoenn and Sinnoh.
   hoenn: ["Hoenn! And Sinnoh's just past it. I wondered when you'd turn up.", 'Heads up: levels start over here. A Pokémon above the level cap sits out until you earn badges.',
@@ -5679,16 +5759,23 @@ const FIRST_TAUNT = { HERB: ['Look who it is. Got any Pokémon, kid?', "...No? T
 const TUTORIAL_TIPS = {
   start: ["Each turn you pick for your Pokémon. I'll handle Porygon.", 'Tap FIGHT, pick a move, then pick which of them to hit.'],
   strike: ['When you attack, a ring closes on your target.', 'Tap A right as it lands. The closer you are, the harder you hit.'],
-  defend: ["Incoming! When they attack, the ring's on you.", 'Tap A as it closes to PARRY, or B to DODGE. Dodging is easier.'],
+  defend: ["Incoming! When they attack, the ring's on you.", 'Tap A as it closes to PARRY, or B to DODGE. Dodging is easier, and it rests your guard.'],
   jump: ['See that amber ring on the ground?', "That one can't be parried. JUMP it with ▲!"],
   pp: ['Nice! Stop every hit of an attack and you earn PP.', 'PP pays for your stronger moves, like your type move.'],
   partner: ["Don't worry about Porygon.", "I've got my own rings to hit."],
+  // The battle tactics (GUARD, HEAVY, STUN), woven into the same battle: each the first time it comes up.
+  guard: ["See the GD line under your HP? That's your guard.", 'Parries and jumps spend it, PERFECT ones less. Dodging wins some back. Run it dry and it breaks!'],
+  broken: ["Your guard broke! The next hit can't be defended.", 'It comes back half full after that hit. Leaders love a broken guard.'],
+  heavy: ['Red ring! That one is a heavy blow.', "Don't parry it: DODGE with B! A PERFECT dodge rattles them."],
+  stunFill: ["Good hits fill their ST line, under their HP. That's their stun.", "Fill it and they're stunned: they can't parry, and your hits do ×1.5."],
+  stunned: ['Stunned! Hit it now, while it can\'t parry.', 'Stun one with a hit and it loses its next turn, too.'],
 }
 /*
  * Alex's lesson: guard, heavy blows and stun (GUARD, HEAVY, STUN), the
- * battle mechanics added after the first tutorial. Once you've finished that
- * tutorial, Alex waits at the machine on your next tap (lessonDue), once, and
- * spars with his Porygon: a 1v1 nobody can lose, paused at each step for him
+ * battle mechanics added after the first tutorial. A player who began before
+ * them finds Alex waiting at the machine on their next tap (lessonDue), once
+ * (a new player learns them in the orientation itself, TUTORIAL_TIPS, and gets
+ * the lesson's gift at its end instead), and he spars with his Porygon: a 1v1 nobody can lose, paused at each step for him
  * to explain (battleCore's `lesson`): your guard; a guard break; a heavy blow
  * to dodge, again until you do (up to LESSON.heavyTries); his stun bar to fill
  * (small for the lesson), until Porygon is stunned. The first time you finish,
@@ -5720,6 +5807,39 @@ function lessonTrainer(hs = false) {
   const A = hs ? ALEX_HS : ALEX
   return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, hsLook: hs,
     hard: true, lesson: true, parry: 0, restores: 0, fullHeals: 0, tellRate: 0, ringFast: 1.15, stunMax: LESSON.stunMax, movesFor: (f) => RIVAL_MOVES[f.name] }
+}
+/*
+ * Your look (LOOK): who you are around the machine, picked once with Alex from the drawn characters
+ * (public/characters/catalog.json, lib/characters/ in the app): a character, their colours and a pose. A new player
+ * picks after the orientation; anyone who started before, after his lesson; and anyone who has had both without
+ * picking (the update came later, or the pick didn't save), on their next tap. It's for keeps. In the app the account
+ * keeps it (profiles.avatar, character_save, which takes it only once) and it's their picture across the app;
+ * anywhere else, the save does.
+ */
+const LOOK = {
+  poses: ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated'],
+  labels: { neutral: 'Relaxed', annoyed: 'Annoyed', challenge: 'Challenge', battle_won: 'Won', victory: 'Victory!', defeated: 'Defeated' },
+}
+const LOOK_LINES = {
+  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character, their colours and a pose. Choose well: it's for keeps!"],
+  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character, their colours and a pose. Choose well: it's for keeps!"],
+  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it, or your pose, in Settings."],
+  already: ["Oh, you've already picked your look. I'll leave it as it is."],
+  taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
+  failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
+}
+/** A look as saved: { c, p, pose }, or null. */
+const lookOf = (v) => v && typeof v.c === 'string' && /^CH[0-9]{3}$/.test(v.c) && typeof v.p === 'string' && /^[a-z0-9_]{1,40}$/.test(v.p)
+  ? { c: v.c, p: v.p, pose: LOOK.poses.includes(v.pose) ? v.pose : 'neutral' } : null
+const lookSrc = (c, p, pose, head = false) => `/characters/${c}/${p}/${pose}${head ? '-head' : ''}.webp`
+/**
+ * Where a character's figure goes (LOOK), from the catalog: its height in px, so their standing body is `body` px tall
+ * at height 1 (the boy shorter, the bodybuilder taller), and its bottom, so their feet are `floor` px up. A pose's
+ * raised arms or a cane don't change it: the figure is the same size in every pose.
+ */
+const lookFit = (c, body, floor) => {
+  const h = Math.round((body * (c.height ?? 1)) / (c.stand ?? 1))
+  return { h, b: Math.round(floor - (c.foot ?? 0) * h) }
 }
 /*
  * Battle supplies the machine can stock beside the packs, as an admin sets
@@ -7175,6 +7295,16 @@ async function run(id) {
   // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
   let lessonDone = false
   const lessonDue = () => !demo && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
+  // Your look (LOOK), picked once with Alex. In the app the account has the say (syncLook): picking opens once it has
+  // answered, and only if it can keep one (v136). __noLook: testing only (the harness keeps it off, as the lesson).
+  let look = null, lookOpen = !APP.on, lookCat = null
+  // App: the colourways other members have picked (v138: one member each), as "CH031/plum_rose". The picker greys
+  // them out, and they're not everyday trainers (drawnTrainer).
+  let lookTaken = new Set()
+  const lookFree = (c, p) => !lookTaken.has(`${c}/${p}`) && !(look && look.c === c && look.p === p)
+  const lookReady = () => !demo && !look && lookOpen && !window.__noLook
+  // On a tap: once the orientation and the lesson (or trainer battles being off, so no lesson) are behind you.
+  const lookDue = () => lookReady() && tutorialDone && (lessonDone || !modeOn('trainers'))
   const rivalDue = () => rivalStep < RIVAL_BATTLES.length && rivalWait <= 0 && gapClear('ALEX') && RIVAL_BATTLES[rivalStep].due(rivalProgress(badges, champion, redBeaten))
   // Herb's and Paul's glitcher battles (STORY), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
   const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false } }
@@ -7247,7 +7377,7 @@ async function run(id) {
 
   function cap(tag, text) { $('cap').innerHTML = `<b>${tag}</b><p>${text}</p>` }
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
-  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad']) $(p).style.display = p === name ? 'block' : 'none' }
+  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk']) $(p).style.display = p === name ? 'block' : 'none' }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
   function lockDefend(mon, broken = false) {
     const on = !!mon && (cantDefend(mon) || broken)
@@ -7341,14 +7471,30 @@ async function run(id) {
    * unless that would leave too few to choose from.
    */
   const BEATEN_REST = 6, resting = new Map()   // trainer -> taps left
-  const restBeaten = (crew) => crew.forEach((T) => resting.set(T.short, BEATEN_REST))
+  const restBeaten = (crew) => crew.forEach((T) => resting.set(trainerKey(T), BEATEN_REST))
   const tickRest = () => { for (const [k, n] of resting) n <= 1 ? resting.delete(k) : resting.set(k, n - 1) }
+  /** The drawn characters' colourways nobody has picked, as { c, p } (catalog entry and palette); null before the catalog loads. */
+  const drawnFree = () => lookCat && lookCat.flatMap((c) => c.palettes.filter((p) => lookFree(c.id, p.slug)).map((p) => ({ c, p })))
+  /**
+   * MALIK, dressed as a drawn character in a colourway nobody has picked (as MALIK says): Malik himself, or another
+   * with DRAWN_LINES. Undressed before the catalog loads; null when every colourway is someone's.
+   */
+  function drawnTrainer() {
+    const free = drawnFree()
+    if (!free) return MALIK
+    if (!free.length) return null
+    const { c, p } = free[Math.floor(flavor() * free.length)], art = drawnArt(c.id, p.slug)
+    if (c.id === MALIK.drawn.c) return { ...MALIK, ...art, key: 'MALIK' }
+    const N = c.name.toUpperCase(), L = DRAWN_LINES
+    return { ...MALIK, ...art, key: 'MALIK', short: N, full: `${L.role} ${N}`, role: L.role, title: L.title, intro: L.intro, outro: L.outro, gloat: L.gloat, solo: L.solo, team: L.team }
+  }
   function randomTrainers(n) {
-    const fresh = SCALPERS.filter((T) => !lastCrew.includes(T) && !resting.has(T.short))
-    const pool = fresh.length >= n ? fresh : SCALPERS.filter((T) => !lastCrew.includes(T)), out = []
+    const ok = SCALPERS.filter((T) => T !== MALIK || drawnFree()?.length !== 0)
+    const fresh = ok.filter((T) => !lastCrew.includes(T) && !resting.has(trainerKey(T)))
+    const pool = fresh.length >= n ? fresh : ok.filter((T) => !lastCrew.includes(T)), out = []
     while (out.length < n) out.push(pool.splice(Math.floor(flavor() * pool.length), 1)[0])
     lastCrew = out
-    return out
+    return out.map((T) => (T === MALIK ? drawnTrainer() ?? T : T))
   }
   /**
    * The machine's screen. 'idle' is the attract screen (the default, and what
@@ -8954,7 +9100,7 @@ async function run(id) {
     const tl = trainerLevel()
     // One of their pools: the main one or an alternate (POOL_ALTS), at random; the Watch demos keep the main one.
     // In Hoenn and Sinnoh, their teams there (HS_POOLS).
-    const pools = inHS() && HS_POOLS[T.short] ? [HS_POOLS[T.short]] : [POOLS[T.short], ...(POOL_ALTS[T.short] ?? [])], ix = force ? 0 : poolIx ?? (demo ? 0 : Math.floor(rand() * pools.length))
+    const key = trainerKey(T), pools = inHS() && HS_POOLS[key] ? [HS_POOLS[key]] : [POOLS[key], ...(POOL_ALTS[key] ?? [])], ix = force ? 0 : poolIx ?? (demo ? 0 : Math.floor(rand() * pools.length))
     const names = force ?? (() => {
       // Two or three, then three from trainer level 30, then three or four from 45 (the late-game teams above).
       const size = tl >= 45 ? (rand() < 0.5 ? 3 : 4) : tl >= 30 ? 3 : rand() < 0.5 ? 2 : 3
@@ -9209,6 +9355,8 @@ async function run(id) {
     // Tips: what a partner says the first time each thing happens (TUTORIAL_TIPS).
     const shownTips = new Set()
     const tip = async (k) => { if (!tips?.[k] || shownTips.has(k)) return; shownTips.add(k); await talk(tips.who, tips[k]) }
+    // A foe's stun bar: the tutorial's are small (STUN.tutorial), so a stun comes in its short battle.
+    const stunCap = (s) => (tips ? STUN.tutorial : stunMax(s.owner))
     plan = plan ? plan.map((t) => ({ ...t, cmds: [...(t.cmds ?? [])], foes: { ...(t.foes ?? {}) }, defend: [...(t.defend ?? [])] })) : null
     const ts = $('ts'), made = []
     const mk = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; ts.appendChild(d); made.push(d); return d }
@@ -9239,7 +9387,7 @@ async function run(id) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
       if (g) { g.firstElementChild.style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
-      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunMax(s.owner) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
+      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
     function spendGuardDuo(T, cost) {
@@ -9258,14 +9406,15 @@ async function run(id) {
     }
     /** Fill a foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
     function addStunDuo(F, n, theirs) {
-      const t = S(F.mon), max = stunMax(F.owner)
+      const t = S(F.mon), max = stunCap(F)
       if (demo || !n || t.stunned || F.mon.hp <= 0) return false
-      t.stun = Math.min(max, (t.stun ?? 0) + n)
+      // The orientation: one short of full until the heavy blow has come, so a stun can't take the scalpers' last turn before it.
+      t.stun = Math.min(tips && !shownTips.has('heavy') ? max - 1 : max, (t.stun ?? 0) + n)
       if (t.stun < max) { paintBar(F); return false }
       t.stunned = { skip: !theirs }; MOVE_LOG.stun(); sfx('counter'); pop('STUNNED!', F.c.x, F.c.y - 90, 'gold'); sparks(F.c.x, F.c.y - 24, '#fde047', 14)
       paintBar(F); return true
     }
-    async function hint(k, l1, l2) { if (demo || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
+    async function hint(k, l1, l2) { if (demo || tips || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
     function tags(s) {
       const t = S(s.mon), out = [...statTags(t)]
       if (sides[s.side].tailwind) out.push('TAILWIND')
@@ -9532,6 +9681,15 @@ async function run(id) {
         const heal = TRAINER_SUPPORT[s.mon.name]
         if (scripted?.move && SUPPORT[scripted.move]) return { actor: s, move: moveInfo(scripted.move), target: s }
         if (s.charged) { const up = alive('p'); return { actor: s, move: s.charged, target: up[Math.floor(rand() * up.length)] } }
+        // The orientation (TUTORIAL_TIPS): until Alex has called the heavy blow, the first of theirs still up comes at yours
+        // with a move that can be one (no healing or status moves yet), and incoming makes it the heavy blow. A quick
+        // battle can leave them only one or two attacks, so it can't wait.
+        if (!scripted && tips && !demo && !shownTips.has('heavy') && s === alive('e')[0]) {
+          const mine = alive('p').filter((x) => !x.ally)
+          const pool = (s.owner?.smart ? pairMoves(s.owner, s.mon, !!s.mon.pairAce) : atk).filter((m) => (m.power ?? 0) > 0 && S(s.mon).disabled?.name !== m.name)
+          const mv = pool.find((m) => (m.kind ?? 'strike') !== 'low' && !m.fast && (m.hits ?? 1) === 1 && !m.rampage && !SPREAD.has(m.name))
+          if (mv && mine.length) return { actor: s, move: { ...mv, kind: mv.kind ?? 'strike', foe: true }, target: mine[0] }
+        }
         // A pair member's Full Restore, when one of theirs is low: all its HP back, and any status gone.
         if (!scripted && !demo && s.owner?.pair && (foeRestores.get(s.owner) ?? s.owner.restores ?? 0) > 0 && s.mon.hp < s.mon.stats.hp * 0.35) {
           foeRestores.set(s.owner, (foeRestores.get(s.owner) ?? s.owner.restores) - 1)
@@ -9693,7 +9851,8 @@ async function run(id) {
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
       if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
       const dazed = alive('e').find((f) => S(f.mon).stunned)
-      if (dazed && !actor.ally) await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.")
+      if (!actor.ally && alive('e').some((f) => (S(f.mon).stun ?? 0) > 0)) await tip('stunFill')   // the tutorial (TUTORIAL_TIPS)
+      if (dazed && !actor.ally) { await tip('stunned'); await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.") }
       // Each that PERFECT parried a hit of it counters (LEADER_COUNTER), never for the knockout.
       for (const P of parriers) {
         if (P.gone || P.mon.hp <= 0 || actor.mon.hp <= 1) continue
@@ -9800,8 +9959,11 @@ async function run(id) {
         anim(actor.el, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 10px #fde047)' }, { filter: 'brightness(1)' }], { duration: 700, iterations: 2 }); return
       }
       const released = actor.charged === mv; actor.charged = null
-      // A heavy blow (HEAVY): a red ring to dodge. Not a spread move, nor in the demos or the tutorial.
-      const heavy = !demo && !tips && !spread && heavyRoll(mv, actor.owner, rand, released)
+      // A heavy blow (HEAVY): a red ring to dodge. Not a spread move, nor in the demos; in the orientation (TUTORIAL_TIPS),
+      // the first single-hit attack on yours, which foeCommands makes sure comes.
+      const heavy = !demo && !spread && (tips
+        ? !shownTips.has('heavy') && targets.some((x) => !x.ally) && mv.kind !== 'low' && !mv.fast && (mv.hits ?? 1) === 1 && !mv.rampage
+        : heavyRoll(mv, actor.owner, rand, released))
       S(actor.mon).lastMove = mv.name; for (const x of targets) S(x.mon).lastFoe = mv.name
       // A rampage (Outrage): 3 to 5 hits in a fast row on one target, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
@@ -9810,6 +9972,7 @@ async function run(id) {
       panel(null)
       await announce(`${actor.owner ? `${actor.owner.short}'s ` : ''}${actor.mon.name} used`, `${mv.name}!${spread ? ' (hits all around it)' : ''}`, READ_MS)
       defendShownAt = performance.now()
+      if (heavy && tips) { await tip('defend'); await tip('heavy') }   // what a ring is, then this one's red
       if ((heavy || (rampage && !tips)) && targets.some((x) => !x.ally)) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       let rings = 0, evaded = 0
       for (const T of targets) {
@@ -9850,8 +10013,11 @@ async function run(id) {
       // One PP per attack, only when every ring of it was parried or jumped.
       if (rings && evaded === rings) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small'); await tip('pp') }
       else if (evaded) pop(`${evaded}/${rings} — no PP`, 236, 136, 'small')
-      if (alive('p').some((x) => !x.ally && S(x.mon).broken)) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
-      if (S(actor.mon).stunned && actor.mon.hp > 0) await hint('stun', `${actor.mon.name} is stunned!`, "It can't parry, and your hits do ×1.5.")
+      // The tutorial: your guard, the first time a ring spends some (or breaks it); a stun, the first time.
+      if (!demo && (rings || alive('p').some((x) => !x.ally && (S(x.mon).guard ?? GUARD.max) < GUARD.max))) await tip('guard')   // (the Watch demo plays without the tactics)
+      if (alive('p').some((x) => !x.ally && S(x.mon).broken)) { await tip('guard'); await tip('broken'); await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.") }
+      if (alive('e').some((f) => (S(f.mon).stun ?? 0) > 0)) await tip('stunFill')
+      if (S(actor.mon).stunned && actor.mon.hp > 0) { await tip('stunned'); await hint('stun', `${actor.mon.name} is stunned!`, "It can't parry, and your hits do ×1.5.") }
       // Their spread moves hit their own partner too.
       const partner = spread ? allyOf(actor) : null
       if (partner && actor.mon.hp > 0) {
@@ -10268,8 +10434,8 @@ async function run(id) {
     if (demo) cap('TAG TEAM', "Sometimes both scalpers show up. That's a 2v2: your first two Pokémon against both of theirs.")
     await W(1500)
     if (crew[1] && crew.includes(HERB) && crew.includes(PAUL)) { const [h, p] = demoPlan ? TAG_BANTER[0] : pickOf(TAG_BANTER); await talk(HERB, [h]); await talk(PAUL, [p]) }
-    else if (crew[1]) { for (const T of crew) await talk(T, [pickOf(TEAM_UP[T.short])]) }
-    else await talk(crew[0], pickOf(SOLO_DOUBLE[crew[0].short]))
+    else if (crew[1]) { for (const T of crew) await talk(T, [pickOf(T.team ?? TEAM_UP[trainerKey(T)])]) }
+    else await talk(crew[0], pickOf(crew[0].solo ?? SOLO_DOUBLE[trainerKey(crew[0])]))
     vsHide()
     Sound.music(trainerTheme())
     const out = await duoBattle({ foes: field, bench: waiting, trainers: crew, plan: demoPlan })
@@ -10283,7 +10449,7 @@ async function run(id) {
       Sound.stopMusic(); await backToMachine(state)
     } else {
       out.cleanup()
-      for (const T of crew) { await trainerOn(T); await talk(T, pickOf(T.gloat)); await trainerOff() }
+      for (const T of crew) { await trainerOn(T, 'win'); await talk(T, pickOf(T.gloat)); await trainerOff() }
       Sound.stopMusic(); await say(`${crew.map((T) => T.short).join(' and ')} ${crew[1] ? 'are' : 'is'} still`, 'at the VVM...'); await backToMachine(state, true)
     }
   }
@@ -10335,7 +10501,7 @@ async function run(id) {
   function dailyChallenge(day = localDay()) {
     const r = rng(hashStr(`daily:${day}`)), finals = [...dailyFinals().values()]
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
-    const crew = CREW.filter((T) => POOLS[T.short])
+    const crew = CREW.filter((T) => POOLS[T.short] && T !== MALIK)   // the same for everyone, so not a drawn character (who may be someone's)
     if (r() < 1 / 3) {
       const st = DAILY_STATS[Math.floor(r() * DAILY_STATS.length)]
       const pool = shuffle(finals.slice().sort((a, b) => b.base[st.base] - a.base[st.base] || a.id - b.id).slice(0, DAILY_STAT_TOP).map((s) => s.name))
@@ -10543,7 +10709,7 @@ async function run(id) {
       feed(`<b>You</b> won a rematch with ${esc(T.full)}.`)
       renderTools()
     } else {
-      await trainerOn(T); await talk(T, words.gloat); await trainerOff()
+      await trainerOn(T, 'win'); await talk(T, words.gloat); await trainerOff()
       await say(`${T.short} won the rematch.`, 'Another ticket, another try.')
     }
     Sound.stopMusic(); saveGame(); await backToMachine('in')
@@ -10617,7 +10783,7 @@ async function run(id) {
       renderTools()
     } else {
       out.cleanup?.()
-      for (const [i, T] of crew.entries()) { await trainerOn(T); await talk(T, [words.gloat[i]]); await trainerOff() }
+      for (const [i, T] of crew.entries()) { await trainerOn(T, 'win'); await talk(T, [words.gloat[i]]); await trainerOff() }
       await say(`${pairName(crew[0], crew[1])} won.`, 'Another ticket, another try.')
     }
     Sound.stopMusic(); saveGame(); await backToMachine('in')
@@ -10682,7 +10848,7 @@ async function run(id) {
       if (flavor() < 0.5) { const p = await givePack('gym'); if (p) await say(`${L.short} also gave you`, `${p}!`, 700) }
       renderTools()
     } else {
-      await trainerOn(L); await talk(L, L.gloat); await trainerOff()
+      await trainerOn(L, 'win'); await talk(L, L.gloat); await trainerOff()
       await say(`${L.short} headed back to the ${L.city} GYM.`, 'The SUMMON was used up.')
     }
     Sound.stopMusic(); await backToMachine('idle')
@@ -10736,7 +10902,7 @@ async function run(id) {
         else { champion = true; await say("You're the new CHAMPION!", `The ${name} is spent. Kanto's gyms are open.`, 1500) }
       } else await say(`Next up: ${list[st + 1].full}.`, `Use your ${name} whenever you're ready.`, 900)
     } else {
-      await trainerOn(L); await talk(L, L.gloat); await trainerOff()
+      await trainerOn(L, 'win'); await talk(L, L.gloat); await trainerOff()
       bag[key] = Math.max(0, (bag[key] ?? 0) - 1)
       setStep(0)
       await say(`The ${name} was used up.`, st ? `The next ticket starts again from ${list[0].short}.` : 'Train up and try again.', 900)
@@ -11098,9 +11264,11 @@ async function run(id) {
     if (force.enc === 'hsrival' || (!demo && !('enc' in force) && enc !== 'rival' && hsRivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'hsrival'; pity = false }
     // Before any of it, Alex's lesson, once (lessonDue).
     if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
+    // Then, with those behind you and no look picked, Alex with the look picker (lookDue).
+    else if (force.enc === 'look' || (!('enc' in force) && lookDue())) { enc = 'look'; pity = false }
     // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
-    if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
+    if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && enc !== 'look' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
     // Either way, the other story characters keep their distance for a while.
     if (!demo && (enc === 'rival' || enc === 'hsrival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: glitcher || 'ALEX' }
@@ -11130,6 +11298,7 @@ async function run(id) {
     if (enc === 'rival') return rivalEncounter(state)
     if (enc === 'hsrival') return hsRivalEncounter(state)
     if (enc === 'lesson') return lessonEncounter(state)
+    if (enc === 'look') return lookEncounter(state)
     if (enc === 'story') return storyEncounter(glitcher, state)
     if (enc === 'duo') return duoEncounter(force.plan, flavor() < 0.5 ? 'tag' : 'solo', state)
   }
@@ -11172,7 +11341,17 @@ async function run(id) {
       await out.exp(); out.cleanup()   // EXP after their parting words, then tokens
       await payTokens(1.75, 'tutorial', 'The VVM is free!')
       for (const T of crew) await loot(T)
-      await trainerOn(ALEX); await talk(ALEX, ALEX.won); await starterKit(); await trainerOff()
+      await trainerOn(ALEX); await talk(ALEX, ALEX.won); await starterKit()
+      // The battle tactics were in this battle, so no lesson for you at the machine (LESSON): just his notes, and the disc.
+      if (!demo && !lessonDone) {
+        await talk(ALEX, ALEX.notes)
+        discItem(LESSON.disc); bag[discKey(LESSON.disc)] = (bag[discKey(LESSON.disc)] ?? 0) + 1; bag.notes = 1
+        lessonDone = true; renderTools(); sfx('levelup')
+        await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
+        await say("And ALEX'S NOTES,", 'a key item, for a round of sparring.', 700)
+      }
+      // Then your look (LOOK), for keeps. He steps aside for it and is off the field after.
+      if (lookReady()) await lookScene(LOOK_LINES.intro); else await trainerOff()
       tutorialDone = true; showTools(true)
       Sound.stopMusic(); await backToMachine('idle')
     } else {
@@ -11629,7 +11808,7 @@ async function run(id) {
         anim(el, [{ transform: `translateX(${near ? -200 : 200}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(res)
       }
       img.style.imageRendering = T.pixel ? 'pixelated' : ''
-      img.onload = go; img.src = ART[T[pose]]
+      img.onload = go; img.src = ART[T[pose] ?? T.body]
       if (img.complete && img.naturalWidth) { img.onload = null; go() }
     })
   }
@@ -13038,9 +13217,134 @@ async function run(id) {
       await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
       await say("And ALEX'S NOTES,", 'a key item, for another round.', 700)
     } else { await talk(T, LESSON_LINES.bye); await trainerOff() }
+    // Then your look (LOOK), if you haven't picked one.
+    if (lookReady()) { await trainerOn(ALEX); await lookScene(LOOK_LINES.intro, 'win') }
     // The other story characters keep their distance a while, as after a rival battle.
     storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: 'ALEX' }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /** The characters to pick your look from (LOOK): public/characters/catalog.json, read once. Null if it can't be. */
+  async function lookCatalog() {
+    lookCat ??= await fetch('/characters/catalog.json').then((r) => (r.ok ? r.json() : null)).then((j) => (Array.isArray(j?.characters) && j.characters.length ? j.characters : null)).catch(() => null)
+    return lookCat
+  }
+  /** App: your look as the account has it (it, not the save, has the say there), and whether it can keep one (v136). */
+  async function syncLook() {
+    try {
+      const r = await vvm()?.character?.(); lookOpen = !!r
+      if (r) { look = lookOf(r.chosen); lookTaken = new Set(Array.isArray(r.taken) ? r.taken : []) }
+    } catch { lookOpen = false }
+  }
+  /**
+   * Alex has you pick your look (LOOK), for keeps: after the orientation, after his lesson, or on a tap
+   * (lookEncounter). He's on the field when it starts: he says why, steps aside for the picker, then sees you in it
+   * and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
+   * He's off the field when it ends. `music`: a song for the picker (the orientation's victory song carries on).
+   */
+  async function lookScene(lines, music = null) {
+    const cat = await lookCatalog()
+    if (!cat) { await trainerOff(); return false }
+    for (const c of cat.slice(0, 3)) new Image().src = lookSrc(c.id, c.palettes[0].slug, 'neutral')   // the first few, while he talks
+    await talk(ALEX, lines); await trainerOff()
+    if (music) Sound.music(music)
+    let choice, r
+    for (;;) {
+      choice = await pickLook(cat); r = { ok: true }
+      if (vvm()) r = await Promise.resolve(vvm().chooseCharacter?.(choice.c, choice.p, choice.pose)).catch(() => null) ?? { ok: false, reason: 'error' }
+      if (r.reason !== 'taken') break
+      // Someone got there first (v138): Alex says so, and it's back to the picker without them.
+      lookTaken.add(`${choice.c}/${choice.p}`)
+      await trainerOn(ALEX); await talk(ALEX, LOOK_LINES.taken); await trainerOff()
+    }
+    if (r.ok) look = choice
+    else if (r.reason === 'already_chosen') look = lookOf(r.chosen) ?? choice
+    // He sees you in it, you on the far side and him on yours. If it didn't save, you're not shown.
+    const st = $('lookSt')
+    if (r.ok) st.classList.add('met'); else st.style.display = 'none'
+    await trainerOn(ALEX)
+    await talk(ALEX, r.ok ? LOOK_LINES.done : r.reason === 'already_chosen' ? LOOK_LINES.already : LOOK_LINES.failed)
+    await trainerOff()
+    st.style.display = 'none'; st.classList.remove('met')
+    saveGame()
+    return r.ok
+  }
+  /** Alex catches you at the machine to pick your look (LOOK), when the orientation and his lesson didn't get to it. */
+  async function lookEncounter(state = 'in') {
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => { setScene([RIVAL_LOOKS[1].scene]); showLayer('battle') })
+    await trainerOn(ALEX)
+    await lookScene(LOOK_LINES.late, 'win')
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /**
+   * The look picker (LOOK), on both screens: the character standing on the upper one, with their round picture.
+   * Below, every character's face in a strip (tap or swipe it, or ← →), their colours (tap, or ↑ ↓), the pose (◀ ▶,
+   * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
+   */
+  async function pickLook(cat) {
+    let ci = 0, pi = 0, po = 0
+    const st = $('lookSt'), strip = $('lookStrip'), fig = $('lookFig')
+    const pal = () => cat[ci].palettes[pi], pose = () => LOOK.poses[po]
+    // Colourways are one member's each (v138): someone else's is shown, greyed and TAKEN, but can't be chosen.
+    const free = (c, y) => lookFree(c.id, y.slug), anyFree = (c) => c.palettes.some((y) => free(c, y))
+    ci = Math.max(0, cat.findIndex(anyFree)); pi = Math.max(0, cat[ci].palettes.findIndex((y) => free(cat[ci], y)))
+    strip.innerHTML = cat.map((c, i) => `<button class="lface" type="button" data-lc="${i}" aria-label="${esc(c.name)}"><img alt=""></button>`).join('')
+    function draw(scroll = false) {
+      const c = cat[ci], p = pal(), L = LOOK.labels[pose()]
+      fig.src = lookSrc(c.id, p.slug, pose()); fig.alt = `${c.name}, ${p.label}, ${L}`
+      // At their height on the spotlight, and beside Alex after (he stands 150 px, about 0.98).
+      const on = lookFit(c, 150, 28), met = lookFit(c, 154, 44)
+      for (const [k, v] of [['--fh', on.h], ['--fb', on.b], ['--mh', met.h], ['--mb', met.b]]) fig.style.setProperty(k, `${v}px`)
+      fig.style.setProperty('--mid', c.mid ?? 0.5)
+      $('lookHead').src = lookSrc(c.id, p.slug, pose(), true)
+      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())}${free(c, p) ? '' : ' (TAKEN)'} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
+      // Each face in the colour picked, where they have one of that name, else their own.
+      strip.querySelectorAll('.lface').forEach((b, i) => {
+        const x = cat[i], u = lookSrc(x.id, x.palettes.some((y) => y.slug === p.slug) ? p.slug : x.palettes[0].slug, 'neutral', true)
+        if (b.firstChild.getAttribute('src') !== u) b.firstChild.src = u
+        b.classList.toggle('on', i === ci); b.setAttribute('aria-pressed', i === ci); b.classList.toggle('taken', !anyFree(x))
+      })
+      $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}${free(c, y) ? '' : ' taken'}" type="button" data-lp="${i}" aria-label="${esc(y.label)}${free(c, y) ? '' : ', taken'}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
+      $('lookSt').classList.toggle('taken', !free(c, p))
+      $('lookPose').innerHTML = `${L.toUpperCase()}<small>POSE ${po + 1} OF ${LOOK.poses.length}</small>`
+      if (scroll) { const b = strip.children[ci]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) }
+      for (const d of [-1, 1]) { const n = cat[(ci + d + cat.length) % cat.length]; new Image().src = lookSrc(n.id, n.palettes.some((y) => y.slug === p.slug) ? p.slug : n.palettes[0].slug, pose()) }
+    }
+    // Another character keeps the colour, if they have one of that name.
+    const setC = (i, scroll) => {
+      const slug = pal().slug; ci = (i + cat.length) % cat.length
+      const ps = cat[ci].palettes, same = ps.findIndex((y) => y.slug === slug)
+      pi = same >= 0 && free(cat[ci], ps[same]) ? same : Math.max(0, ps.findIndex((y) => free(cat[ci], y)), same)
+      sfx('move'); draw(scroll)
+    }
+    const setP = (i) => { const n = cat[ci].palettes.length; pi = (i + n) % n; sfx('move'); draw() }
+    const setPose = (d) => { po = (po + d + LOOK.poses.length) % LOOK.poses.length; sfx('move'); draw() }
+    const help = () => msg0('Pick a face, their colours and a pose.', "It's your picture, and it's for keeps.")
+    // Taps are clicks, so a swipe along the faces scrolls them rather than picking one.
+    const onTap = (e) => {
+      if (MODE !== 'play' || !live()) return
+      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]'), d = e.target.closest('[data-lpose]')
+      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp); else if (d) setPose(+d.dataset.lpose)
+    }
+    st.classList.remove('met'); st.style.display = 'block'
+    panel('pLook'); help(); draw(true)
+    $('pLook').addEventListener('click', onTap)
+    try {
+      for (;;) {
+        const b = await waitFor(['a', 'b', 'left', 'right', 'up', 'down'])
+        if (b === 'left' || b === 'right') { setC(ci + (b === 'left' ? -1 : 1), true); continue }
+        if (b === 'up' || b === 'down') { setP(pi + (b === 'up' ? -1 : 1)); continue }
+        if (b === 'b') { setPose(1); continue }
+        // A: for keeps, so make sure. Not someone else's colours.
+        if (!free(cat[ci], pal())) { sfx('thud'); msg0('Someone already has those colours.', 'Pick another colourway or character.'); continue }
+        sfx('select'); panel('pLookOk'); msg0("That's you? It's for keeps:", "you can't change it later.")
+        if ((await waitFor(['a', 'b'])) === 'a') break
+        sfx('move'); panel('pLook'); help()
+      }
+    } finally { $('pLook').removeEventListener('click', onTap) }
+    sfx('select'); flash('#fff', .5, 200); panel(null); msg0('', ''); st.classList.remove('taken')
+    return { c: cat[ci].id, p: pal().slug, pose: pose() }
   }
   async function rivalEncounter(state = 'in') {
     const n = Math.min(rivalStep, RIVAL_BATTLES.length - 1), R = rivalTrainer(n), look = RIVAL_LOOKS[R.phase]
@@ -13068,7 +13372,7 @@ async function run(id) {
       rivalStep = n + 1; rivalLost = false; rivalWait = 0
       renderTools()
     } else {
-      await trainerOn(R); await talk(R, R.gloat); await trainerOff()
+      await trainerOn(R, 'win'); await talk(R, R.gloat); await trainerOff()
       rivalLost = true; rivalWait = RIVAL_REMATCH_TAPS
     }
     // The first battle, win or lose: Alex hands over the EXP. SHARE.
@@ -13162,7 +13466,7 @@ async function run(id) {
       Object.assign(s, { step: n + 1, wait: 0, lost: false })
       if (n === S.battles.length - 1) await say(`${T.short} is done glitching.`, 'The machines run a little better now.', 900)
     } else {
-      await trainerOn(T); await talk(T, T.gloat); await trainerOff()
+      await trainerOn(T, 'win'); await talk(T, T.gloat); await trainerOff()
       Object.assign(s, { lost: true, wait: RIVAL_REMATCH_TAPS })
       await say(`${T.short} ran off`, 'with a bag of glitched packs...')
     }
@@ -13234,7 +13538,7 @@ async function run(id) {
       await backToMachine(state)
     } else {
       Sound.stopMusic()
-      await trainerOn(T); await talk(T, pickOf(T.gloat)); await trainerOff()
+      await trainerOn(T, 'win'); await talk(T, pickOf(T.gloat)); await trainerOff()
       await say(`${T.short} is still`, 'at the VVM...')
       await backToMachine(state, true)
       $('homeLoiterer').src = ART[T.body]
@@ -13428,7 +13732,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs }
+    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -13504,6 +13808,7 @@ async function run(id) {
     champion = !!s.champion; eliteStep = s.eliteStep ?? 0; kantoStep = s.kantoStep ?? 0; redBeaten = !!s.redBeaten; fame = s.fame ?? null; emblemSent = !!s.emblemSent; dailyWon = s.dailyWon ?? null; shareOn = s.shareOn ?? true; heals = s.heals ?? (s.healedOn ? { day: s.healedOn, used: 1 } : { day: null, used: 0 }); gifted = s.gifted ?? true; giftIds = s.giftIds ?? []
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
     lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
+    look = lookOf(s.look)   // (in the app, the account's has the say: syncLook)
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
     storyGap = { taps: 0, who: null, ...s.storyGap }
     // Only today's roamers: a save from when Raikou, Entei and Suicune roamed starts the birds fresh.
@@ -13526,11 +13831,13 @@ async function run(id) {
   setInterval(() => { if (live() && !busy) saveGame() }, 30000)
   // In the app: the real machine. Its state and holder are read now and every few seconds while you're on the idle screen,
   // and supplies you bought (here or on the app's VVM page) come into the Bag when you open the game or come back to it.
+  if (!demo) lookCatalog()   // the drawn characters, for the everyday trainers dressed as them (drawnTrainer)
   if (APP.on) {
     ;(async () => {
       for (let i = 0; i < 50 && !vvm(); i++) await W(100)
       loaded = loadGame(vvm() ? await syncSave() : readLocal())
       cloudReady = true
+      if (vvm()) syncLook()
       if (!live()) return
       if (loaded) resumed(loaded)
       if (!vvm()) return vvmShown()
@@ -13578,6 +13885,7 @@ async function run(id) {
   window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
+    lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, lookCatalog,
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },

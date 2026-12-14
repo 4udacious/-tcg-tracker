@@ -56,6 +56,13 @@ export function makeVvmApi(userId: string) {
     return n(one(data as { total: number } | null)?.total)
   }
 
+  /** The colourways members have picked (v138), as "CH031/plum_rose". Empty before v138 or on an error. */
+  async function charactersTaken() {
+    const { data, error } = await db.rpc('characters_taken')
+    if (error || !Array.isArray(data)) return [] as string[]
+    return (data as { c?: unknown; p?: unknown }[]).filter((x) => typeof x?.c === 'string' && typeof x?.p === 'string').map((x) => `${x.c}/${x.p}`)
+  }
+
   return {
     /** The machine as everyone sees it, plus your balance and cooldown. */
     async machine(): Promise<VvmMachine | null> {
@@ -259,6 +266,32 @@ export function makeVvmApi(userId: string) {
       const { data } = await db.rpc('battle_award_double')
       const r = one(data as { ok: boolean; reason: string; awarded: number; balance: number } | null)
       return r ? { ...r, awarded: n(r.awarded), balance: n(r.balance) } : { ok: false, reason: 'error', awarded: 0, balance: await balance() }
+    },
+    /**
+     * Your character (v136), picked once with Alex (the game's LOOK): the one you have as stored, or null for none yet
+     * (one no longer in the catalog still counts: it's been picked). Null overall when the account can't keep one
+     * (before v136, or an error), and the game doesn't offer the pick.
+     */
+    async character() {
+      const { data, error } = await db.from('profiles').select('avatar').eq('id', userId).single()
+      if (error) return null
+      const a = (data as { avatar: unknown } | null)?.avatar
+      return { chosen: a && typeof a === 'object' ? (JSON.parse(JSON.stringify(a)) as Record<string, unknown>) : null, taken: await charactersTaken() }
+    },
+    /**
+     * The colourways other members have picked (v138: one member each), as "CH031/plum_rose": the picker greys them
+     * out and they're not everyday trainers. Empty before v138 or on an error.
+     */
+    charactersTaken,
+    /**
+     * Picks your character, for keeps. 'already_chosen' if you have one (picked on another device, say): it comes back
+     * in `chosen`. 'taken' if another member has that colourway (v138). 'error' if it couldn't be saved.
+     */
+    async chooseCharacter(c: string, p: string, pose: string) {
+      const { data, error } = await db.rpc('character_save', { p_character: c, p_palette: p, p_pose: pose })
+      const r = data as { ok: boolean; reason?: string; chosen: unknown } | null
+      if (error || !r) return { ok: false, reason: 'error', chosen: null }
+      return { ok: !!r.ok, reason: r.reason ?? (r.ok ? 'ok' : 'error'), chosen: r.chosen && typeof r.chosen === 'object' ? (JSON.parse(JSON.stringify(r.chosen)) as Record<string, unknown>) : null }
     },
     /** Real tokens into the earned bucket (capped per day). */
     async awardTokens(amount: number, source: string) {

@@ -21,6 +21,69 @@ test('index.html loads game.js at the address of this version (browsers keep eac
   assert.equal(tag, createHash('sha1').update(js).digest('hex').slice(0, 10), 'bump the ?v= tag in index.html to the first 10 hex digits of game.js\'s SHA-1')
 })
 
+test("your look (LOOK): every character's pictures are there, the poses are the app's, and Alex's lines fit", async () => {
+  const { existsSync } = await import('node:fs')
+  const cat = JSON.parse(readFileSync(new URL('../../public/characters/catalog.json', import.meta.url), 'utf8')).characters
+  // The app's poses and their names (lib/characters/index.ts), which the game's LOOK repeats.
+  const lib = readFileSync(new URL('../../lib/characters/index.ts', import.meta.url), 'utf8')
+  const poses = [...lib.match(/export const POSES = \[([^\]]+)\]/)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
+  const labels = Object.fromEntries([...lib.match(/POSE_LABELS[^{]*\{([^}]+)\}/)[1].matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
+  assert.ok(cat.length >= 20 && cat.every((c) => /^CH[0-9]{3}$/.test(c.id) && c.name && c.palettes.length >= 3 && c.palettes[0].slug === 'original'), 'every character, their own colours first')
+  // A first name each, and how they stand (scripts/characters-import.mjs: NAMES, HEIGHTS, and their body in the figure).
+  assert.ok(cat.every((c) => /^[A-Z][a-z]+$/.test(c.name)) && new Set(cat.map((c) => c.name)).size === cat.length, 'a first name each, all different')
+  assert.ok(cat.every((c) => c.height >= 0.6 && c.height <= 1.1 && c.stand > 0.7 && c.stand <= 1 && c.foot >= 0 && c.foot < 0.15 && c.mid > 0.3 && c.mid < 0.7), 'their heights, and where their standing body is')
+  const missing = []
+  for (const c of cat) for (const p of c.palettes) for (const pose of poses) for (const f of [`${pose}.webp`, `${pose}-head.webp`]) {
+    if (!existsSync(new URL(`../../public/characters/${c.id}/${p.slug}/${f}`, import.meta.url))) missing.push(`${c.id}/${p.slug}/${f}`)
+  }
+  assert.deepEqual(missing, [], 'a whole figure and a head for every character, colours and pose')
+  const g = await openGame()
+  try {
+    const r = await g.page.evaluate((cat) => ({ poses: LOOK.poses, labels: LOOK.labels,
+      lines: Object.values(LOOK_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)),
+      read: [lookOf({ c: 'CH014', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'mint' }), lookOf({ c: 'CH14', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'Mint!' }), lookOf(null)],
+      // On the picker's spotlight (its numbers in pickLook), the tallest's head stays under their name; beside Alex, on the screen.
+      tooTall: cat.filter((c) => { const on = lookFit(c, 150, 28), met = lookFit(c, 154, 44); return 240 - on.b - on.h + (1 - c.stand - c.foot) * on.h < 44 || 240 - met.b - met.h < 0 }).map((c) => c.id),
+      // Standing, the shortest is well below the tallest: the figures aren't all one size any more.
+      sizes: [cat.reduce((a, c) => (c.height < a.height ? c : a)), cat.reduce((a, c) => (c.height > a.height ? c : a))].map((c) => lookFit(c, 150, 28).h) }), cat)
+    assert.deepEqual(r.poses, poses, "the game's poses are the app's")
+    assert.deepEqual(r.labels, labels, 'and have the same names')
+    assert.ok(r.lines, "every one of Alex's lines fits the box")
+    assert.deepEqual(r.tooTall, [], 'everyone fits the picker and the scene with Alex at their height')
+    assert.ok(r.sizes[0] < r.sizes[1] * 0.8, `the shortest stands well below the tallest (${r.sizes})`)
+    assert.deepEqual(r.read, [{ c: 'CH014', p: 'mint', pose: 'victory' }, { c: 'CH014', p: 'mint', pose: 'neutral' }, null, null, null], "a saved look is read back, or ignored if it isn't one")
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test("the drawn characters' colourways nobody has picked are everyday trainers (MALIK, dressed), and a taken one never turns up", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.drawnTrainer, null, { timeout: 15000 })
+    const r = await page.evaluate(async () => {
+      const v = window.__vvm, cat = await v.lookCatalog(), all = cat.flatMap((c) => c.palettes.map((p) => `${c.id}/${p.slug}`))
+      const roll = (n) => Array.from({ length: n }, () => v.drawnTrainer())
+      const art = (T) => ART[T.body].split('/').slice(2, 4).join('/')
+      // Every colourway but Malik's Plum & Rose and all of Riley's is someone's... then all of them.
+      v.setLook({ c: 'CH001', p: 'original', pose: 'neutral' })
+      v.setLookTaken(all.filter((k) => k !== 'CH031/plum_rose' && !k.startsWith('CH001/')))
+      const some = roll(60)
+      v.setLook(null); v.setLookTaken(all)
+      const none = v.drawnTrainer()
+      v.setLookTaken([])
+      const free = roll(200)
+      return { some: [...new Set(some.map(art))].sort(), someMalik: some.filter((T) => art(T) === 'CH031/plum_rose').every((T) => T.short === 'MALIK' && T.intro === MALIK.intro),
+        none, kinds: new Set(free.map((T) => T.short)).size, others: free.filter((T) => T.short !== 'MALIK').every((T) => T.intro === DRAWN_LINES.intro && trainerKey(T) === 'MALIK' && ART[T.vs] && ART[T.face] && ART[T.down] && ART[T.faceDown] && ART[T.win]) }
+    })
+    assert.ok(r.some.length >= 2 && r.some.every((k) => k === 'CH031/plum_rose' || (k.startsWith('CH001/') && k !== 'CH001/original')), `only free colourways, not yours or anyone's (${r.some})`)
+    assert.ok(r.someMalik, 'Malik in his own colours is himself, with his lines')
+    assert.equal(r.none, null, "nobody when every colourway is someone's")
+    assert.ok(r.kinds >= 10 && r.others, `many characters, with the everyday lines, Malik's team and every picture (${r.kinds})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('loads cleanly, and every species has its sprites and cry', async () => {
   const g = await openGame()
   try {

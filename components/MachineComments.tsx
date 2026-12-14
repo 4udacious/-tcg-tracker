@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import MemberPic from '@/components/MemberPic'
 
 interface Comment {
   id: string
@@ -109,17 +110,7 @@ export default function MachineComments({ machineId, userId }: Props) {
           {comments.map((c) => (
             <li key={c.id} className="flex gap-2">
               <div className="shrink-0 mt-0.5">
-                {c.trainer_icon_file ? (
-                  <img
-                    src={`/Trainers/${c.trainer_icon_file}`}
-                    alt=""
-                    className="w-7 h-7 rounded-full object-contain bg-paper"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-ink/10 flex items-center justify-center text-xs font-bold text-muted">
-                    {(c.display_name ?? c.username).charAt(0).toUpperCase()}
-                  </div>
-                )}
+                <MemberPic id={c.user_id} size={28} name={c.display_name ?? c.username} />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-1.5">
