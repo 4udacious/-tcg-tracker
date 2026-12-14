@@ -69,17 +69,19 @@ test('a shiny wild Pokémon: its own sprite, a sparkle and its own announcement'
 test('a wild Ditto transforms on its first turn, into your Pokémon', { skip: quick }, async () => {
   const g = await openGame()
   try {
-    const { page, bot, log } = g
+    const { page, bot } = g
     await bot.finishTutorial()
     await page.evaluate(() => {
       const m = individual(speciesByName('CHARMANDER'), 20, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
       m.stats.atk = m.stats.spa = 1   // weak hits, so the Ditto always lives to take its first turn
       window.__vvm.party.splice(0, 9, m); window.__forceWild = 'DITTO'
+      // Every line the message box shows, as it shows it (the bot's log samples could miss a quick one).
+      window.__said = []; const msg = document.getElementById('msg')
+      new MutationObserver(() => { const t = msg.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(msg, { childList: true, subtree: true, characterData: true })
     })
-    const from = log.length
     assert.ok(await bot.encounter('wild'), 'a wild battle started')
-    // The log can catch a line mid-typewriter; keep each line once it's whole (the next one doesn't just continue it).
-    const seen = log.slice(from), lines = seen.filter((l, i) => !(seen[i + 1] ?? '').startsWith(l)), firstFoe = lines.find((l) => /The wild DITTO used/.test(l))
+    // Each line once it's whole (the next one doesn't just continue it).
+    const seen = await page.evaluate(() => window.__said.slice()), lines = seen.filter((l, i) => !(seen[i + 1] ?? '').startsWith(l)), firstFoe = lines.find((l) => /The wild DITTO used/.test(l))
     assert.match(firstFoe ?? '', /TRANSFORM/, 'the first thing the wild Ditto does is Transform')
     assert.ok(lines.some((l) => /DITTO transformed/.test(l) && /CHARMANDER/.test(l)), 'it transformed into your Charmander')
     assert.ok(!lines.some((l) => /The wild DITTO used/.test(l) && /TACKLE/.test(l)), 'and then fought with fire moves, not Tackle')
@@ -126,6 +128,7 @@ test('a paralyzed Pokémon can\'t parry, dodge or jump: a perfect parry still ta
         const m = individual(speciesByName('MACHOP'), 20, Math.random); learnAtLevel(m)
         Object.assign(m.stats, { hp: 2000, atk: Math.ceil(m.stats.atk / 3), spa: Math.ceil(m.stats.spa / 3) }); m.hp = m.stats.hp; m.status = st   // weak hits, so the foe lives to attack
         window.__vvm.party.splice(0, 9, m); window.__forceWild = 'RATTATA'; window.__autoParry = true
+        GUARD.regen = GUARD.max   // the guard never runs out here (a broken one greys the buttons too): this is about the status
         // How the defend buttons looked whenever they were up: greyed out (locked) or not.
         window.__defendLooks = new Set(); clearInterval(window.__defendWatch)
         window.__defendWatch = setInterval(() => { const p = document.getElementById('pDefend'); if (p.style.display === 'block') window.__defendLooks.add(p.classList.contains('locked') ? 'locked' : 'live') }, 20)
@@ -136,12 +139,99 @@ test('a paralyzed Pokémon can\'t parry, dodge or jump: a perfect parry still ta
       return { attacked, hp: await page.evaluate(() => window.__vvm.party[0].hp), looks: await page.evaluate(() => [...window.__defendLooks].sort()) }
     }
     const healthy = await fight(null)
-    if (healthy.attacked) { assert.equal(healthy.hp, 2000, 'healthy: every PERFECT parry takes no damage'); assert.deepEqual(healthy.looks, ['live'], 'healthy: the defend buttons are live') }
+    if (healthy.attacked) { assert.ok(healthy.hp > 1900, `healthy: every PERFECT parry lets only a sliver through (${healthy.hp}/2000)`); assert.deepEqual(healthy.looks, ['live'], 'healthy: the defend buttons are live') }
     let para = { attacked: false }
     for (let i = 0; i < 4 && !para.attacked; i++) para = await fight('par')   // until the Rattata lands an attack (not just Tail Whip)
     assert.ok(para.attacked, 'the Rattata attacked the paralyzed Pokémon')
     assert.ok(para.hp < 2000, `paralyzed: the same PERFECT parry is no defence (${para.hp}/2000)`)
     assert.deepEqual(para.looks, ['locked'], 'paralyzed: the defend buttons are greyed out every time they come up')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh\'s moves played: Close Combat lowers its user\'s own defenses once it lands, and a Shedinja shrugs off what isn\'t super effective', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      MOVEDEX['CLOSE COMBAT'].cost = 0
+      const m = individual(speciesByName('LUCARIO'), 60, Math.random); learnAtLevel(m)
+      m.moves = ['TACKLE', 'CLOSE COMBAT']; if (!m.learned.includes('CLOSE COMBAT')) m.learned.push('CLOSE COMBAT'); Object.assign(m.stats, { hp: 3000 }); m.hp = 3000
+      window.__vvm.party.splice(0, 9, m); window.__forceWild = 'SNORLAX'
+      const said = window.__said = [], msg = document.getElementById('msg')
+      new MutationObserver(() => { if (said.at(-1) !== msg.textContent) said.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
+    })
+    bot.want = ['CLOSE COMBAT']
+    assert.ok(await bot.encounter('wild'), 'a wild battle started')
+    const said = await page.evaluate(() => window.__said)
+    assert.ok(said.some((l) => /CLOSE COMBAT!/.test(l)), 'Close Combat was used')
+    assert.ok(said.some((l) => /LUCARIO's Defense.*fell!/.test(l)) && said.some((l) => /LUCARIO's Sp\. Def.*fell!/.test(l)), `its own Defense and Sp. Def fell: ${said.filter((l) => /fell|lower/.test(l)).slice(0, 4).join(' | ')}`)
+    // A Shedinja in battle: a Normal hit does a quarter of what it would.
+    const r = await page.evaluate(() => {
+      const sh = individual(speciesByName('SHEDINJA'), 40, () => 0.5), pika = individual(speciesByName('PIKACHU'), 40, () => 0.5)
+      return [wonderGuard(sh, moveInfo('BODY SLAM')), wonderGuard(sh, moveInfo('FLAMETHROWER')), wonderGuard(pika, moveInfo('BODY SLAM'))]
+    })
+    assert.deepEqual(r, [0.25, 1, 1])
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh, played: opened by the Hall of Fame, a trip there with a new partner, the level cap, the region\'s wild Pokémon and trainers, and back', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    // Not open before the Hall of Fame (Alex's last battle).
+    const before = await page.evaluate(() => { window.__hsOpen = true; window.__vvm.paintTravel(); return document.getElementById('travelBar').hidden })
+    assert.ok(before, 'no Travel before the Hall of Fame')
+    await page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('CHARIZARD'), 70, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+      v.party.splice(0, 9, m); v.setFame({ at: Date.now(), team: [{ id: m.id, name: m.name, level: 70 }] })
+    })
+    for (let i = 0; i < 30 && !(await bot.atHome()); i++) await bot.step()
+    // The bar repaints every second, once the game is idle at the machine.
+    await page.waitForFunction(() => !document.getElementById('travelBar').hidden, null, { timeout: 60000 })
+    assert.match(await page.textContent('#travelBar'), /to Hoenn & Sinnoh · NEW/, 'Travel shows once the Hall of Fame is in')
+    assert.equal(await page.evaluate(() => document.body.classList.contains('hs')), false, 'the usual red machine in Kanto and Johto')
+    // The trip: Alex, then a new partner (Hoenn's three shown first).
+    await page.dispatchEvent('#travelBar', 'click')
+    for (let i = 0; i < 200 && !(await page.evaluate(() => window.__vvm.hsStarted && getComputedStyle(document.getElementById('home')).display !== 'none' && document.getElementById('battleL').style.display !== 'block')); i++) await bot.step()
+    await page.waitForFunction(() => window.__vvm.saveData()?.region === 'hs', null, { timeout: 60000 }).catch(() => {})
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, [lead] = v.party, old = v.box.find((m) => m.name === 'CHARIZARD')
+      return { region: v.region, blue: document.body.classList.contains('hs'), lead: [lead.name, lead.level], party: v.party.map((m) => m.name), old: old && v.overCap(old), cap: v.hsCap(), trainerCap: v.trainerCap(),
+        pool: v.poolFor(v.seedOf('YOU').m.code).filter((n) => !HOENN_SINNOH_WILD.includes(n)), poolHead: document.querySelector('#poolPanel .phead b').textContent,
+        save: (() => { const s = v.saveData(); return s && [s.region, s.hsStarted] })(), travel: document.getElementById('travelBar').textContent }
+    })
+    assert.equal(r.region, 'hs'); assert.ok(r.blue, 'the blue machine in Hoenn and Sinnoh')
+    assert.deepEqual(r.lead, ['TORCHIC', 5], 'a new partner, at Lv 5, leading the party')
+    assert.deepEqual(r.party, ['TORCHIC']); assert.equal(r.old, true, 'the Lv 70 Charizard, over the cap, went to the Box')
+    assert.equal(r.cap, 15); assert.equal(r.trainerCap, 12, 'wild Pokémon and trainers stay under the cap')
+    assert.deepEqual(r.pool, [], 'the wild pool is Hoenn and Sinnoh\'s'); assert.match(r.poolHead, /HOENN & SINNOH/)
+    assert.deepEqual(r.save, ['hs', true], 'saved there')
+    // A wild battle: Torchic leads (Charizard can't), against a Hoenn or Sinnoh Pokémon under the cap.
+    await page.evaluate(() => { window.__said = []; const msg = document.getElementById('msg'); new MutationObserver(() => { if (window.__said.at(-1) !== msg.textContent) window.__said.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true }) })
+    assert.ok(await bot.encounter('wild'), 'a wild battle in Hoenn')
+    const said = await page.evaluate(() => window.__said.join(' | '))
+    assert.match(said, /Go! TORCHIC!|TORCHIC/, 'Torchic went out'); assert.doesNotMatch(said, /Go! CHARIZARD/, 'Charizard sat out')
+    // Everyday trainers bring their Hoenn and Sinnoh teams; EXP stops at the cap.
+    const t = await page.evaluate(async () => {
+      const v = window.__vvm, deck = v.deckFor(v.SCALPERS.find((T) => T.short === 'ROSE'), 10)
+      const m = v.party[0]; m.level = 15; m.exp = 0; m.stats = statsAt(m, 15); await v.gainExp(m, 5000)
+      return { deck: deck.map((x) => x.name).filter((n) => !HS_POOLS.ROSE.some((p) => p.name === n)), level: m.level, dbg: [v.region, deck.map((x) => x.name + x.level).join(), v.trainerLevel()] }
+    })
+    assert.deepEqual(t.deck, [], `Rose's Hoenn team ${JSON.stringify(t.dbg)}`); assert.equal(t.level, 15, 'no EXP past the cap')
+    // And back: the red machine, no cap. The Charizard stays in the Box, fit to fight again. (The bar is on the idle screen: back to it from the shelf.)
+    for (let i = 0; i < 30 && !(await bot.atHome()); i++) await bot.step()
+    for (let i = 0; i < 40 && await page.evaluate(() => document.getElementById('travelBar').hidden); i++) {
+      await page.evaluate(() => { const b = document.getElementById('cbBack'); if (b && b.offsetParent) b.click() }); await page.waitForTimeout(1000)
+    }
+    assert.match(await page.textContent('#travelBar'), /back to Kanto & Johto/)
+    await page.dispatchEvent('#travelBar', 'click')
+    await page.waitForFunction(() => window.__vvm.region === 'kj', null, { timeout: 30000 }).catch(() => {})
+    const back = await page.evaluate(() => { const v = window.__vvm, c = v.box.find((m) => m.name === 'CHARIZARD'); return { region: v.region, blue: document.body.classList.contains('hs'), boxed: !!c, charizard: v.canFight(c), party: v.party.map((m) => m.name) } })
+    assert.deepEqual(back, { region: 'kj', blue: false, boxed: true, charizard: true, party: ['TORCHIC'] }, 'still in the Box, and able to fight here again')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -192,6 +282,45 @@ test('False Swipe: a Move Disc nearly every Pokémon learns, and it never knocks
       for (let i = 0; i < 600 && (await bot.inBattle()); i++) await bot.step()
       bot.want = ['FALSE SWIPE']
     }
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test("Alex's lesson: on the first tap after the tutorial, a sparring match through guard, a guard break, a heavy blow and a stun; an IRON DEFENSE disc and his notes, which start it again from the Bag", { skip: quick }, async () => {
+  const g = await openGame({ lesson: true })
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    const before = await page.evaluate(() => {
+      window.__autoParry = true   // testing: a PERFECT parry or jump every time, and a dodge for a heavy blow
+      // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
+      window.__said = []; window.__pops = []
+      for (const id of ['msg', 'say']) { const el = document.getElementById(id); new MutationObserver(() => { const t = el.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(el, { childList: true, subtree: true, characterData: true }) }
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
+      const m = window.__vvm.party[0]; m.hp = Math.ceil(m.stats.hp / 2)   // half HP going in: it should come out the same
+      return { due: window.__vvm.lessonDue(), hp: m.hp, name: m.name }
+    })
+    assert.equal(before.due, true, 'due once the tutorial is done')
+    assert.ok(await bot.encounter('', 700), 'the next tap: Alex, at the machine')
+    const r = await page.evaluate(() => ({ said: window.__said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)), pops: [...window.__pops], hp: window.__vvm.party[0].hp,
+      disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue(),
+      saved: JSON.parse(localStorage.getItem('vvm-save') ?? '{}').lessonDone }))
+    const has = (re) => r.said.some((l) => re.test(l))
+    for (const [re, what] of [[/That's your guard/, 'the guard'], [/your guard's broken/, 'a guard break'], [/saw an opening!/, 'Alex going for it'], [/heavy blow/, 'the heavy blow'],
+      [/Dodged clean/, 'dodged'], [/That's its stun/, 'the stun bar'], [/Stunned/, 'Porygon stunned'], [/That's everything/, 'the end']]) assert.ok(has(re), `the lesson: ${what} (${r.said.slice(-6).join(' | ')})`)
+    for (const p of ['GUARD BREAK!', 'HEAVY! DODGE IT', 'STUNNED!']) assert.ok(r.pops.includes(p), `and the pop: ${p}`)
+    assert.equal(r.hp, before.hp, `${before.name} came out of it as it went in`)
+    assert.deepEqual({ disc: r.disc, notes: r.notes, done: r.done, due: r.due, saved: r.saved }, { disc: 1, notes: 1, done: true, due: false, saved: true }, 'the gift, once, and saved')
+    // Again, from the Bag: his notes. No second disc.
+    for (let i = 0; i < 200 && !(await bot.atHome()); i++) await bot.step()
+    await page.click('#tBag'); await page.click('[data-tab="other"]')
+    await page.waitForSelector('[data-lesson]'); await page.click('[data-lesson]')
+    await page.evaluate(() => { window.__said.length = 0 })
+    let fought = false
+    for (let i = 0; i < 700; i++) { await bot.step(); fought ||= await bot.inBattle(); if (fought && !(await bot.inBattle()) && (await bot.atHome())) break }
+    const again = await page.evaluate(() => ({ said: [...window.__said], disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0 }))
+    assert.ok(fought && again.said.some((l) => /refresher/.test(l)), 'the notes start the lesson again')
+    assert.deepEqual({ disc: again.disc, notes: again.notes }, { disc: 1, notes: 1 }, 'no second disc, and the notes are kept')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

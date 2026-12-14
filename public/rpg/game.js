@@ -60,6 +60,8 @@ const SFX = {
   thud:     { file: null, synth: (ac, o, t) => { tone(ac, o, t, { type: 'sine', f: 150, f1: 50, dur: .22, vol: .5 }); noise(ac, o, t, { dur: .15, vol: .35, f: 600 }) } },
   parry:    { file: null, synth: (ac, o, t) => { tone(ac, o, t, { type: 'triangle', f: 1760, dur: .38, vol: .3 }); tone(ac, o, t, { type: 'triangle', f: 2637, dur: .26, vol: .16 }); noise(ac, o, t, { dur: .04, vol: .2, filter: 'highpass', f: 6000 }) } },
   dodge:    { file: null, synth: (ac, o, t) => noise(ac, o, t, { dur: .2, vol: .22, filter: 'bandpass', f: 1200, f1: 4200, q: 1.2 }) },
+  // A heavy blow winding up (HEAVY): two warning beeps over a rising rumble, so you hear it's not one to parry.
+  heavy:    { file: null, synth: (ac, o, t) => { tone(ac, o, t, { type: 'square', f: 494, dur: .07, vol: .09 }); tone(ac, o, t + .12, { type: 'square', f: 494, dur: .07, vol: .09 }); tone(ac, o, t, { type: 'sawtooth', f: 70, f1: 190, dur: .45, vol: .2 }); noise(ac, o, t, { dur: .45, vol: .18, filter: 'lowpass', f: 250, f1: 1400 }) } },
   jump:     { file: null, synth: (ac, o, t) => tone(ac, o, t, { f: 300, f1: 900, dur: .17, vol: .14 }) },
   pp:       { file: null, synth: (ac, o, t) => tone(ac, o, t, { f: 1046, f1: 1568, dur: .1, vol: .08 }) },
   perfect:  { file: null, synth: (ac, o, t) => { tone(ac, o, t, { f: 1319, dur: .08, vol: .12 }); tone(ac, o, t + .07, { f: 1976, dur: .16, vol: .12 }) } },
@@ -552,6 +554,29 @@ DATA.forms.push(...[{"id":315,"name":"ROSELIA","types":["grass","poison"],"base"
 Object.assign(DATA.evos, {"FLABÉBÉ":[{"to":"FLOETTE","level":19}]})
 for (const id of [406,572,669,315,407,573,670,671,468]) Object.assign(ART, { [id]: `/rpg/a/${id}.gif`, [id + 'b']: `/rpg/a/${id}-back.gif`, ['cry:' + id]: `/rpg/a/cries/${id}.ogg` })
 ART['item:shinystone'] = '/rpg/a/items/shinystone.png'
+/*
+ * Hoenn and Sinnoh: every Gen 3 and 4 Pokémon is in the game. 77 first stages,
+ * 80 evolutions and the 24 legendary and mythical Pokémon, with the
+ * same PokéAPI Showdown sprites (shiny ones too) and cries as the rest. They're
+ * species the game knows (DATA.forms) but none of them turns up yet: the second
+ * region's wild pool is HOENN_SINNOH_WILD, every Hoenn and Sinnoh first stage
+ * (the ones already in the game too), apart from the starters and legendaries.
+ * Evolutions as the games have them: by level, stone (and the new DAWN STONE for
+ * Gallade and Froslass), the Linking Cord for trades (Clamperl: Huntail by day,
+ * Gorebyss at night), Bond for friendship and the rest (Feebas, Mantyke, Bonsly,
+ * Sneasel and Gligar at night), Thunder Stone for Probopass. Nincada leaves a
+ * Shedinja behind when it evolves (runEvolutions).
+ */
+DATA.forms.push(...[{"id":261,"name":"POOCHYENA","types":["dark"],"base":{"hp":35,"attack":55,"defense":35,"special-attack":30,"special-defense":30,"speed":35},"capture":255},{"id":263,"name":"ZIGZAGOON","types":["normal"],"base":{"hp":38,"attack":30,"defense":41,"special-attack":30,"special-defense":41,"speed":60},"capture":255},{"id":265,"name":"WURMPLE","types":["bug"],"base":{"hp":45,"attack":45,"defense":35,"special-attack":20,"special-defense":30,"speed":20},"capture":255},{"id":270,"name":"LOTAD","types":["water","grass"],"base":{"hp":40,"attack":30,"defense":30,"special-attack":40,"special-defense":50,"speed":30},"capture":255},{"id":273,"name":"SEEDOT","types":["grass"],"base":{"hp":40,"attack":40,"defense":50,"special-attack":30,"special-defense":30,"speed":30},"capture":255},{"id":276,"name":"TAILLOW","types":["normal","flying"],"base":{"hp":40,"attack":55,"defense":30,"special-attack":30,"special-defense":30,"speed":85},"capture":200},{"id":278,"name":"WINGULL","types":["water","flying"],"base":{"hp":40,"attack":30,"defense":30,"special-attack":55,"special-defense":30,"speed":85},"capture":190},{"id":280,"name":"RALTS","types":["psychic","fairy"],"base":{"hp":28,"attack":25,"defense":25,"special-attack":45,"special-defense":35,"speed":40},"capture":235},{"id":283,"name":"SURSKIT","types":["bug","water"],"base":{"hp":40,"attack":30,"defense":32,"special-attack":50,"special-defense":52,"speed":65},"capture":200},{"id":285,"name":"SHROOMISH","types":["grass"],"base":{"hp":60,"attack":40,"defense":60,"special-attack":40,"special-defense":60,"speed":35},"capture":255},{"id":290,"name":"NINCADA","types":["bug","ground"],"base":{"hp":31,"attack":45,"defense":90,"special-attack":30,"special-defense":30,"speed":40},"capture":255},{"id":293,"name":"WHISMUR","types":["normal"],"base":{"hp":64,"attack":51,"defense":23,"special-attack":51,"special-defense":23,"speed":28},"capture":190},{"id":296,"name":"MAKUHITA","types":["fighting"],"base":{"hp":72,"attack":60,"defense":30,"special-attack":20,"special-defense":30,"speed":25},"capture":180},{"id":298,"name":"AZURILL","types":["normal","fairy"],"base":{"hp":50,"attack":20,"defense":40,"special-attack":20,"special-defense":40,"speed":20},"capture":150},{"id":299,"name":"NOSEPASS","types":["rock"],"base":{"hp":30,"attack":45,"defense":135,"special-attack":45,"special-defense":90,"speed":30},"capture":255},{"id":304,"name":"ARON","types":["steel","rock"],"base":{"hp":50,"attack":70,"defense":100,"special-attack":40,"special-defense":40,"speed":30},"capture":180},{"id":307,"name":"MEDITITE","types":["fighting","psychic"],"base":{"hp":30,"attack":40,"defense":55,"special-attack":40,"special-defense":55,"speed":60},"capture":180},{"id":309,"name":"ELECTRIKE","types":["electric"],"base":{"hp":40,"attack":45,"defense":40,"special-attack":65,"special-defense":40,"speed":65},"capture":120},{"id":313,"name":"VOLBEAT","types":["bug"],"base":{"hp":65,"attack":73,"defense":75,"special-attack":47,"special-defense":85,"speed":85},"capture":150},{"id":314,"name":"ILLUMISE","types":["bug"],"base":{"hp":65,"attack":47,"defense":75,"special-attack":73,"special-defense":85,"speed":85},"capture":150},{"id":316,"name":"GULPIN","types":["poison"],"base":{"hp":70,"attack":43,"defense":53,"special-attack":43,"special-defense":53,"speed":40},"capture":225},{"id":318,"name":"CARVANHA","types":["water","dark"],"base":{"hp":45,"attack":90,"defense":20,"special-attack":65,"special-defense":20,"speed":65},"capture":225},{"id":320,"name":"WAILMER","types":["water"],"base":{"hp":130,"attack":70,"defense":35,"special-attack":70,"special-defense":35,"speed":60},"capture":125},{"id":322,"name":"NUMEL","types":["fire","ground"],"base":{"hp":60,"attack":60,"defense":40,"special-attack":65,"special-defense":45,"speed":35},"capture":255},{"id":324,"name":"TORKOAL","types":["fire"],"base":{"hp":70,"attack":85,"defense":140,"special-attack":85,"special-defense":70,"speed":20},"capture":90},{"id":325,"name":"SPOINK","types":["psychic"],"base":{"hp":60,"attack":25,"defense":35,"special-attack":70,"special-defense":80,"speed":60},"capture":255},{"id":327,"name":"SPINDA","types":["normal"],"base":{"hp":60,"attack":60,"defense":60,"special-attack":60,"special-defense":60,"speed":60},"capture":255},{"id":328,"name":"TRAPINCH","types":["ground"],"base":{"hp":45,"attack":100,"defense":45,"special-attack":45,"special-defense":45,"speed":10},"capture":255},{"id":331,"name":"CACNEA","types":["grass"],"base":{"hp":50,"attack":85,"defense":40,"special-attack":85,"special-defense":40,"speed":35},"capture":190},{"id":333,"name":"SWABLU","types":["normal","flying"],"base":{"hp":45,"attack":40,"defense":60,"special-attack":40,"special-defense":75,"speed":50},"capture":255},{"id":335,"name":"ZANGOOSE","types":["normal"],"base":{"hp":73,"attack":115,"defense":60,"special-attack":60,"special-defense":60,"speed":90},"capture":90},{"id":336,"name":"SEVIPER","types":["poison"],"base":{"hp":73,"attack":100,"defense":60,"special-attack":100,"special-defense":60,"speed":65},"capture":90},{"id":337,"name":"LUNATONE","types":["rock","psychic"],"base":{"hp":90,"attack":55,"defense":65,"special-attack":95,"special-defense":85,"speed":70},"capture":45},{"id":338,"name":"SOLROCK","types":["rock","psychic"],"base":{"hp":90,"attack":95,"defense":85,"special-attack":55,"special-defense":65,"speed":70},"capture":45},{"id":339,"name":"BARBOACH","types":["water","ground"],"base":{"hp":50,"attack":48,"defense":43,"special-attack":46,"special-defense":41,"speed":60},"capture":190},{"id":341,"name":"CORPHISH","types":["water"],"base":{"hp":43,"attack":80,"defense":65,"special-attack":50,"special-defense":35,"speed":35},"capture":205},{"id":343,"name":"BALTOY","types":["ground","psychic"],"base":{"hp":40,"attack":40,"defense":55,"special-attack":40,"special-defense":70,"speed":55},"capture":255},{"id":345,"name":"LILEEP","types":["rock","grass"],"base":{"hp":66,"attack":41,"defense":77,"special-attack":61,"special-defense":87,"speed":23},"capture":45},{"id":347,"name":"ANORITH","types":["rock","bug"],"base":{"hp":45,"attack":95,"defense":50,"special-attack":40,"special-defense":50,"speed":75},"capture":45},{"id":349,"name":"FEEBAS","types":["water"],"base":{"hp":20,"attack":15,"defense":20,"special-attack":10,"special-defense":55,"speed":80},"capture":255},{"id":351,"name":"CASTFORM","types":["normal"],"base":{"hp":70,"attack":70,"defense":70,"special-attack":70,"special-defense":70,"speed":70},"capture":45},{"id":352,"name":"KECLEON","types":["normal"],"base":{"hp":60,"attack":90,"defense":70,"special-attack":60,"special-defense":120,"speed":40},"capture":200},{"id":353,"name":"SHUPPET","types":["ghost"],"base":{"hp":44,"attack":75,"defense":35,"special-attack":63,"special-defense":33,"speed":45},"capture":225},{"id":355,"name":"DUSKULL","types":["ghost"],"base":{"hp":20,"attack":40,"defense":90,"special-attack":30,"special-defense":90,"speed":25},"capture":190},{"id":359,"name":"ABSOL","types":["dark"],"base":{"hp":65,"attack":130,"defense":60,"special-attack":75,"special-defense":60,"speed":75},"capture":30},{"id":360,"name":"WYNAUT","types":["psychic"],"base":{"hp":95,"attack":23,"defense":48,"special-attack":23,"special-defense":48,"speed":23},"capture":125},{"id":361,"name":"SNORUNT","types":["ice"],"base":{"hp":50,"attack":50,"defense":50,"special-attack":50,"special-defense":50,"speed":50},"capture":190},{"id":363,"name":"SPHEAL","types":["ice","water"],"base":{"hp":70,"attack":40,"defense":50,"special-attack":55,"special-defense":50,"speed":25},"capture":255},{"id":366,"name":"CLAMPERL","types":["water"],"base":{"hp":35,"attack":64,"defense":85,"special-attack":74,"special-defense":55,"speed":32},"capture":255},{"id":369,"name":"RELICANTH","types":["water","rock"],"base":{"hp":100,"attack":90,"defense":130,"special-attack":45,"special-defense":65,"speed":55},"capture":25},{"id":370,"name":"LUVDISC","types":["water"],"base":{"hp":43,"attack":30,"defense":55,"special-attack":40,"special-defense":65,"speed":97},"capture":225},{"id":371,"name":"BAGON","types":["dragon"],"base":{"hp":45,"attack":75,"defense":60,"special-attack":40,"special-defense":30,"speed":50},"capture":45},{"id":374,"name":"BELDUM","types":["steel","psychic"],"base":{"hp":40,"attack":55,"defense":80,"special-attack":35,"special-defense":60,"speed":30},"capture":3},{"id":396,"name":"STARLY","types":["normal","flying"],"base":{"hp":40,"attack":55,"defense":30,"special-attack":30,"special-defense":30,"speed":60},"capture":255},{"id":401,"name":"KRICKETOT","types":["bug"],"base":{"hp":37,"attack":25,"defense":41,"special-attack":25,"special-defense":41,"speed":25},"capture":255},{"id":403,"name":"SHINX","types":["electric"],"base":{"hp":45,"attack":65,"defense":34,"special-attack":40,"special-defense":34,"speed":45},"capture":235},{"id":408,"name":"CRANIDOS","types":["rock"],"base":{"hp":67,"attack":125,"defense":40,"special-attack":30,"special-defense":30,"speed":58},"capture":45},{"id":410,"name":"SHIELDON","types":["rock","steel"],"base":{"hp":30,"attack":42,"defense":118,"special-attack":42,"special-defense":88,"speed":30},"capture":45},{"id":412,"name":"BURMY","types":["bug"],"base":{"hp":40,"attack":29,"defense":45,"special-attack":29,"special-defense":45,"speed":36},"capture":120},{"id":415,"name":"COMBEE","types":["bug","flying"],"base":{"hp":30,"attack":30,"defense":42,"special-attack":30,"special-defense":42,"speed":70},"capture":120},{"id":417,"name":"PACHIRISU","types":["electric"],"base":{"hp":60,"attack":45,"defense":70,"special-attack":45,"special-defense":90,"speed":95},"capture":200},{"id":418,"name":"BUIZEL","types":["water"],"base":{"hp":55,"attack":65,"defense":35,"special-attack":60,"special-defense":30,"speed":85},"capture":190},{"id":420,"name":"CHERUBI","types":["grass"],"base":{"hp":45,"attack":35,"defense":45,"special-attack":62,"special-defense":53,"speed":35},"capture":190},{"id":422,"name":"SHELLOS","types":["water"],"base":{"hp":76,"attack":48,"defense":48,"special-attack":57,"special-defense":62,"speed":34},"capture":190},{"id":425,"name":"DRIFLOON","types":["ghost","flying"],"base":{"hp":90,"attack":50,"defense":34,"special-attack":60,"special-defense":44,"speed":70},"capture":125},{"id":427,"name":"BUNEARY","types":["normal"],"base":{"hp":55,"attack":66,"defense":44,"special-attack":44,"special-defense":56,"speed":85},"capture":190},{"id":431,"name":"GLAMEOW","types":["normal"],"base":{"hp":49,"attack":55,"defense":42,"special-attack":42,"special-defense":37,"speed":85},"capture":190},{"id":433,"name":"CHINGLING","types":["psychic"],"base":{"hp":45,"attack":30,"defense":50,"special-attack":65,"special-defense":50,"speed":45},"capture":120},{"id":434,"name":"STUNKY","types":["poison","dark"],"base":{"hp":63,"attack":63,"defense":47,"special-attack":41,"special-defense":41,"speed":74},"capture":225},{"id":436,"name":"BRONZOR","types":["steel","psychic"],"base":{"hp":57,"attack":24,"defense":86,"special-attack":24,"special-defense":86,"speed":23},"capture":255},{"id":438,"name":"BONSLY","types":["rock"],"base":{"hp":50,"attack":80,"defense":95,"special-attack":10,"special-defense":45,"speed":10},"capture":255},{"id":442,"name":"SPIRITOMB","types":["ghost","dark"],"base":{"hp":50,"attack":92,"defense":108,"special-attack":92,"special-defense":108,"speed":35},"capture":100},{"id":451,"name":"SKORUPI","types":["poison","bug"],"base":{"hp":40,"attack":50,"defense":90,"special-attack":30,"special-defense":55,"speed":65},"capture":120},{"id":455,"name":"CARNIVINE","types":["grass"],"base":{"hp":74,"attack":100,"defense":72,"special-attack":90,"special-defense":72,"speed":46},"capture":200},{"id":456,"name":"FINNEON","types":["water"],"base":{"hp":49,"attack":49,"defense":56,"special-attack":49,"special-defense":61,"speed":66},"capture":190},{"id":458,"name":"MANTYKE","types":["water","flying"],"base":{"hp":45,"attack":20,"defense":50,"special-attack":60,"special-defense":120,"speed":50},"capture":25},{"id":459,"name":"SNOVER","types":["grass","ice"],"base":{"hp":60,"attack":62,"defense":50,"special-attack":62,"special-defense":60,"speed":40},"capture":120}],
+  ...[{"id":262,"name":"MIGHTYENA","types":["dark"],"base":{"hp":70,"attack":90,"defense":70,"special-attack":60,"special-defense":60,"speed":70},"capture":127},{"id":264,"name":"LINOONE","types":["normal"],"base":{"hp":78,"attack":70,"defense":61,"special-attack":50,"special-defense":61,"speed":100},"capture":90},{"id":266,"name":"SILCOON","types":["bug"],"base":{"hp":50,"attack":35,"defense":55,"special-attack":25,"special-defense":25,"speed":15},"capture":120},{"id":267,"name":"BEAUTIFLY","types":["bug","flying"],"base":{"hp":60,"attack":70,"defense":50,"special-attack":100,"special-defense":50,"speed":65},"capture":45},{"id":268,"name":"CASCOON","types":["bug"],"base":{"hp":50,"attack":35,"defense":55,"special-attack":25,"special-defense":25,"speed":15},"capture":120},{"id":269,"name":"DUSTOX","types":["bug","poison"],"base":{"hp":60,"attack":50,"defense":70,"special-attack":50,"special-defense":90,"speed":65},"capture":45},{"id":271,"name":"LOMBRE","types":["water","grass"],"base":{"hp":60,"attack":50,"defense":50,"special-attack":60,"special-defense":70,"speed":50},"capture":120},{"id":272,"name":"LUDICOLO","types":["water","grass"],"base":{"hp":80,"attack":70,"defense":70,"special-attack":90,"special-defense":100,"speed":70},"capture":45},{"id":274,"name":"NUZLEAF","types":["grass","dark"],"base":{"hp":70,"attack":70,"defense":40,"special-attack":60,"special-defense":40,"speed":60},"capture":120},{"id":275,"name":"SHIFTRY","types":["grass","dark"],"base":{"hp":90,"attack":100,"defense":60,"special-attack":90,"special-defense":60,"speed":80},"capture":45},{"id":277,"name":"SWELLOW","types":["normal","flying"],"base":{"hp":60,"attack":85,"defense":60,"special-attack":75,"special-defense":50,"speed":125},"capture":45},{"id":279,"name":"PELIPPER","types":["water","flying"],"base":{"hp":60,"attack":50,"defense":100,"special-attack":95,"special-defense":70,"speed":65},"capture":45},{"id":281,"name":"KIRLIA","types":["psychic","fairy"],"base":{"hp":38,"attack":35,"defense":35,"special-attack":65,"special-defense":55,"speed":50},"capture":120},{"id":282,"name":"GARDEVOIR","types":["psychic","fairy"],"base":{"hp":68,"attack":65,"defense":65,"special-attack":125,"special-defense":115,"speed":80},"capture":45},{"id":284,"name":"MASQUERAIN","types":["bug","flying"],"base":{"hp":70,"attack":60,"defense":62,"special-attack":100,"special-defense":82,"speed":80},"capture":75},{"id":286,"name":"BRELOOM","types":["grass","fighting"],"base":{"hp":60,"attack":130,"defense":80,"special-attack":60,"special-defense":60,"speed":70},"capture":90},{"id":291,"name":"NINJASK","types":["bug","flying"],"base":{"hp":61,"attack":90,"defense":45,"special-attack":50,"special-defense":50,"speed":160},"capture":120},{"id":292,"name":"SHEDINJA","types":["bug","ghost"],"base":{"hp":1,"attack":90,"defense":45,"special-attack":30,"special-defense":30,"speed":40},"capture":45},{"id":294,"name":"LOUDRED","types":["normal"],"base":{"hp":84,"attack":71,"defense":43,"special-attack":71,"special-defense":43,"speed":48},"capture":120},{"id":295,"name":"EXPLOUD","types":["normal"],"base":{"hp":104,"attack":91,"defense":63,"special-attack":91,"special-defense":73,"speed":68},"capture":45},{"id":297,"name":"HARIYAMA","types":["fighting"],"base":{"hp":144,"attack":120,"defense":60,"special-attack":40,"special-defense":60,"speed":50},"capture":200},{"id":305,"name":"LAIRON","types":["steel","rock"],"base":{"hp":60,"attack":90,"defense":140,"special-attack":50,"special-defense":50,"speed":40},"capture":90},{"id":306,"name":"AGGRON","types":["steel","rock"],"base":{"hp":70,"attack":110,"defense":180,"special-attack":60,"special-defense":60,"speed":50},"capture":45},{"id":308,"name":"MEDICHAM","types":["fighting","psychic"],"base":{"hp":60,"attack":60,"defense":75,"special-attack":60,"special-defense":75,"speed":80},"capture":90},{"id":310,"name":"MANECTRIC","types":["electric"],"base":{"hp":70,"attack":75,"defense":60,"special-attack":105,"special-defense":60,"speed":105},"capture":45},{"id":317,"name":"SWALOT","types":["poison"],"base":{"hp":100,"attack":73,"defense":83,"special-attack":73,"special-defense":83,"speed":55},"capture":75},{"id":319,"name":"SHARPEDO","types":["water","dark"],"base":{"hp":70,"attack":120,"defense":40,"special-attack":95,"special-defense":40,"speed":95},"capture":60},{"id":321,"name":"WAILORD","types":["water"],"base":{"hp":170,"attack":90,"defense":45,"special-attack":90,"special-defense":45,"speed":60},"capture":60},{"id":323,"name":"CAMERUPT","types":["fire","ground"],"base":{"hp":70,"attack":100,"defense":70,"special-attack":105,"special-defense":75,"speed":40},"capture":150},{"id":326,"name":"GRUMPIG","types":["psychic"],"base":{"hp":80,"attack":45,"defense":65,"special-attack":90,"special-defense":110,"speed":80},"capture":60},{"id":329,"name":"VIBRAVA","types":["ground","dragon"],"base":{"hp":50,"attack":70,"defense":50,"special-attack":50,"special-defense":50,"speed":70},"capture":120},{"id":330,"name":"FLYGON","types":["ground","dragon"],"base":{"hp":80,"attack":100,"defense":80,"special-attack":80,"special-defense":80,"speed":100},"capture":45},{"id":332,"name":"CACTURNE","types":["grass","dark"],"base":{"hp":70,"attack":115,"defense":60,"special-attack":115,"special-defense":60,"speed":55},"capture":60},{"id":334,"name":"ALTARIA","types":["dragon","flying"],"base":{"hp":75,"attack":70,"defense":90,"special-attack":70,"special-defense":105,"speed":80},"capture":45},{"id":340,"name":"WHISCASH","types":["water","ground"],"base":{"hp":110,"attack":78,"defense":73,"special-attack":76,"special-defense":71,"speed":60},"capture":75},{"id":342,"name":"CRAWDAUNT","types":["water","dark"],"base":{"hp":63,"attack":120,"defense":85,"special-attack":90,"special-defense":55,"speed":55},"capture":155},{"id":344,"name":"CLAYDOL","types":["ground","psychic"],"base":{"hp":60,"attack":70,"defense":105,"special-attack":70,"special-defense":120,"speed":75},"capture":90},{"id":346,"name":"CRADILY","types":["rock","grass"],"base":{"hp":86,"attack":81,"defense":97,"special-attack":81,"special-defense":107,"speed":43},"capture":45},{"id":348,"name":"ARMALDO","types":["rock","bug"],"base":{"hp":75,"attack":125,"defense":100,"special-attack":70,"special-defense":80,"speed":45},"capture":45},{"id":350,"name":"MILOTIC","types":["water"],"base":{"hp":95,"attack":60,"defense":79,"special-attack":100,"special-defense":125,"speed":81},"capture":60},{"id":354,"name":"BANETTE","types":["ghost"],"base":{"hp":64,"attack":115,"defense":65,"special-attack":83,"special-defense":63,"speed":65},"capture":45},{"id":356,"name":"DUSCLOPS","types":["ghost"],"base":{"hp":40,"attack":70,"defense":130,"special-attack":60,"special-defense":130,"speed":25},"capture":90},{"id":358,"name":"CHIMECHO","types":["psychic"],"base":{"hp":75,"attack":50,"defense":80,"special-attack":95,"special-defense":90,"speed":65},"capture":45},{"id":362,"name":"GLALIE","types":["ice"],"base":{"hp":80,"attack":80,"defense":80,"special-attack":80,"special-defense":80,"speed":80},"capture":75},{"id":364,"name":"SEALEO","types":["ice","water"],"base":{"hp":90,"attack":60,"defense":70,"special-attack":75,"special-defense":70,"speed":45},"capture":120},{"id":365,"name":"WALREIN","types":["ice","water"],"base":{"hp":110,"attack":80,"defense":90,"special-attack":95,"special-defense":90,"speed":65},"capture":45},{"id":367,"name":"HUNTAIL","types":["water"],"base":{"hp":55,"attack":104,"defense":105,"special-attack":94,"special-defense":75,"speed":52},"capture":60},{"id":368,"name":"GOREBYSS","types":["water"],"base":{"hp":55,"attack":84,"defense":105,"special-attack":114,"special-defense":75,"speed":52},"capture":60},{"id":372,"name":"SHELGON","types":["dragon"],"base":{"hp":65,"attack":95,"defense":100,"special-attack":60,"special-defense":50,"speed":50},"capture":45},{"id":373,"name":"SALAMENCE","types":["dragon","flying"],"base":{"hp":95,"attack":135,"defense":80,"special-attack":110,"special-defense":80,"speed":100},"capture":45},{"id":375,"name":"METANG","types":["steel","psychic"],"base":{"hp":60,"attack":75,"defense":100,"special-attack":55,"special-defense":80,"speed":50},"capture":3},{"id":376,"name":"METAGROSS","types":["steel","psychic"],"base":{"hp":80,"attack":135,"defense":130,"special-attack":95,"special-defense":90,"speed":70},"capture":3},{"id":397,"name":"STARAVIA","types":["normal","flying"],"base":{"hp":55,"attack":75,"defense":50,"special-attack":40,"special-defense":40,"speed":80},"capture":120},{"id":398,"name":"STARAPTOR","types":["normal","flying"],"base":{"hp":85,"attack":120,"defense":70,"special-attack":50,"special-defense":60,"speed":100},"capture":45},{"id":402,"name":"KRICKETUNE","types":["bug"],"base":{"hp":77,"attack":85,"defense":51,"special-attack":55,"special-defense":51,"speed":65},"capture":45},{"id":404,"name":"LUXIO","types":["electric"],"base":{"hp":60,"attack":85,"defense":49,"special-attack":60,"special-defense":49,"speed":60},"capture":120},{"id":405,"name":"LUXRAY","types":["electric"],"base":{"hp":80,"attack":120,"defense":79,"special-attack":95,"special-defense":79,"speed":70},"capture":45},{"id":409,"name":"RAMPARDOS","types":["rock"],"base":{"hp":97,"attack":165,"defense":60,"special-attack":65,"special-defense":50,"speed":58},"capture":45},{"id":411,"name":"BASTIODON","types":["rock","steel"],"base":{"hp":60,"attack":52,"defense":168,"special-attack":47,"special-defense":138,"speed":30},"capture":45},{"id":413,"name":"WORMADAM","types":["bug","grass"],"base":{"hp":60,"attack":59,"defense":85,"special-attack":79,"special-defense":105,"speed":36},"capture":45},{"id":414,"name":"MOTHIM","types":["bug","flying"],"base":{"hp":70,"attack":94,"defense":50,"special-attack":94,"special-defense":50,"speed":66},"capture":45},{"id":416,"name":"VESPIQUEN","types":["bug","flying"],"base":{"hp":70,"attack":80,"defense":102,"special-attack":80,"special-defense":102,"speed":40},"capture":45},{"id":419,"name":"FLOATZEL","types":["water"],"base":{"hp":85,"attack":105,"defense":55,"special-attack":85,"special-defense":50,"speed":115},"capture":75},{"id":421,"name":"CHERRIM","types":["grass"],"base":{"hp":70,"attack":60,"defense":70,"special-attack":87,"special-defense":78,"speed":85},"capture":75},{"id":423,"name":"GASTRODON","types":["water","ground"],"base":{"hp":111,"attack":83,"defense":68,"special-attack":92,"special-defense":82,"speed":39},"capture":75},{"id":426,"name":"DRIFBLIM","types":["ghost","flying"],"base":{"hp":150,"attack":80,"defense":44,"special-attack":90,"special-defense":54,"speed":80},"capture":60},{"id":428,"name":"LOPUNNY","types":["normal"],"base":{"hp":65,"attack":76,"defense":84,"special-attack":54,"special-defense":96,"speed":105},"capture":60},{"id":432,"name":"PURUGLY","types":["normal"],"base":{"hp":71,"attack":82,"defense":64,"special-attack":64,"special-defense":59,"speed":112},"capture":75},{"id":435,"name":"SKUNTANK","types":["poison","dark"],"base":{"hp":103,"attack":93,"defense":67,"special-attack":71,"special-defense":61,"speed":84},"capture":60},{"id":437,"name":"BRONZONG","types":["steel","psychic"],"base":{"hp":67,"attack":89,"defense":116,"special-attack":79,"special-defense":116,"speed":33},"capture":90},{"id":452,"name":"DRAPION","types":["poison","dark"],"base":{"hp":70,"attack":90,"defense":110,"special-attack":60,"special-defense":75,"speed":95},"capture":45},{"id":457,"name":"LUMINEON","types":["water"],"base":{"hp":69,"attack":69,"defense":76,"special-attack":69,"special-defense":86,"speed":91},"capture":75},{"id":460,"name":"ABOMASNOW","types":["grass","ice"],"base":{"hp":90,"attack":92,"defense":75,"special-attack":92,"special-defense":85,"speed":60},"capture":60},{"id":461,"name":"WEAVILE","types":["dark","ice"],"base":{"hp":70,"attack":120,"defense":65,"special-attack":45,"special-defense":85,"speed":125},"capture":45},{"id":469,"name":"YANMEGA","types":["bug","flying"],"base":{"hp":86,"attack":76,"defense":86,"special-attack":116,"special-defense":56,"speed":95},"capture":30},{"id":472,"name":"GLISCOR","types":["ground","flying"],"base":{"hp":75,"attack":95,"defense":125,"special-attack":45,"special-defense":75,"speed":95},"capture":30},{"id":475,"name":"GALLADE","types":["psychic","fighting"],"base":{"hp":68,"attack":125,"defense":65,"special-attack":65,"special-defense":115,"speed":80},"capture":45},{"id":476,"name":"PROBOPASS","types":["rock","steel"],"base":{"hp":60,"attack":55,"defense":145,"special-attack":75,"special-defense":150,"speed":40},"capture":60},{"id":477,"name":"DUSKNOIR","types":["ghost"],"base":{"hp":45,"attack":100,"defense":135,"special-attack":65,"special-defense":135,"speed":45},"capture":45},{"id":478,"name":"FROSLASS","types":["ice","ghost"],"base":{"hp":70,"attack":80,"defense":70,"special-attack":80,"special-defense":70,"speed":110},"capture":75}],
+  ...[{"id":377,"name":"REGIROCK","types":["rock"],"base":{"hp":80,"attack":100,"defense":200,"special-attack":50,"special-defense":100,"speed":50},"capture":3},{"id":378,"name":"REGICE","types":["ice"],"base":{"hp":80,"attack":50,"defense":100,"special-attack":100,"special-defense":200,"speed":50},"capture":3},{"id":379,"name":"REGISTEEL","types":["steel"],"base":{"hp":80,"attack":75,"defense":150,"special-attack":75,"special-defense":150,"speed":50},"capture":3},{"id":380,"name":"LATIAS","types":["dragon","psychic"],"base":{"hp":80,"attack":80,"defense":90,"special-attack":110,"special-defense":130,"speed":110},"capture":3},{"id":381,"name":"LATIOS","types":["dragon","psychic"],"base":{"hp":80,"attack":90,"defense":80,"special-attack":130,"special-defense":110,"speed":110},"capture":3},{"id":382,"name":"KYOGRE","types":["water"],"base":{"hp":100,"attack":100,"defense":90,"special-attack":150,"special-defense":140,"speed":90},"capture":3},{"id":383,"name":"GROUDON","types":["ground"],"base":{"hp":100,"attack":150,"defense":140,"special-attack":100,"special-defense":90,"speed":90},"capture":3},{"id":384,"name":"RAYQUAZA","types":["dragon","flying"],"base":{"hp":105,"attack":150,"defense":90,"special-attack":150,"special-defense":90,"speed":95},"capture":45},{"id":385,"name":"JIRACHI","types":["steel","psychic"],"base":{"hp":100,"attack":100,"defense":100,"special-attack":100,"special-defense":100,"speed":100},"capture":3},{"id":386,"name":"DEOXYS","types":["psychic"],"base":{"hp":50,"attack":150,"defense":50,"special-attack":150,"special-defense":50,"speed":150},"capture":3},{"id":480,"name":"UXIE","types":["psychic"],"base":{"hp":75,"attack":75,"defense":130,"special-attack":75,"special-defense":130,"speed":95},"capture":3},{"id":481,"name":"MESPRIT","types":["psychic"],"base":{"hp":80,"attack":105,"defense":105,"special-attack":105,"special-defense":105,"speed":80},"capture":3},{"id":482,"name":"AZELF","types":["psychic"],"base":{"hp":75,"attack":125,"defense":70,"special-attack":125,"special-defense":70,"speed":115},"capture":3},{"id":483,"name":"DIALGA","types":["steel","dragon"],"base":{"hp":100,"attack":120,"defense":120,"special-attack":150,"special-defense":100,"speed":90},"capture":3},{"id":484,"name":"PALKIA","types":["water","dragon"],"base":{"hp":90,"attack":120,"defense":100,"special-attack":150,"special-defense":120,"speed":100},"capture":3},{"id":485,"name":"HEATRAN","types":["fire","steel"],"base":{"hp":91,"attack":90,"defense":106,"special-attack":130,"special-defense":106,"speed":77},"capture":3},{"id":486,"name":"REGIGIGAS","types":["normal"],"base":{"hp":110,"attack":160,"defense":110,"special-attack":80,"special-defense":110,"speed":100},"capture":3},{"id":487,"name":"GIRATINA","types":["ghost","dragon"],"base":{"hp":150,"attack":100,"defense":120,"special-attack":100,"special-defense":120,"speed":90},"capture":3},{"id":488,"name":"CRESSELIA","types":["psychic"],"base":{"hp":120,"attack":70,"defense":110,"special-attack":75,"special-defense":120,"speed":85},"capture":3},{"id":489,"name":"PHIONE","types":["water"],"base":{"hp":80,"attack":80,"defense":80,"special-attack":80,"special-defense":80,"speed":80},"capture":30},{"id":490,"name":"MANAPHY","types":["water"],"base":{"hp":100,"attack":100,"defense":100,"special-attack":100,"special-defense":100,"speed":100},"capture":3},{"id":491,"name":"DARKRAI","types":["dark"],"base":{"hp":70,"attack":90,"defense":90,"special-attack":135,"special-defense":90,"speed":125},"capture":3},{"id":492,"name":"SHAYMIN","types":["grass"],"base":{"hp":100,"attack":100,"defense":100,"special-attack":100,"special-defense":100,"speed":100},"capture":45},{"id":493,"name":"ARCEUS","types":["normal"],"base":{"hp":120,"attack":120,"defense":120,"special-attack":120,"special-defense":120,"speed":120},"capture":3}])
+Object.assign(DATA.evos, {"WYNAUT":[{"to":"WOBBUFFET","level":15}],"POOCHYENA":[{"to":"MIGHTYENA","level":18}],"ZIGZAGOON":[{"to":"LINOONE","level":20}],"WURMPLE":[{"to":"SILCOON","level":7},{"to":"CASCOON","level":7}],"SILCOON":[{"to":"BEAUTIFLY","level":10}],"CASCOON":[{"to":"DUSTOX","level":10}],"LOTAD":[{"to":"LOMBRE","level":14}],"SEEDOT":[{"to":"NUZLEAF","level":14}],"TAILLOW":[{"to":"SWELLOW","level":22}],"WINGULL":[{"to":"PELIPPER","level":25}],"RALTS":[{"to":"KIRLIA","level":20}],"KIRLIA":[{"to":"GARDEVOIR","level":30}],"SURSKIT":[{"to":"MASQUERAIN","level":22}],"SHROOMISH":[{"to":"BRELOOM","level":23}],"NINCADA":[{"to":"NINJASK","level":20}],"WHISMUR":[{"to":"LOUDRED","level":20}],"LOUDRED":[{"to":"EXPLOUD","level":40}],"MAKUHITA":[{"to":"HARIYAMA","level":24}],"ARON":[{"to":"LAIRON","level":32}],"LAIRON":[{"to":"AGGRON","level":42}],"MEDITITE":[{"to":"MEDICHAM","level":37}],"ELECTRIKE":[{"to":"MANECTRIC","level":26}],"GULPIN":[{"to":"SWALOT","level":26}],"CARVANHA":[{"to":"SHARPEDO","level":30}],"WAILMER":[{"to":"WAILORD","level":40}],"NUMEL":[{"to":"CAMERUPT","level":33}],"SPOINK":[{"to":"GRUMPIG","level":32}],"TRAPINCH":[{"to":"VIBRAVA","level":35}],"VIBRAVA":[{"to":"FLYGON","level":45}],"CACNEA":[{"to":"CACTURNE","level":32}],"SWABLU":[{"to":"ALTARIA","level":35}],"BARBOACH":[{"to":"WHISCASH","level":30}],"CORPHISH":[{"to":"CRAWDAUNT","level":30}],"BALTOY":[{"to":"CLAYDOL","level":36}],"LILEEP":[{"to":"CRADILY","level":40}],"ANORITH":[{"to":"ARMALDO","level":40}],"SHUPPET":[{"to":"BANETTE","level":37}],"DUSKULL":[{"to":"DUSCLOPS","level":37}],"SNORUNT":[{"to":"GLALIE","level":42}],"SPHEAL":[{"to":"SEALEO","level":32}],"SEALEO":[{"to":"WALREIN","level":44}],"BAGON":[{"to":"SHELGON","level":30}],"SHELGON":[{"to":"SALAMENCE","level":50}],"BELDUM":[{"to":"METANG","level":20}],"METANG":[{"to":"METAGROSS","level":45}],"STARLY":[{"to":"STARAVIA","level":14}],"STARAVIA":[{"to":"STARAPTOR","level":34}],"KRICKETOT":[{"to":"KRICKETUNE","level":10}],"SHINX":[{"to":"LUXIO","level":15}],"LUXIO":[{"to":"LUXRAY","level":30}],"CRANIDOS":[{"to":"RAMPARDOS","level":30}],"SHIELDON":[{"to":"BASTIODON","level":30}],"BURMY":[{"to":"WORMADAM","level":20},{"to":"MOTHIM","level":20}],"COMBEE":[{"to":"VESPIQUEN","level":21}],"BUIZEL":[{"to":"FLOATZEL","level":26}],"CHERUBI":[{"to":"CHERRIM","level":25}],"SHELLOS":[{"to":"GASTRODON","level":30}],"DRIFLOON":[{"to":"DRIFBLIM","level":28}],"GLAMEOW":[{"to":"PURUGLY","level":38}],"STUNKY":[{"to":"SKUNTANK","level":34}],"BRONZOR":[{"to":"BRONZONG","level":33}],"SKORUPI":[{"to":"DRAPION","level":40}],"FINNEON":[{"to":"LUMINEON","level":31}],"SNOVER":[{"to":"ABOMASNOW","level":40}]})
+const HOENN_SINNOH_WILD = ["POOCHYENA","ZIGZAGOON","WURMPLE","LOTAD","SEEDOT","TAILLOW","WINGULL","RALTS","SURSKIT","SHROOMISH","SLAKOTH","NINCADA","WHISMUR","MAKUHITA","AZURILL","NOSEPASS","SKITTY","SABLEYE","MAWILE","ARON","MEDITITE","ELECTRIKE","PLUSLE","MINUN","VOLBEAT","ILLUMISE","GULPIN","CARVANHA","WAILMER","NUMEL","TORKOAL","SPOINK","SPINDA","TRAPINCH","CACNEA","SWABLU","ZANGOOSE","SEVIPER","LUNATONE","SOLROCK","BARBOACH","CORPHISH","BALTOY","LILEEP","ANORITH","FEEBAS","CASTFORM","KECLEON","SHUPPET","DUSKULL","TROPIUS","ABSOL","WYNAUT","SNORUNT","SPHEAL","CLAMPERL","RELICANTH","LUVDISC","BAGON","BELDUM","STARLY","BIDOOF","KRICKETOT","SHINX","BUDEW","CRANIDOS","SHIELDON","BURMY","COMBEE","PACHIRISU","BUIZEL","CHERUBI","SHELLOS","DRIFLOON","BUNEARY","GLAMEOW","CHINGLING","STUNKY","BRONZOR","BONSLY","MIME JR.","HAPPINY","CHATOT","SPIRITOMB","GIBLE","MUNCHLAX","RIOLU","HIPPOPOTAS","SKORUPI","CROAGUNK","CARNIVINE","FINNEON","MANTYKE","SNOVER","ROTOM"]
+const HOENN_SINNOH_LEGENDS = ["REGIROCK","REGICE","REGISTEEL","LATIAS","LATIOS","KYOGRE","GROUDON","RAYQUAZA","JIRACHI","DEOXYS","UXIE","MESPRIT","AZELF","DIALGA","PALKIA","HEATRAN","REGIGIGAS","GIRATINA","CRESSELIA","PHIONE","MANAPHY","DARKRAI","SHAYMIN","ARCEUS"]
+for (const id of [261,263,265,270,273,276,278,280,283,285,290,293,296,298,299,304,307,309,313,314,316,318,320,322,324,325,327,328,331,333,335,336,337,338,339,341,343,345,347,349,351,352,353,355,359,360,361,363,366,369,370,371,374,396,401,403,408,410,412,415,417,418,420,422,425,427,431,433,434,436,438,442,451,455,456,458,459,262,264,266,267,268,269,271,272,274,275,277,279,281,282,284,286,291,292,294,295,297,305,306,308,310,317,319,321,323,326,329,330,332,334,340,342,344,346,348,350,354,356,358,362,364,365,367,368,372,373,375,376,397,398,402,404,405,409,411,413,414,416,419,421,423,426,428,432,435,437,452,457,460,461,469,472,475,476,477,478,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493]) Object.assign(ART, { [id]: `/rpg/a/${id}.gif`, [id + 'b']: `/rpg/a/${id}-back.gif`, ['cry:' + id]: `/rpg/a/cries/${id}.ogg` })
+for (const id of [...[261,263,265,270,273,276,278,280,283,285,290,293,296,298,299,304,307,309,313,314,316,318,320,322,324,325,327,328,331,333,335,336,337,338,339,341,343,345,347,349,351,352,353,355,359,360,361,363,366,369,370,371,374,396,401,403,408,410,412,415,417,418,420,422,425,427,431,433,434,436,438,442,451,455,456,458,459,262,264,266,267,268,269,271,272,274,275,277,279,281,282,284,286,291,292,294,295,297,305,306,308,310,317,319,321,323,326,329,330,332,334,340,342,344,346,348,350,354,356,358,362,364,365,367,368,372,373,375,376,397,398,402,404,405,409,411,413,414,416,419,421,423,426,428,432,435,437,452,457,460,461,469,472,475,476,477,478,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493], ...[113,122,143,242,301,302,303,311,312,315,357,407,441,479]]) { SHINY_IDS.add(id); Object.assign(ART, { ['s' + id]: `/rpg/a/shiny/${id}.gif`, ['s' + id + 'b']: `/rpg/a/shiny/${id}-back.gif` }) }
+ART['item:dawnstone'] = '/rpg/a/items/dawnstone.png'
+for (const n of ["BAGON","BELDUM","LILEEP","ANORITH","CRANIDOS","SHIELDON","FEEBAS","RELICANTH","SPIRITOMB"]) RARITY_SET[n] = 'rare'
 // Every species has its cry (a few of the trainers' evolved Pokémon didn't, so they came out silent).
 for (const s of [...DATA.starters, ...DATA.wild, ...DATA.trainer, ...DATA.forms]) ART['cry:' + s.id] ??= `/rpg/a/cries/${s.id}.ogg`
 
@@ -2881,21 +2906,92 @@ const strikeRing = (net) => ({ speed: 1 - 0.15 * -net, tight: 1 - 0.2 * -net }) 
 const defendRing = (net) => ({ speed: 1 + 0.15 * -net, wide: 1 + 0.2 * -net })    // their ring on you: slower, wider windows
 /**
  * Defending, by how close to the hit you press (ms either side, before
- * defendRing's `wide`): a PERFECT parry or jump blocks it all, a good one
- * most of it, a dodge some of it. Parries and jumps earn the PP either way;
- * only PERFECT parries on every hit earn the counter.
+ * defendRing's `wide`): a PERFECT parry or jump blocks all but a tenth of it,
+ * a good one most of it, a dodge some of it. Parries
+ * and jumps earn the PP either way; only PERFECT parries on every hit earn the
+ * counter. A heavy blow (HEAVY) is different: see below.
  */
 const DEFEND_MS = { perfect: 35, parry: 90, dodge: 170, jump: 190 }
-const DEFEND_TAKEN = { miss: 1, dodge: 0.4, parry: 0.2, jump: 0.2, perfect: 0 }
-/** 'parry' / 'jump' / 'dodge' / 'miss' for a press `dt` ms off the hit, and whether it was PERFECT. */
-function defendResult(first, dt, low, wide) {
+const DEFEND_TAKEN = { miss: 1, dodge: 0.4, parry: 0.2, jump: 0.2, perfect: 0.1 }
+/**
+ * 'parry' / 'jump' / 'dodge' / 'miss' for a press `dt` ms off the hit, and whether it was PERFECT. A heavy blow
+ * can't be parried (a parry there is `broke`: it breaks your guard) and a dodge of one can be PERFECT.
+ */
+function defendResult(first, dt, low, wide, heavy = false) {
   const d = Math.abs(dt), perfect = d <= DEFEND_MS.perfect * wide
   if (low) return first?.btn === 'up' && d <= DEFEND_MS.jump * wide ? { r: 'jump', perfect } : { r: 'miss' }
+  if (heavy) {
+    if (first?.btn === 'b' && d <= DEFEND_MS.dodge * wide) return { r: 'dodge', perfect: d <= HEAVY.perfectMs * wide }
+    if (first?.btn === 'a' && d <= DEFEND_MS.parry * wide) return { r: 'parry', perfect: false, broke: true }
+    return { r: 'miss' }
+  }
   if (first?.btn === 'a' && d <= DEFEND_MS.parry * wide) return { r: 'parry', perfect }
   if (first?.btn === 'b' && d <= DEFEND_MS.dodge * wide) return { r: 'dodge' }
   return { r: 'miss' }
 }
-const takenOf = ({ r, perfect }) => (perfect ? DEFEND_TAKEN.perfect : DEFEND_TAKEN[r])
+/** How much of a hit gets through: a heavy blow dodged, none of it; otherwise (parried or not) HEAVY.hit. */
+const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 : HEAVY.hit) : perfect ? DEFEND_TAKEN.perfect : DEFEND_TAKEN[r])
+/*
+ * Guard, heavy blows and stun: so a perfect player still has something to
+ * manage, and a reason to dodge.
+ *
+ * GUARD: each of your Pokémon has a guard bar for the battle (under its HP).
+ * Every parry or jump spends some of it, a PERFECT one less; a dodge spends
+ * none and wins a little back; the end of every turn refills GUARD.regen.
+ * Parrying everything wears it down even when every parry is PERFECT, so a
+ * player who never drops a ring still has to dodge now and then to rest it.
+ * Empty, the guard breaks: the next hit can't be parried, dodged or jumped and
+ * lands at GUARD.broken, and the bar comes back at GUARD.back. Switching out
+ * rests it: like stat changes, guard (and a foe's stun) go with a Pokémon that
+ * leaves the field, so it comes back fresh. Some moves touch it too: one of
+ * yours that raises your DEF (Iron Defense, Bulk Up) wins back GUARD.mend and
+ * mends a break, Rest refills it, and a foe's that lowers your DEF (Tail Whip,
+ * Screech) wears off GUARD.chip a stage.
+ *
+ * HEAVY blows: a red ring. One that lands does HEAVY.hit; a dodge takes none
+ * of it, and a PERFECT dodge (HEAVY.perfectMs) fills the attacker's stun bar.
+ * Parrying one is worse than not pressing at all: it lands in full and breaks
+ * your guard on the spot. Which attacks: a
+ * charged move as it's released (Hyper Beam), a rampage's last hit, and now
+ * and then (HEAVY.chance, a leader's HEAVY.hard) any other strong single blow.
+ *
+ * STUN: every foe has a stun bar (under its HP). Your PERFECT and GREAT
+ * strikes, super-effective hits, PERFECT parries and jumps, and dodged heavy
+ * blows fill it; it drains STUN.decay a turn. Full (STUN.max, a leader's
+ * STUN.hard), it's stunned: it can't parry, your hits do STUN.mult, and it
+ * loses its next turn. Stunned in the middle of its own attack, it loses the
+ * rest of that attack instead, and the stun lasts until its next turn. A
+ * stunned wild Pokémon is easier to catch (STUN.catch, like a status).
+ *
+ * None of it in the Watch demos, which play a set script. The simulator
+ * (sim.mjs) plays by these same rules.
+ */
+const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
+const HEAVY = { power: 80, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
+const STUN = { max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
+/** The first heavy blow, guard break and stun of a visit get a line of explanation; after that, just the pop. */
+const COMBAT_HINTS = new Set()
+/** A foe's stun bar: a leader's (and Alex's, Herb's and Paul's) takes more to fill. */
+const stunMax = (T) => T?.stunMax ?? (T?.hard ? STUN.hard : STUN.max)
+/** Whether a foe's attack comes as a heavy blow (a red ring; see HEAVY). A rampage's last hit is heavy by its own rule. */
+function heavyRoll(mv, T, r, released = false) {
+  if (!mv || mv.kind === 'low' || mv.fast || (mv.hits ?? 1) > 1 || mv.rampage) return false
+  return released || ((mv.power ?? 0) >= HEAVY.power && r() < (T?.hard ? HEAVY.hard : HEAVY.chance))
+}
+/** What a defended hit does to your guard: spent (positive), won back (negative), or broken outright (Infinity). */
+function guardCost({ r, perfect }, heavy = false) {
+  if (heavy) return r === 'parry' ? Infinity : r === 'dodge' ? -GUARD.dodge : 0
+  return r === 'parry' ? (perfect ? GUARD.perfect : GUARD.parry) : r === 'jump' ? (perfect ? GUARD.perfectJump : GUARD.jump) : r === 'dodge' ? -GUARD.dodge : 0
+}
+/** How much a defended hit fills the attacker's stun bar. */
+function stunFromDefend({ r, perfect }, heavy = false) {
+  if (heavy) return r === 'dodge' ? (perfect ? STUN.perfectDodge : STUN.dodge) : 0
+  return r === 'parry' && perfect ? STUN.parry : r === 'jump' && perfect ? STUN.jump : 0
+}
+/** Moves that rattle more than they hurt: each landed hit fills the stun bar this much more (a foe's move list holds copies, so by name). */
+const STUN_MOVES = { 'BRICK BREAK': 20 }
+/** How much one of your strikes that lands fills its target's stun bar. */
+const stunFromStrike = (label, eff, name) => (label === 'PERFECT' ? STUN.perfect : label === 'GREAT' ? STUN.great : 0) + (eff > 1 ? STUN.superEff : 0) + (STUN_MOVES[name] ?? 0)
 /**
  * How a foe paces its attacks, so you have to watch the ring rather than tap
  * from rhythm: each hit's ring closes at a speed picked from `speed`, after a
@@ -2958,9 +3054,12 @@ const CONF_DEFEND = 0.6
 const BALL_CATCH = { ball: 1, great: 1.5, ultra: 2 }
 const isBall = (k) => k in BALL_CATCH
 const STATUS_CATCH = { slp: 2.5, frz: 2.5, par: 1.5, brn: 1.5, psn: 1.5, tox: 1.5 }
-/** The chance each of a ball's four shakes holds (all four is a catch): HP, status, ball, throw, and the balls a roaming legendary has already dodged. */
-function shakeOdds(foe, ball, throwMult) {
-  const a = ((3 * foe.max - 2 * foe.hp) * foe.capture * (BALL_CATCH[ball] ?? 1) * throwMult * (STATUS_CATCH[foe.status] ?? 1) * legendWear(foe)) / (3 * foe.max)
+/**
+ * The chance each of a ball's four shakes holds (all four is a catch): HP, status, ball, throw, the balls a roaming
+ * legendary has already dodged, and whether it's stunned (STUN.catch, on top of any status).
+ */
+function shakeOdds(foe, ball, throwMult, stunned = false) {
+  const a = ((3 * foe.max - 2 * foe.hp) * foe.capture * (BALL_CATCH[ball] ?? 1) * throwMult * (STATUS_CATCH[foe.status] ?? 1) * legendWear(foe) * (stunned ? STUN.catch : 1)) / (3 * foe.max)
   return a >= 255 ? 1 : 1 / Math.pow(255 / a, 0.1875)
 }
 /*
@@ -2990,7 +3089,7 @@ function leaderParries(T, foe, label, confused, r) {
 const LEADER_COUNTER = 0.8
 /**
  * How often they parry a GOOD strike (PARRY_TIMING scales it by your
- * timing): Gym Leaders least, the Elite Fours more, Red most;
+ * timing): Gym Leaders least, the Elite Fours more, Red and Cynthia most;
  * Alex from `alex`, a little more each battle (rivalTrainer); a double
  * battle's pair at least PAIR_TUNE.parry. Tuned in sim.mjs.
  */
@@ -3349,6 +3448,13 @@ function evoText(m) {
   const when = m.evoWait && m.evoWait > lv ? `Lv ${m.evoWait} (it was stopped)` : `Lv ${lv}${opts[0].standIn ? ' (stand-in)' : ''}`
   return `${names.length > 1 ? names.join(', ') : names[0]} at ${when}`
 }
+/** The Shedinja a Nincada leaves when it becomes Ninjask: its level, IVs, nature and shininess, at full HP. */
+function shedinjaOf(m) {
+  const sh = individual(speciesByName('SHEDINJA'), m.level, Math.random)
+  Object.assign(sh, { ivs: { ...m.ivs }, nature: m.nature, ...(m.shiny ? { shiny: true } : {}) })
+  sh.stats = statsAt(sh, sh.level); sh.hp = sh.stats.hp
+  return sh
+}
 /** Becomes the new form: same level, IVs, nature, moves; new species, types and stats; the HP it was missing stays missing. */
 function evolveInto(m, to) {
   const sp = speciesByName(to), missing = m.stats.hp - m.hp
@@ -3405,12 +3511,14 @@ EVO_HOW.GLOOM.push({ to: 'BELLOSSOM', item: 'sunstone' })
 // Gen 1-2's stone, Linking Cord and Bond evolutions, added to any a species already has (Poliwhirl: Water Stone for Poliwrath, Linking Cord for Politoed).
 for (const [n, rules] of Object.entries({"BUDEW":[{"to":"ROSELIA","bond":true,"time":"day"}],"ROSELIA":[{"to":"ROSERADE","item":"shinystone"}],"MINCCINO":[{"to":"CINCCINO","item":"shinystone"}],"FLOETTE":[{"to":"FLORGES","item":"shinystone"}],"TOGETIC":[{"to":"TOGEKISS","item":"shinystone"}]})) EVO_HOW[n] = [...(EVO_HOW[n] ?? []), ...rules]
 for (const [n, rules] of Object.entries({"NIDORINA":[{"to":"NIDOQUEEN","item":"moonstone"}],"NIDORINO":[{"to":"NIDOKING","item":"moonstone"}],"SHELLDER":[{"to":"CLOYSTER","item":"waterstone"}],"TOGEPI":[{"to":"TOGETIC","bond":true}],"POLIWHIRL":[{"to":"POLITOED","item":"linkcable"}],"SLOWPOKE":[{"to":"SLOWKING","item":"linkcable"}],"GROWLITHE":[{"to":"ARCANINE","item":"firestone"}],"ONIX":[{"to":"STEELIX","item":"linkcable"}]})) EVO_HOW[n] = [...(EVO_HOW[n] ?? []), ...rules]
+// Hoenn and Sinnoh's evolutions that don't go by level (see DATA.forms' Gen 3 and 4 batch), added to any a species already has.
+for (const [n, rules] of Object.entries({"AZURILL":[{"to":"MARILL","bond":true}],"BONSLY":[{"to":"SUDOWOODO","bond":true}],"MANTYKE":[{"to":"MANTINE","bond":true}],"LOMBRE":[{"to":"LUDICOLO","item":"waterstone"}],"NUZLEAF":[{"to":"SHIFTRY","item":"leafstone"}],"FEEBAS":[{"to":"MILOTIC","bond":true}],"CHINGLING":[{"to":"CHIMECHO","bond":true,"time":"night"}],"CLAMPERL":[{"to":"HUNTAIL","item":"linkcable","time":"day"},{"to":"GOREBYSS","item":"linkcable","time":"night"}],"BUNEARY":[{"to":"LOPUNNY","bond":true}],"SNEASEL":[{"to":"WEAVILE","bond":true,"time":"night"}],"YANMA":[{"to":"YANMEGA","move":"ANCIENT POWER"}],"GLIGAR":[{"to":"GLISCOR","bond":true,"time":"night"}],"KIRLIA":[{"to":"GALLADE","item":"dawnstone"}],"NOSEPASS":[{"to":"PROBOPASS","item":"thunderstone"}],"DUSCLOPS":[{"to":"DUSKNOIR","item":"linkcable"}],"SNORUNT":[{"to":"FROSLASS","item":"dawnstone"}]})) EVO_HOW[n] = [...(EVO_HOW[n] ?? []), ...rules]
 const cap1 = (s) => s[0] + s.slice(1).toLowerCase()
-const EVO_ITEM_NAME = { thunderstone: 'THUNDER STONE', waterstone: 'WATER STONE', firestone: 'FIRE STONE', leafstone: 'LEAF STONE', icestone: 'ICE STONE', moonstone: 'MOON STONE', sunstone: 'SUN STONE', duskstone: 'DUSK STONE', shinystone: 'SHINY STONE', linkcable: 'LINKING CORD', dragonscale: 'DRAGON SCALE' }
+const EVO_ITEM_NAME = { thunderstone: 'THUNDER STONE', waterstone: 'WATER STONE', firestone: 'FIRE STONE', leafstone: 'LEAF STONE', icestone: 'ICE STONE', moonstone: 'MOON STONE', sunstone: 'SUN STONE', duskstone: 'DUSK STONE', shinystone: 'SHINY STONE', dawnstone: 'DAWN STONE', linkcable: 'LINKING CORD', dragonscale: 'DRAGON SCALE' }
 /** "with a THUNDER STONE", "at full Bond, by day", "levelling up knowing ROLLOUT". */
 /** "a THUNDER STONE", "an ICE STONE". */
 const aOrAn = (w) => `${/^[AEIOU]/i.test(w) ? 'an' : 'a'} ${w}`
-const howText = (r) => (r.item ? `with ${aOrAn(EVO_ITEM_NAME[r.item])}${r.needs ? ` (and ${aOrAn(EVO_ITEM_NAME[r.needs])})` : ''}`
+const howText = (r) => (r.item ? `with ${aOrAn(EVO_ITEM_NAME[r.item])}${r.needs ? ` (and ${aOrAn(EVO_ITEM_NAME[r.needs])})` : ''}${r.time === 'day' ? ', by day' : r.time === 'night' ? ', at night' : ''}`
   : r.bond ? `at full Bond${r.fairy ? ', with a Fairy move equipped' : r.time === 'day' ? ', by day' : r.time === 'night' ? ', at night' : ''}`
   : `levelling up knowing ${r.move}`)
 
@@ -3432,7 +3540,8 @@ function bondReady(m, r) {
 const bondEvolves = (m) => !!EVO_HOW[m.name]?.some((r) => r.bond)
 /** The rule an item would use on `m`, or a reason it won't work. */
 function evoByItem(m, key, bag) {
-  const r = EVO_HOW[m.name]?.find((x) => x.item === key)
+  const night = (typeof timeOfDay === 'function' ? timeOfDay() : 'day') === 'night'
+  const r = EVO_HOW[m.name]?.find((x) => x.item === key && (!x.time || (x.time === 'night') === night))
   if (!r) return { why: `${m.name} won't react to it` }
   if (m.hp <= 0) return { why: `${m.name} has fainted` }
   if (r.needs && !bag[r.needs]) return { why: `needs a ${EVO_ITEM_NAME[r.needs]} too` }
@@ -3595,7 +3704,7 @@ DISC_POOL.push('FALSE SWIPE')
  * level-up move (an older save picks up the ones it has passed), and their discs work for that species too.
  * Players' Pokemon only: foes fight with their own move sets.
  */
-const COVERAGE_MOVES = {"ABRA":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DYNAMIC PUNCH"]],"AERODACTYL":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"FLAMETHROWER"]],"AIPOM":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"GUNK SHOT"]],"ALAKAZAM":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DIG"]],"AMBIPOM":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"GUNK SHOT"]],"AMPHAROS":[[35,"DRAGON PULSE"],[42,"POWER GEM"],[49,"DIG"]],"ARBOK":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"DIG"]],"ARCANINE":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"ARIADOS":[[35,"HEX"],[42,"DIG"],[49,"PSYCHIC"]],"AZUMARILL":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"BAYLEEF":[[35,"ANCIENT POWER"]],"BEEDRILL":[[35,"BRICK BREAK"],[42,"GIGA DRAIN"]],"BELLOSSOM":[[35,"SLUDGE BOMB"],[42,"MOONBLAST"]],"BIBAREL":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"BIDOOF":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"BLASTOISE":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"DARK PULSE"]],"BLAZIKEN":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"BLISSEY":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"BRAIXEN":[[35,"PSYCHIC"]],"BRIONNE":[[35,"ICE BEAM"],[42,"MOONBLAST"]],"BUDEW":[[35,"SHADOW BALL"]],"BUTTERFREE":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"CHANSEY":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CHARIZARD":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"CHARMANDER":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"CHARMELEON":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"CHATOT":[[35,"PLAY ROUGH"]],"CHESNAUGHT":[[35,"CRUNCH"],[42,"DIG"],[49,"STONE EDGE"]],"CHESPIN":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"CHIKORITA":[[35,"ANCIENT POWER"]],"CHIMCHAR":[[35,"POISON JAB"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"CHINCHOU":[[35,"ICE BEAM"]],"CINCCINO":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"CINDERACE":[[35,"IRON HEAD"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]],"CLEFABLE":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CLEFAIRY":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CLEFFA":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"CLOYSTER":[[35,"POISON JAB"]],"COMBUSKEN":[[35,"POISON JAB"],[42,"DIG"]],"CORSOLA":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"EARTH POWER"]],"CROAGUNK":[[35,"X-SCISSOR"],[42,"SHADOW BALL"],[49,"EARTH POWER"]],"CROBAT":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"CROCALOR":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"CROCONAW":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"CUBONE":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"ICE BEAM"]],"CYNDAQUIL":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"DECIDUEYE":[[35,"BRICK BREAK"],[42,"BRAVE BIRD"]],"DELCATTY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"DELIBIRD":[[35,"WATER PULSE"],[42,"BRICK BREAK"],[49,"GUNK SHOT"]],"DELPHOX":[[35,"SHADOW BALL"]],"DEWGONG":[[35,"PLAY ROUGH"],[42,"MEGAHORN"]],"DEWOTT":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DIG"]],"DIGLETT":[[35,"SLUDGE BOMB"],[42,"STONE EDGE"]],"DONPHAN":[[35,"IRON HEAD"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"DRAGAPULT":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"HYDRO PUMP"]],"DRAGONAIR":[[35,"IRON HEAD"],[42,"WATERFALL"],[49,"THUNDERBOLT"]],"DRAGONITE":[[35,"IRON HEAD"],[42,"WATERFALL"],[49,"STONE EDGE"]],"DRAKLOAK":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"HYDRO PUMP"]],"DRATINI":[[35,"IRON HEAD"],[42,"WATERFALL"],[49,"THUNDERBOLT"]],"DROWZEE":[[35,"BRICK BREAK"],[42,"SHADOW BALL"]],"DUGTRIO":[[35,"SLUDGE BOMB"],[42,"STONE EDGE"]],"DUNSPARCE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"EEVEE":[[35,"DIG"],[42,"SHADOW BALL"]],"EKANS":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"DIG"]],"ELECTABUZZ":[[35,"BRICK BREAK"],[42,"PSYCHIC"]],"ELECTIVIRE":[[35,"BRICK BREAK"],[42,"DIG"],[49,"FLAMETHROWER"]],"ELEKID":[[35,"BRICK BREAK"],[42,"PSYCHIC"]],"EMBOAR":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"EMPOLEON":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DIG"]],"ENTEI":[[35,"CRUNCH"],[42,"DIG"],[49,"STONE EDGE"]],"ESPEON":[[35,"SHADOW BALL"],[42,"POWER GEM"],[49,"DIG"]],"EXEGGCUTE":[[35,"ANCIENT POWER"],[42,"SLUDGE BOMB"]],"EXEGGUTOR":[[35,"ANCIENT POWER"],[42,"SLUDGE BOMB"]],"FARFETCH'D":[[35,"POISON JAB"]],"FENNEKIN":[[35,"PSYCHIC"]],"FERALIGATR":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"FLAAFFY":[[35,"BRICK BREAK"],[42,"POWER GEM"],[49,"DIG"]],"FLAB\u00c9B\u00c9":[[35,"PSYCHIC"],[42,"ENERGY BALL"]],"FLAREON":[[35,"DIG"],[42,"SHADOW BALL"]],"FLOETTE":[[35,"PSYCHIC"],[42,"ENERGY BALL"]],"FLORAGATO":[[35,"PLAY ROUGH"]],"FLORGES":[[35,"PSYCHIC"],[42,"ENERGY BALL"]],"FORRETRESS":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"FROAKIE":[[35,"ICE BEAM"],[42,"DIG"]],"FROGADIER":[[35,"ICE BEAM"],[42,"DIG"],[49,"DARK PULSE"]],"FUECOCO":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"FURRET":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"GABITE":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GARBODOR":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"GARCHOMP":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GASTLY":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"GENGAR":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"GEODUDE":[[35,"BRICK BREAK"],[42,"FLAMETHROWER"]],"GHOLDENGO":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"POWER GEM"]],"GIBLE":[[35,"IRON HEAD"],[42,"FLAMETHROWER"],[49,"STONE EDGE"]],"GIMMIGHOUL":[[35,"POWER GEM"]],"GIRAFARIG":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"GLACEON":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"DIG"]],"GLIGAR":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GLOOM":[[35,"MOONBLAST"]],"GOLBAT":[[35,"CRUNCH"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]],"GOLDEEN":[[35,"POISON JAB"],[42,"ICE BEAM"],[49,"MEGAHORN"]],"GOLDUCK":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"POWER GEM"]],"GOLEM":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"FLAMETHROWER"]],"GRANBULL":[[35,"CRUNCH"],[42,"DIG"],[49,"STONE EDGE"]],"GRAVELER":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"FLAMETHROWER"]],"GREEDENT":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"DIG"]],"GRENINJA":[[35,"EXTRASENSORY"],[42,"ICE BEAM"],[49,"DIG"]],"GRIMER":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"GROTLE":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"GROVYLE":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"DIG"]],"GROWLITHE":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"GYARADOS":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"HAPPINY":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"HAUNTER":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"HERACROSS":[[35,"DIG"],[42,"STONE EDGE"]],"HIPPOPOTAS":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"STONE EDGE"]],"HIPPOWDON":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"HITMONCHAN":[[35,"POISON JAB"],[42,"STONE EDGE"]],"HITMONLEE":[[35,"POISON JAB"],[42,"STONE EDGE"]],"HITMONTOP":[[35,"DIG"],[42,"STONE EDGE"]],"HONCHKROW":[[35,"PSYCHIC"],[42,"SHADOW BALL"]],"HOOTHOOT":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"MOONBLAST"]],"HORSEA":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"FLASH CANNON"]],"HOUNDOOM":[[35,"SHADOW BALL"],[42,"SLUDGE BOMB"]],"HOUNDOUR":[[35,"SHADOW BALL"],[42,"SLUDGE BOMB"]],"HYPNO":[[35,"BRICK BREAK"],[42,"SHADOW BALL"]],"IGGLYBUFF":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"INCINEROAR":[[35,"BRICK BREAK"],[42,"IRON HEAD"]],"INFERNAPE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"INTELEON":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"DARK PULSE"]],"JIGGLYPUFF":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"JOLTEON":[[35,"SHADOW BALL"],[42,"DIG"]],"JYNX":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"KABUTO":[[35,"DIG"],[42,"ICE BEAM"],[49,"GIGA DRAIN"]],"KABUTOPS":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"KADABRA":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DIG"]],"KANGASKHAN":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"KINGDRA":[[35,"ICE BEAM"],[42,"FLASH CANNON"]],"KINGLER":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"KOFFING":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"KRABBY":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"LANTURN":[[35,"ICE BEAM"]],"LAPRAS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DRAGON PULSE"]],"LARVITAR":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"CRUNCH"]],"LEAFEON":[[35,"X-SCISSOR"],[42,"DIG"],[49,"SHADOW BALL"]],"LEDIAN":[[35,"BRICK BREAK"],[42,"DIG"],[49,"GIGA DRAIN"]],"LEDYBA":[[35,"BRICK BREAK"],[42,"DIG"],[49,"GIGA DRAIN"]],"LICKILICKY":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"LICKITUNG":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"LIEPARD":[[35,"SHADOW BALL"],[42,"PLAY ROUGH"],[49,"GUNK SHOT"]],"LITTEN":[[35,"CRUNCH"]],"LUCARIO":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"DARK PULSE"]],"MACHAMP":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"MACHOKE":[[35,"POISON JAB"],[42,"DIG"],[49,"FLAMETHROWER"]],"MACHOP":[[35,"POISON JAB"],[42,"DIG"],[49,"FLAMETHROWER"]],"MAGBY":[[35,"BRICK BREAK"],[42,"POISON JAB"],[49,"PSYCHIC"]],"MAGCARGO":[[35,"EARTH POWER"]],"MAGMAR":[[35,"BRICK BREAK"],[42,"POISON JAB"],[49,"PSYCHIC"]],"MAGMORTAR":[[35,"POISON JAB"],[42,"THUNDERBOLT"],[49,"PSYCHIC"]],"MAMOSWINE":[[35,"IRON HEAD"],[42,"STONE EDGE"]],"MANKEY":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"MANTINE":[[35,"IRON HEAD"],[42,"ICE BEAM"],[49,"GUNK SHOT"]],"MAREEP":[[35,"POWER GEM"],[42,"DIG"]],"MARILL":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"MAROWAK":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"STONE EDGE"]],"MARSHTOMP":[[35,"BRICK BREAK"],[42,"ANCIENT POWER"],[49,"ICE BEAM"]],"MAWILE":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"STONE EDGE"]],"MEGANIUM":[[35,"ANCIENT POWER"],[42,"ZEN HEADBUTT"]],"MEOWSCARADA":[[35,"BRICK BREAK"],[42,"PLAY ROUGH"],[49,"SHADOW BALL"]],"MEOWTH":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"MEWTWO":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"MILTANK":[[35,"IRON HEAD"],[42,"PLAY ROUGH"],[49,"ZEN HEADBUTT"]],"MIME JR.":[[35,"BRICK BREAK"],[42,"THUNDERBOLT"],[49,"SHADOW BALL"]],"MIMIKYU":[[35,"X-SCISSOR"],[42,"THUNDERBOLT"],[49,"PSYCHIC"]],"MINCCINO":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"MINUN":[[35,"PLAY ROUGH"],[42,"DYNAMIC PUNCH"]],"MISDREAVUS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"MISMAGIUS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"MONFERNO":[[35,"POISON JAB"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"MR. MIME":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"MUDKIP":[[35,"ANCIENT POWER"],[42,"DIG"],[49,"ICE BEAM"]],"MUK":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"MUNCHLAX":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"MURKROW":[[35,"PSYCHIC"],[42,"SHADOW BALL"]],"NATU":[[35,"SHADOW BALL"],[42,"GIGA DRAIN"]],"NIDOKING":[[35,"BRICK BREAK"],[42,"THUNDERBOLT"],[49,"STONE EDGE"]],"NIDOQUEEN":[[35,"CRUNCH"],[42,"THUNDERBOLT"],[49,"STONE EDGE"]],"NIDORAN\u2640":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"NIDORAN\u2642":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ICE BEAM"]],"NIDORINA":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"NIDORINO":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ICE BEAM"]],"NINETALES":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DARK PULSE"]],"NOCTOWL":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"MOONBLAST"]],"OCTILLERY":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"PSYCHIC"]],"ODDISH":[[35,"MOONBLAST"]],"OMANYTE":[[35,"ICE BEAM"],[42,"EARTH POWER"]],"OMASTAR":[[35,"ICE BEAM"],[42,"CRUNCH"],[49,"EARTH POWER"]],"ONIX":[[35,"IRON HEAD"],[42,"DRAGON PULSE"]],"OSHAWOTT":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DIG"]],"PARAS":[[35,"BRICK BREAK"],[42,"DIG"],[49,"SLUDGE BOMB"]],"PARASECT":[[35,"BRICK BREAK"],[42,"DIG"],[49,"SLUDGE BOMB"]],"PATRAT":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"PERSIAN":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"PHANPY":[[35,"IRON HEAD"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"PICHU":[[35,"PLAY ROUGH"]],"PIGNITE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"PIKACHU":[[35,"BRICK BREAK"],[42,"PLAY ROUGH"],[49,"DIG"]],"PILOSWINE":[[35,"STONE EDGE"]],"PINECO":[[35,"SEED BOMB"],[42,"POISON JAB"],[49,"DIG"]],"PINSIR":[[35,"BRICK BREAK"],[42,"DIG"],[49,"STONE EDGE"]],"PIPLUP":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"PLUSLE":[[35,"PLAY ROUGH"],[42,"DYNAMIC PUNCH"]],"POLITOED":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"EARTH POWER"]],"POLIWAG":[[35,"DIG"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"POLIWHIRL":[[35,"BRICK BREAK"],[42,"DIG"],[49,"ICE BEAM"]],"POLIWRATH":[[35,"POISON JAB"],[42,"DIG"],[49,"ICE BEAM"]],"PONYTA":[[35,"PLAY ROUGH"]],"POPPLIO":[[35,"ICE BEAM"],[42,"MOONBLAST"]],"PORYGON":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"PORYGON-Z":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"DARK PULSE"]],"PORYGON2":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"PRIMARINA":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"PRIMEAPE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"PRINPLUP":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"PSYDUCK":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"DIG"]],"PUPITAR":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"CRUNCH"]],"PURRLOIN":[[35,"SHADOW BALL"],[42,"PLAY ROUGH"],[49,"GUNK SHOT"]],"QUAGSIRE":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"STONE EDGE"]],"QUAQUAVAL":[[35,"BRAVE BIRD"]],"QUAXLY":[[35,"BRAVE BIRD"]],"QUAXWELL":[[35,"BRAVE BIRD"]],"QUILAVA":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"QUILLADIN":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"QWILFISH":[[35,"CRUNCH"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"RABOOT":[[35,"GUNK SHOT"]],"RAICHU":[[35,"BRICK BREAK"],[42,"PLAY ROUGH"],[49,"DIG"]],"RAIKOU":[[35,"EXTRASENSORY"],[42,"SHADOW BALL"],[49,"CRUNCH"]],"RAPIDASH":[[35,"POISON JAB"],[42,"PLAY ROUGH"],[49,"MEGAHORN"]],"RATICATE":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"RATTATA":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"REMORAID":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"PSYCHIC"]],"RHYDON":[[35,"POISON JAB"],[42,"CRUNCH"],[49,"MEGAHORN"]],"RHYHORN":[[35,"POISON JAB"],[42,"CRUNCH"],[49,"MEGAHORN"]],"RHYPERIOR":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"MEGAHORN"]],"RILLABOOM":[[35,"BRICK BREAK"],[42,"EARTH POWER"]],"RIOLU":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"ROSELIA":[[35,"SHADOW BALL"]],"ROSERADE":[[35,"SHADOW BALL"]],"ROTOM":[[35,"DARK PULSE"]],"SABLEYE":[[35,"X-SCISSOR"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SAMUROTT":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DARK PULSE"]],"SANDSHREW":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"STONE EDGE"]],"SANDSLASH":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"STONE EDGE"]],"SCEPTILE":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"SCIZOR":[[35,"BRICK BREAK"],[42,"AIR SLASH"]],"SCORBUNNY":[[35,"GUNK SHOT"]],"SCYTHER":[[35,"BRICK BREAK"]],"SEADRA":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"FLASH CANNON"]],"SEAKING":[[35,"POISON JAB"],[42,"ICE BEAM"],[49,"MEGAHORN"]],"SEEL":[[35,"ICE BEAM"],[42,"MEGAHORN"]],"SENTRET":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"THUNDERBOLT"]],"SERPERIOR":[[35,"DRAGON PULSE"]],"SHELLDER":[[35,"ICE BEAM"]],"SHUCKLE":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"SKARMORY":[[35,"X-SCISSOR"],[42,"DARK PULSE"]],"SKELEDIRGE":[[35,"SEED BOMB"],[42,"CRUNCH"],[49,"EARTH POWER"]],"SKITTY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SKWOVET":[[35,"SEED BOMB"],[42,"CRUNCH"],[49,"DIG"]],"SLAKING":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SLAKOTH":[[35,"X-SCISSOR"],[42,"PLAY ROUGH"],[49,"ZEN HEADBUTT"]],"SLOWBRO":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"SLOWKING":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"SLOWPOKE":[[35,"DIG"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"SLUGMA":[[35,"POWER GEM"],[42,"EARTH POWER"]],"SMOOCHUM":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"DYNAMIC PUNCH"]],"SNEASEL":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"DIG"]],"SNORLAX":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SNUBBULL":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"SPINARAK":[[35,"HEX"],[42,"DIG"],[49,"PSYCHIC"]],"SPRIGATITO":[[35,"PLAY ROUGH"]],"SQUIRTLE":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"DIG"]],"STANTLER":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"STARMIE":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLASH CANNON"]],"STARYU":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"STEELIX":[[35,"CRUNCH"],[42,"DRAGON PULSE"],[49,"STONE EDGE"]],"SUDOWOODO":[[35,"BRICK BREAK"],[42,"DIG"]],"SUICUNE":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"AIR SLASH"]],"SUNFLORA":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"SUNKERN":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"SWAMPERT":[[35,"BRICK BREAK"],[42,"POISON JAB"],[49,"STONE EDGE"]],"SWINUB":[[35,"STONE EDGE"]],"SYLVEON":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"DIG"]],"TANGELA":[[35,"ANCIENT POWER"],[42,"SLUDGE BOMB"]],"TANGROWTH":[[35,"ANCIENT POWER"],[42,"BRICK BREAK"],[49,"SLUDGE BOMB"]],"TAUROS":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"TEDDIURSA":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"TENTACOOL":[[35,"HEX"],[42,"ICE BEAM"],[49,"GIGA DRAIN"]],"TENTACRUEL":[[35,"HEX"],[42,"ICE BEAM"],[49,"GIGA DRAIN"]],"TEPIG":[[35,"DIG"],[42,"ZEN HEADBUTT"]],"TOGEKISS":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"TOGEPI":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"TOGETIC":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"TORCHIC":[[35,"DIG"]],"TORRACAT":[[35,"CRUNCH"]],"TORTERRA":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"TOTODILE":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"TOXICROAK":[[35,"X-SCISSOR"],[42,"DIG"],[49,"STONE EDGE"]],"TREECKO":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"TROPIUS":[[35,"DRAGON PULSE"],[42,"ZEN HEADBUTT"]],"TRUBBISH":[[35,"SEED BOMB"],[42,"DARK PULSE"]],"TURTWIG":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"TYPHLOSION":[[35,"SHADOW BALL"],[42,"PLAY ROUGH"],[49,"DIG"]],"TYRANITAR":[[35,"IRON HEAD"],[42,"DIG"],[49,"THUNDERBOLT"]],"UMBREON":[[35,"DIG"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"URSARING":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"VAPOREON":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"DIG"]],"VENOMOTH":[[35,"PSYCHIC"],[42,"ENERGY BALL"],[49,"AIR SLASH"]],"VENONAT":[[35,"ENERGY BALL"],[42,"ZEN HEADBUTT"]],"VENUSAUR":[[35,"EARTH POWER"]],"VIGOROTH":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"VILEPLUME":[[35,"MOONBLAST"]],"VULPIX":[[35,"HEX"],[42,"ENERGY BALL"],[49,"DARK PULSE"]],"WARTORTLE":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"DIG"]],"WATCHOG":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"WEEZING":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"WIGGLYTUFF":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"WOOPER":[[35,"ICE BEAM"],[42,"SLUDGE BOMB"],[49,"STONE EDGE"]],"XATU":[[35,"SHADOW BALL"],[42,"GIGA DRAIN"]],"YANMA":[[35,"ANCIENT POWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"ZAPDOS":[[35,"ANCIENT POWER"]],"ZUBAT":[[35,"CRUNCH"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]]}
+const COVERAGE_MOVES = {"ABOMASNOW":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"EARTH POWER"]],"ABRA":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DYNAMIC PUNCH"]],"ABSOL":[[35,"X-SCISSOR"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"AERODACTYL":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"FLAMETHROWER"]],"AGGRON":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"AIPOM":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"GUNK SHOT"]],"ALAKAZAM":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DIG"]],"ALTARIA":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"MOONBLAST"]],"AMBIPOM":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"GUNK SHOT"]],"AMPHAROS":[[35,"DRAGON PULSE"],[42,"POWER GEM"],[49,"DIG"]],"ANORITH":[[35,"BRICK BREAK"],[42,"CROSS POISON"],[49,"DIG"]],"ARBOK":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"DIG"]],"ARCANINE":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"ARCEUS":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"ARIADOS":[[35,"HEX"],[42,"DIG"],[49,"PSYCHIC"]],"ARMALDO":[[35,"BRICK BREAK"],[42,"DIG"],[49,"FLASH CANNON"]],"ARON":[[35,"SHADOW CLAW"],[42,"DIG"],[49,"SUPERPOWER"]],"AZELF":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"AZUMARILL":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"AZURILL":[[35,"ICE BEAM"],[42,"WATERFALL"]],"BAGON":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"BALTOY":[[35,"ANCIENT POWER"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"BANETTE":[[35,"SUCKER PUNCH"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"BARBOACH":[[35,"ICE BEAM"],[42,"STONE EDGE"]],"BASTIODON":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ICE BEAM"]],"BAYLEEF":[[35,"ANCIENT POWER"]],"BEAUTIFLY":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"BEEDRILL":[[35,"BRICK BREAK"],[42,"GIGA DRAIN"]],"BELLOSSOM":[[35,"SLUDGE BOMB"],[42,"MOONBLAST"]],"BIBAREL":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"BIDOOF":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"BLASTOISE":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"DARK PULSE"]],"BLAZIKEN":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"BLISSEY":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"BONSLY":[[35,"BRICK BREAK"],[42,"SUCKER PUNCH"],[49,"DIG"]],"BRAIXEN":[[35,"PSYCHIC"]],"BRELOOM":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"BRIONNE":[[35,"ICE BEAM"],[42,"MOONBLAST"]],"BRONZONG":[[35,"SHADOW BALL"],[42,"POWER GEM"],[49,"SIGNAL BEAM"]],"BRONZOR":[[35,"SHADOW BALL"],[42,"POWER GEM"],[49,"SIGNAL BEAM"]],"BUDEW":[[35,"SHADOW BALL"]],"BUIZEL":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"BUNEARY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"THUNDERBOLT"]],"BUTTERFREE":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"CACNEA":[[35,"POISON JAB"],[42,"DIG"],[49,"DARK PULSE"]],"CACTURNE":[[35,"SHADOW BALL"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"CAMERUPT":[[35,"FLASH CANNON"],[42,"STONE EDGE"]],"CARNIVINE":[[35,"CRUNCH"],[42,"SLUDGE BOMB"]],"CARVANHA":[[35,"ANCIENT POWER"],[42,"ICE BEAM"],[49,"ZEN HEADBUTT"]],"CASTFORM":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CHANSEY":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CHARIZARD":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"CHARMANDER":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"CHARMELEON":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"CHATOT":[[35,"PLAY ROUGH"]],"CHERRIM":[[35,"PLAY ROUGH"]],"CHESNAUGHT":[[35,"CRUNCH"],[42,"DIG"],[49,"STONE EDGE"]],"CHESPIN":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"CHIKORITA":[[35,"ANCIENT POWER"]],"CHIMCHAR":[[35,"POISON JAB"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"CHIMECHO":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"FLASH CANNON"]],"CHINCHOU":[[35,"ICE BEAM"]],"CHINGLING":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"CINCCINO":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"CINDERACE":[[35,"IRON HEAD"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]],"CLAMPERL":[[35,"ICE BEAM"]],"CLAYDOL":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"STONE EDGE"]],"CLEFABLE":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CLEFAIRY":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"CLEFFA":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"CLOYSTER":[[35,"POISON JAB"]],"COMBEE":[[35,"OMINOUS WIND"]],"COMBUSKEN":[[35,"POISON JAB"],[42,"DIG"]],"CORPHISH":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"DIG"]],"CORSOLA":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"EARTH POWER"]],"CRADILY":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"CRANIDOS":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"CRAWDAUNT":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"CRESSELIA":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"CROAGUNK":[[35,"X-SCISSOR"],[42,"SHADOW BALL"],[49,"EARTH POWER"]],"CROBAT":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"CROCALOR":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"CROCONAW":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"CUBONE":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"ICE BEAM"]],"CYNDAQUIL":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"DARKRAI":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"DECIDUEYE":[[35,"BRICK BREAK"],[42,"BRAVE BIRD"]],"DELCATTY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"DELIBIRD":[[35,"WATER PULSE"],[42,"BRICK BREAK"],[49,"GUNK SHOT"]],"DELPHOX":[[35,"SHADOW BALL"]],"DEOXYS":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"DARK PULSE"]],"DEWGONG":[[35,"PLAY ROUGH"],[42,"MEGAHORN"]],"DEWOTT":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DIG"]],"DIALGA":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"DIGLETT":[[35,"SLUDGE BOMB"],[42,"STONE EDGE"]],"DONPHAN":[[35,"IRON HEAD"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"DRAGAPULT":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"HYDRO PUMP"]],"DRAGONAIR":[[35,"IRON HEAD"],[42,"WATERFALL"],[49,"THUNDERBOLT"]],"DRAGONITE":[[35,"IRON HEAD"],[42,"WATERFALL"],[49,"STONE EDGE"]],"DRAKLOAK":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"HYDRO PUMP"]],"DRAPION":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"DRATINI":[[35,"IRON HEAD"],[42,"WATERFALL"],[49,"THUNDERBOLT"]],"DRIFBLIM":[[35,"SILVER WIND"],[42,"THUNDERBOLT"],[49,"PSYCHIC"]],"DRIFLOON":[[35,"SILVER WIND"],[42,"THUNDERBOLT"],[49,"PSYCHIC"]],"DROWZEE":[[35,"BRICK BREAK"],[42,"SHADOW BALL"]],"DUGTRIO":[[35,"SLUDGE BOMB"],[42,"STONE EDGE"]],"DUNSPARCE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"DUSCLOPS":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"DUSKNOIR":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"DUSKULL":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"DUSTOX":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"EEVEE":[[35,"DIG"],[42,"SHADOW BALL"]],"EKANS":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"DIG"]],"ELECTABUZZ":[[35,"BRICK BREAK"],[42,"PSYCHIC"]],"ELECTIVIRE":[[35,"BRICK BREAK"],[42,"DIG"],[49,"FLAMETHROWER"]],"ELECTRIKE":[[35,"FLAMETHROWER"],[42,"CRUNCH"],[49,"SIGNAL BEAM"]],"ELEKID":[[35,"BRICK BREAK"],[42,"PSYCHIC"]],"EMBOAR":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"EMPOLEON":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DIG"]],"ENTEI":[[35,"CRUNCH"],[42,"DIG"],[49,"STONE EDGE"]],"ESPEON":[[35,"SHADOW BALL"],[42,"POWER GEM"],[49,"DIG"]],"EXEGGCUTE":[[35,"ANCIENT POWER"],[42,"SLUDGE BOMB"]],"EXEGGUTOR":[[35,"ANCIENT POWER"],[42,"SLUDGE BOMB"]],"EXPLOUD":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"FARFETCH'D":[[35,"POISON JAB"]],"FEEBAS":[[35,"ICE BEAM"],[42,"DRAGON PULSE"]],"FENNEKIN":[[35,"PSYCHIC"]],"FERALIGATR":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"FINNEON":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"SIGNAL BEAM"]],"FLAAFFY":[[35,"BRICK BREAK"],[42,"POWER GEM"],[49,"DIG"]],"FLABÉBÉ":[[35,"PSYCHIC"],[42,"ENERGY BALL"]],"FLAREON":[[35,"DIG"],[42,"SHADOW BALL"]],"FLOATZEL":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"FLOETTE":[[35,"PSYCHIC"],[42,"ENERGY BALL"]],"FLORAGATO":[[35,"PLAY ROUGH"]],"FLORGES":[[35,"PSYCHIC"],[42,"ENERGY BALL"]],"FLYGON":[[35,"CRUNCH"],[42,"FLAMETHROWER"],[49,"STONE EDGE"]],"FORRETRESS":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"FROAKIE":[[35,"ICE BEAM"],[42,"DIG"]],"FROGADIER":[[35,"ICE BEAM"],[42,"DIG"],[49,"DARK PULSE"]],"FROSLASS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"CRUNCH"]],"FUECOCO":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"FURRET":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"GABITE":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GALLADE":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"STONE EDGE"]],"GARBODOR":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"GARCHOMP":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GARDEVOIR":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"GASTLY":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"GASTRODON":[[35,"ICE BEAM"],[42,"SLUDGE BOMB"],[49,"STONE EDGE"]],"GENGAR":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"GEODUDE":[[35,"BRICK BREAK"],[42,"FLAMETHROWER"]],"GHOLDENGO":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"POWER GEM"]],"GIBLE":[[35,"IRON HEAD"],[42,"FLAMETHROWER"],[49,"STONE EDGE"]],"GIMMIGHOUL":[[35,"POWER GEM"]],"GIRAFARIG":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"GIRATINA":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"EARTH POWER"]],"GLACEON":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"DIG"]],"GLALIE":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"DARK PULSE"]],"GLAMEOW":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"THUNDERBOLT"]],"GLIGAR":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GLISCOR":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GLOOM":[[35,"MOONBLAST"]],"GOLBAT":[[35,"CRUNCH"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]],"GOLDEEN":[[35,"POISON JAB"],[42,"ICE BEAM"],[49,"MEGAHORN"]],"GOLDUCK":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"POWER GEM"]],"GOLEM":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"FLAMETHROWER"]],"GOREBYSS":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"GRANBULL":[[35,"CRUNCH"],[42,"DIG"],[49,"STONE EDGE"]],"GRAVELER":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"FLAMETHROWER"]],"GREEDENT":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"DIG"]],"GRENINJA":[[35,"EXTRASENSORY"],[42,"ICE BEAM"],[49,"DIG"]],"GRIMER":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"GROTLE":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"GROUDON":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"GROVYLE":[[35,"X-SCISSOR"],[42,"CRUNCH"],[49,"DIG"]],"GROWLITHE":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"GRUMPIG":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"EARTH POWER"]],"GULPIN":[[35,"WATER PULSE"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"GYARADOS":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"HAPPINY":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"HARIYAMA":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"HAUNTER":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"HEATRAN":[[35,"DRAGON PULSE"],[42,"POWER GEM"],[49,"EARTH POWER"]],"HERACROSS":[[35,"DIG"],[42,"STONE EDGE"]],"HIPPOPOTAS":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"STONE EDGE"]],"HIPPOWDON":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"HITMONCHAN":[[35,"POISON JAB"],[42,"STONE EDGE"]],"HITMONLEE":[[35,"POISON JAB"],[42,"STONE EDGE"]],"HITMONTOP":[[35,"DIG"],[42,"STONE EDGE"]],"HONCHKROW":[[35,"PSYCHIC"],[42,"SHADOW BALL"]],"HOOTHOOT":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"MOONBLAST"]],"HORSEA":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"FLASH CANNON"]],"HOUNDOOM":[[35,"SHADOW BALL"],[42,"SLUDGE BOMB"]],"HOUNDOUR":[[35,"SHADOW BALL"],[42,"SLUDGE BOMB"]],"HUNTAIL":[[35,"CRUNCH"],[42,"ICE BEAM"]],"HYPNO":[[35,"BRICK BREAK"],[42,"SHADOW BALL"]],"IGGLYBUFF":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"ILLUMISE":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"AIR SLASH"]],"INCINEROAR":[[35,"BRICK BREAK"],[42,"IRON HEAD"]],"INFERNAPE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"INTELEON":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"DARK PULSE"]],"JIGGLYPUFF":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"JIRACHI":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"JOLTEON":[[35,"SHADOW BALL"],[42,"DIG"]],"JYNX":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"KABUTO":[[35,"DIG"],[42,"ICE BEAM"],[49,"GIGA DRAIN"]],"KABUTOPS":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"KADABRA":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DIG"]],"KANGASKHAN":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"KECLEON":[[35,"BRICK BREAK"],[42,"DIG"],[49,"THUNDERBOLT"]],"KINGDRA":[[35,"ICE BEAM"],[42,"FLASH CANNON"]],"KINGLER":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"KIRLIA":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"KOFFING":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"KRABBY":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"KRICKETUNE":[[35,"BRICK BREAK"],[42,"AERIAL ACE"],[49,"NIGHT SLASH"]],"KYOGRE":[[35,"ANCIENT POWER"],[42,"THUNDERBOLT"],[49,"ICE BEAM"]],"LAIRON":[[35,"SHADOW CLAW"],[42,"DIG"],[49,"SUPERPOWER"]],"LANTURN":[[35,"ICE BEAM"]],"LAPRAS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DRAGON PULSE"]],"LARVITAR":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"CRUNCH"]],"LATIAS":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"LATIOS":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"LEAFEON":[[35,"X-SCISSOR"],[42,"DIG"],[49,"SHADOW BALL"]],"LEDIAN":[[35,"BRICK BREAK"],[42,"DIG"],[49,"GIGA DRAIN"]],"LEDYBA":[[35,"BRICK BREAK"],[42,"DIG"],[49,"GIGA DRAIN"]],"LICKILICKY":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"LICKITUNG":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"LIEPARD":[[35,"SHADOW BALL"],[42,"PLAY ROUGH"],[49,"GUNK SHOT"]],"LILEEP":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"LINOONE":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"LITTEN":[[35,"CRUNCH"]],"LOMBRE":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"ZEN HEADBUTT"]],"LOPUNNY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"THUNDERBOLT"]],"LOTAD":[[35,"ICE BEAM"],[42,"ZEN HEADBUTT"]],"LOUDRED":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"LUCARIO":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"DARK PULSE"]],"LUDICOLO":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"ZEN HEADBUTT"]],"LUMINEON":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"SIGNAL BEAM"]],"LUNATONE":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"EARTH POWER"]],"LUVDISC":[[35,"ICE BEAM"]],"LUXIO":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"PLAY ROUGH"]],"LUXRAY":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"SUPERPOWER"]],"MACHAMP":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"MACHOKE":[[35,"POISON JAB"],[42,"DIG"],[49,"FLAMETHROWER"]],"MACHOP":[[35,"POISON JAB"],[42,"DIG"],[49,"FLAMETHROWER"]],"MAGBY":[[35,"BRICK BREAK"],[42,"POISON JAB"],[49,"PSYCHIC"]],"MAGCARGO":[[35,"EARTH POWER"]],"MAGMAR":[[35,"BRICK BREAK"],[42,"POISON JAB"],[49,"PSYCHIC"]],"MAGMORTAR":[[35,"POISON JAB"],[42,"THUNDERBOLT"],[49,"PSYCHIC"]],"MAGNEZONE":[[35,"SIGNAL BEAM"]],"MAKUHITA":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"MAMOSWINE":[[35,"IRON HEAD"],[42,"STONE EDGE"]],"MANAPHY":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"MANECTRIC":[[35,"FLAMETHROWER"],[42,"CRUNCH"],[49,"SIGNAL BEAM"]],"MANKEY":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"MANTINE":[[35,"IRON HEAD"],[42,"ICE BEAM"],[49,"GUNK SHOT"]],"MANTYKE":[[35,"ICE BEAM"],[42,"SIGNAL BEAM"]],"MAREEP":[[35,"POWER GEM"],[42,"DIG"]],"MARILL":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"MAROWAK":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"STONE EDGE"]],"MARSHTOMP":[[35,"BRICK BREAK"],[42,"ANCIENT POWER"],[49,"ICE BEAM"]],"MASQUERAIN":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"MAWILE":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"STONE EDGE"]],"MEDICHAM":[[35,"POISON JAB"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"MEDITITE":[[35,"POISON JAB"],[42,"SHADOW BALL"],[49,"SIGNAL BEAM"]],"MEGANIUM":[[35,"ANCIENT POWER"],[42,"ZEN HEADBUTT"]],"MEOWSCARADA":[[35,"BRICK BREAK"],[42,"PLAY ROUGH"],[49,"SHADOW BALL"]],"MEOWTH":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"MESPRIT":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"METAGROSS":[[35,"BRICK BREAK"],[42,"SHADOW BALL"],[49,"STONE EDGE"]],"METANG":[[35,"BRICK BREAK"],[42,"SHADOW BALL"],[49,"SLUDGE BOMB"]],"MEWTWO":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"MIGHTYENA":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"SHADOW BALL"]],"MILOTIC":[[35,"IRON HEAD"],[42,"ICE BEAM"],[49,"DRAGON PULSE"]],"MILTANK":[[35,"IRON HEAD"],[42,"PLAY ROUGH"],[49,"ZEN HEADBUTT"]],"MIME JR.":[[35,"BRICK BREAK"],[42,"THUNDERBOLT"],[49,"SHADOW BALL"]],"MIMIKYU":[[35,"X-SCISSOR"],[42,"THUNDERBOLT"],[49,"PSYCHIC"]],"MINCCINO":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"MINUN":[[35,"PLAY ROUGH"],[42,"DYNAMIC PUNCH"]],"MISDREAVUS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"MISMAGIUS":[[35,"THUNDERBOLT"],[42,"PSYCHIC"],[49,"DARK PULSE"]],"MONFERNO":[[35,"POISON JAB"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"MOTHIM":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"MR. MIME":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"MUDKIP":[[35,"ANCIENT POWER"],[42,"DIG"],[49,"ICE BEAM"]],"MUK":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"MUNCHLAX":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"MURKROW":[[35,"PSYCHIC"],[42,"SHADOW BALL"]],"NATU":[[35,"SHADOW BALL"],[42,"GIGA DRAIN"]],"NIDOKING":[[35,"BRICK BREAK"],[42,"THUNDERBOLT"],[49,"STONE EDGE"]],"NIDOQUEEN":[[35,"CRUNCH"],[42,"THUNDERBOLT"],[49,"STONE EDGE"]],"NIDORAN♀":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"NIDORAN♂":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ICE BEAM"]],"NIDORINA":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"NIDORINO":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ICE BEAM"]],"NINCADA":[[35,"AERIAL ACE"],[42,"SHADOW BALL"],[49,"GIGA DRAIN"]],"NINETALES":[[35,"SHADOW BALL"],[42,"ENERGY BALL"],[49,"DARK PULSE"]],"NINJASK":[[35,"DIG"],[42,"SHADOW BALL"],[49,"GIGA DRAIN"]],"NOCTOWL":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"MOONBLAST"]],"NOSEPASS":[[35,"THUNDERBOLT"],[42,"FLASH CANNON"],[49,"EARTH POWER"]],"NUMEL":[[35,"FLASH CANNON"],[42,"STONE EDGE"]],"NUZLEAF":[[35,"BRICK BREAK"],[42,"DIG"],[49,"SHADOW BALL"]],"OCTILLERY":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"PSYCHIC"]],"ODDISH":[[35,"MOONBLAST"]],"OMANYTE":[[35,"ICE BEAM"],[42,"EARTH POWER"]],"OMASTAR":[[35,"ICE BEAM"],[42,"CRUNCH"],[49,"EARTH POWER"]],"ONIX":[[35,"IRON HEAD"],[42,"DRAGON PULSE"]],"OSHAWOTT":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DIG"]],"PACHIRISU":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"PALKIA":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"PARAS":[[35,"BRICK BREAK"],[42,"DIG"],[49,"SLUDGE BOMB"]],"PARASECT":[[35,"BRICK BREAK"],[42,"DIG"],[49,"SLUDGE BOMB"]],"PATRAT":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"PELIPPER":[[35,"SEED BOMB"],[42,"ICE BEAM"],[49,"GUNK SHOT"]],"PERSIAN":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"GUNK SHOT"]],"PHANPY":[[35,"IRON HEAD"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"PHIONE":[[35,"ANCIENT POWER"],[42,"ICE BEAM"],[49,"MOONBLAST"]],"PICHU":[[35,"PLAY ROUGH"]],"PIGNITE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"PIKACHU":[[35,"BRICK BREAK"],[42,"PLAY ROUGH"],[49,"DIG"]],"PILOSWINE":[[35,"STONE EDGE"]],"PINECO":[[35,"SEED BOMB"],[42,"POISON JAB"],[49,"DIG"]],"PINSIR":[[35,"BRICK BREAK"],[42,"DIG"],[49,"STONE EDGE"]],"PIPLUP":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"PLUSLE":[[35,"PLAY ROUGH"],[42,"DYNAMIC PUNCH"]],"POLITOED":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"EARTH POWER"]],"POLIWAG":[[35,"DIG"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"POLIWHIRL":[[35,"BRICK BREAK"],[42,"DIG"],[49,"ICE BEAM"]],"POLIWRATH":[[35,"POISON JAB"],[42,"DIG"],[49,"ICE BEAM"]],"PONYTA":[[35,"PLAY ROUGH"]],"POOCHYENA":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"SHADOW BALL"]],"POPPLIO":[[35,"ICE BEAM"],[42,"MOONBLAST"]],"PORYGON":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"PORYGON-Z":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"DARK PULSE"]],"PORYGON2":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"PRIMARINA":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"PRIMEAPE":[[35,"POISON JAB"],[42,"DIG"],[49,"STONE EDGE"]],"PRINPLUP":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"DIG"]],"PROBOPASS":[[35,"THUNDERBOLT"],[42,"ICE PUNCH"],[49,"EARTH POWER"]],"PSYDUCK":[[35,"ICE BEAM"],[42,"PSYCHIC"],[49,"DIG"]],"PUPITAR":[[35,"BRICK BREAK"],[42,"IRON HEAD"],[49,"CRUNCH"]],"PURRLOIN":[[35,"SHADOW BALL"],[42,"PLAY ROUGH"],[49,"GUNK SHOT"]],"PURUGLY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"THUNDERBOLT"]],"QUAGSIRE":[[35,"BRICK BREAK"],[42,"ICE BEAM"],[49,"STONE EDGE"]],"QUAQUAVAL":[[35,"BRAVE BIRD"]],"QUAXLY":[[35,"BRAVE BIRD"]],"QUAXWELL":[[35,"BRAVE BIRD"]],"QUILAVA":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"QUILLADIN":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"QWILFISH":[[35,"CRUNCH"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"RABOOT":[[35,"GUNK SHOT"]],"RAICHU":[[35,"BRICK BREAK"],[42,"PLAY ROUGH"],[49,"DIG"]],"RAIKOU":[[35,"EXTRASENSORY"],[42,"SHADOW BALL"],[49,"CRUNCH"]],"RALTS":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"RAMPARDOS":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"RAPIDASH":[[35,"POISON JAB"],[42,"PLAY ROUGH"],[49,"MEGAHORN"]],"RATICATE":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"RATTATA":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"RAYQUAZA":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"REGICE":[[35,"ANCIENT POWER"],[42,"THUNDERBOLT"],[49,"FLASH CANNON"]],"REGIGIGAS":[[35,"IRON HEAD"],[42,"THUNDERBOLT"],[49,"STONE EDGE"]],"REGIROCK":[[35,"IRON HEAD"],[42,"DIG"],[49,"THUNDERBOLT"]],"REGISTEEL":[[35,"ANCIENT POWER"],[42,"BRICK BREAK"],[49,"THUNDERBOLT"]],"RELICANTH":[[35,"ICE BEAM"],[42,"ZEN HEADBUTT"]],"REMORAID":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"PSYCHIC"]],"RHYDON":[[35,"POISON JAB"],[42,"CRUNCH"],[49,"MEGAHORN"]],"RHYHORN":[[35,"POISON JAB"],[42,"CRUNCH"],[49,"MEGAHORN"]],"RHYPERIOR":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"MEGAHORN"]],"RILLABOOM":[[35,"BRICK BREAK"],[42,"EARTH POWER"]],"RIOLU":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"ROSELIA":[[35,"SHADOW BALL"]],"ROSERADE":[[35,"SHADOW BALL"]],"ROTOM":[[35,"DARK PULSE"]],"SABLEYE":[[35,"X-SCISSOR"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SALAMENCE":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"SAMUROTT":[[35,"ICE BEAM"],[42,"AIR SLASH"],[49,"DARK PULSE"]],"SANDSHREW":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"STONE EDGE"]],"SANDSLASH":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"STONE EDGE"]],"SCEPTILE":[[35,"DRAGON PULSE"],[42,"CRUNCH"],[49,"DIG"]],"SCIZOR":[[35,"BRICK BREAK"],[42,"AIR SLASH"]],"SCORBUNNY":[[35,"GUNK SHOT"]],"SCYTHER":[[35,"BRICK BREAK"]],"SEADRA":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"FLASH CANNON"]],"SEAKING":[[35,"POISON JAB"],[42,"ICE BEAM"],[49,"MEGAHORN"]],"SEALEO":[[35,"SIGNAL BEAM"]],"SEEDOT":[[35,"SUCKER PUNCH"],[42,"DIG"],[49,"SHADOW BALL"]],"SEEL":[[35,"ICE BEAM"],[42,"MEGAHORN"]],"SENTRET":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"THUNDERBOLT"]],"SERPERIOR":[[35,"DRAGON PULSE"]],"SEVIPER":[[35,"FLAMETHROWER"],[42,"DRAGON PULSE"],[49,"DARK PULSE"]],"SHARPEDO":[[35,"POISON JAB"],[42,"ICE BEAM"],[49,"ZEN HEADBUTT"]],"SHAYMIN":[[35,"PSYCHIC"],[42,"AIR SLASH"],[49,"EARTH POWER"]],"SHEDINJA":[[35,"SUCKER PUNCH"],[42,"AERIAL ACE"],[49,"DIG"]],"SHELGON":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"SHELLDER":[[35,"ICE BEAM"]],"SHELLOS":[[35,"ANCIENT POWER"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"SHIELDON":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"EARTH POWER"]],"SHIFTRY":[[35,"BRICK BREAK"],[42,"X-SCISSOR"],[49,"DIG"]],"SHINX":[[35,"FIRE FANG"],[42,"CRUNCH"],[49,"PLAY ROUGH"]],"SHROOMISH":[[35,"SLUDGE BOMB"],[42,"DRAIN PUNCH"],[49,"ZEN HEADBUTT"]],"SHUCKLE":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"SHUPPET":[[35,"SUCKER PUNCH"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"SKARMORY":[[35,"X-SCISSOR"],[42,"DARK PULSE"]],"SKELEDIRGE":[[35,"SEED BOMB"],[42,"CRUNCH"],[49,"EARTH POWER"]],"SKITTY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SKORUPI":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"SKUNTANK":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"FLAMETHROWER"]],"SKWOVET":[[35,"SEED BOMB"],[42,"CRUNCH"],[49,"DIG"]],"SLAKING":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SLAKOTH":[[35,"X-SCISSOR"],[42,"PLAY ROUGH"],[49,"ZEN HEADBUTT"]],"SLOWBRO":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"SLOWKING":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"SLOWPOKE":[[35,"DIG"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"SLUGMA":[[35,"POWER GEM"],[42,"EARTH POWER"]],"SMOOCHUM":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"DYNAMIC PUNCH"]],"SNEASEL":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"DIG"]],"SNORLAX":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"SNORUNT":[[35,"WATER PULSE"],[42,"SHADOW BALL"],[49,"CRUNCH"]],"SNOVER":[[35,"WATER PULSE"],[42,"SHADOW BALL"]],"SNUBBULL":[[35,"CRUNCH"],[42,"DIG"],[49,"THUNDERBOLT"]],"SOLROCK":[[35,"IRON HEAD"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"SPHEAL":[[35,"SIGNAL BEAM"]],"SPINARAK":[[35,"HEX"],[42,"DIG"],[49,"PSYCHIC"]],"SPINDA":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"DIG"]],"SPIRITOMB":[[35,"WATER PULSE"],[42,"SILVER WIND"],[49,"PSYCHIC"]],"SPOINK":[[35,"SHADOW BALL"],[42,"FLASH CANNON"],[49,"POWER GEM"]],"SPRIGATITO":[[35,"PLAY ROUGH"]],"SQUIRTLE":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"DIG"]],"STANTLER":[[35,"DIG"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"STARAPTOR":[[35,"BRICK BREAK"],[42,"OMINOUS WIND"],[49,"BLAZE KICK"]],"STARAVIA":[[35,"OMINOUS WIND"]],"STARLY":[[35,"OMINOUS WIND"]],"STARMIE":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLASH CANNON"]],"STARYU":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"PSYCHIC"]],"STEELIX":[[35,"CRUNCH"],[42,"DRAGON PULSE"],[49,"STONE EDGE"]],"STUNKY":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"FLAMETHROWER"]],"SUDOWOODO":[[35,"BRICK BREAK"],[42,"DIG"]],"SUICUNE":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"AIR SLASH"]],"SUNFLORA":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"SUNKERN":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"SURSKIT":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"GIGA DRAIN"]],"SWABLU":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"MOONBLAST"]],"SWALOT":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]],"SWAMPERT":[[35,"BRICK BREAK"],[42,"POISON JAB"],[49,"STONE EDGE"]],"SWELLOW":[[35,"OMINOUS WIND"]],"SWINUB":[[35,"STONE EDGE"]],"SYLVEON":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"DIG"]],"TAILLOW":[[35,"OMINOUS WIND"]],"TANGELA":[[35,"ANCIENT POWER"],[42,"SLUDGE BOMB"]],"TANGROWTH":[[35,"ANCIENT POWER"],[42,"BRICK BREAK"],[49,"SLUDGE BOMB"]],"TAUROS":[[35,"IRON HEAD"],[42,"DIG"],[49,"STONE EDGE"]],"TEDDIURSA":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"DIG"]],"TENTACOOL":[[35,"HEX"],[42,"ICE BEAM"],[49,"GIGA DRAIN"]],"TENTACRUEL":[[35,"HEX"],[42,"ICE BEAM"],[49,"GIGA DRAIN"]],"TEPIG":[[35,"DIG"],[42,"ZEN HEADBUTT"]],"TOGEKISS":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"TOGEPI":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"TOGETIC":[[35,"FLAMETHROWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"TORCHIC":[[35,"DIG"]],"TORKOAL":[[35,"SLUDGE BOMB"],[42,"EARTH POWER"]],"TORRACAT":[[35,"CRUNCH"]],"TORTERRA":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"STONE EDGE"]],"TOTODILE":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"TOXICROAK":[[35,"X-SCISSOR"],[42,"DIG"],[49,"STONE EDGE"]],"TRAPINCH":[[35,"CRUNCH"],[42,"SIGNAL BEAM"],[49,"STONE EDGE"]],"TREECKO":[[35,"BRICK BREAK"],[42,"CRUNCH"],[49,"DIG"]],"TROPIUS":[[35,"DRAGON PULSE"],[42,"ZEN HEADBUTT"]],"TRUBBISH":[[35,"SEED BOMB"],[42,"DARK PULSE"]],"TURTWIG":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"ZEN HEADBUTT"]],"TYPHLOSION":[[35,"SHADOW BALL"],[42,"PLAY ROUGH"],[49,"DIG"]],"TYRANITAR":[[35,"IRON HEAD"],[42,"DIG"],[49,"THUNDERBOLT"]],"UMBREON":[[35,"DIG"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"URSARING":[[35,"CRUNCH"],[42,"PLAY ROUGH"],[49,"STONE EDGE"]],"UXIE":[[35,"THUNDERBOLT"],[42,"SHADOW BALL"],[49,"ENERGY BALL"]],"VAPOREON":[[35,"ICE BEAM"],[42,"SHADOW BALL"],[49,"DIG"]],"VENOMOTH":[[35,"PSYCHIC"],[42,"ENERGY BALL"],[49,"AIR SLASH"]],"VENONAT":[[35,"ENERGY BALL"],[42,"ZEN HEADBUTT"]],"VENUSAUR":[[35,"EARTH POWER"]],"VESPIQUEN":[[35,"HEX"],[42,"SLUDGE BOMB"],[49,"POWER GEM"]],"VIBRAVA":[[35,"CRUNCH"],[42,"AIR SLASH"],[49,"STONE EDGE"]],"VIGOROTH":[[35,"PLAY ROUGH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"VILEPLUME":[[35,"MOONBLAST"]],"VOLBEAT":[[35,"PLAY ROUGH"],[42,"THUNDERBOLT"],[49,"ZEN HEADBUTT"]],"VULPIX":[[35,"HEX"],[42,"ENERGY BALL"],[49,"DARK PULSE"]],"WAILMER":[[35,"ICE BEAM"],[42,"ZEN HEADBUTT"]],"WAILORD":[[35,"IRON HEAD"],[42,"ICE BEAM"],[49,"ZEN HEADBUTT"]],"WALREIN":[[35,"IRON HEAD"],[42,"CRUNCH"],[49,"SIGNAL BEAM"]],"WARTORTLE":[[35,"ICE BEAM"],[42,"DRAGON PULSE"],[49,"DIG"]],"WATCHOG":[[35,"CRUNCH"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"WEAVILE":[[35,"X-SCISSOR"],[42,"POISON JAB"],[49,"DIG"]],"WEEZING":[[35,"THUNDERBOLT"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"WHISCASH":[[35,"AERIAL ACE"],[42,"ICE BEAM"],[49,"STONE EDGE"]],"WHISMUR":[[35,"ICE BEAM"],[42,"FLAMETHROWER"],[49,"SHADOW BALL"]],"WIGGLYTUFF":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"FLAMETHROWER"]],"WINGULL":[[35,"OMINOUS WIND"],[42,"ICE BEAM"]],"WOOPER":[[35,"ICE BEAM"],[42,"SLUDGE BOMB"],[49,"STONE EDGE"]],"WORMADAM":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"DIG"]],"XATU":[[35,"SHADOW BALL"],[42,"GIGA DRAIN"]],"YANMA":[[35,"ANCIENT POWER"],[42,"PSYCHIC"],[49,"SHADOW BALL"]],"YANMEGA":[[35,"PSYCHIC"],[42,"SHADOW BALL"],[49,"CRUNCH"]],"ZANGOOSE":[[35,"X-SCISSOR"],[42,"DIG"],[49,"ZEN HEADBUTT"]],"ZAPDOS":[[35,"ANCIENT POWER"]],"ZIGZAGOON":[[35,"THUNDERBOLT"],[42,"ICE BEAM"],[49,"SHADOW BALL"]],"ZUBAT":[[35,"CRUNCH"],[42,"SHADOW BALL"],[49,"ZEN HEADBUTT"]]}
 function coverageMoves(m) {
   const own = new Set(m.types)
   return (COVERAGE_MOVES[m.name] ?? []).filter(([, n]) => MOVEDEX[n] && !own.has(MOVEDEX[n].type))
@@ -3608,6 +3717,156 @@ for (const [name, list] of Object.entries(COVERAGE_MOVES)) for (const [, n] of l
     return add.length ? [...l, ...add].sort((a, b) => a[0] - b[0]) : l
   }
 }
+
+/*
+ * Hoenn and Sinnoh's moves. The same rules as the rest: PP by power (up to 50:
+ * 1, 55-75: 2, 80 and up: 3), and a drawback buys power (105 for a move that
+ * hurts or weakens its user, 120 for one that costs the next turn).
+ *   prio      goes first (Aqua Jet, Mach Punch, Bullet Punch, Ice Shard,
+ *             Shadow Sneak, Vacuum Wave; Sucker Punch; Extreme Speed first of all)
+ *   selfDrop  the user's own stats fall after it lands (Close Combat,
+ *             Superpower, Overheat, Draco Meteor, Leaf Storm, Psycho Boost)
+ *   spout     strongest at full HP, weaker as the user's HP falls (Eruption,
+ *             Water Spout): spoutPower
+ * The Gen 3 and 4 Pokémon learn their own by level (SPECIES_MOVES, from the
+ * main games' level-up learnsets), and every one is also a Move Disc for its
+ * type, so the rest can learn them too.
+ */
+const HS_ATTACKS = {
+  'AQUA JET':       { type: 'water', power: 40, cat: 'phys', cost: 1, prio: 1, fx: 'water', snd: 'whoosh', sub: 'goes first' },
+  'MACH PUNCH':     { type: 'fighting', power: 40, cat: 'phys', cost: 1, prio: 1, fx: 'dash', snd: 'thud', sub: 'goes first' },
+  'BULLET PUNCH':   { type: 'steel', power: 40, cat: 'phys', cost: 1, prio: 1, fx: 'dash', snd: 'crunch', sub: 'goes first' },
+  'ICE SHARD':      { type: 'ice', power: 40, cat: 'phys', cost: 1, prio: 1, fx: 'icicle', snd: 'whoosh', sub: 'goes first' },
+  'SHADOW SNEAK':   { type: 'ghost', power: 40, cat: 'phys', cost: 1, prio: 1, fx: 'dash', snd: 'shadow', sub: 'goes first' },
+  'VACUUM WAVE':    { type: 'fighting', power: 40, cat: 'spec', cost: 1, prio: 1, fx: 'spray', snd: 'whoosh', sub: 'goes first' },
+  'SUCKER PUNCH':   { type: 'dark', power: 60, cat: 'phys', cost: 2, prio: 1, fx: 'dash', snd: 'crunch', sub: 'goes first' },
+  'EXTREME SPEED':  { type: 'normal', power: 70, cat: 'phys', cost: 2, prio: 2, fx: 'dash', snd: 'whoosh', sub: 'goes first of all' },
+  'THUNDER FANG':   { type: 'electric', power: 65, cat: 'phys', cost: 2, fx: 'dash', snd: 'zap' },
+  'ICE FANG':       { type: 'ice', power: 65, cat: 'phys', cost: 2, fx: 'dash', snd: 'crunch' },
+  'POISON FANG':    { type: 'poison', power: 50, cat: 'phys', cost: 1, fx: 'dash', snd: 'crunch' },
+  'FIRE PUNCH':     { type: 'fire', power: 75, cat: 'phys', cost: 2, fx: 'dash', snd: 'thud' },
+  'ICE PUNCH':      { type: 'ice', power: 75, cat: 'phys', cost: 2, fx: 'dash', snd: 'thud' },
+  'THUNDER PUNCH':  { type: 'electric', power: 75, cat: 'phys', cost: 2, fx: 'dash', snd: 'zap' },
+  'DRAIN PUNCH':    { type: 'fighting', power: 75, cat: 'phys', cost: 2, fx: 'dash', snd: 'thud', drain: 0.5 },
+  'BLAZE KICK':     { type: 'fire', power: 85, cat: 'phys', cost: 3, fx: 'ember', snd: 'thud', input: 'swipe' },
+  'SKY UPPERCUT':   { type: 'fighting', power: 85, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'swipe' },
+  'NIGHT SLASH':    { type: 'dark', power: 70, cat: 'phys', cost: 2, fx: 'slash', snd: 'crunch', input: 'swipe' },
+  'SHADOW CLAW':    { type: 'ghost', power: 70, cat: 'phys', cost: 2, fx: 'slash', snd: 'shadow', input: 'swipe' },
+  'PSYCHO CUT':     { type: 'psychic', power: 70, cat: 'phys', cost: 2, fx: 'slash', snd: 'shadow', input: 'swipe' },
+  'CROSS POISON':   { type: 'poison', power: 70, cat: 'phys', cost: 2, fx: 'slash', snd: 'whoosh', input: 'swipe' },
+  'AERIAL ACE':     { type: 'flying', power: 60, cat: 'phys', cost: 2, fx: 'slash', snd: 'whoosh' },
+  'LEAF BLADE':     { type: 'grass', power: 90, cat: 'phys', cost: 3, fx: 'slash', snd: 'whoosh', input: 'swipe' },
+  'AQUA TAIL':      { type: 'water', power: 90, cat: 'phys', cost: 3, fx: 'water', snd: 'thud', input: 'swipe' },
+  'DRAGON RUSH':    { type: 'dragon', power: 90, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'mash' },
+  'METEOR MASH':    { type: 'steel', power: 90, cat: 'phys', cost: 3, fx: 'dash', snd: 'crunch', input: 'charge' },
+  'POWER WHIP':     { type: 'grass', power: 90, cat: 'phys', cost: 3, fx: 'slash', snd: 'thud', input: 'swipe' },
+  'AURA SPHERE':    { type: 'fighting', power: 80, cat: 'spec', cost: 3, fx: 'spray', snd: 'whoosh', input: 'track' },
+  'FOCUS BLAST':    { type: 'fighting', power: 90, cat: 'spec', cost: 3, fx: 'spray', snd: 'thud', input: 'charge' },
+  'SIGNAL BEAM':    { type: 'bug', power: 75, cat: 'spec', cost: 2, fx: 'spray', snd: 'zap', input: 'track' },
+  'SILVER WIND':    { type: 'bug', power: 60, cat: 'spec', cost: 2, fx: 'spray', snd: 'whoosh' },
+  'MAGICAL LEAF':   { type: 'grass', power: 60, cat: 'spec', cost: 2, fx: 'seed', snd: 'whoosh' },
+  'OMINOUS WIND':   { type: 'ghost', power: 60, cat: 'spec', cost: 2, fx: 'spray', snd: 'shadow' },
+  SLUDGE:           { type: 'poison', power: 65, cat: 'spec', cost: 2, fx: 'spray', snd: 'whoosh' },
+  'MUD BOMB':       { type: 'ground', power: 65, cat: 'spec', cost: 2, fx: 'spray', snd: 'thud', accDown: 1, sub: "ACC ▼ on a hit" },
+  'MIRROR SHOT':    { type: 'steel', power: 65, cat: 'spec', cost: 2, fx: 'spray', snd: 'zap', accDown: 1, sub: "ACC ▼ on a hit" },
+  'LAVA PLUME':     { type: 'fire', power: 45, cat: 'spec', cost: 1, spread: 'all', fx: 'ember', snd: 'whoosh' },
+  'MUDDY WATER':    { type: 'water', power: 45, cat: 'spec', cost: 1, spread: 'foes', fx: 'water', snd: 'whoosh' },
+  'CLOSE COMBAT':   { type: 'fighting', power: 105, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'mash', selfDrop: { def: -1, spd: -1 }, sub: 'own DEF/SP.D ▼' },
+  SUPERPOWER:       { type: 'fighting', power: 105, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'mash', selfDrop: { atk: -1, def: -1 }, sub: 'own ATK/DEF ▼' },
+  OVERHEAT:         { type: 'fire', power: 105, cat: 'spec', cost: 3, fx: 'ember', snd: 'whoosh', input: 'charge', selfDrop: { spa: -2 }, sub: 'own SP.A ▼2' },
+  'DRACO METEOR':   { type: 'dragon', power: 105, cat: 'spec', cost: 3, fx: 'rock', snd: 'thud', input: 'charge', selfDrop: { spa: -2 }, sub: 'own SP.A ▼2' },
+  'LEAF STORM':     { type: 'grass', power: 105, cat: 'spec', cost: 3, fx: 'seed', snd: 'whoosh', input: 'charge', selfDrop: { spa: -2 }, sub: 'own SP.A ▼2' },
+  'PSYCHO BOOST':   { type: 'psychic', power: 105, cat: 'spec', cost: 3, fx: 'spray', snd: 'shadow', input: 'charge', selfDrop: { spa: -2 }, sub: 'own SP.A ▼2' },
+  'FLARE BLITZ':    { type: 'fire', power: 105, cat: 'phys', cost: 3, fx: 'ember', snd: 'thud', input: 'mash', recoil: 1 / 3, sub: '⅓ recoil' },
+  'WOOD HAMMER':    { type: 'grass', power: 105, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'mash', recoil: 1 / 3, sub: '⅓ recoil' },
+  'HEAD SMASH':     { type: 'rock', power: 105, cat: 'phys', cost: 3, fx: 'rock', snd: 'thud', input: 'mash', recoil: 1 / 3, sub: '⅓ recoil' },
+  'DOUBLE-EDGE':    { type: 'normal', power: 105, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'mash', recoil: 1 / 3, sub: '⅓ recoil' },
+  'GIGA IMPACT':    { type: 'normal', power: 120, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'charge', recharge: true, sub: 'recharges next turn' },
+  'ROCK WRECKER':   { type: 'rock', power: 120, cat: 'phys', cost: 3, fx: 'rock', snd: 'thud', input: 'charge', recharge: true, sub: 'recharges next turn' },
+  'BLAST BURN':     { type: 'fire', power: 120, cat: 'spec', cost: 3, fx: 'ember', snd: 'whoosh', input: 'charge', recharge: true, sub: 'recharges next turn' },
+  'HYDRO CANNON':   { type: 'water', power: 120, cat: 'spec', cost: 3, fx: 'water', snd: 'whoosh', input: 'charge', recharge: true, sub: 'recharges next turn' },
+  'FRENZY PLANT':   { type: 'grass', power: 120, cat: 'spec', cost: 3, fx: 'seed', snd: 'thud', input: 'charge', recharge: true, sub: 'recharges next turn' },
+  'ROAR OF TIME':   { type: 'dragon', power: 120, cat: 'spec', cost: 3, fx: 'spray', snd: 'shadow', input: 'charge', recharge: true, sub: 'recharges next turn' },
+  ERUPTION:         { type: 'fire', power: 110, cat: 'spec', cost: 3, fx: 'ember', snd: 'quake', input: 'charge', spout: true, sub: 'weaker as HP falls' },
+  'WATER SPOUT':    { type: 'water', power: 110, cat: 'spec', cost: 3, fx: 'water', snd: 'whoosh', input: 'charge', spout: true, sub: 'weaker as HP falls' },
+  'SPACIAL REND':   { type: 'dragon', power: 90, cat: 'spec', cost: 3, fx: 'slash', snd: 'shadow', input: 'pick' },
+  'SHADOW FORCE':   { type: 'ghost', power: 90, cat: 'phys', cost: 3, fx: 'dash', snd: 'shadow', input: 'vanish' },
+  'DOOM DESIRE':    { type: 'steel', power: 90, cat: 'spec', cost: 3, fx: 'spray', snd: 'zap', input: 'charge' },
+  'MAGMA STORM':    { type: 'fire', power: 90, cat: 'spec', cost: 3, fx: 'ember', snd: 'whoosh', input: 'track' },
+  'SEED FLARE':     { type: 'grass', power: 90, cat: 'spec', cost: 3, fx: 'seed', snd: 'zap', input: 'charge' },
+  JUDGMENT:         { type: 'normal', power: 90, cat: 'spec', cost: 3, fx: 'spray', snd: 'zap', input: 'charge' },
+  'CRUSH GRIP':     { type: 'normal', power: 90, cat: 'phys', cost: 3, fx: 'dash', snd: 'crunch', input: 'mash' },
+  'MIST BALL':      { type: 'psychic', power: 70, cat: 'spec', cost: 2, fx: 'spray', snd: 'shadow' },
+  'LUSTER PURGE':   { type: 'psychic', power: 70, cat: 'spec', cost: 2, fx: 'spray', snd: 'shadow' },
+}
+Object.assign(MOVEDEX, HS_ATTACKS)
+Object.assign(STATUS_ON_HIT, {
+  'THUNDER FANG': ['par', 0.1], 'THUNDER PUNCH': ['par', 0.1], 'ICE FANG': ['frz', 0.1], 'ICE PUNCH': ['frz', 0.1], 'POISON FANG': ['tox', 0.5],
+  'FIRE PUNCH': ['brn', 0.1], 'BLAZE KICK': ['brn', 0.1], 'FLARE BLITZ': ['brn', 0.1], SLUDGE: ['psn', 0.3], 'MAGMA STORM': ['brn', 0.2],
+})
+Object.assign(FLINCH, { 'THUNDER FANG': 0.1, 'ICE FANG': 0.1, 'DRAGON RUSH': 0.2, 'EXTREME SPEED': 0.1 })
+/** Shedinja's WONDER GUARD: only super-effective moves really hurt it (anything else does a quarter). */
+const wonderGuard = (def, mv) => (def.name === 'SHEDINJA' && gameMult(mv.type, def.types) < 2 ? 0.25 : 1)
+/** Eruption and Water Spout: full power at full HP, down to 20 as it runs out. */
+const spoutPower = (m) => Math.max(20, Math.round(110 * Math.max(0, m.hp) / m.stats.hp))
+/* Their support moves: heals, and stat moves of their own. */
+const HS_SUPPORT = {
+  ROOST:          { type: 'flying', target: 'self', effect: 'heal', amount: 0.5, prio: 0, cost: 1, sub: 'heals self 50%', solo: 'heal 50%' },
+  MOONLIGHT:      { type: 'fairy', target: 'self', effect: 'heal', amount: 0.5, prio: 0, cost: 1, sub: 'heals self 50%', solo: 'heal 50%' },
+  'MORNING SUN':  { type: 'normal', target: 'self', effect: 'heal', amount: 0.5, prio: 0, cost: 1, sub: 'heals self 50%', solo: 'heal 50%' },
+  SYNTHESIS:      { type: 'grass', target: 'self', effect: 'heal', amount: 0.5, prio: 0, cost: 1, sub: 'heals self 50%', solo: 'heal 50%' },
+  'ROCK POLISH':  { type: 'rock', target: 'self', effect: 'stat', stages: { spe: 2 }, prio: 0, cost: 1, sub: 'SPE ▲2 self', solo: 'SPE ▲2' },
+  'ACID ARMOR':   { type: 'poison', target: 'self', effect: 'stat', stages: { def: 2 }, prio: 0, cost: 1, sub: 'DEF ▲2 self', solo: 'DEF ▲2' },
+  'COSMIC POWER': { type: 'psychic', target: 'self', effect: 'stat', stages: { def: 1, spd: 1 }, prio: 0, cost: 1, sub: 'DEF/SP.D ▲ self', solo: 'DEF/SP.D ▲' },
+  'TAIL GLOW':    { type: 'bug', target: 'self', effect: 'stat', stages: { spa: 2 }, prio: 0, cost: 1, sub: 'SP.A ▲2 self', solo: 'SP.A ▲2' },
+  CHARM:          { type: 'fairy', target: 'foe', effect: 'stat', stages: { atk: -2 }, prio: 0, cost: 1, sub: "foe's ATK ▼2", solo: "foe's ATK ▼2" },
+  'FAKE TEARS':   { type: 'dark', target: 'foe', effect: 'stat', stages: { spd: -2 }, prio: 0, cost: 1, sub: "foe's SP.D ▼2", solo: "foe's SP.D ▼2" },
+  'METAL SOUND':  { type: 'steel', target: 'foe', effect: 'stat', stages: { spd: -2 }, prio: 0, cost: 1, sub: "foe's SP.D ▼2", solo: "foe's SP.D ▼2" },
+  'DARK VOID':    { type: 'dark', target: 'foe', effect: 'status', status: 'slp', chance: 0.6, prio: 0, cost: 2, sub: 'puts the foe to sleep', solo: 'sleep' },
+}
+Object.assign(SUPPORT, HS_SUPPORT)
+/*
+ * Who can learn each as a disc: its own type, plus whichever species learn it
+ * by level in the games (SPECIES_MOVES adds them below). The starters' ultimate
+ * moves and the legendaries' own are theirs alone.
+ */
+{
+  const OWN = ['BLAST BURN', 'HYDRO CANNON', 'FRENZY PLANT', 'ROAR OF TIME', 'SPACIAL REND', 'SHADOW FORCE', 'DOOM DESIRE', 'MAGMA STORM', 'SEED FLARE', 'JUDGMENT',
+    'CRUSH GRIP', 'MIST BALL', 'LUSTER PURGE', 'PSYCHO BOOST', 'DARK VOID', 'TAIL GLOW']
+  const EXTRA = {
+    'FIRE PUNCH': ['fighting', 'normal', 'psychic', 'ghost', 'dark'], 'ICE PUNCH': ['fighting', 'normal', 'psychic', 'ghost', 'dark', 'water'],
+    'THUNDER PUNCH': ['fighting', 'normal', 'psychic', 'ghost', 'dark'], 'DRAIN PUNCH': ['normal', 'grass'], 'THUNDER FANG': ['dark', 'normal', 'dragon'],
+    'ICE FANG': ['dark', 'water', 'dragon', 'normal'], 'POISON FANG': ['dark', 'ground'], 'AERIAL ACE': ['normal', 'bug', 'dragon', 'fighting'],
+    'SHADOW CLAW': ['dark', 'dragon', 'normal', 'ground'], 'NIGHT SLASH': ['bug', 'ghost'], 'GIGA IMPACT': ['dragon', 'fighting', 'ground', 'rock'],
+    'DOUBLE-EDGE': ['fighting'], 'FOCUS BLAST': ['psychic', 'normal', 'fire', 'water', 'electric', 'ghost'], 'SIGNAL BEAM': ['water', 'psychic', 'electric'],
+    'EXTREME SPEED': [], 'SUCKER PUNCH': ['ghost', 'poison', 'fighting'], 'AQUA TAIL': ['dragon', 'normal', 'ground'], 'DRAGON RUSH': [],
+    'ROOST': [], CHARM: ['normal'], 'FAKE TEARS': ['normal', 'fairy'], 'METAL SOUND': ['electric'], MOONLIGHT: ['dark', 'psychic'],
+    'MORNING SUN': ['fire', 'psychic'], SYNTHESIS: [], 'ROCK POLISH': ['steel', 'ground'], 'COSMIC POWER': ['fairy'], 'ACID ARMOR': ['water'],
+  }
+  for (const n of [...Object.keys(HS_ATTACKS), ...Object.keys(HS_SUPPORT)]) {
+    if (OWN.includes(n)) { DISC_RULES[n] = { types: [], species: [] }; continue }
+    DISC_RULES[n] = { types: [...new Set([moveInfo(n).type, ...(EXTRA[n] ?? [])])] }
+    DISC_POOL.push(n)
+  }
+}
+/*
+ * The Gen 3 and 4 Pokémon's own moves by level: the main games' level-up
+ * learnsets (Gen 4's, else Gen 3's), the moves of theirs this game has, up to
+ * five, signature and new moves first. A move learned on evolving is learned
+ * at the level it evolves. Built by a script from PokéAPI's learnsets.
+ */
+const HS_LEARNSETS = {"TREECKO":[[21,"SCREECH"],[31,"AGILITY"],[41,"DETECT"]],"GROVYLE":[[23,"SCREECH"],[29,"LEAF BLADE"],[35,"AGILITY"],[47,"DETECT"],[59,"LEAF STORM"]],"SCEPTILE":[[36,"NIGHT SLASH"],[36,"SCREECH"],[36,"LEAF BLADE"],[36,"AGILITY"],[67,"LEAF STORM"]],"TORCHIC":[[19,"SAND ATTACK"]],"COMBUSKEN":[[21,"SAND ATTACK"],[28,"BULK UP"],[50,"SKY UPPERCUT"],[54,"FLARE BLITZ"]],"BLAZIKEN":[[36,"FIRE PUNCH"],[36,"SAND ATTACK"],[36,"BLAZE KICK"],[59,"SKY UPPERCUT"],[66,"FLARE BLITZ"]],"MARSHTOMP":[[25,"MUD BOMB"],[37,"MUDDY WATER"]],"SWAMPERT":[[36,"MUD BOMB"],[39,"MUDDY WATER"]],"POOCHYENA":[[5,"HOWL"],[9,"SAND ATTACK"],[25,"SWAGGER"],[37,"TAUNT"],[49,"SUCKER PUNCH"]],"MIGHTYENA":[[18,"SAND ATTACK"],[18,"HOWL"],[27,"SWAGGER"],[42,"TAUNT"],[62,"SUCKER PUNCH"]],"ZIGZAGOON":[[13,"SAND ATTACK"],[37,"REST"]],"LINOONE":[[20,"SAND ATTACK"],[47,"REST"]],"BEAUTIFLY":[[20,"MORNING SUN"],[34,"SILVER WIND"]],"DUSTOX":[[20,"MOONLIGHT"],[31,"LIGHT SCREEN"],[34,"SILVER WIND"],[38,"TOXIC"]],"LOTAD":[[37,"RAIN DANCE"]],"SEEDOT":[[7,"GROWTH"],[21,"SYNTHESIS"],[31,"SUNNY DAY"]],"NUZLEAF":[[14,"GROWTH"],[43,"SWAGGER"]],"SHIFTRY":[[15,"GROWTH"],[15,"NASTY PLOT"],[49,"LEAF STORM"]],"TAILLOW":[[34,"AERIAL ACE"],[43,"AGILITY"]],"SWELLOW":[[38,"AERIAL ACE"],[49,"AGILITY"]],"WINGULL":[[6,"SUPERSONIC"],[29,"ROOST"],[37,"AGILITY"],[42,"AERIAL ACE"]],"PELIPPER":[[25,"SUPERSONIC"],[31,"ROOST"],[50,"TAILWIND"]],"RALTS":[[21,"MAGICAL LEAF"],[23,"CALM MIND"],[39,"CHARM"],[43,"HYPNOSIS"]],"KIRLIA":[[22,"MAGICAL LEAF"],[25,"CALM MIND"],[45,"CHARM"],[50,"HYPNOSIS"]],"GARDEVOIR":[[30,"WISH"],[30,"MAGICAL LEAF"],[30,"CALM MIND"],[60,"HYPNOSIS"]],"SURSKIT":[[31,"AGILITY"]],"MASQUERAIN":[[22,"OMINOUS WIND"],[40,"SILVER WIND"]],"SHROOMISH":[[13,"LEECH SEED"],[25,"POISON POWDER"],[33,"GROWTH"]],"BRELOOM":[[23,"LEECH SEED"],[23,"MACH PUNCH"],[25,"COUNTER"],[33,"SKY UPPERCUT"]],"SLAKOTH":[[2,"YAWN"],[13,"SLACK OFF"],[25,"AMNESIA"],[37,"COUNTER"]],"VIGOROTH":[[37,"COUNTER"]],"SLAKING":[[36,"YAWN"],[36,"SLACK OFF"],[36,"AMNESIA"],[36,"SWAGGER"],[37,"COUNTER"]],"NINCADA":[[9,"SAND ATTACK"]],"NINJASK":[[20,"SAND ATTACK"],[20,"SCREECH"],[25,"SWORDS DANCE"],[38,"AGILITY"]],"SHEDINJA":[[9,"SAND ATTACK"],[31,"CONFUSE RAY"],[38,"SHADOW SNEAK"]],"WHISMUR":[[15,"HOWL"],[21,"SUPERSONIC"],[31,"SCREECH"],[41,"REST"]],"LOUDRED":[[20,"HOWL"],[23,"SUPERSONIC"],[37,"SCREECH"],[51,"REST"]],"EXPLOUD":[[40,"THUNDER FANG"],[40,"ICE FANG"],[40,"HOWL"],[40,"SUPERSONIC"],[40,"SCREECH"]],"MAKUHITA":[[4,"SAND ATTACK"],[40,"CLOSE COMBAT"]],"HARIYAMA":[[24,"SAND ATTACK"],[52,"CLOSE COMBAT"]],"AZURILL":[[2,"CHARM"]],"NOSEPASS":[[25,"THUNDER WAVE"],[43,"REST"]],"SKITTY":[[11,"SING"],[25,"CHARM"],[39,"HEAL BELL"],[42,"DOUBLE-EDGE"]],"DELCATTY":[[2,"SING"]],"SABLEYE":[[22,"DETECT"],[25,"SHADOW SNEAK"],[39,"SHADOW CLAW"],[46,"CONFUSE RAY"]],"MAWILE":[[6,"FAKE TEARS"],[41,"IRON DEFENSE"],[46,"SUCKER PUNCH"]],"ARON":[[18,"IRON DEFENSE"],[36,"METAL SOUND"],[43,"DOUBLE-EDGE"]],"LAIRON":[[32,"IRON DEFENSE"],[40,"METAL SOUND"],[51,"DOUBLE-EDGE"]],"AGGRON":[[42,"IRON DEFENSE"],[42,"METAL SOUND"],[57,"DOUBLE-EDGE"]],"MEDITITE":[[11,"DETECT"],[20,"SWAGGER"],[25,"CALM MIND"],[46,"RECOVER"]],"MEDICHAM":[[37,"FIRE PUNCH"],[37,"ICE PUNCH"],[37,"THUNDER PUNCH"],[37,"DETECT"],[37,"SWAGGER"]],"ELECTRIKE":[[4,"THUNDER WAVE"],[12,"HOWL"],[33,"THUNDER FANG"]],"MANECTRIC":[[26,"THUNDER WAVE"],[26,"HOWL"],[37,"THUNDER FANG"]],"PLUSLE":[[3,"THUNDER WAVE"],[21,"FAKE TEARS"],[44,"AGILITY"],[51,"NASTY PLOT"]],"MINUN":[[3,"THUNDER WAVE"],[21,"CHARM"],[31,"FAKE TEARS"],[44,"AGILITY"],[51,"NASTY PLOT"]],"VOLBEAT":[[2,"FLASH"],[13,"MOONLIGHT"],[21,"TAIL GLOW"],[25,"SIGNAL BEAM"],[45,"DOUBLE-EDGE"]],"ILLUMISE":[[9,"CHARM"],[13,"MOONLIGHT"],[21,"WISH"]],"ROSELIA":[[4,"GROWTH"],[16,"LEECH SEED"],[19,"MAGICAL LEAF"],[37,"TOXIC"],[46,"SYNTHESIS"]],"GULPIN":[[6,"YAWN"],[14,"SLUDGE"],[17,"AMNESIA"],[28,"TOXIC"]],"SWALOT":[[26,"SLUDGE"],[26,"YAWN"],[26,"AMNESIA"],[30,"TOXIC"]],"CARVANHA":[[16,"ICE FANG"],[18,"SCREECH"],[21,"SWAGGER"],[31,"AQUA JET"],[36,"AGILITY"]],"SHARPEDO":[[30,"ICE FANG"],[30,"SCREECH"],[30,"SWAGGER"],[34,"AQUA JET"],[56,"NIGHT SLASH"]],"WAILMER":[[27,"REST"],[34,"WATER SPOUT"],[37,"AMNESIA"]],"WAILORD":[[40,"REST"],[40,"WATER SPOUT"],[40,"AMNESIA"]],"NUMEL":[[25,"AMNESIA"],[31,"LAVA PLUME"],[51,"DOUBLE-EDGE"]],"CAMERUPT":[[33,"AMNESIA"],[33,"LAVA PLUME"],[57,"ERUPTION"]],"TORKOAL":[[12,"CURSE"],[20,"SMOKESCREEN"],[39,"LAVA PLUME"],[44,"IRON DEFENSE"],[49,"AMNESIA"]],"SPOINK":[[18,"CONFUSE RAY"],[29,"REST"]],"GRUMPIG":[[32,"CONFUSE RAY"],[32,"REST"]],"SPINDA":[[23,"HYPNOSIS"],[32,"SUCKER PUNCH"],[46,"DOUBLE-EDGE"]],"TRAPINCH":[[9,"SAND ATTACK"]],"VIBRAVA":[[35,"SAND ATTACK"],[35,"SUPERSONIC"],[41,"SCREECH"]],"FLYGON":[[45,"SAND ATTACK"],[45,"SUPERSONIC"],[45,"SCREECH"]],"CACNEA":[[9,"GROWTH"],[13,"LEECH SEED"],[17,"SAND ATTACK"],[37,"SUCKER PUNCH"]],"CACTURNE":[[32,"GROWTH"],[32,"LEECH SEED"],[32,"SAND ATTACK"],[41,"SUCKER PUNCH"]],"SWABLU":[[9,"SING"]],"ALTARIA":[[35,"SING"],[39,"DRAGON DANCE"]],"ZANGOOSE":[[9,"SWORDS DANCE"],[35,"TAUNT"],[40,"DETECT"],[53,"CLOSE COMBAT"]],"SEVIPER":[[19,"SCREECH"],[34,"POISON FANG"],[37,"SWAGGER"],[46,"NIGHT SLASH"]],"LUNATONE":[[12,"HYPNOSIS"],[20,"ROCK POLISH"],[34,"COSMIC POWER"]],"SOLROCK":[[20,"ROCK POLISH"],[34,"COSMIC POWER"]],"BARBOACH":[[14,"MUD BOMB"],[18,"AMNESIA"],[31,"REST"],[35,"AQUA TAIL"]],"WHISCASH":[[30,"MUD BOMB"],[30,"AMNESIA"],[33,"REST"],[39,"AQUA TAIL"]],"CORPHISH":[[32,"TAUNT"],[35,"NIGHT SLASH"],[44,"SWORDS DANCE"]],"CRAWDAUNT":[[34,"TAUNT"],[39,"NIGHT SLASH"],[52,"SWORDS DANCE"]],"BALTOY":[[45,"COSMIC POWER"]],"CLAYDOL":[[51,"COSMIC POWER"]],"LILEEP":[[22,"CONFUSE RAY"],[29,"AMNESIA"]],"CRADILY":[[40,"CONFUSE RAY"],[40,"AMNESIA"]],"MILOTIC":[[21,"RECOVER"],[29,"AQUA TAIL"],[33,"RAIN DANCE"]],"CASTFORM":[[20,"RAIN DANCE"],[20,"SUNNY DAY"]],"KECLEON":[[22,"SHADOW SNEAK"],[32,"SCREECH"],[43,"SUCKER PUNCH"],[49,"SHADOW CLAW"]],"SHUPPET":[[5,"SCREECH"],[13,"CURSE"],[20,"SHADOW SNEAK"],[23,"WILL-O-WISP"],[35,"SUCKER PUNCH"]],"BANETTE":[[37,"SCREECH"],[37,"CURSE"],[37,"SHADOW SNEAK"],[37,"WILL-O-WISP"],[37,"SUCKER PUNCH"]],"DUSKULL":[[6,"DISABLE"],[17,"CONFUSE RAY"],[22,"SHADOW SNEAK"],[30,"CURSE"],[33,"WILL-O-WISP"]],"DUSCLOPS":[[37,"FIRE PUNCH"],[37,"ICE PUNCH"],[37,"THUNDER PUNCH"],[37,"DISABLE"],[37,"SHADOW SNEAK"]],"TROPIUS":[[7,"GROWTH"],[31,"MAGICAL LEAF"],[41,"SYNTHESIS"],[61,"LEAF STORM"]],"CHIMECHO":[[25,"YAWN"],[33,"DOUBLE-EDGE"],[38,"HEAL BELL"]],"ABSOL":[[9,"TAUNT"],[25,"SWORDS DANCE"],[44,"SUCKER PUNCH"],[52,"NIGHT SLASH"],[60,"PSYCHO CUT"]],"WYNAUT":[[2,"CHARM"],[15,"COUNTER"],[15,"MIRROR COAT"]],"SNORUNT":[[28,"ICE FANG"],[37,"ICE SHARD"]],"GLALIE":[[42,"ICE FANG"]],"SPHEAL":[[37,"REST"]],"SEALEO":[[32,"SWAGGER"],[39,"REST"]],"WALREIN":[[44,"SWAGGER"],[44,"REST"],[44,"ICE FANG"]],"CLAMPERL":[[2,"IRON DEFENSE"]],"HUNTAIL":[[10,"SCREECH"],[24,"ICE FANG"],[46,"AQUA TAIL"]],"GOREBYSS":[[10,"AGILITY"],[19,"AMNESIA"],[46,"AQUA TAIL"]],"RELICANTH":[[22,"YAWN"],[50,"DOUBLE-EDGE"],[64,"REST"],[78,"HEAD SMASH"]],"LUVDISC":[[4,"CHARM"],[9,"AGILITY"],[27,"SWEET KISS"]],"BAGON":[[55,"DOUBLE-EDGE"]],"SHELGON":[[61,"DOUBLE-EDGE"]],"SALAMENCE":[[50,"THUNDER FANG"],[70,"DOUBLE-EDGE"]],"METANG":[[32,"BULLET PUNCH"],[40,"IRON DEFENSE"],[44,"AGILITY"],[48,"METEOR MASH"]],"METAGROSS":[[45,"BULLET PUNCH"],[45,"IRON DEFENSE"],[45,"AGILITY"],[53,"METEOR MASH"]],"REGIROCK":[[17,"CURSE"],[25,"SUPERPOWER"],[41,"IRON DEFENSE"]],"REGICE":[[17,"CURSE"],[25,"SUPERPOWER"],[41,"AMNESIA"]],"REGISTEEL":[[17,"CURSE"],[25,"SUPERPOWER"],[41,"AMNESIA"],[41,"IRON DEFENSE"]],"LATIAS":[[5,"WISH"],[35,"MIST BALL"],[45,"RECOVER"],[55,"CHARM"]],"LATIOS":[[35,"LUSTER PURGE"],[45,"RECOVER"],[55,"DRAGON DANCE"]],"KYOGRE":[[20,"MUDDY WATER"],[30,"CALM MIND"],[65,"DOUBLE-EDGE"],[75,"AQUA TAIL"],[80,"WATER SPOUT"]],"GROUDON":[[15,"LAVA PLUME"],[30,"BULK UP"],[50,"REST"],[80,"ERUPTION"]],"RAYQUAZA":[[30,"DRAGON DANCE"],[50,"REST"],[60,"EXTREME SPEED"]],"JIRACHI":[[2,"WISH"],[5,"REST"],[40,"DOUBLE-EDGE"],[60,"COSMIC POWER"],[70,"DOOM DESIRE"]],"DEOXYS":[[73,"COSMIC POWER"],[80,"RECOVER"],[80,"PSYCHO BOOST"]],"TURTWIG":[[17,"CURSE"],[29,"LEECH SEED"],[33,"SYNTHESIS"],[45,"LEAF STORM"]],"GROTLE":[[18,"CURSE"],[32,"LEECH SEED"],[37,"SYNTHESIS"],[52,"LEAF STORM"]],"TORTERRA":[[32,"WOOD HAMMER"],[32,"CURSE"],[33,"LEECH SEED"],[39,"SYNTHESIS"],[57,"LEAF STORM"]],"CHIMCHAR":[[9,"TAUNT"],[23,"NASTY PLOT"],[39,"SLACK OFF"]],"MONFERNO":[[14,"TAUNT"],[14,"MACH PUNCH"],[36,"CLOSE COMBAT"],[46,"SLACK OFF"],[49,"FLARE BLITZ"]],"INFERNAPE":[[36,"TAUNT"],[36,"MACH PUNCH"],[41,"CLOSE COMBAT"],[53,"CALM MIND"],[57,"FLARE BLITZ"]],"EMPOLEON":[[36,"SWORDS DANCE"],[36,"SWAGGER"],[36,"AQUA JET"]],"STARLY":[[25,"AERIAL ACE"],[33,"AGILITY"]],"STARAVIA":[[28,"AERIAL ACE"],[38,"AGILITY"]],"STARAPTOR":[[34,"AERIAL ACE"],[34,"CLOSE COMBAT"],[41,"AGILITY"]],"BIDOOF":[[25,"YAWN"],[29,"AMNESIA"],[41,"SUPERPOWER"],[45,"CURSE"]],"BIBAREL":[[28,"YAWN"],[33,"AMNESIA"],[48,"SUPERPOWER"],[53,"CURSE"]],"KRICKETUNE":[[18,"SING"],[34,"SCREECH"],[38,"TAUNT"],[42,"NIGHT SLASH"]],"SHINX":[[25,"SWAGGER"],[29,"THUNDER FANG"]],"LUXIO":[[28,"SWAGGER"],[33,"THUNDER FANG"]],"LUXRAY":[[30,"SWAGGER"],[35,"THUNDER FANG"]],"BUDEW":[[4,"GROWTH"]],"ROSERADE":[[3,"MAGICAL LEAF"]],"CRANIDOS":[[37,"SCREECH"],[43,"HEAD SMASH"]],"RAMPARDOS":[[43,"SCREECH"],[52,"HEAD SMASH"]],"SHIELDON":[[6,"TAUNT"],[10,"METAL SOUND"],[19,"IRON DEFENSE"],[24,"SWAGGER"]],"BASTIODON":[[30,"METAL SOUND"],[30,"TAUNT"],[30,"IRON DEFENSE"],[30,"SWAGGER"]],"WORMADAM":[[29,"GROWTH"],[47,"LEAF STORM"]],"MOTHIM":[[29,"POISON POWDER"],[38,"SILVER WIND"]],"VESPIQUEN":[[21,"CONFUSE RAY"],[27,"TOXIC"],[39,"SWAGGER"]],"PACHIRISU":[[9,"CHARM"],[25,"SWEET KISS"]],"BUIZEL":[[21,"AQUA JET"],[28,"AGILITY"]],"FLOATZEL":[[26,"ICE FANG"],[26,"AQUA JET"],[29,"AGILITY"]],"CHERUBI":[[7,"GROWTH"],[10,"LEECH SEED"],[19,"MAGICAL LEAF"],[22,"SUNNY DAY"]],"CHERRIM":[[25,"GROWTH"],[25,"LEECH SEED"],[25,"MAGICAL LEAF"],[25,"SUNNY DAY"]],"SHELLOS":[[11,"MUD BOMB"],[22,"RAIN DANCE"],[37,"MUDDY WATER"],[46,"RECOVER"]],"GASTRODON":[[30,"MUD BOMB"],[30,"RAIN DANCE"],[41,"MUDDY WATER"],[54,"RECOVER"]],"AMBIPOM":[[2,"SAND ATTACK"],[25,"SCREECH"],[29,"AGILITY"],[39,"NASTY PLOT"]],"DRIFLOON":[[30,"OMINOUS WIND"]],"DRIFBLIM":[[32,"OMINOUS WIND"]],"BUNEARY":[[33,"AGILITY"],[43,"CHARM"]],"LOPUNNY":[[2,"MIRROR COAT"],[33,"AGILITY"],[43,"CHARM"]],"MISMAGIUS":[[2,"MAGICAL LEAF"]],"HONCHKROW":[[25,"SWAGGER"],[35,"NASTY PLOT"],[45,"NIGHT SLASH"]],"GLAMEOW":[[13,"HYPNOSIS"],[25,"CHARM"],[41,"SUCKER PUNCH"]],"PURUGLY":[[38,"HYPNOSIS"],[38,"CHARM"],[38,"SWAGGER"]],"STUNKY":[[7,"SCREECH"],[14,"SMOKESCREEN"],[27,"TOXIC"],[32,"NIGHT SLASH"]],"SKUNTANK":[[34,"SCREECH"],[34,"SMOKESCREEN"],[34,"TOXIC"],[34,"NIGHT SLASH"]],"BRONZOR":[[7,"HYPNOSIS"],[14,"CONFUSE RAY"],[26,"IRON DEFENSE"]],"BRONZONG":[[33,"HYPNOSIS"],[33,"RAIN DANCE"],[33,"SUNNY DAY"],[33,"CONFUSE RAY"],[33,"IRON DEFENSE"]],"BONSLY":[[2,"FAKE TEARS"],[41,"SUCKER PUNCH"],[46,"DOUBLE-EDGE"]],"MIME JR.":[[22,"LIGHT SCREEN"],[22,"REFLECT"]],"HAPPINY":[[2,"CHARM"],[12,"SWEET KISS"]],"CHATOT":[[13,"SING"],[25,"TAUNT"],[33,"ROOST"],[41,"FEATHER DANCE"]],"SPIRITOMB":[[2,"SHADOW SNEAK"],[2,"CONFUSE RAY"],[2,"CURSE"],[25,"OMINOUS WIND"],[31,"SUCKER PUNCH"]],"GIBLE":[[3,"SAND ATTACK"],[37,"DRAGON RUSH"]],"GABITE":[[24,"SAND ATTACK"],[49,"DRAGON RUSH"]],"GARCHOMP":[[48,"SAND ATTACK"],[55,"DRAGON RUSH"]],"MUNCHLAX":[[9,"AMNESIA"],[20,"SCREECH"]],"RIOLU":[[6,"COUNTER"],[24,"SCREECH"]],"LUCARIO":[[2,"DETECT"],[24,"METAL SOUND"],[37,"AURA SPHERE"],[42,"CLOSE COMBAT"],[51,"EXTREME SPEED"]],"HIPPOPOTAS":[[2,"SAND ATTACK"],[13,"YAWN"],[44,"DOUBLE-EDGE"]],"HIPPOWDON":[[34,"THUNDER FANG"],[34,"ICE FANG"],[34,"SAND ATTACK"],[34,"YAWN"],[50,"DOUBLE-EDGE"]],"SKORUPI":[[39,"POISON FANG"],[50,"CROSS POISON"]],"DRAPION":[[40,"THUNDER FANG"],[40,"ICE FANG"],[40,"POISON FANG"],[58,"CROSS POISON"]],"CROAGUNK":[[10,"TAUNT"],[24,"SWAGGER"],[29,"MUD BOMB"],[31,"SUCKER PUNCH"],[36,"NASTY PLOT"]],"TOXICROAK":[[37,"TAUNT"],[37,"SWAGGER"],[37,"MUD BOMB"],[37,"SUCKER PUNCH"],[37,"NASTY PLOT"]],"CARNIVINE":[[2,"GROWTH"],[47,"POWER WHIP"]],"FINNEON":[[13,"RAIN DANCE"],[49,"SILVER WIND"]],"LUMINEON":[[31,"RAIN DANCE"],[59,"SILVER WIND"]],"MANTYKE":[[4,"SUPERSONIC"],[19,"AGILITY"],[37,"CONFUSE RAY"]],"SNOVER":[[17,"SWAGGER"],[26,"ICE SHARD"],[36,"WOOD HAMMER"]],"ABOMASNOW":[[40,"ICE PUNCH"],[40,"SWAGGER"],[40,"ICE SHARD"],[40,"WOOD HAMMER"]],"WEAVILE":[[2,"TAUNT"],[10,"SCREECH"],[24,"NASTY PLOT"],[35,"NIGHT SLASH"]],"MAGNEZONE":[[31,"METAL SOUND"],[31,"SUPERSONIC"],[31,"MIRROR COAT"],[31,"THUNDER WAVE"],[46,"MIRROR SHOT"]],"LICKILICKY":[[5,"SUPERSONIC"],[25,"DISABLE"],[45,"SCREECH"],[49,"POWER WHIP"]],"RHYPERIOR":[[61,"ROCK WRECKER"]],"TANGROWTH":[[5,"SLEEP POWDER"],[12,"GROWTH"],[15,"POISON POWDER"],[54,"POWER WHIP"]],"ELECTIVIRE":[[31,"FIRE PUNCH"],[31,"LIGHT SCREEN"],[31,"THUNDER PUNCH"],[52,"SCREECH"],[67,"GIGA IMPACT"]],"MAGMORTAR":[[31,"THUNDER PUNCH"],[31,"SMOKESCREEN"],[31,"CONFUSE RAY"],[31,"FIRE PUNCH"],[37,"LAVA PLUME"]],"TOGEKISS":[[3,"EXTREME SPEED"],[3,"AURA SPHERE"]],"YANMEGA":[[2,"NIGHT SLASH"],[17,"DETECT"],[22,"SUPERSONIC"],[46,"SCREECH"]],"LEAFEON":[[8,"SAND ATTACK"],[29,"SYNTHESIS"],[36,"MAGICAL LEAF"],[64,"SUNNY DAY"],[71,"LEAF BLADE"]],"GLACEON":[[8,"SAND ATTACK"],[36,"ICE SHARD"],[43,"ICE FANG"],[57,"MIRROR COAT"]],"GLISCOR":[[2,"THUNDER FANG"],[2,"ICE FANG"],[2,"SAND ATTACK"],[27,"SCREECH"],[31,"NIGHT SLASH"]],"MAMOSWINE":[[34,"MUD BOMB"],[34,"ICE FANG"]],"PORYGON-Z":[[3,"NASTY PLOT"],[12,"AGILITY"],[18,"RECOVER"],[29,"SIGNAL BEAM"]],"GALLADE":[[21,"LEAF BLADE"],[21,"NIGHT SLASH"],[25,"SWORDS DANCE"],[31,"PSYCHO CUT"],[53,"CLOSE COMBAT"]],"PROBOPASS":[[2,"IRON DEFENSE"],[25,"THUNDER WAVE"],[43,"REST"]],"DUSKNOIR":[[38,"FIRE PUNCH"],[38,"ICE PUNCH"],[38,"THUNDER PUNCH"],[38,"DISABLE"],[38,"SHADOW SNEAK"]],"FROSLASS":[[19,"CONFUSE RAY"],[22,"OMINOUS WIND"],[37,"ICE SHARD"]],"ROTOM":[[2,"THUNDER WAVE"],[2,"CONFUSE RAY"],[29,"OMINOUS WIND"]],"UXIE":[[2,"REST"],[31,"YAWN"],[46,"AMNESIA"]],"MESPRIT":[[2,"REST"],[46,"CHARM"]],"AZELF":[[2,"REST"],[16,"DETECT"],[46,"NASTY PLOT"]],"DIALGA":[[40,"ROAR OF TIME"],[80,"AURA SPHERE"]],"PALKIA":[[40,"SPACIAL REND"],[80,"AQUA TAIL"],[80,"AURA SPHERE"]],"HEATRAN":[[25,"METAL SOUND"],[49,"LAVA PLUME"],[80,"MAGMA STORM"]],"REGIGIGAS":[[2,"FIRE PUNCH"],[2,"ICE PUNCH"],[2,"THUNDER PUNCH"],[25,"SUPERPOWER"],[75,"CRUSH GRIP"]],"GIRATINA":[[10,"OMINOUS WIND"],[19,"SHADOW SNEAK"],[40,"SHADOW FORCE"],[80,"SHADOW CLAW"],[80,"AURA SPHERE"]],"CRESSELIA":[[57,"MOONLIGHT"],[66,"PSYCHO CUT"]],"PHIONE":[[9,"CHARM"],[16,"SUPERSONIC"],[31,"ACID ARMOR"],[69,"RAIN DANCE"]],"MANAPHY":[[2,"TAIL GLOW"],[9,"CHARM"],[16,"SUPERSONIC"],[31,"ACID ARMOR"],[69,"RAIN DANCE"]],"DARKRAI":[[2,"OMINOUS WIND"],[2,"DISABLE"],[20,"HYPNOSIS"],[66,"DARK VOID"],[75,"NASTY PLOT"]],"SHAYMIN":[[2,"GROWTH"],[10,"MAGICAL LEAF"],[19,"LEECH SEED"],[28,"SYNTHESIS"],[80,"SEED FLARE"]],"ARCEUS":[[2,"COSMIC POWER"],[40,"EXTREME SPEED"],[70,"RECOVER"],[80,"JUDGMENT"]]}
+for (const [n, list] of Object.entries(HS_LEARNSETS)) { const had = SPECIES_MOVES[n] ?? []; SPECIES_MOVES[n] = [...had, ...list.filter(([, m]) => !had.some(([, x]) => x === m))] }
+// Yanma learns ANCIENT POWER at 33, as in the games, so it can become Yanmega (as Piloswine does Mamoswine).
+EVO_MOVES.YANMA = [33, 'ANCIENT POWER']
+/* Every starter's last form learns its type's ultimate move at Lv 65. */
+for (const [move, names] of Object.entries({
+  'BLAST BURN': ['CHARIZARD', 'TYPHLOSION', 'BLAZIKEN', 'INFERNAPE', 'EMBOAR', 'DELPHOX', 'INCINEROAR', 'CINDERACE', 'SKELEDIRGE'],
+  'HYDRO CANNON': ['BLASTOISE', 'FERALIGATR', 'SWAMPERT', 'EMPOLEON', 'SAMUROTT', 'GRENINJA', 'PRIMARINA', 'INTELEON', 'QUAQUAVAL'],
+  'FRENZY PLANT': ['VENUSAUR', 'MEGANIUM', 'SCEPTILE', 'TORTERRA', 'SERPERIOR', 'CHESNAUGHT', 'DECIDUEYE', 'RILLABOOM', 'MEOWSCARADA'],
+})) for (const n of names) (SPECIES_MOVES[n] ??= []).push([65, move])
+/* A species that learns a move by level can learn it from its disc too (the signature moves only so). */
+for (const [n, list] of Object.entries(SPECIES_MOVES)) for (const [, mv] of list) { const r = DISC_RULES[mv]; if (r && !r.all) r.species = [...new Set([...(r.species ?? []), n])] }
 
 const TRAINER_MOVES = {
   GHOLDENGO: [
@@ -4070,7 +4329,7 @@ const MIKA = {
     ['The collection will survive.', 'Barely. But it will.'],
     ['You can have this one.', 'I have... let me check... four already.'],
     ['My display case stays empty a while longer.', "That's okay. It's a nice display case."],
-    ['Respect.', 'Want to see my binder? It helps me cope.'],
+    ['Fine. Well played.', 'Want to see my binder? It helps me cope.'],
   ],
   gloat: [
     ['Another one for the shelf!', 'Collection status: one step closer.'],
@@ -4080,7 +4339,677 @@ const MIKA = {
     ['Wishlist: one item shorter!', 'Thanks for helping.'],
   ],
 }
-const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA]
+/*
+ * More everyday trainers, from Alex's character art (Drive, December 2026):
+ * the same shape as the ones above, with their art registered below (NEW_CREW_ART).
+ */
+const STELLA = {
+  short: 'STELLA', full: 'ASTROLOGER STELLA', role: 'ASTROLOGER', title: 'ASTROLOGER · MERCURY IN RETROGRADE', vs: 'stellaVs', face: 'stellaFace', body: 'stellaBody', down: 'stellaDown', faceDown: 'stellaFaceDown', tokens: '0.75', mon: 'CLEFAIRY',
+  intro: [
+    ['Wait. What\'s your sign?', "...I knew it. This was always going to happen."],
+    ['My crystal went cloudy this morning.', 'It was warning me about you.'],
+    ['The stars said a restock was coming.', "They didn't say I'd have to share it."],
+    ['Mercury is in retrograde.', 'So technically, anything I do today is not my fault.'],
+    ["My horoscope said 'a stranger will challenge you.'", 'Hi, stranger.'],
+    ['I charged these packs under the full moon.', "You're not touching them."],
+    ["My tarot pulled the Tower this morning.", "I think the Tower is you."],
+    ["Your aura is giving... beige.", "Let's fix that with a battle."],
+  ],
+  outro: [
+    ['The stars lied to me.', 'Again.'],
+    ['Okay, my moon sign saw that coming.', 'My sun sign did not.'],
+    ["I'm going home to cleanse my crystals.", 'And maybe my whole aura.'],
+    ['It was the retrograde.', "I'm almost sure it was the retrograde."],
+    ['Your energy is very... winning.', "I don't love it."],
+    ['I need to redo my birth chart.', 'Someone clearly got the time wrong.'],
+    ["The moon is void of course.", "I shouldn't have battled at all today."],
+    ["I'll light a candle about this.", "Several candles."],
+  ],
+  gloat: [
+    ['Written in the stars.', 'Literally. I wrote it down this morning.'],
+    ['Never battle a Virgo on a Tuesday.', "That's free advice."],
+    ['The cards never lie.', 'The tarot ones, I mean.'],
+    ['Cosmic alignment, babe.', 'Better luck next eclipse.'],
+    ["The universe provides.", "Today it provided you."],
+  ],
+}
+const RICO = {
+  short: 'RICO', full: 'MECHANIC RICO', role: 'AVIATION MECHANIC', title: 'AVIATION MECHANIC · ON BREAK', vs: 'ricoVs', face: 'ricoFace', body: 'ricoBody', down: 'ricoDown', faceDown: 'ricoFaceDown', tokens: '0.75', mon: 'MAGNEMITE',
+  intro: [
+    ['Fifteen-minute break.', "That's enough time to clear this machine and beat you."],
+    ["I fix jets for a living.", 'A vending machine is a toaster with packs in it.'],
+    ['Pre-flight checklist: snacks, packs, battle.', "You're item three."],
+    ['Ear protection on.', "I can't hear your excuses."],
+    ['My crew bet me I couldn\'t pull a chase card on break.', "They're about to pay up."],
+    ["I torque bolts to spec all day.", 'I can torque you to spec too.'],
+    ["Hold short of the machine.", "You're not cleared to approach."],
+    ["My hands smell like jet fuel.", "My Pokémon smell like victory."],
+  ],
+  outro: [
+    ["That's a ground stop for me.", 'Back to the hangar.'],
+    ['Okay. Something rattled loose.', "I'll find it. Eventually."],
+    ['My break is over anyway.', 'That was always the plan.'],
+    ['Writing this up as a maintenance issue.', 'Not a skill issue.'],
+    ["You'd make a good crew chief.", "Don't tell my crew chief."],
+    ['Grounded.', 'Fully, completely grounded.'],
+    ["Turbulence. That's all that was.", "Heavy turbulence."],
+    ["I'm logging this one as a bird strike.", "A really strong bird."],
+  ],
+  gloat: [
+    ['Cleared for takeoff.', "You're cleared for the exit."],
+    ['Tightened that up nicely.', 'Thanks for the practice.'],
+    ['Back on schedule.', 'Wheels up in five.'],
+    ['Signed, sealed, airworthy.', 'Unlike your strategy.'],
+    ["Smooth landing.", "Not a single bounce."],
+  ],
+}
+const BIGFOOT = {
+  short: 'BIGFOOT', full: 'BIGFOOT', role: 'CRYPTID', title: 'CRYPTID · DEFINITELY REAL', vs: 'bigfootVs', face: 'bigfootFace', body: 'bigfootBody', down: 'bigfootDown', faceDown: 'bigfootFaceDown', tokens: '1.00', mon: 'TEDDIURSA',
+  intro: [
+    ["You didn't see me.", 'Nobody ever sees me. Now battle me.'],
+    ['Yes, I collect cards.', "What, Bigfoot can't have hobbies?"],
+    ['I walked out of the woods for this restock.', "I'm not walking back empty-handed."],
+    ['No photos.', "I've had enough blurry ones taken, thanks."],
+    ['They say I\'m a myth.', "Let's see how mythical this beating feels."],
+    ['Size eighteen. Wide.', "I've been standing in front of this machine since dawn."],
+    ["I've been sitting on this bench for hours.", "Everyone thought I was a very hairy coat."],
+    ["My cousin is the Yeti.", "He says hi. Then he says battle."],
+  ],
+  outro: [
+    ['Ugh.', 'Back into the trees, I guess.'],
+    ["Fine. You beat me.", "But no one's going to believe you."],
+    ['That one hurt.', 'Somewhere under all this fur.'],
+    ['I need a long nap in a cave.', 'Like, a whole winter.'],
+    ["Tell anyone and I'll deny it.", "Well. I'll just not exist."],
+    ['Okay. Good battle.', 'Now forget you ever saw me.'],
+    ["Back to hiding.", "I'm good at hiding. Not at this."],
+    ["Ow. My big feet.", "My big, sad feet."],
+  ],
+  gloat: [
+    ['Ha! Bigfoot wins!', 'Put THAT in a grainy video.'],
+    ['Big feet, bigger wins.', 'Sorry, champ.'],
+    ['Never doubt the cryptid.', "We've been around a while."],
+    ['Real enough for you?', 'Thought so.'],
+    ["ROAR!", "Sorry. That's how Bigfoot says 'good game.'"],
+  ],
+}
+const UNC = {
+  short: 'UNC', full: 'VENDOR UNC', role: 'CARD SHOW VENDOR', title: "VENDOR · UNC'S DEAL PALACE", vs: 'uncVs', face: 'uncFace', body: 'uncBody', down: 'uncDown', faceDown: 'uncFaceDown', tokens: '1.00', mon: 'GIMMIGHOUL',
+  intro: [
+    ["Nephew! Welcome to Unc's Deal Palace.", "Everything's for sale. Except this machine. That's mine."],
+    ['I buy out the restock, I sell it at my table.', "It's called business, kid."],
+    ['Market price? I AM the market price.', 'Battle me for it.'],
+    ["I've been doing card shows since before you were born.", 'Since before your PARENTS were born.'],
+    ["Sunglasses stay on.", "Can't let you read my poker face."],
+    ["Cash, trade or battle.", "And I don't take trades."],
+    ["You want this pack?", "Unc's price is one battle. Non-negotiable."],
+    ["I've got slabs older than you.", "Let me show you how it's done."],
+  ],
+  outro: [
+    ['Okay, okay.', "Unc's closing the table early today."],
+    ["I'm not mad.", "I'm just pricing in the loss."],
+    ['You got me, nephew.', "Come by the table. Friends and family discount."],
+    ["That's coming out of my booth fee.", 'Unc is going to need a minute.'],
+    ['I need to sit down.', 'Good thing I brought a folding chair.'],
+    ["Respect. You've got that dealer's eye.", "Don't let it go to your head."],
+    ["I'm marking everything down.", "Including my confidence."],
+    ["Back to the booth.", "Somebody's got to sell those binders."],
+  ],
+  gloat: [
+    ["Unc's still got it!", 'Tell your friends. Table forty-two.'],
+    ['Sold!', 'To the man in the sunglasses.'],
+    ["That's a no-deal, nephew.", 'Better luck at the next show.'],
+    ['Old school beats new school.', 'Every time.'],
+    ["That's what experience looks like.", "Thirty years of card shows."],
+  ],
+}
+const GARY = {
+  short: 'GARY', full: 'THEORIST GARY', role: 'CONSPIRACY THEORIST', title: 'THEORIST · THE RESTOCKS ARE RIGGED', vs: 'garyVs', face: 'garyFace', body: 'garyBody', down: 'garyDown', faceDown: 'garyFaceDown', tokens: '0.75', mon: 'UNOWN',
+  intro: [
+    ["Don't let the machine scan your face.", "That's how they track the pulls."],
+    ['The restocks are rigged.', "I have a clipboard. It's all on the clipboard."],
+    ["Wake up! The hits are pre-sorted.", 'And I can prove it. After this battle.'],
+    ['Nice try, agent.', "I know who sent you."],
+    ['This hat blocks the signal.', 'The signal that tells them I\'m winning.'],
+    ['Why do you think it says VVM?', "Think about it. Really think about it."],
+    ["I've mapped every restock in the county.", "There is a PATTERN."],
+    ["Keep your voice down.", "The machine's listening."],
+  ],
+  outro: [
+    ['This was staged.', 'Classic false flag.'],
+    ["They got to my Pokémon.", "It's always the Pokémon."],
+    ["You're with them, aren't you?", "...You don't have to answer that."],
+    ['I need to update the board.', 'More string. So much more string.'],
+    ['So you win. Convenient.', "Which is EXACTLY what they'd want."],
+    ['Do your own research.', 'Starting with how you just did that.'],
+    ["They switched my Pokémon with lookalikes.", "There's no other explanation."],
+    ["This is going on the forum.", "In all caps."],
+  ],
+  gloat: [
+    ['The truth always wins!', 'Write that down.'],
+    ['They tried to stop me.', 'They failed.'],
+    ['Exposed!', 'Just like the restock schedule.'],
+    ["Told you I'd figure it out.", 'Nobody listens.'],
+    ["Can't stop the truth.", "Can't stop me either."],
+  ],
+}
+const JESS = {
+  short: 'JESS', full: 'CYCLIST JESS', role: 'CYCLIST', title: 'CYCLIST · MID-RIDE', vs: 'jessVs', face: 'jessFace', body: 'jessBody', down: 'jessDown', faceDown: 'jessFaceDown', tokens: '0.50', mon: 'YANMA',
+  intro: [
+    ['Forty miles in and I stopped for packs.', "Don't make me lose my average speed."],
+    ['Helmet on. Cleats clipped.', 'Ready to battle.'],
+    ['I rode here faster than the delivery van.', "That restock is mine."],
+    ["My heart rate's already at 160.", 'Might as well battle.'],
+    ['Quick battle?', "I'm on a strict cool-down schedule."],
+    ['Coming through! On your left!', '...Oh. You want to battle. Sure!'],
+    ["My bike's locked to the sign.", "So I've got time for exactly one battle."],
+    ["Clipless pedals, clipless battle.", "That makes sense, I promise."],
+  ],
+  outro: [
+    ['Bonked.', 'Completely bonked.'],
+    ["My legs are gone.", 'And now so are my packs.'],
+    ['I need an energy gel.', 'And a nap. Mostly the nap.'],
+    ['Okay, that was a hill.', "I didn't train for hills."],
+    ['GG. Ride safe.', "I'm going to sit on the curb for a while."],
+    ["That's not going on my ride log.", 'Ever.'],
+    ["Flat tire.", "On me. Emotionally."],
+    ["I'm calling a rest stop.", "Indefinitely."],
+  ],
+  gloat: [
+    ['Personal best!', 'Logging it right now.'],
+    ['Dropped you!', 'Should have drafted behind me.'],
+    ['Easy spin.', 'Barely broke a sweat.'],
+    ['King of the mountain!', 'Queen, actually.'],
+    ["Sprint finish!", "Photo not needed."],
+  ],
+}
+const NIA = {
+  short: 'NIA', full: 'COURIER NIA', role: 'COURIER', title: 'COURIER · ONE MORE DROP', vs: 'niaVs', face: 'niaFace', body: 'niaBody', down: 'niaDown', faceDown: 'niaFaceDown', tokens: '0.75', mon: 'DELIBIRD',
+  intro: [
+    ['Package for... you!', "Just kidding. It's a battle. Sign here."],
+    ['Twelve drops left on my route.', 'This machine is thirteen.'],
+    ["I have a four-minute window.", 'Let\'s make it quick.'],
+    ['Left at front door? Nope.', 'Left at vending machine. By me.'],
+    ['Scanner says this restock is mine.', "Scanners don't lie."],
+    ["I'm on the clock. You're on my list.", 'Delivered, in three... two...'],
+    ["My van's double-parked.", "So this has to be fast."],
+    ["You signed for a battle.", "It's out for delivery."],
+  ],
+  outro: [
+    ['Ugh. Delivery attempted.', 'Recipient not available.'],
+    ["My rating's going to tank.", 'Five stars for you, though.'],
+    ["I'm so behind on my route now.", 'Thanks for that.'],
+    ['Return to sender.', "That's me. I'm the sender."],
+    ['Okay. Lunch break.', 'An unplanned, very sad lunch break.'],
+    ['Good battle.', 'Please tip your courier anyway.'],
+    ["Damaged in transit.", "That's me. I'm damaged."],
+    ["Rescheduling delivery.", "To never."],
+  ],
+  gloat: [
+    ['Delivered!', 'Right to your doorstep.'],
+    ['Signed and stamped.', 'You can keep the receipt.'],
+    ['Ahead of schedule!', 'As always.'],
+    ['Express shipping.', 'Express beating, too.'],
+    ["Tracking says:", "You lost. Delivered at the door."],
+  ],
+}
+const OWEN = {
+  short: 'OWEN', full: 'DOG WALKER OWEN', role: 'DOG WALKER', title: 'DOG WALKER · SIX ON THE LEASH', vs: 'owenVs', face: 'owenFace', body: 'owenBody', down: 'owenDown', faceDown: 'owenFaceDown', tokens: '0.50', mon: 'SNUBBULL',
+  intro: [
+    ['Sit. Stay. Good.', "Not you. Well, you too. Let's battle."],
+    ['These pups need their afternoon walk.', 'Through you, apparently.'],
+    ['Biscuit wants the shiny pack.', "Biscuit always gets what she wants."],
+    ['I walk six dogs a day.', 'I can handle one trainer.'],
+    ["Don't worry, they're friendly.", 'My Pokémon? Less so.'],
+    ['Treat pouch: full. Poop bags: full.', 'Ready for anything.'],
+    ["Biscuit picked you out.", "She has great instincts."],
+    ["Hold on, let me untangle these leashes.", "Okay. Battle."],
+  ],
+  outro: [
+    ['The pups are disappointed.', "So am I. Mostly them."],
+    ["Okay, we're going home.", 'Long way, so they still get their walk.'],
+    ["Good battle. Want to pet the dogs?", "They're the real winners here."],
+    ['Ugh. I need to sit down.', 'Biscuit, stop licking my face.'],
+    ['Bad Pokémon.', 'No treats tonight.'],
+    ['It\'s fine. Totally fine.', 'The dogs still love me. Right? Right?'],
+    ["The pups are judging me.", "Corgis judge the hardest."],
+    ["Biscuit, we're going home.", "No, you can't keep the trainer."],
+  ],
+  gloat: [
+    ['Good boy!', 'And good girl! Everyone gets a treat!'],
+    ['Heel!', 'That means you, by the way.'],
+    ['Walked all over you.', 'Six legs at a time.'],
+    ['Who\'s a good trainer?', "Not you. It's me."],
+    ["Fetch!", "Go get your dignity, it's over there."],
+  ],
+}
+const STERLING = {
+  short: 'STERLING', full: 'CEO STERLING', role: 'EXECUTIVE', title: 'EXECUTIVE · BETWEEN MEETINGS', vs: 'sterlingVs', face: 'sterlingFace', body: 'sterlingBody', down: 'sterlingDown', faceDown: 'sterlingFaceDown', tokens: '1.00', mon: 'MEOWTH',
+  intro: [
+    ['I have a board meeting in nine minutes.', 'This will take three.'],
+    ["I've acquired companies before lunch.", 'I can acquire a vending machine.'],
+    ['My assistant usually does this.', "She's on vacation. Unfortunately for you."],
+    ['Let\'s circle back to you losing.', 'Effective immediately.'],
+    ['I don\'t battle.', 'I restructure.'],
+    ['Consider this a hostile takeover.', 'Of the machine. And of you.'],
+    ["I'll have my people battle your people.", "I am my people."],
+    ["Do you know who I am?", "No? You will in a minute."],
+  ],
+  outro: [
+    ['Unacceptable.', 'Someone is getting fired. Possibly me.'],
+    ['This was a strategic loss.', 'For tax purposes.'],
+    ["I'll have legal look into this.", "...Legal says it was fair."],
+    ['Do you want a job?', "No? Smart. Neither do I, today."],
+    ['Q4 is ruined.', 'All because of you.'],
+    ['Fine.', "I'll tell the shareholders we're pivoting."],
+    ["I'm calling an emergency meeting.", "Agenda item one: what just happened."],
+    ["Cancel my three o'clock.", "And my four o'clock. I need a minute."],
+  ],
+  gloat: [
+    ['Merger complete.', 'Your team is now my team.'],
+    ['Synergy.', 'Look it up.'],
+    ['Results speak for themselves.', 'Mine say I won.'],
+    ['Profits are up.', 'Your morale is down.'],
+    ["Another quarter, another win.", "Write it in the annual report."],
+  ],
+}
+const BRODY = {
+  short: 'BRODY', full: 'FIREFIGHTER BRODY', role: 'FIREFIGHTER', title: 'FIREFIGHTER · ENGINE 42', vs: 'brodyVs', face: 'brodyFace', body: 'brodyBody', down: 'brodyDown', faceDown: 'brodyFaceDown', tokens: '0.75', mon: 'POLIWAG',
+  intro: [
+    ['Engine 42 is on a coffee run.', 'And a pack run. Mostly a pack run.'],
+    ['I ran into a burning building yesterday.', 'I can run into a battle.'],
+    ['Stand back, citizen.', "This situation calls for a professional."],
+    ['Full turnout gear. In this heat.', "So let's make it fast."],
+    ['The crew wants me back with a hit.', "I'm not going back empty-handed."],
+    ['Stop, drop and battle.', "That's not the saying. Let's go anyway."],
+    ["We got a call about a blocked machine.", "Oh. That's me. I'm the blockage."],
+    ["Ladder truck is parked outside.", "Means I'm in a rush. Let's go."],
+  ],
+  outro: [
+    ['Fire\'s out.', 'Mine, unfortunately.'],
+    ['The crew is never letting this go.', 'Never.'],
+    ['I need to hydrate.', 'Like, a whole hydrant.'],
+    ['Hats off. Helmets off, I mean.', 'Stay safe out there, okay?'],
+    ['Back to the station.', "I'll say the machine was empty."],
+    ['That one stung.', 'Like smoke in the eyes.'],
+    ["Calling for backup.", "Too late for backup."],
+    ["Engine 42, heading home.", "Quietly."],
+  ],
+  gloat: [
+    ['Hosed!', 'Sorry. Firefighter humor.'],
+    ['Situation under control.', 'You can go home now.'],
+    ['Another save for Engine 42!', 'Well, a win. Close enough.'],
+    ['Put that out quick.', 'Just like the toaster fire on Tuesday.'],
+    ["All clear!", "Nothing left but smoke."],
+  ],
+}
+const CHAD = {
+  short: 'CHAD', full: 'GYM BRO CHAD', role: 'GYM BRO', title: 'GYM BRO · POST-WORKOUT', vs: 'chadVs', face: 'chadFace', body: 'chadBody', down: 'chadDown', faceDown: 'chadFaceDown', tokens: '0.75', mon: 'MACHOP',
+  intro: [
+    ['Just hit legs.', 'Can barely walk. Can still battle.'],
+    ["Bro. My pump is insane right now.", "Let's go."],
+    ['Protein first, packs second, battle third.', "We're on step three."],
+    ["You lift, bro?", "Doesn't matter. You're about to."],
+    ['Rest day? Never heard of it.', "Today's a battle day."],
+    ['Spot me on this battle?', "Just kidding. I don't need a spot."],
+    ["Pre-workout is kicking in.", "Bad timing for you, bro."],
+    ["Look at these traps.", "Battle traps. Get it?"],
+  ],
+  outro: [
+    ['Bro.', 'Bro, I spilled my shaker.'],
+    ['That was my cardio for the week.', 'I hate cardio.'],
+    ['Okay. Respect.', 'You trained hard. I can tell.'],
+    ['I need a recovery day.', 'Maybe two. Maybe a month.'],
+    ['My muscles are fine.', "It's my feelings that are sore."],
+    ['Back to the gym.', 'To lift my spirits. Literally.'],
+    ["I need to bulk.", "Battle bulk. That's a thing now."],
+    ["Bro... that was heavy.", "Like, heavy heavy."],
+  ],
+  gloat: [
+    ['Light weight, bro!', 'LIGHT WEIGHT!'],
+    ['Gains!', 'All gains, no pain.'],
+    ["That's a PR!", 'Personal record for beating people.'],
+    ['Do you even battle, bro?', 'Kidding. Mostly.'],
+    ["Feel the burn, bro!", "That's the burn of losing."],
+  ],
+}
+const SKYE = {
+  short: 'SKYE', full: 'HIKER SKYE', role: 'HIKER', title: 'HIKER · TRAIL MIX READY', vs: 'skyeVs', face: 'skyeFace', body: 'skyeBody', down: 'skyeDown', faceDown: 'skyeFaceDown', tokens: '0.50', mon: 'GEODUDE',
+  intro: [
+    ['Just got back from a three-day trail.', 'First stop: packs. Second: you.'],
+    ['I climbed a mountain this week.', 'This battle is a little hill.'],
+    ['Leave no trace.', "Except the trace of you losing."],
+    ['Trail mix? No?', "More for me. Let's battle."],
+    ['I packed everything I need.', 'Including a winning team.'],
+    ['Altitude training pays off.', "Let's find out how much."],
+    ["My boots are still muddy.", "Don't make me wipe them on you."],
+    ["I've got a compass, a map and a team.", "I never get lost. You will."],
+  ],
+  outro: [
+    ['Okay. I hit the wall.', 'The metaphorical one.'],
+    ['My legs are jelly.', 'Three days on a trail will do that.'],
+    ['I need to set up camp.', 'Right here. On this bench.'],
+    ['You were the summit.', 'And I ran out of water.'],
+    ['Nice climbing, partner.', "Want some trail mix? It's mostly raisins now."],
+    ['Back to base camp.', 'To rethink everything.'],
+    ["I took a wrong turn.", "Somewhere around my first move."],
+    ["Okay. I'm making camp.", "Wake me for the next restock."],
+  ],
+  gloat: [
+    ['Summit reached!', 'The view is great up here.'],
+    ['Strong legs, strong team.', 'Nature provides.'],
+    ['Sorry, the trail goes up.', 'You went down.'],
+    ['That was a nice little hike.', 'Thanks for the exercise.'],
+    ["Trailblazer!", "You're welcome to follow my tracks."],
+  ],
+}
+const THEO = {
+  short: 'THEO', full: 'IT TECH THEO', role: 'IT TECHNICIAN', title: 'IT TECH · HAVE YOU TRIED RESTARTING IT', vs: 'theoVs', face: 'theoFace', body: 'theoBody', down: 'theoDown', faceDown: 'theoFaceDown', tokens: '0.75', mon: 'PORYGON',
+  intro: [
+    ['Have you tried turning your team off and on again?', "Doesn't matter. You're still losing."],
+    ['I have three tickets open right now.', "You're the fourth."],
+    ["I put a ticket in for this machine's restock.", 'It got approved. By me.'],
+    ['My laptop has twelve battle sims running.', 'All of them say I win.'],
+    ['Okay, user.', "Let's troubleshoot your battle skills."],
+    ['Ping me when you\'re ready.', '...Never mind, I can see you\'re ready.'],
+    ["My phone has fourteen unread alerts.", "None of them are as urgent as this."],
+    ["Your team looks unpatched.", "Let me run a quick audit."],
+  ],
+  outro: [
+    ['Blue screen.', 'Full blue screen.'],
+    ["That's a hardware problem.", "My hardware. It's broken."],
+    ['Closing ticket as: user error.', 'The user is me.'],
+    ['I need to reboot.', 'Mentally.'],
+    ['GG.', "I'll be in the server room. Crying."],
+    ['Patch notes:', 'Theo lost. Fixes coming soon.'],
+    ["Escalating to tier two.", "Tier two is also me. Crying."],
+    ["The server's down.", "So am I."],
+  ],
+  gloat: [
+    ['Resolved!', 'Please rate your experience.'],
+    ['Have you tried being better?', 'Just a suggestion.'],
+    ['Problem solved.', 'The problem was you.'],
+    ['Update complete.', 'You have been uninstalled.'],
+    ["Ticket closed.", "Thank you for contacting IT."],
+  ],
+}
+const MANNY = {
+  short: 'MANNY', full: 'LINE COOK MANNY', role: 'LINE COOK', title: 'LINE COOK · BETWEEN TICKETS', vs: 'mannyVs', face: 'mannyFace', body: 'mannyBody', down: 'mannyDown', faceDown: 'mannyFaceDown', tokens: '0.75', mon: 'SLUGMA',
+  intro: [
+    ['Behind!', '...I mean, in front of. The machine. Mine.'],
+    ['Ten minutes before dinner rush.', 'Plenty of time to cook you.'],
+    ['Yes, chef!', "Sorry. Habit. Let's battle."],
+    ["Everything I touch gets seared.", "You're next on the grill."],
+    ["I've got tickets stacked to the ceiling.", 'You can wait your turn. Or battle.'],
+    ['Mise en place: done.', 'Battle: firing now.'],
+    ["Flat-top's hot, apron's on.", "You're the special of the day."],
+    ["I've got sauce on my shirt and fire in my heart.", "Fire it up."],
+  ],
+  outro: [
+    ['Eighty-six my winning streak.', "It's gone."],
+    ['Overcooked it.', 'Way overcooked it.'],
+    ['Chef is going to yell at me.', "Not for this. He'll find something."],
+    ['That one burned.', 'Like the garlic I forgot this morning.'],
+    ['Okay. Back to the line.', 'Twelve covers waiting.'],
+    ['Chef\'s kiss. Honestly.', 'Come by the kitchen, I owe you a plate.'],
+    ["Kitchen nightmare.", "Mine."],
+    ["Somebody 86 me.", "I mean it this time."],
+  ],
+  gloat: [
+    ['Order up!', 'One loss, extra crispy.'],
+    ['Cooked!', 'Well done. You, I mean.'],
+    ['Hot pan, hotter hands!', "That's how we do it."],
+    ['Served!', 'Back of the line, please.'],
+    ["Plated and garnished.", "Chef's choice: me."],
+  ],
+}
+const ROXY = {
+  short: 'ROXY', full: 'FIGHT FAN ROXY', role: 'FIGHT FAN', title: 'FIGHT FAN · FIGHT NIGHT', vs: 'roxyVs', face: 'roxyFace', body: 'roxyBody', down: 'roxyDown', faceDown: 'roxyFaceDown', tokens: '1.00', mon: 'MANKEY',
+  intro: [
+    ["It's fight night!", "And you're on the undercard."],
+    ["I've watched every main event this year.", "I know a knockout when I see one."],
+    ['Gloves on.', "Let's touch Pokémon and go."],
+    ["Round one. Ding ding!", "Hope you've been training."],
+    ["I've got a tag-team breakdown on my phone.", 'You look like a first-round finish.'],
+    ["Don't tap out early.", 'I want my money\'s worth.'],
+    ["I bought ringside seats for this.", "Front row to your loss."],
+    ["Let's hear it for the challenger!", "...Boo. Okay. Let's go."],
+  ],
+  outro: [
+    ['Robbery!', 'The judges were paid off!'],
+    ["Okay. That was a clean finish.", 'I respect it.'],
+    ['Split decision.', "I'm calling it a split decision."],
+    ['I need a rematch.', 'Five rounds this time.'],
+    ['Somebody get me an ice pack.', "And my sports drink. Wait, I spilled it."],
+    ["I'm going to the after-party.", 'To be sad there.'],
+    ["I need to watch the replay.", "In slow motion. Many times."],
+    ["Somebody throw in the towel.", "Mine. I mean, mine."],
+  ],
+  gloat: [
+    ['KNOCKOUT!', 'And the crowd goes WILD!'],
+    ['Still undefeated!', 'In my head, anyway.'],
+    ['Flawless victory!', 'Wrong game. Still true.'],
+    ['Tap, tap, tap!', "That's you tapping out."],
+    ["And STILL!", "Champion of the vending machine!"],
+  ],
+}
+const LUNA = {
+  short: 'LUNA', full: 'PIRATE FAN LUNA', role: 'ANIME FAN', title: 'ANIME FAN · PIRATE ERA', vs: 'lunaVs', face: 'lunaFace', body: 'lunaBody', down: 'lunaDown', faceDown: 'lunaFaceDown', tokens: '0.75', mon: 'MARILL',
+  intro: [
+    ["I'm going to be Queen of the Vending Machine!", 'Starting with you!'],
+    ['My nakama are counting on me.', "That's crew. Look it up."],
+    ["There's treasure in this machine.", "I can feel it in my straw hat."],
+    ['I set sail at dawn for this restock.', "Well, I took the bus. Same thing."],
+    ["I've got two booster packs and a dream.", 'And a battle. Ready?'],
+    ["I'll fight for my friends!", "...And for the alt-art. Mostly the alt-art."],
+    ["Gum-gum... battle!", "Okay, that's not a real move. Yet."],
+    ["I read three hundred chapters last night.", "I'm fully powered up."],
+  ],
+  outro: [
+    ['Waaah!', 'My whole arc is ruined!'],
+    ["It's okay!", 'Every great hero loses before the time skip.'],
+    ['I need to train for two years.', 'Then I\'ll be back.'],
+    ['Okay. You\'re strong.', "Want to join my crew? We have snacks."],
+    ['My packs... my beautiful packs...', "I'll get them next episode."],
+    ["Not crying!", "It's sea spray. Obviously."],
+    ["To be continued...", "Next episode: Luna's revenge!"],
+    ["My bounty just went down.", "Way down."],
+  ],
+  gloat: [
+    ['Shishishi!', 'Victory to the crew!'],
+    ['Set sail!', 'Next stop: the next restock!'],
+    ['Treasure secured!', 'X marks the spot.'],
+    ["That's the power of friendship!", 'And good type matchups.'],
+    ["King of the pirates!", "Queen. Queen of the pirates!"],
+  ],
+}
+const JAY = {
+  short: 'JAY', full: 'SNEAKERHEAD JAY', role: 'SNEAKERHEAD', title: 'SNEAKERHEAD · RELEASE DAY', vs: 'jayVs', face: 'jayFace', body: 'jayBody', down: 'jayDown', faceDown: 'jayFaceDown', tokens: '0.75', mon: 'SNEASEL',
+  intro: [
+    ["Careful. These are deadstock.", "Don't scuff them."],
+    ["I camped out for these shoes.", "I'll camp out for this restock too."],
+    ['Took an L on the raffle this morning.', "I'm not taking another one."],
+    ['These are grails, bro.', 'Size ten. Never worn. Until today.'],
+    ['Release day energy!', "Let's run it."],
+    ["I've got the bot running for the next drop.", "Meanwhile, you and me."],
+    ["Don't step on my shoes.", "That's rule number one."],
+    ["I checked the restock calendar twice.", "Today's the drop. Mine."],
+  ],
+  outro: [
+    ['Creased.', 'My shoes AND my pride.'],
+    ['Took the L.', 'The big L.'],
+    ["That's resale value I'll never see.", 'Pain.'],
+    ['Clean. Real clean.', 'Nice kicks, by the way.'],
+    ['I need to sit with my boxes.', 'They understand me.'],
+    ['Back to the queue.', 'There is always another queue.'],
+    ["Bricked.", "This whole day is bricked."],
+    ["I'm going back to resale.", "At least there I know the prices."],
+  ],
+  gloat: [
+    ['W!', 'Big W.'],
+    ['Cop, not drop.', 'That\'s me. I copped.'],
+    ['Fresh out the box!', 'And fresh off a win.'],
+    ["Can't touch this drip.", 'Or my team.'],
+    ["Laced up and locked in.", "Too fresh for you."],
+  ],
+}
+const LOLO = {
+  short: 'LOLO', full: 'LOLO BEN', role: 'GRANDPA', title: 'GRANDPA · LUCKY SCRATCHERS', vs: 'loloVs', face: 'loloFace', body: 'loloBody', down: 'loloDown', faceDown: 'loloFaceDown', tokens: '0.50', mon: "FARFETCH'D",
+  intro: [
+    ["Ay, apo! You're so tall now.", 'Come, battle your Lolo.'],
+    ['I won five dollars on a scratcher today.', "That's a lucky day. Lucky for me."],
+    ["I've been buying lucky tickets for fifty years.", "Today, I'm buying packs."],
+    ['Have you eaten?', "Battle first. Then you eat."],
+    ['My grandkids say these cards are valuable.', "Let's see what's in this machine."],
+    ["My knees are old.", 'My Pokémon are not.'],
+    ["In my day, we didn't have packs.", "We had marbles. Same rules. Battle!"],
+    ["Apo, carry my bag for me after.", "But first, we battle."],
+  ],
+  outro: [
+    ['Ay, nako.', 'Not my lucky day after all.'],
+    ['You beat your Lolo!', "I'm so proud. Also a little sad."],
+    ['Sige, sige.', "I'll go back to my scratchers."],
+    ['Good battle, apo.', 'Now go home and eat something.'],
+    ['Lost again.', "Don't tell your Lola."],
+    ['My luck ran out.', "It'll come back. It always comes back."],
+    ["Lola will laugh at me.", "She always does."],
+    ["Ah, well.", "Win some, lose some. Mostly lose, today."],
+  ],
+  gloat: [
+    ['Lucky number seven!', 'Lolo wins!'],
+    ['Respect your elders, apo.', 'Ha!'],
+    ['Fifty years of luck.', "Can't beat that."],
+    ['Jackpot!', 'Now come, I buy you merienda.'],
+    ["Lolo still has it!", "Even with these old knees."],
+  ],
+}
+const CODY = {
+  short: 'CODY', full: 'BREAKER CODY', role: 'SPORTS CARD COLLECTOR', title: 'SPORTS CARDS · PSA TEN OR BUST', vs: 'codyVs', face: 'codyFace', body: 'codyBody', down: 'codyDown', faceDown: 'codyFaceDown', tokens: '0.75', mon: 'SPEAROW',
+  intro: [
+    ['Rookie card, PSA ten.', "Want to see it? Battle me first."],
+    ['I break boxes on stream every Sunday.', 'Today I break you.'],
+    ['Pokémon, sports, whatever.', "If it's slabbed, it's mine."],
+    ['Game day!', 'And I always win on game day.'],
+    ["I've got a binder of all-stars.", 'And a team of them, too.'],
+    ['My grading submissions are back.', "Everything's a ten. Like this battle's going to be."],
+    ["I've got a box break at three.", "You're my warm-up."],
+    ["Rookie season?", "Mine was fifteen years ago. Let's go."],
+  ],
+  outro: [
+    ["That's a PSA one.", 'Poor condition. Like me.'],
+    ['Fumbled.', 'Right at the goal line.'],
+    ['Bench me, coach.', "I'm done for today."],
+    ['Off-season starts now.', "I'll be back next year."],
+    ['Good game, good game.', 'Want to trade? I have doubles of everything.'],
+    ["I'm going to need a timeout.", 'Several timeouts.'],
+    ["Traded to the bench.", "Mid-season."],
+    ["That card's going back in the sleeve.", "Along with my feelings."],
+  ],
+  gloat: [
+    ['Touchdown!', 'Spike the Poké Ball!'],
+    ['Gem mint victory.', 'Grade ten.'],
+    ['Hall of fame material.', 'Me, I mean.'],
+    ['Hear that roar?', 'The crowd is me.'],
+    ["MVP!", "Most Valuable Pokémon trainer."],
+  ],
+}
+const MAX = {
+  short: 'MAX', full: 'COMIC MAX', role: 'COMEDIAN', title: 'COMEDIAN · WORKING ON MY TIGHT FIVE', vs: 'maxVs', face: 'maxFace', body: 'maxBody', down: 'maxDown', faceDown: 'maxFaceDown', tokens: '0.50', mon: 'WOBBUFFET',
+  intro: [
+    ["What's the deal with vending machines?", "No, seriously. Battle me and I'll tell you."],
+    ['I have a set tonight.', "You're my warm-up crowd."],
+    ['A trainer walks into a vending machine...', "And then they lose. That's the joke."],
+    ['Is this thing on?', "Oh, it's a battle. Great."],
+    ["Tough crowd. Tough machine.", "Let's see how tough you are."],
+    ['I bombed at the open mic last night.', "I'm not bombing twice in a row."],
+    ["My therapist said to try new things.", "So: battling strangers. Here we go."],
+    ["I'm workshopping a bit about you.", "It's mostly about you losing."],
+  ],
+  outro: [
+    ['I bombed.', 'Again. Twice in two days.'],
+    ['Okay, that one didn\'t land.', "I'm cutting it from the set."],
+    ["You've been a great audience.", 'Tip your waiter.'],
+    ['Wow. Tough crowd.', 'The toughest.'],
+    ["I'll workshop it.", 'The battle. And my whole life.'],
+    ['That\'s going in my sad bit.', 'Thanks for the material.'],
+    ["Heckled by a vending machine crowd.", "New low."],
+    ["That's my closer, and it flopped.", "Goodnight, everybody."],
+  ],
+  gloat: [
+    ['Killed it!', "And I'm here all week!"],
+    ['Ba-dum-tss!', "That's your loss, folks."],
+    ['Standing ovation!', "Okay, it's just me standing."],
+    ['Thank you, thank you!', "Don't forget to like and follow."],
+    ["Laugh track, please!", "Ha. Ha. Ha."],
+  ],
+}
+const KEI = {
+  short: 'KEI', full: 'RACER KEI', role: 'STREET RACER', title: 'STREET RACER · NIGHT RUN', vs: 'keiVs', face: 'keiFace', body: 'keiBody', down: 'keiDown', faceDown: 'keiFaceDown', tokens: '1.00', mon: 'PONYTA',
+  intro: [
+    ['I deliver tofu at four in the morning.', 'I can deliver a beating at noon.'],
+    ['Mountain pass, five a.m.', 'Vending machine, right now.'],
+    ['My car has 300,000 miles on it.', 'Still faster than you.'],
+    ["Keys are in my pocket.", "Engine's still warm. Let's race."],
+    ['Ever drifted a hairpin?', "That's what this battle's going to feel like."],
+    ["They call me the ghost of the pass.", "Because you won't see me coming."],
+    ["My car's idling outside.", "Engines like it when I win fast."],
+    ["I take this corner every night.", "I know every line. Including yours."],
+  ],
+  outro: [
+    ['Spun out.', 'On the last corner, too.'],
+    ['I need new tires.', 'And a new team.'],
+    ["That's my first loss on this road.", "I won't forget it."],
+    ['Okay. You\'re fast.', 'Faster than me. For now.'],
+    ['I\'m going to sit here a while.', "And think about my racing line."],
+    ['Engine blown.', "Calling a tow truck. For my pride."],
+    ["I'm out of gas.", "Literally and emotionally."],
+    ["Lost the lead on the last stretch.", "Classic Kei."],
+  ],
+  gloat: [
+    ['Drifted right past you!', 'See you at the finish.'],
+    ['Never lost on this road.', 'And today wasn\'t the day.'],
+    ['Full throttle!', "Couldn't keep up, huh?"],
+    ['Eat my exhaust.', 'Respectfully.'],
+    ["Checkered flag.", "Mine, as usual."],
+  ],
+}
+const BENJI = {
+  short: 'BENJI', full: 'KID BENJI', role: 'TRADE-UP KID', title: 'TRADE-UP KID · ONE MORE TRADE', vs: 'benjiVs', face: 'benjiFace', body: 'benjiBody', down: 'benjiDown', faceDown: 'benjiFaceDown', tokens: '0.50', mon: 'ABRA',
+  intro: [
+    ['I started with one common card.', "Now I have a whole binder. Next: your packs!"],
+    ['Want to trade?', 'No? Then we battle!'],
+    ["I'm doing the trade-up challenge.", 'Step twelve: beat you.'],
+    ['Look at my binder! Look at it!', "Okay, now battle me."],
+    ['I traded a sticker for a holo.', "I'm unstoppable."],
+    ['My mom says I have one hour.', "That's plenty!"],
+    ["I've got a trade list on my phone.", "You're not on it. You're on my battle list!"],
+    ["My friends dared me to battle you.", "They're watching. Don't make me look bad!"],
+  ],
+  outro: [
+    ['Aww, man!', 'That wasn\'t a fair trade!'],
+    ["I'm telling my mom.", "...Not about losing. About how cool you are."],
+    ['Fine, fine.', "I'll trade you a rematch for a pack?"],
+    ['My binder still looks cool.', 'Right?'],
+    ['Back to step eleven.', 'Nooooo.'],
+    ['You\'re really good!', 'Can I have your autograph?'],
+    ["My friends saw that.", "Ugh, they're never going to let me forget it."],
+    ["Aw. I thought I had you.", "Like, really thought."],
+  ],
+  gloat: [
+    ['YES! I WON!', 'Wait till I tell everyone at school!'],
+    ['Best trade ever!', 'I traded nothing for a win!'],
+    ["Step twelve: complete!", 'On to step thirteen!'],
+    ['I told you I was good!', 'Mom! Did you see that?'],
+    ["High five!", "Up top! Too slow!"],
+  ],
+}
+const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI]
+/* Their art: /rpg/a/crew-<name>-{vs,face,facedown}.jpg and -{body,down}.webp, like the crew above. */
+for (const T of NEW_CREW) {
+  const k = T.short.toLowerCase()
+  Object.assign(ART, { [T.vs]: `/rpg/a/crew-${k}-vs.jpg`, [T.face]: `/rpg/a/crew-${k}-face.jpg`, [T.body]: `/rpg/a/crew-${k}-body.webp`, [T.down]: `/rpg/a/crew-${k}-down.webp`, [T.faceDown]: `/rpg/a/crew-${k}-facedown.jpg` })
+}
+const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA, ...NEW_CREW]
 /* Their Pokémon, by the trainer level each starts turning up at (as POOLS above). */
 Object.assign(POOLS, {
   ROSE: [{ name: 'SKITTY', min: 1 }, { name: 'CHANSEY', min: 1 }, { name: 'MILTANK', min: 8 }, { name: 'BLISSEY', min: 14 }],
@@ -4199,6 +5128,28 @@ Object.assign(SOLO_DOUBLE, {
   MIKA: [['Two at once! A matching set!', 'Collectors always buy two.'], ['One to battle,', 'and one to keep mint in the box.']],
 })
 /* What each says teaming up with someone in a 2v2 (Herb and Paul have their own double act: TAG_BANTER). */
+/*
+ * The same trainers in Hoenn and Sinnoh, with new teams: Hoenn and Sinnoh
+ * Pokémon in the spirit of their old ones (Rose's cute ones, Derek's
+ * electric ones, Kyle's dark and poison ones...). The late-game list's form:
+ * [name, from trainer level, retired after]. Their levels follow the same
+ * band (levelBand), under the region's cap.
+ */
+const HS_POOLS = Object.fromEntries(Object.entries({
+  HERB: [['SABLEYE', 1], ['MAWILE', 1], ['DUSKULL', 6, 36], ['ARON', 8, 32], ['LAIRON', 32, 42], ['DUSCLOPS', 37], ['AGGRON', 42], ['DUSKNOIR', 48]],
+  PAUL: [['HIPPOPOTAS', 1, 34], ['ZIGZAGOON', 1, 20], ['TRAPINCH', 6, 35], ['WAILMER', 12, 40], ['LINOONE', 20], ['HIPPOWDON', 34], ['VIBRAVA', 35, 45], ['WAILORD', 40], ['FLYGON', 45]],
+  BRIAN: [['WURMPLE', 1, 14], ['BIDOOF', 1, 26], ['KRICKETOT', 1, 20], ['MAGIKARP', 1, 30], ['KRICKETUNE', 20], ['BIBAREL', 22], ['LINOONE', 24], ['GYARADOS', 32]],
+  ROSE: [['AZURILL', 1, 20], ['SKITTY', 1, 26], ['BUNEARY', 6, 30], ['MARILL', 12, 34], ['DELCATTY', 22], ['LOPUNNY', 28], ['AZUMARILL', 34], ['MILOTIC', 44]],
+  DEREK: [['ELECTRIKE', 1, 26], ['MINUN', 1, 30], ['MAGNEMITE', 4, 28], ['BRONZOR', 10, 36], ['MANECTRIC', 26], ['MAGNETON', 28, 46], ['BRONZONG', 36], ['MAGNEZONE', 46]],
+  NATE: [['SLAKOTH', 1, 24], ['WHISMUR', 1, 24], ['SPOINK', 6, 32], ['VIGOROTH', 18, 44], ['LOUDRED', 20, 40], ['GRUMPIG', 32], ['EXPLOUD', 40], ['SLAKING', 46]],
+  HANA: [['PLUSLE', 1], ['MINUN', 1], ['PACHIRISU', 4], ['SWABLU', 8, 36], ['CHINGLING', 1, 24], ['CHIMECHO', 24], ['ALTARIA', 35], ['TOGEKISS', 46]],
+  TYLER: [['PACHIRISU', 1], ['CHATOT', 1], ['SHINX', 4, 26], ['LUXIO', 16, 34], ['ROTOM', 20], ['LUXRAY', 34], ['ELECTIVIRE', 46]],
+  DANA: [['SEEDOT', 1, 22], ['LOTAD', 1, 22], ['CHERUBI', 4, 30], ['NUZLEAF', 14, 36], ['LOMBRE', 14, 36], ['TROPIUS', 20], ['CHERRIM', 25], ['SHIFTRY', 36], ['LUDICOLO', 36], ['ABOMASNOW', 46]],
+  MARCUS: [['MAKUHITA', 1, 28], ['MEDITITE', 1, 32], ['NUMEL', 4, 30], ['HARIYAMA', 24], ['TORKOAL', 28], ['CAMERUPT', 33], ['MEDICHAM', 37]],
+  GRANT: [['RALTS', 1, 22], ['SPOINK', 1, 28], ['BALTOY', 6, 34], ['KIRLIA', 20, 40], ['GRUMPIG', 32], ['CLAYDOL', 36], ['BRONZONG', 38], ['GARDEVOIR', 40]],
+  KYLE: [['POOCHYENA', 1, 24], ['STUNKY', 1, 30], ['CARVANHA', 8, 30], ['SKORUPI', 6, 36], ['MIGHTYENA', 18], ['SHARPEDO', 30], ['SKUNTANK', 34], ['DRAPION', 40]],
+  MIKA: [['SPINDA', 1], ['KECLEON', 1], ['CASTFORM', 6], ['SHUPPET', 8, 36], ['SPIRITOMB', 30], ['BANETTE', 37]],
+}).map(([who, list]) => [who, list.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) }))]))
 const TEAM_UP = {
   HERB: ["Fine, we team up. But I get first pick, chief.", "New partner? Cool. Don't slow me down."],
   PAUL: ['Tag team! I brought backups.', 'We split it evenly. Mostly. I get the boxes.'],
@@ -4214,6 +5165,172 @@ const TEAM_UP = {
   KYLE: ["Duo queue. Don't throw.", 'My alt account showed up. Let\'s go.'],
   MIKA: ['A matching set! We even look like a combo.', "Two collectors, one machine. Let's clear it."],
 }
+/*
+ * The new everyday trainers' Pokémon (NEW_CREW): a main pool and two alternates each,
+ * all in the late-game list's form ([name, from trainer level, retired after]).
+ */
+const NEW_CREW_POOLS = {
+  STELLA: [
+    [['CLEFAIRY', 1, 32], ['NATU', 1, 28], ['STARYU', 6, 30], ['MISDREAVUS', 12, 38], ['XATU', 22], ['STARMIE', 26], ['CLEFABLE', 32], ['MISMAGIUS', 38]],
+    [['CLEFFA', 1, 20], ['UNOWN', 1], ['GIRAFARIG', 1], ['CLEFAIRY', 14, 34], ['XATU', 24], ['CLEFABLE', 32], ['ESPEON', 38]],
+    [['GEODUDE', 1, 24], ['CORSOLA', 1], ['STARYU', 1, 28], ['GRAVELER', 18, 34], ['STARMIE', 26], ['GOLEM', 34]],
+  ],
+  RICO: [
+    [['PIDGEY', 1, 20], ['MAGNEMITE', 1, 28], ['SKARMORY', 12], ['PIDGEOTTO', 16, 34], ['MAGNETON', 22, 42], ['PIDGEOT', 34], ['MAGNEZONE', 42]],
+    [['SPEAROW', 1, 22], ['VOLTORB', 1, 26], ['GLIGAR', 6], ['FEAROW', 20], ['ELECTRODE', 24], ['AERODACTYL', 32]],
+    [['MAGNEMITE', 1, 26], ['ONIX', 1, 30], ['FORRETRESS', 12], ['MAGNETON', 22, 40], ['STEELIX', 30], ['SCIZOR', 36], ['MAGNEZONE', 40]],
+  ],
+  BIGFOOT: [
+    [['TEDDIURSA', 1, 28], ['HOOTHOOT', 1, 24], ['PARAS', 1, 26], ['NOCTOWL', 20], ['URSARING', 22], ['PARASECT', 24], ['SNORLAX', 40]],
+    [['MANKEY', 1, 26], ['AIPOM', 1, 28], ['SUDOWOODO', 6], ['PRIMEAPE', 22], ['AMBIPOM', 26], ['KANGASKHAN', 34]],
+    [['PHANPY', 1, 26], ['STANTLER', 1], ['TEDDIURSA', 1, 26], ['DONPHAN', 24], ['URSARING', 24], ['TANGROWTH', 36]],
+  ],
+  UNC: [
+    [['GIMMIGHOUL', 1, 32], ['AIPOM', 1, 28], ['DUNSPARCE', 1, 30], ['AMBIPOM', 24], ['PERSIAN', 26], ['GHOLDENGO', 32]],
+    [['MEOWTH', 1, 26], ['SMEARGLE', 1], ['DELIBIRD', 6], ['PERSIAN', 22], ['KANGASKHAN', 30], ['GHOLDENGO', 38]],
+    [['SABLEYE', 1], ['MAWILE', 1], ['MURKROW', 1, 34], ['SNEASEL', 14], ['HONCHKROW', 32], ['GHOLDENGO', 40]],
+  ],
+  GARY: [
+    [['UNOWN', 1], ['DROWZEE', 1, 26], ['MURKROW', 6, 34], ['WOBBUFFET', 14], ['HYPNO', 22], ['HONCHKROW', 34]],
+    [['VOLTORB', 1, 26], ['MAGNEMITE', 1, 28], ['PORYGON', 1, 30], ['ELECTRODE', 22], ['MAGNETON', 24], ['PORYGON2', 28], ['PORYGON-Z', 44]],
+    [['GASTLY', 1, 22], ['MISDREAVUS', 1, 34], ['NATU', 1, 26], ['HAUNTER', 18, 36], ['XATU', 24], ['MISMAGIUS', 32], ['GENGAR', 36]],
+  ],
+  JESS: [
+    [['YANMA', 1], ['LEDYBA', 1, 22], ['ZUBAT', 1, 22], ['LEDIAN', 18], ['GOLBAT', 20, 38], ['CROBAT', 38]],
+    [['DODUO', 1, 24], ['PONYTA', 1, 28], ['PICHU', 1, 20], ['PIKACHU', 16, 32], ['DODRIO', 22], ['RAPIDASH', 26], ['JOLTEON', 32]],
+    [['SPEAROW', 1, 22], ['HOPPIP', 1, 20], ['YANMA', 1], ['SKIPLOOM', 16, 30], ['FEAROW', 20], ['JUMPLUFF', 28], ['SCYTHER', 30]],
+  ],
+  NIA: [
+    [['DELIBIRD', 1], ['SENTRET', 1, 26], ['HOPPIP', 1, 20], ['SKIPLOOM', 16, 30], ['FURRET', 20], ['JUMPLUFF', 28], ['KANGASKHAN', 36]],
+    [['PIDGEY', 1, 20], ['DODUO', 1, 24], ['MEOWTH', 1, 26], ['PIDGEOTTO', 16, 34], ['DODRIO', 22], ['PERSIAN', 24], ['PIDGEOT', 34]],
+    [['SWINUB', 1, 26], ['DELIBIRD', 1], ['SNEASEL', 1], ['PILOSWINE', 22, 44], ['LAPRAS', 34], ['MAMOSWINE', 44]],
+  ],
+  OWEN: [
+    [['SNUBBULL', 1, 26], ['HOUNDOUR', 1, 28], ['EEVEE', 1, 28], ['GROWLITHE', 8, 34], ['GRANBULL', 22], ['HOUNDOOM', 26], ['ARCANINE', 34]],
+    [['GROWLITHE', 1, 30], ['RIOLU', 1, 30], ['MEOWTH', 1, 24], ['PERSIAN', 22], ['ARCANINE', 28], ['LUCARIO', 30]],
+    [['EEVEE', 1, 26], ['SNUBBULL', 1, 26], ['SENTRET', 1, 24], ['FURRET', 20], ['GRANBULL', 24], ['UMBREON', 26], ['FLAREON', 28]],
+  ],
+  STERLING: [
+    [['MEOWTH', 1, 26], ['MAWILE', 1], ['KOFFING', 1, 28], ['PERSIAN', 22], ['WEEZING', 26], ['GHOLDENGO', 40]],
+    [['MAGNEMITE', 1, 26], ['PORYGON', 1, 30], ['SKARMORY', 10], ['MAGNETON', 22, 42], ['PORYGON2', 28], ['MAGNEZONE', 42]],
+    [['MURKROW', 1, 34], ['HOUNDOUR', 1, 26], ['SNEASEL', 1], ['HOUNDOOM', 24], ['HONCHKROW', 32], ['TYRANITAR', 48]],
+  ],
+  BRODY: [
+    [['POLIWAG', 1, 22], ['WOOPER', 1, 24], ['PSYDUCK', 6, 30], ['POLIWHIRL', 18, 36], ['QUAGSIRE', 20], ['GOLDUCK', 26], ['POLIWRATH', 36]],
+    [['GROWLITHE', 1, 30], ['PONYTA', 1, 28], ['MAGBY', 1, 22], ['MAGMAR', 20, 44], ['RAPIDASH', 26], ['ARCANINE', 30], ['MAGMORTAR', 44]],
+    [['HORSEA', 1, 24], ['SQUIRTLE', 1, 18], ['TOTODILE', 1, 18], ['WARTORTLE', 16, 36], ['CROCONAW', 16, 36], ['SEADRA', 22], ['BLASTOISE', 36], ['FERALIGATR', 36]],
+  ],
+  CHAD: [
+    [['MACHOP', 1, 24], ['MUNCHLAX', 1, 30], ['HERACROSS', 10], ['MACHOKE', 18, 36], ['SNORLAX', 30], ['MACHAMP', 34]],
+    [['TYROGUE', 1, 22], ['MANKEY', 1, 24], ['TAUROS', 1], ['HITMONLEE', 20], ['HITMONCHAN', 20], ['PRIMEAPE', 22]],
+    [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['RHYHORN', 1, 30], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['RHYDON', 30, 46], ['GOLEM', 34], ['MACHAMP', 34], ['RHYPERIOR', 46]],
+  ],
+  SKYE: [
+    [['GEODUDE', 1, 24], ['PHANPY', 1, 26], ['SANDSHREW', 1, 26], ['GRAVELER', 18, 36], ['SANDSLASH', 22], ['DONPHAN', 24], ['GOLEM', 36]],
+    [['ONIX', 1, 30], ['LARVITAR', 1, 30], ['SPEAROW', 1, 22], ['FEAROW', 20], ['PUPITAR', 24, 44], ['STEELIX', 30], ['TYRANITAR', 44]],
+    [['HOPPIP', 1, 20], ['ODDISH', 1, 22], ['SUNKERN', 1, 22], ['SKIPLOOM', 16, 30], ['GLOOM', 18, 34], ['SUNFLORA', 20], ['JUMPLUFF', 28], ['BELLOSSOM', 34]],
+  ],
+  THEO: [
+    [['PORYGON', 1, 30], ['CHINCHOU', 1, 28], ['PICHU', 1, 20], ['PIKACHU', 16, 32], ['PORYGON2', 24, 44], ['LANTURN', 26], ['RAICHU', 32], ['PORYGON-Z', 44]],
+    [['MAGNEMITE', 1, 26], ['VOLTORB', 1, 26], ['ELEKID', 1, 22], ['ELECTABUZZ', 18, 44], ['ELECTRODE', 22], ['MAGNETON', 24], ['ELECTIVIRE', 44]],
+    [['ROTOM', 1], ['MAREEP', 1, 22], ['PORYGON', 1, 30], ['FLAAFFY', 16, 32], ['PORYGON2', 26], ['AMPHAROS', 32]],
+  ],
+  MANNY: [
+    [['SLUGMA', 1, 26], ['MAGBY', 1, 22], ['KRABBY', 1, 28], ['MAGMAR', 18, 44], ['MAGCARGO', 22], ['KINGLER', 26], ['MAGMORTAR', 44]],
+    [['VULPIX', 1, 28], ['GROWLITHE', 1, 30], ['MILTANK', 1], ['NINETALES', 26], ['ARCANINE', 30]],
+    [['EXEGGCUTE', 1, 30], ['SHELLDER', 1, 28], ['REMORAID', 1, 26], ['OCTILLERY', 22], ['CLOYSTER', 26], ['EXEGGUTOR', 30]],
+  ],
+  ROXY: [
+    [['MANKEY', 1, 24], ['TYROGUE', 1, 22], ['RIOLU', 6, 30], ['PRIMEAPE', 20], ['HITMONTOP', 22], ['LUCARIO', 30], ['TOXICROAK', 34]],
+    [['MACHOP', 1, 24], ['CROAGUNK', 1, 28], ['HERACROSS', 1], ['MACHOKE', 18, 36], ['TOXICROAK', 26], ['MACHAMP', 34]],
+    [['POLIWAG', 1, 20], ['TYROGUE', 1, 22], ['MANKEY', 1, 24], ['POLIWHIRL', 16, 34], ['HITMONLEE', 20], ['PRIMEAPE', 22], ['POLIWRATH', 34]],
+  ],
+  LUNA: [
+    [['MARILL', 1, 22], ['TENTACOOL', 1, 26], ['REMORAID', 1, 24], ['AZUMARILL', 20], ['OCTILLERY', 22], ['TENTACRUEL', 26], ['GYARADOS', 36]],
+    [['KRABBY', 1, 28], ['HORSEA', 1, 24], ['MANTINE', 1], ['SEADRA', 22, 40], ['KINGLER', 26], ['KINGDRA', 40]],
+    [['MAGIKARP', 1, 20], ['SHELLDER', 1, 28], ['QWILFISH', 1], ['GYARADOS', 20], ['CLOYSTER', 26], ['LAPRAS', 34]],
+  ],
+  JAY: [
+    [['SNEASEL', 1], ['EEVEE', 1, 26], ['TOGEPI', 1, 22], ['TOGETIC', 20, 40], ['JOLTEON', 24], ['FLAREON', 26], ['TOGEKISS', 40]],
+    [['AIPOM', 1, 28], ['MEOWTH', 1, 26], ['MURKROW', 1, 34], ['PERSIAN', 22], ['AMBIPOM', 26], ['HONCHKROW', 34]],
+    [['SCYTHER', 1], ['YANMA', 1], ['LEDYBA', 1, 22], ['LEDIAN', 18], ['HERACROSS', 20], ['SCIZOR', 32]],
+  ],
+  LOLO: [
+    [["FARFETCH'D", 1], ['SHUCKLE', 1], ['SLOWPOKE', 1, 30], ['SUDOWOODO', 10], ['SLOWKING', 28], ['LAPRAS', 36]],
+    [['HOOTHOOT', 1, 24], ['CHANSEY', 1, 36], ['TOGEPI', 1, 22], ['NOCTOWL', 20], ['TOGETIC', 22, 40], ['BLISSEY', 34], ['TOGEKISS', 40]],
+    [['SLOWPOKE', 1, 30], ['PSYDUCK', 1, 28], ['LAPRAS', 6], ['SLOWBRO', 24], ['GOLDUCK', 26], ['KINGDRA', 42]],
+  ],
+  CODY: [
+    [['SPEAROW', 1, 22], ['DODUO', 1, 24], ['TAUROS', 8], ['FEAROW', 20], ['DODRIO', 22], ['PIDGEOT', 34]],
+    [['PIDGEY', 1, 20], ['GOLDEEN', 1, 24], ['TYROGUE', 1, 22], ['PIDGEOTTO', 16, 34], ['HITMONTOP', 20], ['SEAKING', 22], ['PIDGEOT', 34]],
+    [['TEDDIURSA', 1, 26], ['MANKEY', 1, 24], ['HOUNDOUR', 1, 26], ['PRIMEAPE', 22], ['URSARING', 24], ['HOUNDOOM', 26], ['TAUROS', 30]],
+  ],
+  MAX: [
+    [['MIME JR.', 1, 22], ['WOBBUFFET', 1], ['JIGGLYPUFF', 1, 28], ['CHATOT', 8], ['MR. MIME', 20], ['WIGGLYTUFF', 26]],
+    [['SMEARGLE', 1], ['LICKITUNG', 1, 30], ['AIPOM', 1, 28], ['AMBIPOM', 24], ['LICKILICKY', 30], ['SLAKING', 44]],
+    [['PSYDUCK', 1, 28], ['SLOWPOKE', 1, 30], ['GIRAFARIG', 1], ['GOLDUCK', 26], ['SLOWBRO', 28], ['SLOWKING', 34]],
+  ],
+  KEI: [
+    [['PONYTA', 1, 28], ['VOLTORB', 1, 26], ['HOUNDOUR', 1, 26], ['ELECTRODE', 22], ['RAPIDASH', 24], ['HOUNDOOM', 26], ['ARCANINE', 38]],
+    [['GLIGAR', 1], ['DODUO', 1, 24], ['ELEKID', 1, 22], ['ELECTABUZZ', 18, 44], ['DODRIO', 22], ['AERODACTYL', 32], ['ELECTIVIRE', 44]],
+    [['DRATINI', 1, 24], ['GIBLE', 1, 22], ['PONYTA', 1, 28], ['GABITE', 20, 40], ['DRAGONAIR', 22, 46], ['RAPIDASH', 26], ['GARCHOMP', 40], ['DRAGONITE', 46]],
+  ],
+  BENJI: [
+    [['ABRA', 1, 18], ['GASTLY', 1, 22], ['ONIX', 6, 30], ['KADABRA', 16, 40], ['HAUNTER', 18, 36], ['STEELIX', 30], ['GENGAR', 36], ['ALAKAZAM', 40]],
+    [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['SLOWPOKE', 1, 28], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['SLOWKING', 28], ['GOLEM', 34], ['MACHAMP', 36]],
+    [['PORYGON', 1, 30], ['SCYTHER', 1], ['SEEL', 1, 28], ['DEWGONG', 24], ['PORYGON2', 26, 44], ['SCIZOR', 32], ['PORYGON-Z', 44]],
+  ],
+}
+const asPool = (pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) }))
+for (const [who, [main, ...alts]] of Object.entries(NEW_CREW_POOLS)) { POOLS[who] = asPool(main); POOL_ALTS[who] = alts.map(asPool) }
+Object.assign(SOLO_DOUBLE, {
+  STELLA: [['Two at once. Gemini energy.', 'Twin flames.'], ['The stars aligned for a double.', "Don't fight fate."]],
+  RICO: [['Twin engines.', 'Both running hot.'], ['Two at once.', 'Redundant systems. Very safe.']],
+  BIGFOOT: [['Two of us. Two blurry photos.', 'Nobody will believe either.'], ['I brought a friend from the woods.', "Say hi. Or don't. He's shy."]],
+  UNC: [['Two-for-one deal!', 'Today only.'], ['Bundle pricing.', 'You get two beatings for the price of one.']],
+  GARY: [['A pair of them.', "That's what THEY don't want you to see."], ["A double battle. Coincidence?", 'No such thing.']],
+  JESS: [['Tandem ride!', 'Keep up.'], ['Two wheels, two Pokémon.', "Let's roll."]],
+  NIA: [['Two packages, one stop.', 'Efficient.'], ['Double delivery!', 'Sign for both.']],
+  OWEN: [['Two on the leash.', 'Easy.'], ['These two always walk together.', "They'll battle together too."]],
+  STERLING: [['A joint venture.', 'Double the returns.'], ['Two assets deployed.', 'Maximum leverage.']],
+  BRODY: [['Two-alarm battle!', 'All units respond.'], ['Buddy system.', 'Nobody goes in alone.']],
+  CHAD: [['Superset!', 'Two at once, bro.'], ['Double the reps.', 'Double the gains.']],
+  SKYE: [['Two of us on the trail.', 'Never hike alone.'], ['Rope team!', "We're tied together on this one."]],
+  THEO: [['Dual monitors.', 'Twice the productivity.'], ['Running two processes.', 'Multithreaded.']],
+  MANNY: [['Two pans on the fire!', 'Order up, times two.'], ['Double ticket!', 'Fire both.']],
+  ROXY: [['Tag team match!', 'Tag in!'], ['Two-on-two!', 'Main event energy!']],
+  LUNA: [['My crew is here!', 'Nakama, assemble!'], ['Two of us!', 'The strongest duo on the seas!']],
+  JAY: [['A matching pair!', 'Left and right.'], ['Two pairs, one drop.', 'Cop both.']],
+  LOLO: [['Two lucky tickets!', 'Double the luck.'], ['Ay, two at once.', 'Like my two favorite grandkids.']],
+  CODY: [['Two-man break!', 'Split the box.'], ['A double-header!', 'Play ball!']],
+  MAX: [['Double act!', "I'm the funny one."], ['A two-person sketch.', "Don't laugh. Actually, please laugh."]],
+  KEI: [['Tandem drift.', 'Stay on my bumper.'], ['Two cars on the pass.', 'Only one finishes first.']],
+  BENJI: [['Double up!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
+})
+Object.assign(TEAM_UP, {
+  STELLA: ['Our signs are compatible. I checked.', 'Team up? The stars say yes.'],
+  RICO: ["I'll be your co-pilot.", 'Two-person crew. Checklist ready.'],
+  BIGFOOT: ['A team? I usually work alone.', 'Fine. Stay out of the photos.'],
+  UNC: ["We split the haul. Sixty-forty. Unc's sixty.", 'Partners! For today.'],
+  GARY: ["We team up, but I'm watching you.", "Two minds. They can't stop both."],
+  JESS: ["Draft behind me. I'll pull.", 'Team ride! Keep the pace.'],
+  NIA: ["Two couriers. Faster drops.", "I'll take this side of the route."],
+  OWEN: ['Pack walk! Everyone together.', 'Two handlers. The dogs love it.'],
+  STERLING: ["A partnership. I'll draw up the paperwork.", "Let's consolidate."],
+  BRODY: ["I've got your back. Always.", 'Two-person hose line. Go!'],
+  CHAD: ["I'll spot you, bro.", 'Partner workout! Let\'s gooo!'],
+  SKYE: ["I'll lead. You follow the trail markers.", "Rope team. Don't let go."],
+  THEO: ["I'll handle the backend.", 'Pair programming. Kind of.'],
+  MANNY: ["You're on prep. I'm on the grill.", 'Two on the line. Behind!'],
+  ROXY: ["Tag team! I'll take the first round.", "Your corner? I'm your corner."],
+  LUNA: ["You're in my crew now!", 'Nakama! Let\'s go!'],
+  JAY: ["We're running a duo cop.", "Matching fits. Let's go."],
+  LOLO: ['Come, apo. Lolo will help.', 'Two lucky ones together.'],
+  CODY: ["Team break! Let's crack it.", "You're on my roster now."],
+  MAX: ["You be the straight man. I'll be funny.", "Double act! Here's the bit."],
+  KEI: ['Stay on my line.', "Let's run the pass together."],
+  BENJI: ["We're a team! Want to trade after?", "Two kids against everyone!"],
+})
 /* Everyone who can block the machine. In Play, who turns up is random. */
 /*
  * The roaming legendaries: Articuno, Zapdos and Moltres, Kanto's legendary
@@ -4299,6 +5416,10 @@ const ALEX = {
   again: ['Ready for round two?', "Same plan: you take yours, I'll take Porygon."],
   won: ["That's how it's done! You're a natural.", "They'll be back. They always are. Now you know how to send them packing."],
   lost: ['Ah, they got us this time.', "Heal up and we'll go again. I'm not going anywhere."],
+  // Your first trip to Hoenn and Sinnoh.
+  hoenn: ["Hoenn! And Sinnoh's just past it. I wondered when you'd turn up.", 'Heads up: levels start over here. A Pokémon above the level cap sits out until you earn badges.',
+    "So you'll want a new partner. Pick one!"],
+  hoennPicked: (name) => [`${name}! Good pick.`, "Your old team's still with you. Every badge here raises the cap, and they'll be back in it before you know it."],
 }
 /*
  * ══════════ Alex, the rival ══════════
@@ -4415,6 +5536,62 @@ function rivalTrainer(n) {
     movesFor: (f) => RIVAL_MOVES[f.name] ?? (phase > 1 ? strongMoves(f) : null) }
 }
 /*
+ * Alex's Hoenn & Sinnoh look (his challenge art, red on the VS stripes): he
+ * wears it once the region is open. His welcome on your first trip there,
+ * his friendly battle in Hoenn, and the sparring lesson (lessonTrainer).
+ */
+const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
+Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
+/*
+ * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
+ * region once you have `after` of its badges, he's waiting at the machine in
+ * the battle's own look (ALEX_HS to ALEX_HS4), with a fresh team of his
+ * own. The first after Roxanne's badge, friendly like his first in Johto
+ * (about 9 wins in 10); the second after Flannery's, his team grown up (about
+ * 3 in 4); the third after Juan's, just before the League (about 2 in 3);
+ * the fourth once you're Hoenn's Champion (`champ`), as Sinnoh opens (about
+ * 2 in 3). Lose and he's back a few taps later for the same battle. A win
+ * pays `tokens` once (hsrival:n, v139), outside the daily battle limit.
+ */
+const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
+/** His fourth look (pointing), for the fourth battle, after Wallace. */
+const ALEX_HS4 = { vs: 'alexHs4Vs', face: 'alexHs4Face', body: 'alexHs4Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs4Vs: '/rpg/a/alex-hs4-vs.jpg', alexHs4Face: '/rpg/a/alex-hs4-face.jpg', alexHs4Body: '/rpg/a/alex-hs4-body.png' })
+/** His third look (arms wide), for the third battle. */
+const ALEX_HS3 = { vs: 'alexHs3Vs', face: 'alexHs3Face', body: 'alexHs3Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs3Vs: '/rpg/a/alex-hs3-vs.jpg', alexHs3Face: '/rpg/a/alex-hs3-face.jpg', alexHs3Body: '/rpg/a/alex-hs3-body.png' })
+Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
+const HS_RIVALS = [
+  { after: 1, look: ALEX_HS, low: 15, min: 19, restores: 1, tellRate: 0.23, tokens: '4.00', team: ['ELECTRIKE', 'RALTS', 'PORYGON'],
+    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: new team, same Porygon. Let's see who's settling in faster."],
+    outro: ["Ha! You're a natural here too.", "Hoenn's got plenty more. I'll catch you down the road."],
+    gloat: ['Got you this time! Hoenn suits me.', "Heal up. I'll be around for a rematch."],
+    again: ['Back for another go? Good.', "Same team. Let's see what you changed."] },
+  { after: 4, look: ALEX_HS2, low: 29, min: 33, restores: 1, tellRate: 0.3, tokens: '6.00', team: ['MANECTRIC', 'KIRLIA', 'METANG', 'PORYGON2'],
+    intro: ['Four badges! Flannery had me sweating too.', "My team's grown up since Rustboro. Friendly match, but I'm not holding back."],
+    outro: ['Okay, you win this round. Again.', "Porygon2 and I are heading for Mossdeep. See you out there."],
+    gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
+    again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
+  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '8.00', team: ['MANECTRIC', 'ROTOM', 'GARDEVOIR', 'METAGROSS', 'PORYGON2'],
+    intro: ['Eight badges. The Hoenn League is right there.', "One last friendly match before we both take it on. Everything I've got."],
+    outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
+    gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
+    again: ['Back already? Good.', "Let's see if you're ready for the League this time."] },
+  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 54, min: 58, restores: 1, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '10.00',
+    team: ['ROTOM', 'LUXRAY', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'PORYGON-Z'],
+    intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Porygon-Z's been dying to meet you."],
+    outro: ["Champion of Hoenn, and still beating me. Fair's fair.", "Go on, Sinnoh's waiting. I'll be right behind you."],
+    gloat: ['Ha! Even a Champion has an off day.', "Heal up. I'll be here when you want it back."],
+    again: ['The Champion returns!', "Same team. Let's settle it."] },
+]
+/** Alex for his friendly Hoenn battle n (HS_RIVALS): his first phase's difficulty, in that battle's look. */
+function hsRivalTrainer(n = 0) {
+  const B = HS_RIVALS[n], L = RIVAL_LOOKS[1], A = B.look
+  return { ...B, phase: 1, short: 'ALEX', full: 'RIVAL ALEX', title: `FRIENDLY RIVAL · ${B.where ?? `HOENN ${n + 1}`}`, role: 'RIVAL', rival: true, hard: true, parry: PARRY.alex + n * 0.025,
+    vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, color: A.color, scene: L.scene,
+    tellRate: B.tellRate, ringFast: B.ringFast ?? L.ringFast, ivs: B.ivs ?? L.ivs, movesFor: (f) => RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
+}
+/*
  * ══════════ Herb and Paul, the glitchers ══════════
  * Between their everyday camping, the two scalpers have a racket: they glitch
  * the machines into dropping product, and sell it at card shows. Four battles
@@ -4508,6 +5685,43 @@ const TUTORIAL_TIPS = {
   partner: ["Don't worry about Porygon.", "I've got my own rings to hit."],
 }
 /*
+ * Alex's lesson: guard, heavy blows and stun (GUARD, HEAVY, STUN), the
+ * battle mechanics added after the first tutorial. Once you've finished that
+ * tutorial, Alex waits at the machine on your next tap (lessonDue), once, and
+ * spars with his Porygon: a 1v1 nobody can lose, paused at each step for him
+ * to explain (battleCore's `lesson`): your guard; a guard break; a heavy blow
+ * to dodge, again until you do (up to LESSON.heavyTries); his stun bar to fill
+ * (small for the lesson), until Porygon is stunned. The first time you finish,
+ * he gives you an IRON DEFENSE Move Disc and his notes, a key item that starts
+ * the lesson again from the Bag. Your party comes out of it as it went in.
+ */
+const LESSON = { hit: 0.35, hpMult: 8, stunMax: 40, heavyTries: 3, stunWait: 3, disc: 'IRON DEFENSE' }
+const LESSON_LINES = {
+  intro: ['Hey! Got a minute? Battles out there just got a new twist.', "Let's spar, me and Porygon. Nobody loses this one: I'll walk you through it."],
+  replay: ['Back for a refresher? Sure.', "Same drill: guard, heavy blows, stun. Porygon's ready."],
+  guard: ["See the GD bar under your HP? That's your guard.", 'Every parry or jump spends some, PERFECT ones less. It refills a bit each turn, and a DODGE wins some back.'],
+  brk: ["Now, what if it runs out? Say you've parried one too many...", "There: your guard's broken. Watch what that means."],
+  afterBreak: ["A broken guard can't defend the next hit, and that hit lands harder. Leaders go for it!", 'Then it comes back half full. Switching out, IRON DEFENSE or REST bring it back too.'],
+  heavy: ["Next, a heavy blow: a red double ring, and you'll hear it wind up.", "Don't parry it: DODGE with B! A dodge takes none of it, and a PERFECT dodge rattles me."],
+  heavyParried: ['Ouch! Parrying a heavy blow breaks your guard.', "Again: when it's red, DODGE with B."],
+  heavyMissed: ["That one got through. When it's red, DODGE with B.", 'Here it comes again.'],
+  heavyOk: ["That's it! Dodged clean."],
+  heavyGiveUp: ["You'll get the feel for it. Red ring: B. Let's move on."],
+  stun: ["Last one: the ST bar under Porygon's HP. That's its stun.", 'PERFECT and GREAT hits, super-effective ones, PERFECT parries and dodged heavy blows all fill it. Fill it up!'],
+  stunNudge: ["Here, I'll leave Porygon open. One more good hit should do it."],
+  stunnedSkip: ['Stunned! Porygon loses its turn: a free one for you.', "A stunned foe can't parry either, and every hit on it does ×1.5."],
+  stunnedTheirs: ['Stunned mid-attack! The rest of its attack is gone.', "Until its next turn it can't parry, and your hits do ×1.5. Hit it now!"],
+  done: ["That's everything: guard, heavy blows and stun.", 'Leaders use all of it, so you use it too.'],
+  gift: ['Here, take this MOVE DISC: IRON DEFENSE. It wins back guard and mends a break.', "And keep my notes. They're in your Bag whenever you want another round."],
+  bye: ['Good refresher. Go get them.'],
+}
+/** Alex as a sparring partner (in his Hoenn & Sinnoh look once the region is open, `hs`): no parries, Full Restores, Full Heals or tells, slower rings, a small stun bar. */
+function lessonTrainer(hs = false) {
+  const A = hs ? ALEX_HS : ALEX
+  return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, hsLook: hs,
+    hard: true, lesson: true, parry: 0, restores: 0, fullHeals: 0, tellRate: 0, ringFast: 1.15, stunMax: LESSON.stunMax, movesFor: (f) => RIVAL_MOVES[f.name] }
+}
+/*
  * Battle supplies the machine can stock beside the packs, as an admin sets
  * them up: whether each is sold at all, its price in tokens, and its
  * appearance rate, the chance (%) it's on the shelf when the machine is
@@ -4543,6 +5757,7 @@ const SHOP_DEFAULT = {
   sunstone: { on: true, price: 1, rate: 5 },
   duskstone: { on: true, price: 1, rate: 5 },
   shinystone: { on: true, price: 1, rate: 4 },
+  dawnstone: { on: true, price: 1, rate: 4 },
   linkcable: { on: true, price: 1.5, rate: 8 },
   dragonscale: { on: true, price: 1, rate: 5 },
   disc: { on: true, price: 1.5, rate: 12 },   // a Move Disc: a different random one each time it's stocked   // a key item: off until switched on in the admin panel   // the Elite Four ticket: once you have all 8 Johto badges, until you're Champion
@@ -4577,20 +5792,22 @@ const ITEMS = {
   summon: { name: 'GYM SUMMON', sub: 'summons your next Gym Leader', cls: 't-summon' },
   elite: { name: 'ELITE FOUR TICKET', sub: 'all five League battles', cls: 't-summon' },
   expshare: { name: 'EXP. SHARE', sub: 'your whole party shares EXP', cls: 't-key', key: true },
+  notes: { name: "ALEX'S NOTES", sub: 'spar with Alex again: guard, heavy blows, stun', cls: 't-key', lesson: true },
   antidote: { name: 'ANTIDOTE', sub: 'cures poison', cls: 't-cure', cure: ['psn', 'tox'] },
   parlyz:   { name: 'PARALYZE HEAL', sub: 'cures paralysis', cls: 't-cure', cure: ['par'] },
   burnheal: { name: 'BURN HEAL', sub: 'cures a burn', cls: 't-cure', cure: ['brn'] },
   iceheal:  { name: 'ICE HEAL', sub: 'thaws it out', cls: 't-cure', cure: ['frz'] },
   fullheal: { name: 'FULL HEAL', sub: 'cures any status', cls: 't-cure', cure: ['psn', 'tox', 'par', 'brn', 'frz', 'slp'] },
-  thunderstone: { name: 'THUNDER STONE', sub: 'evolves Pikachu, Magneton, Eevee', cls: 't-evo', evo: true },
-  waterstone: { name: 'WATER STONE', sub: 'evolves Eevee, Poliwhirl, Staryu', cls: 't-evo', evo: true },
+  thunderstone: { name: 'THUNDER STONE', sub: 'evolves Pikachu, Magneton, Nosepass, Eevee', cls: 't-evo', evo: true },
+  waterstone: { name: 'WATER STONE', sub: 'evolves Eevee, Poliwhirl, Staryu, Lombre', cls: 't-evo', evo: true },
   firestone: { name: 'FIRE STONE', sub: 'evolves Eevee, Vulpix', cls: 't-evo', evo: true },
-  leafstone: { name: 'LEAF STONE', sub: 'evolves Eevee, Gloom, Weepinbell, Exeggcute', cls: 't-evo', evo: true },
+  leafstone: { name: 'LEAF STONE', sub: 'evolves Eevee, Gloom, Weepinbell, Exeggcute, Nuzleaf', cls: 't-evo', evo: true },
   icestone: { name: 'ICE STONE', sub: 'evolves Eevee into Glaceon', cls: 't-evo', evo: true },
   moonstone: { name: 'MOON STONE', sub: 'evolves Clefairy, Jigglypuff, Skitty', cls: 't-evo', evo: true },
   sunstone: { name: 'SUN STONE', sub: 'evolves Sunkern, Gloom (Bellossom)', cls: 't-evo', evo: true },
   duskstone: { name: 'DUSK STONE', sub: 'evolves Murkrow, Misdreavus', cls: 't-evo', evo: true },
   shinystone: { name: 'SHINY STONE', sub: 'evolves Togetic, Roselia, Minccino, Floette', cls: 't-evo', evo: true },
+  dawnstone: { name: 'DAWN STONE', sub: 'evolves Kirlia (Gallade), Snorunt (Froslass)', cls: 't-evo', evo: true },
   linkcable: { name: 'LINKING CORD', sub: 'trade evolutions: Kadabra, Scyther, Porygon…', cls: 't-evo', evo: true },
   dragonscale: { name: 'DRAGON SCALE', sub: 'Seadra needs it with a LINKING CORD', cls: 't-evo', held: true },
   ball: { name: 'POKé BALL', sub: 'catch ×1', cls: 't-ball' },
@@ -4605,10 +5822,10 @@ const ITEMS = {
   disc: { name: 'MOVE DISC', sub: 'a random move each restock', cls: 't-disc' },   // the shelf slot; what's bought is a 'disc:NAME'
 }
 /* The evolution items a scalper (or a pack's rare slot) can turn up. */
-const EVO_DROPS = ['thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'linkcable', 'dragonscale']
+const EVO_DROPS = ['thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'dawnstone', 'linkcable', 'dragonscale']
 /* Item icons: the Scarlet/Violet Bag art, wherever an item is drawn. */
 ;(() => {
-  const css = ['ball', 'great', 'ultra', 'potion', 'super', 'hyper', 'revive', 'maxrevive', 'expshare', 'antidote', 'parlyz', 'burnheal', 'iceheal', 'fullheal', 'thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'linkcable', 'dragonscale'].map((k) => {
+  const css = ['ball', 'great', 'ultra', 'potion', 'super', 'hyper', 'revive', 'maxrevive', 'expshare', 'antidote', 'parlyz', 'burnheal', 'iceheal', 'fullheal', 'thunderstone', 'waterstone', 'firestone', 'leafstone', 'icestone', 'moonstone', 'sunstone', 'duskstone', 'shinystone', 'dawnstone', 'linkcable', 'dragonscale'].map((k) => {
     const u = `url("${ART['item:' + k]}")`
     return `.supic.${k}, .ic.${k} { background: ${u} center / contain no-repeat !important; border: 0 !important; border-radius: 0 !important; transform: none !important; box-shadow: none !important; }
 .supic.${k}::after, .ic.${k}::after { display: none !important; }
@@ -4800,20 +6017,37 @@ const CRUMBS = (() => {
  * Move usage, for balancing: during a battle, how often you use each of your moves, how many of its hits land PERFECT
  * or MISS; at the end, one summary goes to the server with the battle's kind and whether you won (battle_record_moves,
  * v99). Yours only, never a partner's or a foe's. App only.
+ *
+ * And your defence (battle_record_defence, v127): every ring thrown at one of yours, and how it went (a heavy blow's
+ * apart: dodged, parried by mistake, or missed), how often your guard broke and how often you stunned a foe. So
+ * rings = parries + jumps + dodges + misses + heavy_dodged + heavy_parried; `perfect` is the PERFECT parries and jumps.
  */
 const MOVE_LOG = (() => {
-  let m = new Map()
+  let m = new Map(), d = null
+  const fresh = () => ({ rings: 0, perfect: 0, parries: 0, jumps: 0, dodges: 0, misses: 0, heavy: 0, heavy_dodged: 0, heavy_parried: 0, guard_breaks: 0, stuns: 0 })
+  d = fresh()
   const e = (n) => { let x = m.get(n); if (!x) m.set(n, (x = { n: 0, h: 0, p: 0, x: 0 })); return x }
   return {
-    reset() { m = new Map() },
+    reset() { m = new Map(); d = fresh() },
     peek: () => Object.fromEntries(m),
+    peekDefence: () => ({ ...d }),
     use(n) { if (n) e(n).n++ },
     hit(n, label) { if (!n) return; const x = e(n); x.h++; if (label === 'PERFECT') x.p++; else if (label === 'MISS') x.x++ },
+    /** One ring on one of yours, as defendResult judged it (`heavy`: a red ring). */
+    ring({ r, perfect }, heavy = false) {
+      d.rings++
+      if (heavy) { d.heavy++; if (r === 'dodge') d.heavy_dodged++; else if (r === 'parry') d.heavy_parried++; else d.misses++; return }
+      if (r === 'parry') d.parries++; else if (r === 'jump') d.jumps++; else if (r === 'dodge') d.dodges++; else d.misses++
+      if (perfect && (r === 'parry' || r === 'jump')) d.perfect++
+    },
+    guardBreak() { d.guard_breaks++ },
+    stun() { d.stuns++ },
     send(kind, result) {
-      const moves = [...m].slice(0, 40).map(([move, v]) => ({ move, uses: v.n, hits: v.h, perfect: v.p, misses: v.x })); m = new Map()
-      if (!APP.on || !moves.length || MODE !== 'play') return
+      const moves = [...m].slice(0, 40).map(([move, v]) => ({ move, uses: v.n, hits: v.h, perfect: v.p, misses: v.x })), def = d; m = new Map(); d = fresh()
+      if (!APP.on || MODE !== 'play') return
       const won = ['won', 'fainted', 'caught'].includes(result)
-      Promise.resolve(vvm()?.recordMoves?.(kind, won, moves)).catch(() => {})
+      if (moves.length) Promise.resolve(vvm()?.recordMoves?.(kind, won, moves)).catch(() => {})
+      if (def.rings) Promise.resolve(vvm()?.recordDefence?.(kind, won, def)).catch(() => {})
     },
   }
 })()
@@ -5167,9 +6401,255 @@ function art(L) {
 const VS_FOCUS = {
   falkner: 0.615, bugsy: 0.58, whitney: 0.674, morty: 0.693, chuck: 0.649, jasmine: 0.745, pryce: 0.617, clair: 0.391, brock: 0.654, misty: 0.699, lt_surge: 0.687, erika: 0.627, janine: 0.374, sabrina: 0.537,
   blaine: 0.63, blue: 0.672, will: 0.417, koga: 0.743, bruno: 0.751, karen: 0.625, lance: 0.694, lorelei: 0.503, agatha: 0.498, red: 0.493, 'rival-1': 0.441, 'rival-2': 0.511, 'rival-3': 0.439,
+  // Hoenn and Sinnoh.
+  roxanne: 0.488, brawly: 0.5, wattson: 0.554, flannery: 0.515, norman: 0.509, winona: 0.504, tateliza: 0.517, juan: 0.498, roark: 0.523, gardenia: 0.5, maylene: 0.499, crasherwake: 0.524, fantina: 0.48,
+  byron: 0.573, candice: 0.48, volkner: 0.5, sidney: 0.504, phoebe: 0.506, glacia: 0.496, drake: 0.494, wallace: 0.648, aaron: 0.5, bertha: 0.506, flint: 0.388, lucian: 0.502, cynthia: 0.498,
 }
 
 const LEVEL_CAP = 100
+/*
+ * Hoenn and Sinnoh: the second region, a soft reset. It opens once Alex is
+ * beaten for the last time (the Hall of Fame), and you travel between the two
+ * from under the machine (Travel): the same machines and packs, but each
+ * region has its own wild Pokémon, trainers' teams, badges and League.
+ * Levels start over there. Your Pokémon come with you, but one above the
+ * region's level cap sits out (it can't battle, and nothing gains EXP past the
+ * cap) until badges raise it: the cap is always the next challenge's ace.
+ *   HS_GYM_CAP      the cap with 0-7 Hoenn badges, then 8-15 with Sinnoh's too
+ *   HS_LEAGUE_CAP   with all eight of a region's badges, until its Champion falls
+ * After Sinnoh's Champion there's no cap but Lv 100.
+ */
+const HS_GYM_CAP = [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 76]
+const HS_LEAGUE_CAP = { hoenn: 55, sinnoh: 80 }
+/** The Hoenn and Sinnoh gym leaders (the League part fills them in); the region stays closed until they're here. */
+const HS_GYMS = []
+const REGION_NAME = { kj: 'KANTO & JOHTO', hs: 'HOENN & SINNOH' }
+/** Hoenn and Sinnoh's wild species (fresh copies of the list, for drawing a pool from). */
+const HS_WILD = () => HOENN_SINNOH_WILD.map((n) => speciesByName(n))
+/* ══════════════ Hoenn and Sinnoh's League ══════════════
+   The second region's eight Hoenn gyms (HS gyms 16-23), the Hoenn Elite Four
+   and Champion Wallace, then Sinnoh's eight gyms (24-31), its Elite Four and
+   Champion Cynthia: summoned like Johto's and Kanto's, one at a time, in
+   order, with the same Gym Summons and League tickets (each for the region
+   you're in). Each gym's ace is at the level cap that badge lifts (HS_GYM_CAP),
+   each League's Champion at its League cap (HS_LEAGUE_CAP). Their art is a
+   placeholder until the real portraits are in (public/rpg/a/gym-<key>-*). */
+const HS_GYM_LIST = [
+  { short: 'ROXANNE', full: 'GYM LEADER ROXANNE', city: 'RUSTBORO CITY', type: 'rock', badge: 'STONE', color: '#d6b98c', scene: 'cave_1', low: 11, min: 15,
+    team: ['GRAVELER', 'LAIRON', 'PROBOPASS'],
+    sig: [S_('ROCK TOMB', 'rock', 55, 'phys', 'thud', { ranged: true }), S_('TACKLE', 'normal', 40, 'phys', 'thud'), L_('ROLLOUT', 'rock', 30, 'phys', 'roll', 'thud', { hits: 2 })],
+    intro: ["I'm Roxanne, Rustboro City's Gym Leader. I'd usually be teaching at the Trainers' School.", 'Lesson one: the basics of rock types. Shall we put what you know to the test?'],
+    outro: ['...I see. I still have much to learn.', 'Please take the STONE BADGE. You earned it.'],
+    gloat: ['That was a fine lesson in defense.', 'Study your type matchups and try again.'] },
+  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 13, min: 19,
+    team: ['BRELOOM', 'MEDICHAM', 'HARIYAMA'],
+    sig: [S_('ARM THRUST', 'fighting', 15, 'phys', 'thud', { hits: 4 }), L_('LOW SWEEP', 'fighting', 45, 'phys', 'sweep', 'thud'), S_('KNOCK OFF', 'dark', 45, 'phys', 'crunch')],
+    intro: ["Brawly here! I was out riding the big waves. Now I'm riding yours!", "Let's see if you can handle the surge!"],
+    outro: ['Whoa, you wiped me out!', 'The KNUCKLE BADGE is yours. Hang loose!'],
+    gloat: ['Wiped out! Better luck next set.', 'Paddle back out when you\'re ready.'] },
+  { short: 'WATTSON', full: 'GYM LEADER WATTSON', city: 'MAUVILLE CITY', type: 'electric', badge: 'DYNAMO', color: '#fde047', scene: 'factory', low: 22, min: 24,
+    team: ['MAGNETON', 'ELECTRODE', 'AMPHAROS', 'MANECTRIC'],
+    sig: [S_('SHOCK WAVE', 'electric', 60, 'spec', 'zap', { ranged: true }), S_('QUICK ATTACK', 'normal', 40, 'phys', 'whoosh', { fast: true }), S_('BITE', 'dark', 45, 'phys', 'crunch')],
+    intro: ['Wahahahah! Wattson, Mauville City! A vending machine, eh? Plenty of current in one of those!', "I'll give you a jolt you won't forget!"],
+    outro: ['Wahahahah! Fine, I lost! What a shock!', "Here's the DYNAMO BADGE!"],
+    gloat: ['Wahahahah! Too much voltage for you!', 'Come back once you\'re grounded.'] },
+  { short: 'FLANNERY', full: 'GYM LEADER FLANNERY', city: 'LAVARIDGE TOWN', type: 'fire', badge: 'HEAT', color: '#f97316', scene: 'flint', low: 25, min: 29,
+    team: ['MAGCARGO', 'CAMERUPT', 'NINETALES', 'HOUNDOOM', 'TORKOAL'],
+    sig: [S_('OVERHEAT', 'fire', 80, 'spec', 'whoosh', { ranged: true }), L_('LAVA PLUME', 'fire', 55, 'spec', 'wave', 'whoosh'), S_('BODY SLAM', 'normal', 60, 'phys', 'thud')],
+    intro: ["I'm Flannery! I only just became Lavaridge's Gym Leader, but don't you dare go easy on me!", "My fire types will show you how hot it can get!"],
+    outro: ['Oh... I guess I tried too hard.', 'Here, the HEAT BADGE. You earned it fair and square.'],
+    gloat: ['Hah! Too hot to handle?', 'Cool off, then come back.'] },
+  { short: 'NORMAN', full: 'GYM LEADER NORMAN', city: 'PETALBURG CITY', type: 'normal', badge: 'BALANCE', color: '#e5e7eb', scene: 'hall', low: 29, min: 33,
+    team: ['VIGOROTH', 'LINOONE', 'EXPLOUD', 'KANGASKHAN', 'SLAKING'],
+    sig: [S_('FACADE', 'normal', 70, 'phys', 'thud'), S_('SHADOW CLAW', 'ghost', 60, 'phys', 'whoosh'), L_('EARTHQUAKE', 'ground', 55, 'phys', 'quake', 'quake')],
+    intro: ["I'm Norman, Petalburg's Gym Leader. I've heard a lot about you from the machine's regulars.", "Let's see what you're made of. I won't hold back."],
+    outro: ['...I lost? You fought well.', 'Take the BALANCE BADGE. Wear it with pride.'],
+    gloat: ['Strength and patience. Remember that.', 'Come back when you\'re steadier.'] },
+  { short: 'WINONA', full: 'GYM LEADER WINONA', city: 'FORTREE CITY', type: 'flying', badge: 'FEATHER', color: '#7dd3fc', scene: 'tower', low: 34, min: 38,
+    team: ['SWELLOW', 'PELIPPER', 'SKARMORY', 'STARAPTOR', 'TROPIUS', 'ALTARIA'],
+    sig: [S_('DRAGON PULSE', 'dragon', 70, 'spec', 'shadow', { ranged: true }), S_('AERIAL ACE', 'flying', 60, 'phys', 'whoosh'), S_('EARTHQUAKE', 'ground', 60, 'phys', 'thud')],
+    intro: ["I'm Winona. My bird Pokémon and I have soared through every storm Fortree has seen.", 'Witness the elegant choreography of my birds!'],
+    outro: ['Never before have I seen a trainer command Pokémon so gracefully.', 'In recognition of your prowess, the FEATHER BADGE.'],
+    gloat: ['My birds dance on the wind. Yours fell.', 'Try again when you can fly with us.'] },
+  { short: 'TATE&LIZA', full: 'LEADERS TATE & LIZA', key: 'tateliza', city: 'MOSSDEEP CITY', type: 'psychic', badge: 'MIND', color: '#f9a8d4', scene: 'lucian', low: 41, min: 43,
+    team: ['XATU', 'CLAYDOL', 'GRUMPIG', 'GARDEVOIR', 'LUNATONE', 'SOLROCK'],
+    sig: [S_('SOLAR BEAM', 'grass', 80, 'spec', 'zap', { ranged: true }), S_('PSYCHIC', 'psychic', 70, 'spec', 'shadow', { ranged: true }), S_('ROCK SLIDE', 'rock', 60, 'phys', 'thud', { ranged: true })],
+    intro: ['"Hehehe... We\'re Tate and Liza, the twin Leaders of Mossdeep!"', '"We know what you\'re thinking: two minds against one. Shall we begin?"'],
+    outro: ['"We... lost? Our minds were in perfect sync..."', '"The MIND BADGE. Take it, from both of us."'],
+    gloat: ['"Two minds beat one. We told you."', '"Come back when you can read us."'] },
+  { short: 'JUAN', full: 'GYM LEADER JUAN', city: 'SOOTOPOLIS CITY', type: 'water', badge: 'RAIN', color: '#60a5fa', scene: 'water', low: 45, min: 47,
+    team: ['WHISCASH', 'CRAWDAUNT', 'WALREIN', 'LUDICOLO', 'MILOTIC', 'KINGDRA'],
+    sig: [S_('WATER PULSE', 'water', 65, 'spec', 'whoosh', { ranged: true }), S_('DRAGON PULSE', 'dragon', 70, 'spec', 'shadow', { ranged: true }), S_('ICE BEAM', 'ice', 65, 'spec', 'whoosh', { ranged: true })],
+    intro: ["Ah, so you've come. I am Juan, Sootopolis's Gym Leader, and Wallace's mentor.", 'Behold the elegance of my water Pokémon, and their illusions!'],
+    outro: ['Ahahaha, excellent! You are a true artist.', 'Take the RAIN BADGE. The Hoenn League awaits.'],
+    gloat: ['A splendid performance, but not yet a winning one.', 'Polish your art and return.'] },
+  { short: 'ROARK', full: 'GYM LEADER ROARK', city: 'OREBURGH CITY', type: 'rock', badge: 'COAL', color: '#a8a29e', scene: 'cave_2', low: 56, min: 58,
+    team: ['GOLEM', 'PROBOPASS', 'BASTIODON', 'AERODACTYL', 'RHYPERIOR', 'RAMPARDOS'],
+    sig: [S_('HEAD SMASH', 'rock', 85, 'phys', 'thud'), S_('ZEN HEADBUTT', 'psychic', 65, 'phys', 'thud'), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
+    intro: ["I'm Roark, Oreburgh's Gym Leader. I came straight up from the mine for this!", "Rock types dug out of the deepest seams. Let's see you crack them."],
+    outro: ["Well, I'll be. You dug deeper than me.", 'The COAL BADGE. Sinnoh\'s first, and yours.'],
+    gloat: ['Solid as bedrock. Told you.', 'Back to the mine with you. Try again.'] },
+  { short: 'GARDENIA', full: 'GYM LEADER GARDENIA', city: 'ETERNA CITY', type: 'grass', badge: 'FOREST', color: '#86efac', scene: 'forest', low: 59, min: 61,
+    team: ['CHERRIM', 'TANGROWTH', 'LEAFEON', 'ABOMASNOW', 'TORTERRA', 'ROSERADE'],
+    sig: [S_('ENERGY BALL', 'grass', 70, 'spec', 'whoosh', { ranged: true }), S_('SLUDGE BOMB', 'poison', 70, 'spec', 'whoosh', { ranged: true }), S_('SHADOW BALL', 'ghost', 60, 'spec', 'shadow', { ranged: true, fx: 'orb' })],
+    intro: ["Gardenia, Eterna City! Grass types are my thing. Love 'em!", "My Pokémon are as tough as old trees. Let's go!"],
+    outro: ['Wow, you\'re strong! My grass types got trimmed.', 'Take the FOREST BADGE. You earned it!'],
+    gloat: ['Ha! Nature always finds a way.', 'Grow a little more and come back.'] },
+  { short: 'MAYLENE', full: 'GYM LEADER MAYLENE', city: 'VEILSTONE CITY', type: 'fighting', badge: 'COBBLE', color: '#fdba74', scene: 'hall', low: 62, min: 64,
+    team: ['MEDICHAM', 'BRELOOM', 'HERACROSS', 'HITMONTOP', 'MACHAMP', 'LUCARIO'],
+    sig: [S_('AURA SPHERE', 'fighting', 75, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('CLOSE COMBAT', 'fighting', 85, 'phys', 'thud'), S_('BULLET PUNCH', 'steel', 45, 'phys', 'crunch', { fast: true })],
+    intro: ["I'm Maylene. I wasn't sure I was right to lead Veilstone's gym... until I trained harder.", "Now I'm sure. Fight me with everything you have!"],
+    outro: ['...I lost. But I learned something.', 'Please, take the COBBLE BADGE.'],
+    gloat: ['Training never lies.', 'Toughen up, and come back.'] },
+  { short: 'CRASHER WAKE', full: 'GYM LEADER CRASHER WAKE', key: 'crasherwake', city: 'PASTORIA CITY', type: 'water', badge: 'FEN', color: '#38bdf8', scene: 'marsh', low: 65, min: 67,
+    team: ['QUAGSIRE', 'GASTRODON', 'HUNTAIL', 'LUDICOLO', 'GYARADOS', 'FLOATZEL'],
+    sig: [S_('AQUA JET', 'water', 45, 'phys', 'whoosh', { fast: true }), S_('WATERFALL', 'water', 75, 'phys', 'whoosh'), S_('CRUNCH', 'dark', 65, 'phys', 'crunch')],
+    intro: ['Hahahaha! The masked wrestler of the waves, CRASHER WAKE, is here!', "I'll flatten you like a tidal wave!"],
+    outro: ['Hah! That was one awesome match!', 'The FEN BADGE is yours! Wear it proudly!'],
+    gloat: ['Swept away by the wave! Hahaha!', 'Come back with sturdier legs!'] },
+  { short: 'FANTINA', full: 'GYM LEADER FANTINA', city: 'HEARTHOME CITY', type: 'ghost', badge: 'RELIC', color: '#c4b5fd', scene: 'distortion', low: 65, min: 70,
+    team: ['DRIFBLIM', 'FROSLASS', 'GENGAR', 'DUSKNOIR', 'SPIRITOMB', 'MISMAGIUS'],
+    sig: [S_('SHADOW BALL', 'ghost', 75, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('MYSTICAL FIRE', 'fire', 65, 'spec', 'whoosh', { ranged: true }), S_('DAZZLING GLEAM', 'fairy', 65, 'spec', 'whoosh', { ranged: true })],
+    intro: ['Bonjour! I am Fantina, of Hearthome. You have summoned me, oui?', 'My ghosts will dance circles around you!'],
+    outro: ['Magnifique! You are very strong.', 'This RELIC BADGE, it is yours.'],
+    gloat: ['Ah, the ghosts, they win the dance!', 'Come back, and we dance again, oui?'] },
+  { short: 'BYRON', full: 'GYM LEADER BYRON', city: 'CANALAVE CITY', type: 'steel', badge: 'MINE', color: '#cbd5e1', scene: 'factory', low: 67, min: 72,
+    team: ['SKARMORY', 'STEELIX', 'BRONZONG', 'MAGNEZONE', 'METAGROSS', 'BASTIODON'],
+    sig: [S_('FLASH CANNON', 'steel', 75, 'spec', 'zap', { ranged: true }), S_('IRON HEAD', 'steel', 70, 'phys', 'crunch'), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
+    intro: ["Bwahahaha! I'm Byron, Roark's father, and Canalave's Gym Leader!", 'My steel types are harder than any rock. Bring it on!'],
+    outro: ['Bwahahaha! You beat me fair and square!', 'Here, the MINE BADGE!'],
+    gloat: ['Steel always holds! Bwahaha!', 'Forge yourself harder and return.'] },
+  { short: 'CANDICE', full: 'GYM LEADER CANDICE', city: 'SNOWPOINT CITY', type: 'ice', badge: 'ICICLE', color: '#bae6fd', scene: 'snow', low: 72, min: 74,
+    team: ['FROSLASS', 'GLACEON', 'WALREIN', 'ABOMASNOW', 'MAMOSWINE', 'WEAVILE'],
+    sig: [S_('ICE SHARD', 'ice', 45, 'phys', 'whoosh', { fast: true, ranged: true }), S_('NIGHT SLASH', 'dark', 70, 'phys', 'whoosh'), S_('ICE PUNCH', 'ice', 75, 'phys', 'thud')],
+    intro: ["I'm Candice, Snowpoint's Gym Leader! I'm all about diamond dust and focus!", "Let's see if your focus holds up in a blizzard!"],
+    outro: ["Wow! You're amazing! Totally focused!", 'The ICICLE BADGE is yours!'],
+    gloat: ['Brrr! You lost focus, didn\'t you?', 'Warm up and try again!'] },
+  { short: 'VOLKNER', full: 'GYM LEADER VOLKNER', city: 'SUNYSHORE CITY', type: 'electric', badge: 'BEACON', color: '#facc15', scene: 'city', low: 74, min: 76, tokens: '20.00',
+    team: ['ROTOM', 'JOLTEON', 'RAICHU', 'LUXRAY', 'MAGNEZONE', 'ELECTIVIRE'],
+    sig: [S_('THUNDER PUNCH', 'electric', 75, 'phys', 'zap'), S_('FIRE PUNCH', 'fire', 65, 'phys', 'thud'), S_('ICE PUNCH', 'ice', 65, 'phys', 'thud')],
+    intro: ["I'm Volkner. I'd almost given up on finding a challenger worth the trouble.", 'Show me a battle that makes my blood run hot.'],
+    outro: ["...Now that's a battle. Thanks.", "The BEACON BADGE. That's all eight of Sinnoh's. The Sinnoh League is next."],
+    gloat: ['Hm. Another one who couldn\'t keep up.', 'Come back when you can make me sweat.'] },
+]
+HS_GYM_LIST.forEach((L, i) => Object.assign(L, { gym: 16 + i, region: i < 8 ? 'hoenn' : 'sinnoh', hs: true, role: L.role ?? 'GYM LEADER', hard: true, tokens: L.tokens ?? (i < 8 ? '8.00' : '10.00'),
+  title: `${L.city} GYM · ${L.type.toUpperCase()} TYPE`, summonName: `${L.badge} SUMMON`, gap: 3, parry: PARRY.gym, strong: i >= 3 }, art(L)))
+HS_GYMS.push(...HS_GYM_LIST)
+
+const HOENN_ELITE = [
+  { short: 'SIDNEY', full: 'ELITE FOUR SIDNEY', type: 'dark', color: '#a1a1aa', scene: 'castle', low: 49, min: 51, tokens: '6.00',
+    team: ['MIGHTYENA', 'SKUNTANK', 'HONCHKROW', 'DRAPION', 'SPIRITOMB', 'ABSOL'],
+    sig: [S_('NIGHT SLASH', 'dark', 70, 'phys', 'whoosh'), S_('PSYCHO CUT', 'psychic', 65, 'phys', 'shadow'), S_('SUCKER PUNCH', 'dark', 50, 'phys', 'crunch', { fast: true })],
+    intro: ["I'm Sidney of the Elite Four. I like that look you're giving me.", "I guess you'll give me a good match. Let's get to it!"],
+    outro: ["Well, how do you like that? I lost!", 'Go on. Phoebe is next, and she\'s spooky.'],
+    gloat: ['Hah! Better luck next time, kid.', 'Start again from me.'] },
+  { short: 'PHOEBE', full: 'ELITE FOUR PHOEBE', type: 'ghost', color: '#c4b5fd', scene: 'distortion', low: 50, min: 52, tokens: '6.00',
+    team: ['BANETTE', 'SABLEYE', 'MISMAGIUS', 'SPIRITOMB', 'DUSCLOPS', 'DUSKNOIR'],
+    sig: [S_('SHADOW BALL', 'ghost', 75, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('ICE BEAM', 'ice', 60, 'spec', 'whoosh', { ranged: true }), L_('EARTHQUAKE', 'ground', 60, 'phys', 'quake', 'quake')],
+    intro: ['Ahahaha! I\'m Phoebe of the Elite Four. I trained on Mt. Pyre, with the spirits.', "Let's see if your Pokémon can see what mine can!"],
+    outro: ["Oh, darn. I've gone and lost.", 'Glacia is next. Bundle up!'],
+    gloat: ['The spirits were with me today!', 'Back to the start for you.'] },
+  { short: 'GLACIA', full: 'ELITE FOUR GLACIA', type: 'ice', color: '#bae6fd', scene: 'ice', low: 51, min: 53, tokens: '6.00',
+    team: ['GLALIE', 'FROSLASS', 'ABOMASNOW', 'LAPRAS', 'WEAVILE', 'WALREIN'],
+    sig: [S_('BLIZZARD', 'ice', 80, 'spec', 'whoosh', { ranged: true }), S_('SURF', 'water', 65, 'spec', 'whoosh', { ranged: true }), S_('EARTHQUAKE', 'ground', 60, 'phys', 'thud')],
+    intro: ["Welcome. I'm Glacia of the Elite Four. I came all the way to Hoenn for a battle worth having.", 'Let me test you with my ice, cold as it is.'],
+    outro: ['You and your Pokémon... how hot your spirits burn.', 'Drake awaits. He will not be so polite.'],
+    gloat: ['Frozen solid. As expected.', 'Thaw out and start again.'] },
+  { short: 'DRAKE', full: 'ELITE FOUR DRAKE', type: 'dragon', color: '#a5b4fc', scene: 'mountain', low: 50, min: 54, tokens: '6.00',
+    team: ['ALTARIA', 'SHELGON', 'FLYGON', 'KINGDRA', 'FLYGON', 'SALAMENCE'],
+    sig: [S_('DRAGON CLAW', 'dragon', 75, 'phys', 'whoosh'), S_('FLAMETHROWER', 'fire', 65, 'spec', 'whoosh', { ranged: true }), S_('AERIAL ACE', 'flying', 60, 'phys', 'whoosh')],
+    intro: ['I am Drake, last of the Elite Four. Do you know what dragons need?', "Then let me show you!"],
+    outro: ['Superb. You have what it takes.', 'Go. The Champion is waiting.'],
+    gloat: ['Dragons are not tamed so easily.', 'Begin again from Sidney.'] },
+  { short: 'WALLACE', full: 'CHAMPION WALLACE', role: 'CHAMPION', type: 'water', color: '#22d3ee', scene: 'water', low: 53, min: 55, tokens: '20.00', switches: 3, switchSure: true, restores: 2,
+    team: ['GYARADOS', 'LUDICOLO', 'WALREIN', 'KINGDRA', 'STARMIE', 'MILOTIC'],
+    sig: [S_('SURF', 'water', 80, 'spec', 'whoosh', { ranged: true }), S_('ICE BEAM', 'ice', 65, 'spec', 'whoosh', { ranged: true }), S_('DRAGON PULSE', 'dragon', 65, 'spec', 'shadow', { ranged: true })],
+    intro: ["Welcome. I'm Wallace, the Champion of the Hoenn League.", 'Let me show you the beauty of water Pokémon, and of a real battle.'],
+    outro: ["...I, the Champion, fall in defeat. You're the Champion of Hoenn now.", "Sinnoh's Gym Leaders will want to meet you. Go show them."],
+    gloat: ['A beautiful battle, but mine is the victory.', 'Start again from Sidney.'] },
+]
+const SINNOH_ELITE = [
+  { short: 'AARON', full: 'ELITE FOUR AARON', type: 'bug', color: '#bef264', scene: 'aaron', low: 74, min: 76, tokens: '10.00',
+    team: ['YANMEGA', 'HERACROSS', 'VESPIQUEN', 'ARMALDO', 'SCIZOR', 'DRAPION'],
+    sig: [S_('X-SCISSOR', 'bug', 75, 'phys', 'whoosh'), S_('CROSS POISON', 'poison', 70, 'phys', 'whoosh'), S_('CRUNCH', 'dark', 65, 'phys', 'crunch')],
+    intro: ["I'm Aaron of the Elite Four. I love bug Pokémon. They're as strong as any.", "Let's see if you can handle them!"],
+    outro: ['I lost with the most beautiful and toughest of the bug Pokémon...', 'Bertha is next.'],
+    gloat: ['Bugs win again!', 'Start again from me.'] },
+  { short: 'BERTHA', full: 'ELITE FOUR BERTHA', type: 'ground', color: '#d6b98c', scene: 'bertha', low: 73, min: 77, tokens: '10.00',
+    team: ['WHISCASH', 'GLISCOR', 'GOLEM', 'MAMOSWINE', 'RHYPERIOR', 'HIPPOWDON'],
+    sig: [L_('EARTHQUAKE', 'ground', 75, 'phys', 'quake', 'quake'), S_('CRUNCH', 'dark', 65, 'phys', 'crunch'), S_('STONE EDGE', 'rock', 70, 'phys', 'thud')],
+    intro: ["Well, would you look at that. I'm Bertha, of the Elite Four.", 'Ground types for you, dearie. They\'re sturdier than they look.'],
+    outro: ["You're quite something, youngster.", 'Flint is next. He runs hot.'],
+    gloat: ['Hohoho. Back to the start, dearie.', 'Come see me again.'] },
+  { short: 'FLINT', full: 'ELITE FOUR FLINT', type: 'fire', color: '#fb923c', scene: 'flint', low: 76, min: 78, tokens: '10.00',
+    team: ['HOUNDOOM', 'RAPIDASH', 'ARCANINE', 'CAMERUPT', 'MAGMORTAR', 'INFERNAPE'],
+    sig: [S_('FLARE BLITZ', 'fire', 85, 'phys', 'whoosh'), S_('CLOSE COMBAT', 'fighting', 80, 'phys', 'thud'), S_('MACH PUNCH', 'fighting', 45, 'phys', 'thud', { fast: true })],
+    intro: ["I'm Flint of the Elite Four! My fire burns hotter than anything you've seen!", "Let's light it up!"],
+    outro: ["You've got a fire of your own, I'll give you that.", '...Keep going. Lucian is next.'],
+    gloat: ['Burned out already?', 'Rekindle that fire and try again.'] },
+  { short: 'LUCIAN', full: 'ELITE FOUR LUCIAN', type: 'psychic', color: '#f0abfc', scene: 'lucian', low: 77, min: 79, tokens: '10.00',
+    team: ['MR. MIME', 'GIRAFARIG', 'MEDICHAM', 'GALLADE', 'METAGROSS', 'BRONZONG'],
+    sig: [S_('PSYCHIC', 'psychic', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('FLASH CANNON', 'steel', 75, 'spec', 'zap', { ranged: true }), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
+    intro: ['Just a moment, please. I\'m at a good part of my book.', "...I'm Lucian of the Elite Four. Shall we?"],
+    outro: ['...The Champion awaits beyond this door.', 'Cynthia is stronger than anyone. Be ready.'],
+    gloat: ['Psychic power, in the end, prevails.', 'Return to the start, please.'] },
+  { short: 'CYNTHIA', full: 'CHAMPION CYNTHIA', role: 'CHAMPION', type: 'dragon', color: '#fde68a', scene: 'cynthia', low: 78, min: 80, tokens: '30.00', switches: 2, restores: 3,
+    team: ['SPIRITOMB', 'ROSERADE', 'GASTRODON', 'LUCARIO', 'MILOTIC', 'GARCHOMP'],
+    sig: [S_('DRAGON RUSH', 'dragon', 85, 'phys', 'whoosh'), L_('EARTHQUAKE', 'ground', 75, 'phys', 'quake', 'quake'), S_('STONE EDGE', 'rock', 70, 'phys', 'thud'), S_('FLAMETHROWER', 'fire', 65, 'spec', 'whoosh', { ranged: true })],
+    intro: ["I'm Cynthia, Champion of the Sinnoh League. I've heard so much about you.", 'Pokémon battles bring out the best in us. Shall we find out who\'s better?'],
+    outro: ['...Just a moment ago, you were the most powerful challenger. Now you\'re the Champion.', "Hoenn and Sinnoh's Hall of Fame is yours."],
+    gloat: ["That was a wonderful battle. I'm sorry it had to end.", 'Start again from Aaron.'] },
+]
+HOENN_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'hoenn', city: L.city ?? 'EVER GRANDE CITY', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: PARRY.elite, strong: true,
+  title: `${L.role === 'CHAMPION' ? 'HOENN CHAMPION' : 'HOENN ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
+SINNOH_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'sinnoh', city: L.city ?? 'POKéMON LEAGUE', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: L.role === 'CHAMPION' ? PARRY.top : PARRY.elite, strong: true,
+  title: `${L.role === 'CHAMPION' ? 'SINNOH CHAMPION' : 'SINNOH ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
+const HOENN_CARD = { short: 'THE HOENN LEAGUE', city: 'EVER GRANDE CITY', summonName: 'HOENN LEAGUE TICKET', face: 'gymFace:wallace', color: '#22d3ee', tag: 'LEAGUE' }
+const SINNOH_CARD = { short: 'THE SINNOH LEAGUE', city: 'POKéMON LEAGUE', summonName: 'SINNOH LEAGUE TICKET', face: 'gymFace:cynthia', color: '#fde68a', tag: 'LEAGUE' }
+Object.assign(LEAGUES, {
+  // Both regions' Elite Fours have their own theme (SONGS.eliteHS, with the music change); until then, Johto's and Kanto's.
+  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'elite') },
+  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
+})
+// The aces fight with their signature moves.
+;[...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE].forEach((L) => { if (L.sig) TRAINER_MOVES[L.team.at(-1)] ??= L.sig })
+// Placeholder portraits until the real art is in: the same three files every leader has (art()), in their colour.
+for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) Object.assign(ART, { [L.vs]: `/rpg/a/gym-${L.key ?? L.short.toLowerCase()}-vs.jpg`, [L.face]: `/rpg/a/gym-${L.key ?? L.short.toLowerCase()}-face.jpg`, [L.body]: `/rpg/a/gym-${L.key ?? L.short.toLowerCase()}-body.png` })
+for (const L of HS_GYM_LIST) ART['badge:' + L.badge.toLowerCase()] = `/rpg/a/badges/${L.badge.toLowerCase()}.png`
+// Tells and ring speeds (tests/rpg/sim.mjs): Hoenn like Johto, Sinnoh like Kanto.
+const HS_TELL = [0.12, 0.3, 0.32, 0.25, 0.35, 0.2, 0.45, 0.35, 0.62, 0.6, 0.65, 0.66, 0.68, 0.66, 0.68, 0.64]
+const HS_RING = [0.92, 0.9, 0.94, 0.9, 0.95, 0.92, 0.8, 0.9, 0.75, 0.72, 0.7, 0.68, 0.66, 0.7, 0.64, 0.75]
+HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast: HS_RING[i] }))
+// Each one's tells, ring speed, IV floor and Full Restores, tuned with tests/rpg/sim.mjs to about 2 wins in 3
+// for an average player (each Champion about 1 in 3). [tellRate, ringFast, ivs, restores]
+const HS_TUNE = {
+  ROXANNE: [0.35, 0.82], BRAWLY: [0.6, 1.1, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
+  SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5],
+  ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.5, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
+  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3],
+}
+for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) {
+  const [tellRate, ringFast, ivs, restores] = HS_TUNE[L.short] ?? []
+  Object.assign(L, tellRate != null ? { tellRate } : {}, ringFast != null ? { ringFast } : {}, ivs != null ? { ivs } : {}, restores != null ? { restores } : {})
+}
+HOENN_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 0.65, ringFast: 0.88 } : { tellRate: 0.62, ringFast: 0.8 }))
+SINNOH_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 0.6, ringFast: 0.78 } : { tellRate: 0.7, ringFast: 0.68 }))
+/** A gym by its number: Johto 0-7, Kanto 8-15, Hoenn 16-23, Sinnoh 24-31. */
+const gymAt = (n) => (n >= 16 ? HS_GYMS[n - 16] : GYMS[n])
+/**
+ * A gym battle's music, its intro under the leader's words or the battle: Hoenn and Sinnoh's leaders have their own
+ * (SONGS.gymIntroHS and SONGS.gymHS, with the music change), else the gym's.
+ */
+const gymTheme = (n, intro = false) => { const name = intro ? 'gymIntro' : 'gym'; return n >= 16 && SONGS[name + 'HS'] ? name + 'HS' : name }
+/**
+ * A League member's intro under their words: their own, else Hoenn and Sinnoh's (with the music change), the Elite Four
+ * intro for the region's Elite Four (SONGS.e4IntroHS) and the Champion intro for its Champions (SONGS.championIntroHS);
+ * else the gym leaders'.
+ */
+const leagueIntro = (L) => {
+  const hs = L.hs && (L.role === 'CHAMPION' ? 'championIntroHS' : 'e4IntroHS')
+  return L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? (hs && SONGS[hs] ? hs : 'gymIntro')
+}
 
 /**
  * Whether a leader who switches (`switches`: Lance, Red, Alex's last battle)
@@ -5215,7 +6695,7 @@ function nextChallenge(badges, champion) {
   return badges.length < GYMS.length ? badges.length : null
 }
 /** The leader, or the Elite Four's card, that a challenge refers to. */
-const challengeCard = (n) => LEAGUES[n]?.card ?? GYMS[n]
+const challengeCard = (n) => LEAGUES[n]?.card ?? gymAt(n)
 
 /* The aces' signature moves; the rest of a leader's team fights with its type's moves. */
 Object.assign(TRAINER_MOVES, {
@@ -5234,7 +6714,7 @@ const summonKey = (n) => 'summon:' + n
 /** A challenge's summon as a Bag item, registered the first time one turns up. */
 const summonItem = (n) => (ITEMS[summonKey(n)] ??= LEAGUES[n]
   ? { name: LEAGUES[n].card.summonName, sub: LEAGUES[n].sub, cls: 't-summon', summon: n, league: true }
-  : { name: GYMS[n].summonName, sub: `summons ${GYMS[n].short} of ${GYMS[n].city}`, cls: 't-summon', summon: n })
+  : { name: gymAt(n).summonName, sub: `summons ${gymAt(n).short} of ${gymAt(n).city}`, cls: 't-summon', summon: n })
 
 /*
  * The Elite Four's aces fight with their signature moves (the rest with their type's).
@@ -5405,7 +6885,8 @@ function finalForm(name) {
  * Disc from each of them.
  *
  * Members are named as the rematch tickets name them (gym_N, elite_will,
- * kanto_red, alex).
+ * kanto_red, alex), plus hoenn_* and sinnoh_* for the second region's
+ * Leagues.
  */
 const PAIRS = [
   // Johto's and Kanto's gyms, two neighbours at a time.
@@ -5426,6 +6907,24 @@ const PAIRS = [
   { id: 'lance_clair', a: 'elite_lance', b: 'gym_7', top: true, lift: -0.18 },
   { id: 'koga_janine', a: 'elite_koga', b: 'gym_12', lift: 0.17 },
   { id: 'alex_red', a: 'alex', b: 'kanto_red', top: true, lift: -0.02 },
+  // Hoenn's and Sinnoh's gyms.
+  { id: 'roxanne_brawly', a: 'gym_16', b: 'gym_17', lift: 0.09 },
+  { id: 'wattson_flannery', a: 'gym_18', b: 'gym_19', lift: 0.09 },
+  { id: 'norman_winona', a: 'gym_20', b: 'gym_21', lift: 0.02 },
+  { id: 'tateliza_juan', a: 'gym_22', b: 'gym_23', lift: 0.04 },
+  { id: 'roark_gardenia', a: 'gym_24', b: 'gym_25', lift: 0.08 },
+  { id: 'maylene_wake', a: 'gym_26', b: 'gym_27', lift: 0.02 },
+  { id: 'fantina_byron', a: 'gym_28', b: 'gym_29', lift: 0.04 },
+  { id: 'candice_volkner', a: 'gym_30', b: 'gym_31' },
+  // Their Elite Fours.
+  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.1 },
+  { id: 'glacia_drake', a: 'hoenn_glacia', b: 'hoenn_drake', lift: -0.06 },
+  { id: 'aaron_bertha', a: 'sinnoh_aaron', b: 'sinnoh_bertha', lift: 0.1 },
+  { id: 'flint_lucian', a: 'sinnoh_flint', b: 'sinnoh_lucian', lift: 0.05 },
+  // Father and son, best friends, and two Champions.
+  { id: 'byron_roark', a: 'gym_29', b: 'gym_24', lift: 0.03 },
+  { id: 'volkner_flint', a: 'gym_31', b: 'sinnoh_flint', lift: 0.03 },
+  { id: 'wallace_cynthia', a: 'hoenn_wallace', b: 'sinnoh_cynthia', top: true, lift: -0.02 },
 ]
 /** "BROCK & MISTY"; "TATE&LIZA AND JUAN" where a name has an & already. */
 const pairName = (A, B) => [A.short, B.short].join(A.short.includes('&') || B.short.includes('&') ? ' AND ' : ' & ')
@@ -5433,8 +6932,8 @@ const pairName = (A, B) => [A.short, B.short].join(A.short.includes('&') || B.sh
 function pairMember(ref, alexStep = RIVAL_BATTLES.length - 1) {
   if (ref === 'alex') return rivalTrainer(Math.max(0, Math.min(alexStep, RIVAL_BATTLES.length - 1)))
   const i = ref.indexOf('_'), kind = ref.slice(0, i), arg = ref.slice(i + 1)
-  if (kind === 'gym') return GYMS[+arg] ?? null
-  return { elite: ELITE, kanto: KANTO_ELITE }[kind]?.find((L) => L.short.toLowerCase() === arg) ?? null
+  if (kind === 'gym') return gymAt(+arg) ?? null
+  return { elite: ELITE, kanto: KANTO_ELITE, hoenn: HOENN_ELITE, sinnoh: SINNOH_ELITE }[kind]?.find((L) => L.short.toLowerCase() === arg) ?? null
 }
 /** The battle a member's milestone is paid for (battle_milestones): what the server checks before it sells the ticket. */
 function pairMilestone(ref) {
@@ -5450,7 +6949,7 @@ function pairMilestone(ref) {
  * a leader's usual pace). A pair's own `lift` adds to `up` for all three:
  * some teams are stronger than others. Tuned in sim.mjs (PAIR_AIM).
  */
-const PAIR_TUNE = { up: [0.06, 0.06, 0.1], parry: 0.3, restores: 1, ringFast: 0.88 }
+const PAIR_TUNE = { up: [0.06, 0.06, 0.1], parry: 0.25, restores: 1, ringFast: 0.95 }
 /** A member as they battle in pair `P`: a leader's smarts and then some (see PAIR_TUNE). */
 function pairSide(T, P = {}) {
   return { ...T, hard: true, strong: true, smart: true, pair: true, restores: PAIR_TUNE.restores, parry: Math.max(T.parry ?? PARRY.gym, PAIR_TUNE.parry), duoFast: PAIR_TUNE.ringFast, lift: P.lift ?? 0, top: !!P.top }
@@ -5509,10 +7008,12 @@ function estHit(att, def, mv) {
  * (SPREAD: Surf, Discharge...) counts what it does to both of yours, less
  * twice what it does to its own partner: Surf beside a Water type, never
  * beside a Fire type.
- * A Hyper Beam's charging turn halves its worth. Usually the best; now and
- * then the next best. Returns { mv, target } (one of `foes`), or null.
+ * A Hyper Beam's charging turn halves its worth. One of `exposed` (a Set: a
+ * Pokémon of yours whose guard is broken, GUARD) is worth more to aim at.
+ * Usually the best; now and then the next best. Returns { mv, target } (one of
+ * `foes`), or null.
  */
-function duoSmartPick(me, moves, foes, partner, r = Math.random) {
+function duoSmartPick(me, moves, foes, partner, r = Math.random, exposed = null) {
   const opts = []
   const share = (d, m) => Math.min(1, d / Math.max(1, m.hp))
   for (const mv of moves) {
@@ -5522,7 +7023,7 @@ function duoSmartPick(me, moves, foes, partner, r = Math.random) {
       let v = foes.reduce((n, f) => n + share(estHit(me, f, mv) * 0.75, f) + (estHit(me, f, mv) * 0.75 >= f.hp ? 0.5 : 0), 0)
       if (partner && partner.hp > 0) v -= 2 * share(estHit(me, partner, mv) * 0.75, partner)
       opts.push({ mv, target: foes[0], v: v * slow })
-    } else for (const f of foes) { const d = estHit(me, f, mv); opts.push({ mv, target: f, v: (share(d, f) + (d >= f.hp ? 0.5 : 0)) * slow }) }
+    } else for (const f of foes) { const d = estHit(me, f, mv); opts.push({ mv, target: f, v: (share(d, f) + (d >= f.hp ? 0.5 : 0) + (exposed?.has(f) ? 0.4 : 0)) * slow }) }
   }
   opts.sort((a, b) => b.v - a.v)
   return opts[r() < 0.8 || opts.length < 2 ? 0 : 1] ?? null
@@ -5606,7 +7107,7 @@ async function run(id) {
   const bag = { ball: 0, great: 0, potion: 0, super: 0, revive: 0 }   // empty: Alex hands you the first Potions and Balls
   // Move Discs bought at the real machine, by move, until they're collected (the shelf said which move each restock's is).
   const discDue = []
-  const badges = [], nextGym = () => badges.length   // gyms beaten, in order
+  const badges = [], nextGym = () => (inHS() ? 16 + hsBadges.length : badges.length)   // Johto and Kanto's gyms beaten, in order; the next one is the region's you're in
   let champion = false   // beat the Elite Four and Lance: opens Kanto (and its row in the badge case)
   /*
    * The Elite Four ladder. One ticket covers all five battles, fought one at
@@ -5619,12 +7120,43 @@ async function run(id) {
   let shareOn = true   // the EXP. SHARE's switch, in the Bag
   let fame = null   // the Hall of Fame, after Alex's last battle: { at, team: [{ id, name, level }] }
   let emblemSent = false   // app: the Champion's Emblem (v87) has been claimed for the Hall of Fame team
+  // Hoenn and Sinnoh (see HS_GYM_CAP): where you are, whether you've picked your partner there, and the region's own progress.
+  let region = 'kj', hsStarted = false
+  const hsBadges = []   // Hoenn's gyms (16-23) then Sinnoh's (24-31) beaten, in order: gym numbers (gymAt)
+  /** There's a gym to summon here: the region's next, if its League doesn't stand in the way (Kanto after Johto's Champion, Sinnoh after Hoenn's). */
+  const gymOpen = () => (inHS() ? hsBadges.length < 16 && (hsBadges.length < 8 || hs.hoenn) : badges.length < GYMS.length && (badges.length < 8 || champion))
+  /** The leader a summon here is for: your next gym, or the region's last once they're all beaten. */
+  const nextGymCard = () => gymAt(nextGym()) && (inHS() ? nextGym() < 32 : nextGym() < 16) ? gymAt(nextGym()) : (inHS() ? HS_GYMS.at(-1) : GYMS.at(-1))
+  /** The League ticket's League where you are, once there's none open now: the one ahead of you. */
+  const leagueAhead = () => (inHS() ? (hs.hoenn ? 'sinnoh' : 'hoenn') : champion ? 'kanto' : 'elite')
+  const hs = { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0, rival: { step: 0, wait: 0, lost: false } }   // each League's Champion beaten, and who's next on its ladder; Alex's next friendly Hoenn battle (HS_RIVALS)
+  const inHS = () => region === 'hs'
+  /** Hoenn and Sinnoh are open to you: Alex beaten for the last time (and the region's gyms are in the game). */
+  const hsUnlocked = () => !!fame && (HS_GYMS.length > 0 || !!window.__hsOpen)   // __hsOpen: testing only
+  /** The level cap in Hoenn and Sinnoh: the next challenge's ace. */
+  function hsCap() {
+    const n = hsBadges.length
+    if (n < 8) return HS_GYM_CAP[n]
+    if (!hs.hoenn) return HS_LEAGUE_CAP.hoenn
+    if (n < 16) return HS_GYM_CAP[n]
+    if (!hs.sinnoh) return HS_LEAGUE_CAP.sinnoh
+    return LEVEL_CAP
+  }
+  /** The highest level that battles (and gains EXP) where you are. */
+  const levelCap = () => (inHS() ? hsCap() : LEVEL_CAP)
+  /** Above the cap where you are: it sits out until badges raise it. */
+  const overCap = (m) => !!m && m.level > levelCap()
+  /** Can fight here: not fainted, and not above the cap. */
+  const canFight = (m) => !!m && m.hp > 0 && !overCap(m)
+  /** Why nobody can fight: `fainted` (your usual line), unless it's that the healthy ones are all over the cap here. */
+  const noFighter = (fainted) => (party.some((m) => m.hp > 0) ? `your Pokémon are over the Lv ${levelCap()} cap here · swap one in from the Box` : fainted)
   /** The League whose ticket you can use now: Johto's ('elite') with all 8 Johto badges, Kanto's ('kanto') as Champion with all 16; or null. */
-  const leagueNow = () => (!champion ? (badges.length >= 8 ? 'elite' : null) : badges.length >= GYMS.length && !redBeaten ? 'kanto' : null)
+  const leagueNow = () => (inHS() ? (!hs.hoenn ? (hsBadges.length >= 8 ? 'hoenn' : null) : hsBadges.length >= 16 && !hs.sinnoh ? 'sinnoh' : null)
+    : !champion ? (badges.length >= 8 ? 'elite' : null) : badges.length >= GYMS.length && !redBeaten ? 'kanto' : null)
   /** Where you are on a League's ladder. */
-  const leagueStep = (id) => (id === 'kanto' ? kantoStep : eliteStep)
+  const leagueStep = (id) => (id === 'kanto' ? kantoStep : id === 'hoenn' ? hs.hoennStep : id === 'sinnoh' ? hs.sinnohStep : eliteStep)
   /** A League ticket's Bag key for the League that's open now (Johto's until you're Champion). */
-  const leagueKey = () => { const id = leagueNow() ?? (champion ? 'kanto' : 'elite'); summonItem(id); return summonKey(id) }
+  const leagueKey = () => { const id = leagueNow() ?? leagueAhead(); summonItem(id); return summonKey(id) }
   // Alex: the next rival battle (0-6; 7 when all are won), taps until a rematch, and whether you lost this one already.
   let rivalStep = 0, rivalWait = 0, rivalLost = false
   /*
@@ -5637,6 +7169,12 @@ async function run(id) {
   const STORY_GAP = 8
   let storyGap = { taps: 0, who: null }   // taps left before another of them, and who battled last
   const gapClear = (who) => storyGap.taps <= 0 || storyGap.who === who
+  /** Alex's next friendly Hoenn battle (HS_RIVALS) is due: in Hoenn & Sinnoh, with its number of Hoenn badges. */
+  const hsRivalDue = () => inHS() && hsStarted && hs.rival.step < HS_RIVALS.length && hs.rival.wait <= 0 && gapClear('ALEX')
+    && hsBadges.filter((b) => b < 24).length >= HS_RIVALS[hs.rival.step].after && (!HS_RIVALS[hs.rival.step].champ || !!hs[HS_RIVALS[hs.rival.step].champ])
+  // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
+  let lessonDone = false
+  const lessonDue = () => !demo && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
   const rivalDue = () => rivalStep < RIVAL_BATTLES.length && rivalWait <= 0 && gapClear('ALEX') && RIVAL_BATTLES[rivalStep].due(rivalProgress(badges, champion, redBeaten))
   // Herb's and Paul's glitcher battles (STORY), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
   const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false } }
@@ -5711,8 +7249,8 @@ async function run(id) {
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
   function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad']) $(p).style.display = p === name ? 'block' : 'none' }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
-  function lockDefend(mon) {
-    const on = !!mon && cantDefend(mon)
+  function lockDefend(mon, broken = false) {
+    const on = !!mon && (cantDefend(mon) || broken)
     $('pDefend').classList.toggle('locked', on)
     $('pDefend').querySelectorAll('.btn').forEach((b) => { b.setAttribute('aria-disabled', String(on)); if (on) b.classList.remove('armed') })
     return on
@@ -5870,9 +7408,9 @@ async function run(id) {
   const BAG_OF = { potion: 'potion', super_potion: 'super', hyper_potion: 'hyper', revive: 'revive', max_revive: 'maxrevive', poke_ball: 'ball', great_ball: 'great', ultra_ball: 'ultra', rare_candy: 'rarecandy', full_heal: 'fullheal',
     // Evolution items (v88).
     thunder_stone: 'thunderstone', water_stone: 'waterstone', fire_stone: 'firestone', leaf_stone: 'leafstone', ice_stone: 'icestone', moon_stone: 'moonstone',
-    sun_stone: 'sunstone', dusk_stone: 'duskstone', shiny_stone: 'shinystone', linking_cord: 'linkcable', dragon_scale: 'dragonscale' }
+    sun_stone: 'sunstone', dusk_stone: 'duskstone', shiny_stone: 'shinystone', dawn_stone: 'dawnstone', linking_cord: 'linkcable', dragon_scale: 'dragonscale' }   // Dawn Stone: v107
   /** Can this Bag item be sold back to the VVM (v103)? Anything but Gym Summons, League, rematch and double battle tickets and key items. */
-  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
+  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && !ITEMS[k].lesson && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
   async function syncMachine() {
     const api = vvm(); if (!api) return
     const m = await api.machine().catch(() => null); if (!m || !live()) return
@@ -5929,7 +7467,7 @@ async function run(id) {
   function supLocked(key) {
     if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r || !r.beaten() }
     if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p || !p.beaten() }
-    if (key === 'gym_summon') return !(nextGym() < GYMS.length && (nextGym() < 8 || champion))
+    if (key === 'gym_summon') return !gymOpen()
     if (key === 'elite_ticket') return !leagueNow()
     return false
   }
@@ -5938,8 +7476,8 @@ async function run(id) {
     if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r ? 'not in this game' : !r.beaten() ? 'beat them first' : bag[rematchKey(r.id)] > 0 ? 'you have one: use it first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
     if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p ? 'not in this game' : !p.beaten() ? 'beat them both first' : bag[pairKey(p.id)] > 0 ? 'you have one: use it first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
     if ((key === 'gym_summon' || key === 'elite_ticket') && !modeLive.trainers) return "trainer battles aren't live yet"
-    if (key === 'gym_summon') return heldSummon() ? 'you have one' : nextGym() < GYMS.length && (nextGym() < 8 || champion) ? '' : 'no gym to summon'
-    if (key === 'elite_ticket') { const lg = leagueNow(); return !lg ? (redBeaten ? "you've beaten Red" : champion ? 'needs all 16 badges' : 'needs all 8 Johto badges') : bag[summonKey(lg)] ? 'you have one' : '' }
+    if (key === 'gym_summon') return heldSummon() ? 'you have one' : gymOpen() ? '' : 'no gym to summon'
+    if (key === 'elite_ticket') { const lg = leagueNow(); return !lg ? (inHS() ? (hs.sinnoh ? "you're Sinnoh's Champion" : hs.hoenn ? 'needs all 8 Sinnoh badges' : 'needs all 8 Hoenn badges') : redBeaten ? "you've beaten Red" : champion ? 'needs all 16 badges' : 'needs all 8 Johto badges') : bag[summonKey(lg)] ? 'you have one' : '' }
     return ''
   }
   function realTiles() {
@@ -5951,12 +7489,12 @@ async function run(id) {
     const sup = (x) => {
       const no = supNot(x.key) || (x.max === 0 ? (x.left_today === 0 ? "today's limit is bought" : 'none left') : ''), off = no ? ' disabled' : '', meta = (sub) => `<span class="meta">${x.price.toFixed(2)} tk · ${esc(no || (x.left_today != null ? `${x.left_today} left today` : sub))}</span>`
       if (x.kind === 'bundle') return `<button class="tile bundle" data-buy="sup:${esc(x.key)}"><span class="art">${(x.contents ?? []).map((c) => `<span class="brow"><span class="supic ${BAG_OF[c.key] ?? ''}"></span>×${c.qty}</span>`).join('')}</span><i class="kind">BUNDLE</i><b>${esc(x.name.toUpperCase())}</b>${meta(`${(x.contents ?? []).reduce((a, c) => a + c.qty, 0)} items`)}</button>`
-      if (x.key === 'gym_summon') { const L = GYMS[nextGym()] ?? GYMS.at(-1); return `<button class="tile summon" data-buy="sup:gym_summon"${off}><span class="art"><img src="${ART[L.face]}" alt=""></span><i class="kind">GYM</i><b>${L.badge} SUMMON</b>${meta(L.short)}</button>` }
+      if (x.key === 'gym_summon') { const L = nextGymCard(); return `<button class="tile summon" data-buy="sup:gym_summon"${off}><span class="art"><img src="${ART[L.face]}" alt=""></span><i class="kind">GYM</i><b>${L.badge} SUMMON</b>${meta(L.short)}</button>` }
       if (x.key.startsWith('rematch_')) { const r = rematchOf(x.key.slice(8)); if (!r) return ''
         return `<button class="tile summon" data-buy="sup:${esc(x.key)}"${off}><span class="art"><img src="${ART[r.T.face]}" alt=""></span><i class="kind">REMATCH</i><b>${esc(r.T.short)}</b>${meta('1v1 or 2v2')}</button>` }
       if (x.key.startsWith('double_')) { const p = pairOf(x.key.slice(7)); if (!p) return ''
         return `<button class="tile summon pair" data-buy="sup:${esc(x.key)}"${off}><span class="art">${pairFaces(p)}</span><i class="kind">DOUBLE</i><b>${esc(pairName(p.A, p.B))}</b>${meta('2v2 · 3 each')}</button>` }
-      if (x.key === 'elite_ticket') { const c = LEAGUES[leagueNow() ?? (champion ? 'kanto' : 'elite')].card; return `<button class="tile summon" data-buy="sup:elite_ticket"${off}><span class="art"><img src="${ART[c.face]}" alt=""></span><i class="kind">LEAGUE</i><b>${c.summonName}</b>${meta('all 5 battles')}</button>` }
+      if (x.key === 'elite_ticket') { const c = LEAGUES[leagueNow() ?? leagueAhead()].card; return `<button class="tile summon" data-buy="sup:elite_ticket"${off}><span class="art"><img src="${ART[c.face]}" alt=""></span><i class="kind">LEAGUE</i><b>${c.summonName}</b>${meta('all 5 battles')}</button>` }
       if (x.key === 'move_disc') { const n = discOfCycle(t.cycle_no ?? 0), m = moveInfo(n)
         return `<button class="tile item" data-buy="sup:move_disc"${off}><span class="art"><span class="supic disc"></span></span><i class="kind">MOVE DISC</i><b>${n}</b>${meta(m.type.toUpperCase())}</button>` }
       const ic = BAG_OF[x.key] ?? ''
@@ -6080,7 +7618,7 @@ async function run(id) {
       return `<button class="tile bundle" data-buy="${k}"><span class="art">${BUNDLE_ITEMS.filter((i) => b.items[i] > 0).map((i) => `<span class="brow"><span class="supic ${i}"></span>×${b.items[i]}</span>`).join('')}</span><i class="kind">BUNDLE</i><b>${esc(b.name)}</b><span class="meta">${b.price.toFixed(2)} tk · ${n} items</span></button>`
     }
     if (k === 'elite') { const c = LEAGUES[leagueNow() ?? 'elite'].card; return `<button class="tile summon" data-buy="elite"><span class="art"><img src="${ART[c.face]}" alt=""></span><i class="kind">LEAGUE</i><b>${c.summonName}</b><span class="meta">${SHOP.elite.price.toFixed(2)} tk · all 5 battles</span></button>` }
-    if (k === 'summon') { const L = GYMS[nextGym()]; return `<button class="tile summon" data-buy="summon"><span class="art"><img src="${ART[L.face]}" alt=""></span><i class="kind">GYM</i><b>${L.badge} SUMMON</b><span class="meta">${SHOP.summon.price.toFixed(2)} tk · ${L.short}</span></button>` }
+    if (k === 'summon') { const L = nextGymCard(); return `<button class="tile summon" data-buy="summon"><span class="art"><img src="${ART[L.face]}" alt=""></span><i class="kind">GYM</i><b>${L.badge} SUMMON</b><span class="meta">${SHOP.summon.price.toFixed(2)} tk · ${L.short}</span></button>` }
     if (k.startsWith('disc:')) return `<button class="tile item" data-buy="${k}"><span class="art"><span class="supic disc"></span></span><i class="kind">MOVE DISC</i><b>${ITEMS[k].name}</b><span class="meta">${shopOf(k).price.toFixed(2)} tk · ${moveInfo(ITEMS[k].disc).type.toUpperCase()} · ${moveInfo(ITEMS[k].disc).kind === 'support' ? moveInfo(ITEMS[k].disc).sub : `${moveInfo(ITEMS[k].disc).power} power`}</span></button>`
     return `<button class="tile item" data-buy="${k}"><span class="art"><span class="supic ${k}"></span></span><i class="kind">${ITEMS[k].key ? 'KEY ITEM' : 'ITEM'}</i><b>${ITEMS[k].name}</b><span class="meta">${SHOP[k].price.toFixed(2)} tk · ${ITEMS[k].sub}</span></button>`
   }
@@ -6129,7 +7667,7 @@ async function run(id) {
   function itemInfo(bk) {   // a Bag item: what it does, and who it's for
     const it = ITEMS[bk]; if (!it) return ''
     if (it.evo || it.held) { const n = party.filter((m) => evoByItem(m, bk, bag).rule).length; return `<p>${esc(it.sub)}.</p><p>${n ? `${n === 1 ? '1 of your party' : `${n} of your party`} can evolve with it now.` : 'Nobody in your party can use it right now.'}</p>` }
-    if (it.candy) return `<p>${esc(it.sub)}: up to Lv ${LEVEL_CAP}.</p>`
+    if (it.candy) return `<p>${esc(it.sub)}: up to Lv ${levelCap()}${inHS() && levelCap() < LEVEL_CAP ? ', the cap here' : ''}.</p>`
     if (isBall(bk)) return `<p>A ball for wild Pokémon: ${esc(it.sub)}. A better throw, a lower HP and a status all help.</p>`
     return `<p>${esc(it.sub)}${it.cure ? '' : '. Use it from the Bag, in battle or out'}.</p>`
   }
@@ -6143,8 +7681,8 @@ async function run(id) {
       const left = r.left_today != null ? `${r.left_today} left today` : ''
       if (id === 'move_disc') { const n = discOfCycle(realShelf?.cycle_no ?? 0); return { title: n, kind: 'MOVE DISC', art: '<span class="supic disc"></span>', left, disc: n, desc: `<p>Teaches ${n} to one Pokémon that can learn it, then it's used up. Every restock the disc is a different move. ${learners(n)}</p>` } }
       if (r.kind === 'bundle') return { title: r.name, kind: 'BUNDLE', art: '<span class="supic summon"></span>', left, desc: `${para(r.description)}<ul>${(r.contents ?? []).map((c) => `<li>${c.qty} × ${esc(ITEMS[BAG_OF[c.key]]?.name ?? c.key)}</li>`).join('')}</ul><p>Each lands in your Bag on its own.</p>` }
-      if (id === 'gym_summon') { const L = GYMS[nextGym()] ?? GYMS.at(-1); return { title: `${L.badge} SUMMON`, kind: 'GYM SUMMON', art: `<img src="${ART[L.face]}" alt="">`, left, desc: `<p>Summons ${esc(L.full)} of ${esc(L.city)}, your next Gym Leader: ${L.team.length} ${esc(L.type)}-type Pokémon. Win and you get the ${esc(L.badge)} BADGE and ${L.tokens} tokens. Used up when they arrive, win or lose.</p>` } }
-      if (id === 'elite_ticket') { const lg = leagueNow() ?? (champion ? 'kanto' : 'elite'), c = LEAGUES[lg].card; return { title: c.summonName, kind: 'LEAGUE TICKET', art: `<img src="${ART[c.face]}" alt="">`, left, desc: `<p>All five League battles: ${esc(LEAGUES[lg].sub)}. Win and the ticket carries you to the next; lose and it's gone.</p>` } }
+      if (id === 'gym_summon') { const L = nextGymCard(); return { title: `${L.badge} SUMMON`, kind: 'GYM SUMMON', art: `<img src="${ART[L.face]}" alt="">`, left, desc: `<p>Summons ${esc(L.full)} of ${esc(L.city)}, your next Gym Leader: ${L.team.length} ${esc(L.type)}-type Pokémon. Win and you get the ${esc(L.badge)} BADGE and ${L.tokens} tokens. Used up when they arrive, win or lose.</p>` } }
+      if (id === 'elite_ticket') { const lg = leagueNow() ?? leagueAhead(), c = LEAGUES[lg].card; return { title: c.summonName, kind: 'LEAGUE TICKET', art: `<img src="${ART[c.face]}" alt="">`, left, desc: `<p>All five League battles: ${esc(LEAGUES[lg].sub)}. Win and the ticket carries you to the next; lose and it's gone.</p>` } }
       if (id.startsWith('rematch_')) { const re = rematchOf(id.slice(8)); return { title: re ? `${re.T.short} REMATCH` : r.name, kind: 'REMATCH', art: re ? `<img src="${ART[re.T.face]}" alt="">` : '', left, desc: `<p>A rematch with ${esc(re?.T.full ?? r.name)}, 1v1 or 2v2, at your level. A win pays ${REMATCH_TOKENS} tokens and a Move Disc of their type.</p>` } }
       if (id.startsWith('double_')) { const p = pairOf(id.slice(7)); return { title: p ? pairName(p.A, p.B) : r.name, kind: 'DOUBLE BATTLE', art: p ? `<span class="pairart">${pairFaces(p)}</span>` : '', left,
         desc: `<p>${p ? `${esc(p.A.full)} and ${esc(p.B.full)}` : esc(r.name)}, together: a 2v2 against the three strongest of each of their teams, above your level, every one at its best. Harder than any rematch. A win pays ${DOUBLE_TOKENS} tokens and a Move Disc from each of them.</p>` } }
@@ -6153,7 +7691,7 @@ async function run(id) {
     }
     // The machine in Play without the app: its own catalog.
     if (k.startsWith('bundle:')) { const b = bundleById(k.slice(7)); return { title: b?.name ?? 'BUNDLE', kind: 'BUNDLE', art: '<span class="supic summon"></span>', desc: `<ul>${BUNDLE_ITEMS.filter((i) => b?.items[i] > 0).map((i) => `<li>${b.items[i]} × ${ITEMS[i].name}</li>`).join('')}</ul>` } }
-    if (k === 'summon') { const L = GYMS[nextGym()]; return { title: `${L.badge} SUMMON`, kind: 'GYM SUMMON', art: `<img src="${ART[L.face]}" alt="">`, desc: `<p>Summons ${esc(L.full)} of ${esc(L.city)}, your next Gym Leader: ${L.team.length} ${esc(L.type)}-type Pokémon. Used up when they arrive, win or lose.</p>` } }
+    if (k === 'summon') { const L = nextGymCard(); return { title: `${L.badge} SUMMON`, kind: 'GYM SUMMON', art: `<img src="${ART[L.face]}" alt="">`, desc: `<p>Summons ${esc(L.full)} of ${esc(L.city)}, your next Gym Leader: ${L.team.length} ${esc(L.type)}-type Pokémon. Used up when they arrive, win or lose.</p>` } }
     if (k === 'elite') { const c = LEAGUES[leagueNow() ?? 'elite'].card; return { title: c.summonName, kind: 'LEAGUE TICKET', art: `<img src="${ART[c.face]}" alt="">`, desc: `<p>All five League battles, one at a time.</p>` } }
     if (k.startsWith('disc:')) { const n = ITEMS[k].disc; return { title: n, kind: 'MOVE DISC', art: '<span class="supic disc"></span>', disc: n, desc: `<p>Teaches ${n} to one Pokémon that can learn it, then it's used up. ${learners(n)}</p>` } }
     return { title: ITEMS[k]?.name ?? k, kind: ITEMS[k]?.key ? 'KEY ITEM' : 'ITEM', art: `<span class="supic ${k}"></span>`, desc: itemInfo(k) }
@@ -6387,17 +7925,21 @@ async function run(id) {
 
   function partyList() {
     const hurt = party.some((m) => m.hp < m.stats.hp || m.status)
-    const caseFor = (region, label) => { const gs = GYMS.filter((g) => g.region === region), got = gs.filter((g) => badges.includes(g.gym)).length
-      return `<div class="badgecase"><b>${label} ${got}/${gs.length}</b><span>${gs.map((g) => `<img class="${badges.includes(g.gym) ? 'on' : ''}" src="${badgeArt(g.badge)}" alt="${g.badge} BADGE" title="${g.badge} BADGE (${g.short})">`).join('')}</span></div>` }
+    const has = (g) => (g.gym >= 16 ? hsBadges : badges).includes(g.gym)
+    const caseFor = (region, label) => { const gs = [...GYMS, ...HS_GYMS].filter((g) => g.region === region), got = gs.filter(has).length
+      return `<div class="badgecase"><b>${label} ${got}/${gs.length}</b><span>${gs.map((g) => `<img class="${has(g) ? 'on' : ''}" src="${badgeArt(g.badge)}" alt="${g.badge} BADGE" title="${g.badge} BADGE (${g.short})">`).join('')}</span></div>` }
     const caseRow = caseFor('johto', 'JOHTO') + (champion ? caseFor('kanto', 'KANTO') : '') +   // Kanto shows once it's unlocked
+      (hsStarted ? caseFor('hoenn', 'HOENN') : '') + (hs.hoenn ? caseFor('sinnoh', 'SINNOH') : '') +   // and Hoenn and Sinnoh as you get there
       (fame ? `<div class="badgecase champ fame"><b>HALL OF FAME</b><span>${fame.team.map((m) => `<img class="on" src="${spr(m)}" alt="${m.name}" title="${m.name} Lv ${m.level}">`).join('')}</span></div>` : '')
     const free = freeHealsLeft(), canPay = wallet + 1e-9 >= healPrice, price = `${healPrice.toFixed(2)} tk`
     const healSub = !hurt ? `Everyone is at full HP${free ? ` · ${free} free heal${free === 1 ? '' : 's'} left today` : ''}`
       : free ? `Heal the whole party, free — ${free} left today` : canPay ? `Heal the whole party for ${price} · today's ${FREE_HEALS} free heals are used` : `${price} a heal after ${FREE_HEALS} free a day · not enough tokens. Potions still work.`
-    return caseRow + `<button class="heal" data-heal ${hurt && (free || canPay) ? '' : 'disabled'}><span class="cross"></span><span>POKéMON CENTER<small>${healSub}</small></span></button>` +
-      party.map((m, i) => `<div class="prow${m.hp <= 0 ? ' fainted' : ''}">
+    // In Hoenn and Sinnoh: the level cap, and how it rises.
+    const capRow = inHS() ? `<p class="note capnote"><b>LEVEL CAP · Lv ${hsCap()}</b> in Hoenn &amp; Sinnoh. Pokémon above it sit out; each badge raises it.</p>` : ''
+    return caseRow + capRow + `<button class="heal" data-heal ${hurt && (free || canPay) ? '' : 'disabled'}><span class="cross"></span><span>POKéMON CENTER<small>${healSub}</small></span></button>` +
+      party.map((m, i) => `<div class="prow${m.hp <= 0 || overCap(m) ? ' fainted' : ''}">
         <button class="pmain" data-stat="${i}" aria-label="${m.name}'s stats"><img src="${spr(m)}" alt=""><span class="mid">
-          <span class="nm"><b>${i + 1}. ${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${i === 0 ? '<span class="lead">LEAD</span>' : ''}${m.status ? `<span class="tags">${statusChip(m)}</span>` : ''}</b><span>Lv ${m.level}</span></span>
+          <span class="nm"><b>${i + 1}. ${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${i === 0 ? '<span class="lead">LEAD</span>' : ''}${m.status ? `<span class="tags">${statusChip(m)}</span>` : ''}</b><span>Lv ${m.level}${overCap(m) ? ' · over the cap' : ''}</span></span>
           ${hpBar(m)}<span class="sub">${m.nature[0]} · IV ${ivTotal(m)}/186 · tap for stats</span></span></button>
         <span class="ord">
           <button data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${m.name} up">▲</button>
@@ -6457,10 +7999,15 @@ async function run(id) {
     const tabs = `<div class="bagtabs" role="tablist">${BAG_TABS.map(([t, label]) => { const n = all.filter(([k, it]) => pocketOf(k, it) === t).reduce((a, [k]) => a + bag[k], 0)
       return `<button role="tab" aria-selected="${t === bagTab}" class="${t === bagTab ? 'on' : ''}" data-tab="${t}">${label}${n ? `<i>${n}</i>` : ''}</button>` }).join('')}</div>`
     return tabs + (held.length ? '' : `<p class="note">${all.length ? POCKET_EMPTY[bagTab] : 'Your Bag is empty.'}</p>`) + held.map(([k, it]) => {
+      if (it.lesson) { const ok = modeOn('trainers')
+        return `<button class="irow" data-lesson="1"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[ALEX.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${ok ? 'spar with Alex again: guard, heavy blows, stun · tap' : 'trainer battles are off'}</span></span></button>` }
       if (it.key) return `<button class="irow key" data-share="1" aria-pressed="${shareOn}"><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${shareOn ? 'Pokémon that sit out a battle get half its EXP' : 'off: only the Pokémon that battle get EXP'} · tap to switch</span></span><span class="onoff ${shareOn ? 'on' : ''}">${shareOn ? 'ON' : 'OFF'}</span></button>`
       if (LEAGUES[it.summon]) {
         const id = it.summon, st = leagueStep(id), L = LEAGUES[id].members[st], ok = leagueNow() === id
-        const why = id === 'elite' ? (champion ? "you're already Champion" : 'needs all 8 Johto badges') : redBeaten ? "you've beaten Red" : 'needs all 16 badges'
+        const away = (id === 'hoenn' || id === 'sinnoh') !== inHS()
+        const why = away ? `a ${inHS() ? 'Kanto & Johto' : 'Hoenn & Sinnoh'} ticket: travel there to use it` : id === 'elite' ? (champion ? "you're already Champion" : 'needs all 8 Johto badges')
+          : id === 'kanto' ? (redBeaten ? "you've beaten Red" : 'needs all 16 badges') : id === 'hoenn' ? (hs.hoenn ? "you're already Hoenn's Champion" : 'needs all 8 Hoenn badges')
+          : hs.sinnoh ? "you're already Sinnoh's Champion" : 'needs all 8 Sinnoh badges'
         return `<button class="irow" data-item="${k}"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[L.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">${!ok ? why : `next: ${L.short} (${st + 1} of 5) · tap`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
       }
       if (it.rematch) {
@@ -6472,8 +8019,9 @@ async function run(id) {
         return `<button class="irow" data-pair="${it.pair}"${ok ? '' : ' disabled'}><span class="ic pairic">${p ? pairFaces(p) : ''}</span><span class="mid"><b>${it.name}</b><span class="sub">${ok ? 'double battle, 3 each: take them on now · tap' : 'trainer battles are off'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
       }
       if (it.summon != null) {
-        const n = it.summon, L = GYMS[n], done = badges.includes(n), ready = n === nextGym() && (n < 8 || champion)
-        const sub = done ? `you already have the ${L.badge} BADGE` : ready ? `challenge ${L.short} of ${L.city} · tap` : n === 8 && !champion ? 'become Champion first' : `beat ${GYMS[n - 1].short} first`
+        const n = it.summon, L = gymAt(n), far = (n >= 16) !== inHS(), done = (n >= 16 ? hsBadges : badges).includes(n), ready = !far && n === nextGym() && gymOpen()
+        const sub = done ? `you already have the ${L.badge} BADGE` : far ? `a ${n >= 16 ? 'Hoenn & Sinnoh' : 'Kanto & Johto'} summon: travel there to use it` : ready ? `challenge ${L.short} of ${L.city} · tap`
+          : n === 8 && !champion ? 'become Champion first' : n === 24 && !hs.hoenn ? "become Hoenn's Champion first" : `beat ${gymAt(n - 1).short} first`
         return `<button class="irow" data-item="${k}"${ready ? '' : ' disabled'}><img class="ic face" src="${ART[L.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">${sub}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
       }
       if (it.disc) { const n = party.filter((m) => canLearnDisc(m, it.disc) && !learn(m).learned.includes(it.disc)).length
@@ -6482,8 +8030,8 @@ async function run(id) {
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${it.held ? it.sub : n ? `${n === 1 ? '1 Pokémon' : `${n} Pokémon`} can evolve with it · tap to use` : `${it.sub} · nobody in your party can use it`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       if (it.cure) { const n = party.filter((m) => m.status && it.cure.includes(m.status)).length
         return `<button class="irow" data-item="${k}"${n && bag[k] ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${it.sub} · ${n ? `${n === 1 ? '1 Pokémon needs' : `${n} Pokémon need`} it · tap to use` : 'nobody needs it right now'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
-      if (it.candy) { const n = party.filter((m) => m.level < LEVEL_CAP).length
-        return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${n ? `${it.sub} · tap to use` : 'your whole party is at Lv 100'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
+      if (it.candy) { const n = party.filter((m) => m.level < levelCap()).length
+        return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${n ? `${it.sub} · tap to use` : `your whole party is at Lv ${levelCap()}`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       const usable = HEALS.includes(k)
       return `<button class="irow" data-item="${k}" ${usable && bag[k] ? '' : 'disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${usable ? it.sub + ' · tap to use' : 'throw these in wild battles'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
     }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection.</p>`
@@ -6515,12 +8063,12 @@ async function run(id) {
   }
   /** A summon's challenge page: who, how many, how strong; then the button. */
   function summonPage(k) {
-    const n = ITEMS[k].summon, L = GYMS[n], ace = leaderLevels(L).at(-1)
+    const n = ITEMS[k].summon, L = gymAt(n), ace = leaderLevels(L).at(-1)
     return `<button class="back" data-back>◀ Bag</button>
       <div class="gymcard" style="--c:${L.color}"><img src="${ART[L.face]}" alt=""><div>
         <b>${L.full}</b><span>${L.city} GYM · ${L.type.toUpperCase()} TYPE</span>
         <span>${L.team.length} Pokémon · Lv ${L.low}–${ace} · uses a Full Restore</span></div></div>
-      <p class="note">${L.region === 'kanto' ? 'Kanto' : 'Johto'} gym ${(n % 8) + 1} of 8. Win and you get the ${L.badge} BADGE and ${L.tokens} tokens. The summon is used up when ${L.short} arrives, win or lose.</p>
+      <p class="note">${{ johto: 'Johto', kanto: 'Kanto', hoenn: 'Hoenn', sinnoh: 'Sinnoh' }[L.region]} gym ${(n % 8) + 1} of 8. Win and you get the ${L.badge} BADGE and ${L.tokens} tokens. The summon is used up when ${L.short} arrives, win or lose.</p>
       <div class="lbl">Your party</div>
       <div class="mvchips" style="margin-bottom:10px">${party.map((m) => `<i style="background:${TYPE_COL[m.types[0]]}">${m.name} Lv ${m.level}</i>`).join('')}</div>
       <button class="challenge" data-challenge="${n}" style="--c:${L.color}">SUMMON ${L.short}</button>`
@@ -6540,8 +8088,8 @@ async function run(id) {
   }
   function bagTarget(k) {
     if (ITEMS[k].candy) return `<button class="back" data-back>◀ Bag</button><p class="note" style="margin:0 2px 8px"><b>${ITEMS[k].name}</b> ×${bag[k]} — give it to which Pokémon?</p>` +
-      party.map((m, i) => { const max = m.level >= LEVEL_CAP
-        return `<button class="prow tgt${max ? ' cant' : ''}" data-target="${i}" ${max ? 'disabled' : ''}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${max ? 'already Lv 100' : `Lv ${m.level} → ${m.level + 1}`}</span></span>${hpBar(m)}</span></button>` }).join('')
+      party.map((m, i) => { const max = m.level >= levelCap()
+        return `<button class="prow tgt${max ? ' cant' : ''}" data-target="${i}" ${max ? 'disabled' : ''}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${max ? (inHS() && m.level < LEVEL_CAP ? `at the Lv ${levelCap()} cap here` : 'already Lv 100') : `Lv ${m.level} → ${m.level + 1}`}</span></span>${hpBar(m)}</span></button>` }).join('')
     if (ITEMS[k].evo) return `<button class="back" data-back>◀ Bag</button><p class="note" style="margin:0 2px 8px"><b>${ITEMS[k].name}</b> ×${bag[k]} — use it on which Pokémon?</p>` +
       party.map((m, i) => { const r = evoByItem(m, k, bag)
         return `<button class="prow tgt${r.rule ? '' : ' cant'}" data-target="${i}" ${r.rule ? '' : 'disabled'}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${r.rule ? `evolves into ${r.rule.to}` : r.why}</span></span>${hpBar(m)}</span></button>` }).join('')
@@ -6602,7 +8150,7 @@ async function run(id) {
    */
   function boxBody(pick = null) {
     const row = (m, i, side) => `<div class="prow boxrow${pick === i ? ' picked' : ''}"><button class="pmain boxmon" data-mon="${i}"><img src="${spr(m)}" alt=""><span class="mid">
-        <span class="nm"><b>${m.name}</b><span>Lv ${m.level} · IV ${ivTotal(m)}${m.hp <= 0 ? ' · fainted' : ''}</span></span>
+        <span class="nm"><b>${m.name}</b><span>Lv ${m.level} · IV ${ivTotal(m)}${m.hp <= 0 ? ' · fainted' : ''}${overCap(m) ? ' · over the cap' : ''}</span></span>
         <span class="mvchips">${movesOf(m).map((n) => `<i style="background:${TYPE_COL[moveInfo(n).type]}">${n}</i>`).join('')}</span></span></button>${side}</div>`
     const inParty = party.map((m, i) => row(m, i, pick != null
       ? `<button class="pbtn swap" data-swapat="${i}" aria-label="Swap ${m.name} out">⇄ SWAP<small>to Box</small></button>`
@@ -6737,6 +8285,11 @@ async function run(id) {
       if (a.tab != null) { bagTab = a.tab; sfx('move') }
       if (a.sellpage != null) { view = { page: 'sell' }; sellList = null; sfx('select'); draw(); loadSellable(); return }
       if (a.sell != null || a.sellall != null) { const k = a.sell ?? a.sellall; sellItem(k, a.sell != null ? 1 : sellCan(sellList, k)); return }
+      if (a.lesson != null) {
+        if (!party.some((m) => m.hp > 0)) { toast = 'Heal your party first.'; toastBad = true; draw(); return }
+        if (!modeOn('trainers')) { toast = 'Trainer battles are switched off (on the machine screen).'; toastBad = true; draw(); return }
+        pendingLesson = true; sfx('select'); sheetCloser?.(); return
+      }
       if (a.share != null) { shareOn = !shareOn; sfx('select'); toast = `EXP. SHARE switched ${shareOn ? 'on' : 'off'}.`; saveGame() }
       if (a.use != null) toast = useItem(a.use, view.mon)
       if (a.item != null) { const s = ITEMS[a.item].summon; view = { page: LEAGUES[s] ? 'elite' : s != null ? 'summon' : 'target', item: a.item }; sfx('select') }
@@ -6746,10 +8299,10 @@ async function run(id) {
       // Summon: spend it, close the sheet, and the leader turns up.
       if (a.challenge != null) { bag[summonKey(a.challenge)]--; pendingSummon = a.challenge; renderTools(); sfx('select'); sheetCloser?.(); return }
       // A rematch ticket: spent, and they turn up once the sheet closes.
-      if (a.rematch != null) { if (!(bag[rematchKey(a.rematch)] > 0) || !party.some((m) => m.hp > 0)) { toast = 'Heal your party first.'; toastBad = true; draw(); return } bag[rematchKey(a.rematch)]--; pendingRematch = a.rematch; renderTools(); sfx('select'); sheetCloser?.(); return }
+      if (a.rematch != null) { if (!(bag[rematchKey(a.rematch)] > 0) || !party.some(canFight)) { toast = 'Heal your party first.'; toastBad = true; draw(); return } bag[rematchKey(a.rematch)]--; pendingRematch = a.rematch; renderTools(); sfx('select'); sheetCloser?.(); return }
       // A double battle ticket: two of yours have to be able to fight.
       if (a.pair != null) {
-        if (!(bag[pairKey(a.pair)] > 0) || party.filter(((m) => m.hp > 0)).length < 2) { toast = party.some(((m) => m.hp > 0)) ? 'A double battle needs two Pokémon ready to fight.' : 'Heal your party first.'; toastBad = true; draw(); return }
+        if (!(bag[pairKey(a.pair)] > 0) || party.filter(canFight).length < 2) { toast = party.some(canFight) ? 'A double battle needs two Pokémon ready to fight.' : 'Heal your party first.'; toastBad = true; draw(); return }
         bag[pairKey(a.pair)]--; pendingPair = a.pair; renderTools(); sfx('select'); sheetCloser?.(); return
       }
       if (a.target != null && ITEMS[view.item].disc) {
@@ -6762,7 +8315,7 @@ async function run(id) {
       } else if (a.target != null && ITEMS[view.item].candy) {
         // A Rare Candy: one level, as if from EXP. New moves are learned here; an evolution it brings plays once the sheet closes.
         const m = party[a.target]
-        if (m.level >= LEVEL_CAP) { toast = `${m.name} is already Lv 100.`; toastBad = true; draw(); return }
+        if (m.level >= levelCap()) { toast = m.level >= LEVEL_CAP ? `${m.name} is already Lv 100.` : `${m.name} is at the Lv ${levelCap()} cap here.`; toastBad = true; draw(); return }
         bag[view.item]--; const hpBefore = m.stats.hp
         m.level++; m.exp = 0; m.stats = statsAt(m, m.level); if (m.hp > 0) m.hp = Math.min(m.stats.hp, m.hp + (m.stats.hp - hpBefore))
         sfx('levelup'); renderTools()
@@ -6874,7 +8427,7 @@ async function run(id) {
     }
     toast = ''; draw(); fitSheet(); $('sheet').classList.add('open')
     anim($('sheet').firstElementChild, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 })
-    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall']
+    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'lesson', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall']
     const read = (el) => { for (const k of KEYS_) if (el.hasAttribute('data-' + k)) { const v = el.getAttribute('data-' + k); return { [k]: v === '' ? true : isNaN(+v) ? v : +v } } return null }
     $('sheetBody').onclick = (e) => {
       if (MODE !== 'play') return
@@ -6925,6 +8478,20 @@ async function run(id) {
     'QUICK ATTACK': 'quick', 'FAKE OUT': 'quick', 'FEINT ATTACK': 'quick', 'PHANTOM FORCE': 'phantom', ASTONISH: 'phantom',
     DIG: 'dig', ROLLOUT: 'roll', 'PLAY ROUGH': 'rough', 'DOUBLE KICK': 'strike', 'DYNAMIC PUNCH': 'strike', 'BRAVE BIRD': 'strike', 'ZEN HEADBUTT': 'strike', 'IRON HEAD': 'strike', HEADBUTT: 'strike', 'BODY SLAM': 'strike',
     'X-SCISSOR': 'xslash', 'VINE WHIP': 'whip', 'KARATE CHOP': 'chop', 'BRICK BREAK': 'chop', 'CROSS CHOP': 'chop', 'DUAL CHOP': 'chop', 'IRON TAIL': 'chop',
+    // Hoenn and Sinnoh's moves: some wear an old look that fits them, the rest have their own (below, from 'punch' on).
+    'VACUUM WAVE': 'waves', SLUDGE: 'lob', 'MUD BOMB': 'lob', 'MIRROR SHOT': 'beam', 'SIGNAL BEAM': 'beam', 'POWER WHIP': 'whip', 'SHADOW FORCE': 'phantom',
+    'PSYCHO BOOST': 'psy', 'CROSS POISON': 'xslash', 'MAGICAL LEAF': 'leaves', 'ICE SHARD': 'icicle',
+    'FIRE PUNCH': 'punch', 'ICE PUNCH': 'punch', 'THUNDER PUNCH': 'punch', 'DRAIN PUNCH': 'punch', 'MACH PUNCH': 'punch', 'BULLET PUNCH': 'punch',
+    'SUCKER PUNCH': 'punch', 'SKY UPPERCUT': 'punch', 'METEOR MASH': 'punch', 'BLAZE KICK': 'punch',
+    'THUNDER FANG': 'fang', 'ICE FANG': 'fang', 'POISON FANG': 'fang',
+    'LEAF BLADE': 'blade', 'NIGHT SLASH': 'blade', 'SHADOW CLAW': 'blade', 'AERIAL ACE': 'blade', 'AQUA TAIL': 'blade', 'PSYCHO CUT': 'cutter', 'SPACIAL REND': 'rend',
+    'AURA SPHERE': 'sphere', 'FOCUS BLAST': 'sphere', 'MIST BALL': 'sphere', 'LUSTER PURGE': 'sphere',
+    'DRACO METEOR': 'meteor', JUDGMENT: 'skybeam', 'DOOM DESIRE': 'skybeam',
+    'FLARE BLITZ': 'rush', 'WOOD HAMMER': 'rush', 'DOUBLE-EDGE': 'rush', 'GIGA IMPACT': 'rush', 'DRAGON RUSH': 'rush', 'EXTREME SPEED': 'rush',
+    'HEAD SMASH': 'rush', 'AQUA JET': 'rush', 'SHADOW SNEAK': 'rush', 'CLOSE COMBAT': 'flurry', SUPERPOWER: 'flurry', 'CRUSH GRIP': 'grip',
+    'WATER SPOUT': 'geyser', ERUPTION: 'geyser', 'HYDRO CANNON': 'cannon', 'BLAST BURN': 'cannon', 'ROCK WRECKER': 'cannon', 'FRENZY PLANT': 'roots',
+    'LEAF STORM': 'storm', 'MAGMA STORM': 'storm', 'SILVER WIND': 'wind', 'OMINOUS WIND': 'wind', 'ROAR OF TIME': 'timewarp',
+    'MUDDY WATER': 'tide', 'LAVA PLUME': 'plume', 'SEED FLARE': 'flare', OVERHEAT: 'flare',
   }
   /** Which look a move has: its own by name, else by what it is (fx) and its type. */
   function fxRecipe(mv) {
@@ -7029,6 +8596,20 @@ async function run(id) {
     for (let i = 0; i < 6; i++) { const k = rnd(0.1, 0.8), o = rnd(-26, 26)
       part(A.x + dx * k, A.y + dy * k + o, `width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,${col})`, [{ transform: `rotate(${deg}deg) translateX(-30px)`, opacity: 0 }, { transform: `rotate(${deg}deg) translateX(0)`, opacity: 0.9, offset: 0.4 }, { transform: `rotate(${deg}deg) translateX(30px)`, opacity: 0 }], { duration: 220, delay: i * 20 }) }
   }
+  /** A comic-book POW: a jagged many-pointed star bursting at c, white at the heart. For punches and body blows. */
+  const POW = (() => { const p = []; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 24 : 50; p.push(`${(50 + Math.cos(a) * r).toFixed(1)}% ${(50 + Math.sin(a) * r).toFixed(1)}%`) } return `polygon(${p.join(',')})` })()
+  const powAt = (c, col, size = 80, delay = 0, rot = rnd(0, 30)) => part(c.x - size / 2, c.y - size / 2, `width:${size}px;height:${size}px;clip-path:${POW};background:radial-gradient(circle,#fff 0,#fff 24%,${col} 50%,${col})`,
+    [{ transform: `rotate(${rot}deg) scale(.2)`, opacity: 1 }, { transform: `rotate(${rot + 10}deg) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `rotate(${rot + 16}deg) scale(1.15)`, opacity: 0 }], { duration: 360, delay, easing: 'ease-out' })
+  /** A move's element taking hold at c: flames licking up, frost crystals, crackling bolts or poison bubbles. */
+  function elemAt(c, type, sp = 1) {
+    const [c1, c2] = fxc(type)
+    if (type === 'fire') for (let i = 0; i < 7; i++) part(c.x - 8 + rnd(-30, 30), c.y - 14 + rnd(-10, 24), `width:16px;height:28px;border-radius:50% 50% 50% 50% / 70% 70% 30% 30%;background:radial-gradient(circle at 50% 70%,#fff,${c1} 30%,${c2} 65%,transparent 75%)`,
+      [{ transform: 'translateY(0) scale(.4)', opacity: 1 }, { transform: 'translateY(-34px) scale(1.1)', opacity: 0 }], { duration: 460 * sp, delay: i * 30 * sp, easing: 'ease-out' })
+    else if (type === 'ice') for (let i = 0; i < 6; i++) part(c.x - 5, c.y - 34, `width:10px;height:34px;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 30%,50% 100%,0 30%);background:linear-gradient(#fff,${c2})`,
+      [{ transform: `rotate(${i * 60}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${i * 60}deg) scaleY(1.2)`, opacity: 1, offset: 0.4 }, { transform: `rotate(${i * 60}deg) scaleY(1.2)`, opacity: 0 }], { duration: 520 * sp, delay: i * 20 * sp })
+    else if (type === 'electric') for (let i = 0; i < 5; i++) { const a = rnd(0, Math.PI * 2); boltLine(c, { x: c.x + Math.cos(a) * 56, y: c.y + Math.sin(a) * 46 }, c2, 220 * sp, 9, i * 35 * sp) }
+    else if (type === 'poison') scatterAt(c, `width:14px;height:14px;border-radius:50%;border:2px solid ${c2};background:radial-gradient(circle at 35% 35%,#ffffff88,${c1}aa)`, 8, 34, 600 * sp, { up: -50, size: 14 })
+  }
   /** The attacker's lunge: most of the way to the target and back, `then` at contact. */
   async function lunge(el, A, T, sp, { reach = 0.78, dur = 380 } = {}) {
     const dx = T.x - A.x, dy = T.y - A.y
@@ -7087,6 +8668,118 @@ async function run(id) {
       case 'roll': anim(el, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(T.x - A.x) * 0.8}px,${(T.y - A.y) * 0.8}px) rotate(540deg)`, offset: 0.55 }, { transform: 'translate(0,0) rotate(720deg)' }], { duration: 520 * sp }); await W(290 * sp); return
       case 'volt': anim(el, [{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 8px #facc15)', offset: 0.3 }, { filter: 'none' }], { duration: 420 * sp })
         await lunge(el, A, T, sp); for (let i = 0; i < 3; i++) { const a = rnd(0, Math.PI * 2); boltLine(T, { x: T.x + Math.cos(a) * 46, y: T.y + Math.sin(a) * 40 }, '#facc15', 200 * sp, 7, i * 30) } return
+      // Hoenn and Sinnoh's own looks.
+      case 'punch': { const col = mv.name === 'DRAIN PUNCH' ? '#4ade80' : mv.name === 'METEOR MASH' ? '#fde68a' : mv.type === 'dark' ? '#7c3aed' : c2, fast = mv.prio > 0
+        if (fast) speedLines(A, T, c1)
+        if (mv.name === 'METEOR MASH') for (let i = 0; i < 4; i++) twinkle({ x: A.x + (T.x - A.x) * (0.2 + i * 0.18), y: A.y + (T.y - A.y) * (0.2 + i * 0.18) - 12 }, '#fde68a', 22, i * 50 * sp)
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.85, dur: 260 } : {}); else await W(160 * sp)
+        powAt(T, col, mv.name === 'METEOR MASH' ? 100 : 82); elemAt(T, mv.name === 'BLAZE KICK' ? 'fire' : mv.type, sp)
+        if (mv.name === 'SKY UPPERCUT') part(T.x - 8, T.y - 110, `width:16px;height:130px;transform-origin:50% 100%;border-radius:8px;background:linear-gradient(transparent,${c2},#fff)`, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: 340 * sp })
+        if (mv.name === 'DRAIN PUNCH') for (let i = 0; i < 5; i++) travel(T, A, 'border-radius:50%;background:radial-gradient(circle,#fff,#4ade80 60%,transparent 75%)', 420 * sp, { delay: (160 + i * 50) * sp, arc: rnd(-20, 30), off: rnd(-14, 14), w: 12, h: 12 })
+        await W(150 * sp); return }
+      case 'fang': if (el) await lunge(el, A, T, sp); else await W(160 * sp)
+        chomp(T, mv.type === 'ice' ? '#e0f2fe' : mv.type === 'electric' ? '#fef08a' : '#f5d0fe'); glowAt(T, c2, 96, 320 * sp); elemAt(T, mv.type, sp); await W(150 * sp); return
+      case 'blade': { const col = mv.type === 'dark' ? '#a855f7' : mv.type === 'flying' ? '#f8fafc' : c2, edge = mv.type === 'dark' ? '#1e1b4b' : '#fff', n = mv.name === 'SHADOW CLAW' ? 3 : 1, fast = mv.name === 'AERIAL ACE'
+        if (fast) speedLines(A, T)
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.85, dur: 260 } : {}); else await W(160 * sp)
+        for (let i = 0; i < n; i++) part(T.x - 55 + (i - (n - 1) / 2) * 18, T.y - 55, `width:110px;height:110px;border-radius:50%;border:${n > 1 ? 6 : 9}px solid transparent;border-top-color:${col};filter:drop-shadow(0 0 4px ${col}) drop-shadow(0 -2px 0 ${edge})`,
+          [{ transform: 'rotate(-80deg)', opacity: 0 }, { transform: 'rotate(-20deg)', opacity: 1, offset: 0.3 }, { transform: 'rotate(60deg)', opacity: 0 }], { duration: 360 * sp, delay: i * 50 * sp, easing: 'cubic-bezier(.2,.8,.3,1)' })
+        if (mv.type === 'grass') scatterAt(T, 'width:12px;height:8px;border-radius:0 100% 0 100%;background:#4ade80', 7, 54, 540 * sp, { spin: 400, size: 12 })
+        if (mv.type === 'water') scatterAt(T, 'width:8px;height:8px;border-radius:50%;background:#93c5fd;box-shadow:0 0 6px #3b82f6', 12, 54, 520 * sp, { gravity: 40, up: -20 })
+        await W(150 * sp); return }
+      case 'cutter': for (let i = 0; i < 2; i++) travel(A, T, `border-radius:50%;border:6px solid transparent;border-right-color:${c2};filter:drop-shadow(0 0 5px ${c2}) drop-shadow(0 0 2px #fff)`, 320 * sp, { delay: i * 80 * sp, spin: 720, from: 0.7, to: 1.4, off: i ? 12 : -12, w: 44, h: 44 }); return done(420)
+      case 'rend': flash('#f5d0fe', 0.35, 200)
+        part(T.x - 85, T.y - 15, 'width:170px;height:30px;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(180deg,#f9a8d4,#4c1d95 30%,#000 50%,#4c1d95 70%,#f9a8d4)',
+          [{ transform: 'rotate(-30deg) scale(0,.1)', opacity: 1 }, { transform: 'rotate(-30deg) scale(1,.15)', opacity: 1, offset: 0.3 }, { transform: 'rotate(-30deg) scale(1.1,1.4)', opacity: 1, offset: 0.7 }, { transform: 'rotate(-30deg) scale(1.2,0)', opacity: 0 }], { duration: 600 * sp })
+        marks(T, '#f9a8d4', 1, -30, 180, 4); for (let i = 0; i < 5; i++) twinkle({ x: T.x + rnd(-60, 60), y: T.y + rnd(-36, 36) }, '#f0abfc', 16, (200 + i * 50) * sp); return done(600)
+      case 'sphere': { const look = { 'AURA SPHERE': ['#dbeafe', '#3b82f6'], 'FOCUS BLAST': ['#fef3c7', '#f59e0b'], 'MIST BALL': ['#fdf2f8', '#f9a8d4'], 'LUSTER PURGE': ['#eff6ff', '#60a5fa'] }[mv.name] ?? [c1, c2]
+        const ball = `border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,${look[0]} 35%,${look[1]} 70%,transparent 74%);box-shadow:0 0 18px ${look[1]},0 0 6px #fff`
+        part(A.x - 15, A.y - 15, 'width:30px;height:30px;' + ball, [{ transform: 'scale(.2)', opacity: 0.6 }, { transform: 'scale(1)', opacity: 1, offset: 0.9 }, { transform: 'scale(1)', opacity: 0 }], { duration: 220 * sp }); await W(200 * sp)
+        travel(A, T, ball, D, { from: 1, to: mv.name === 'FOCUS BLAST' ? 2.4 : 1.8, w: 30, h: 30 })
+        travel(A, T, `border-radius:50%;border:3px dashed ${look[0]}`, D, { spin: 900, from: 1.3, to: 2.5, w: 30, h: 30 })
+        if (mv.name === 'MIST BALL') for (let i = 0; i < 5; i++) travel(A, T, 'border-radius:50%;background:radial-gradient(#ffffffaa,transparent 70%)', D, { delay: i * 40 * sp, off: rnd(-18, 18), from: 0.8, to: 2, w: 26, h: 26 })
+        await W(D); ringAt(T, look[1], 104, 360 * sp, 5); return done(80) }
+      case 'meteor': for (let i = 0; i < 5; i++) { const at = { x: T.x + rnd(-38, 38), y: T.y + rnd(-22, 22) }, from = { x: at.x - 140, y: at.y - 220 }
+          travel(from, at, `border-radius:50%;background:radial-gradient(circle at 60% 60%,#fff,${c1} 30%,${c2} 60%,#312e81);box-shadow:0 0 16px ${c2},-14px -20px 18px -4px ${c2}`, 360 * sp, { delay: i * 90 * sp, from: 0.9, to: 1.5, w: 26, h: 26 })
+          setTimeout(() => glowAt(at, c2, 80, 260), (360 + i * 90) * sp) }
+        setTimeout(() => shake(5, 360), 420 * sp); return done(820)
+      case 'skybeam': { const doom = mv.name === 'DOOM DESIRE', col = doom ? '#e2e8f0' : '#fde68a', spots = doom ? [T] : [0, 1, 2, 3, 4].map((i) => ({ x: T.x + (i - 2) * 24 + rnd(-6, 6), y: T.y + rnd(-10, 10) }))
+        if (doom) for (let i = 0; i < 3; i++) twinkle({ x: T.x + rnd(-24, 24), y: T.y - 110 + rnd(-12, 12) }, '#fff', 26, i * 60 * sp)
+        spots.forEach((s, i) => { const w = doom ? 46 : 16, at = (doom ? 200 : i * 60) * sp
+          part(s.x - w / 2, s.y - 200, `width:${w}px;height:220px;transform-origin:50% 0;border-radius:${w}px;background:linear-gradient(90deg,transparent,${col} 30%,#fff 50%,${col} 70%,transparent);box-shadow:0 0 16px ${col}`,
+            [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1) scaleX(.2)', opacity: 0 }], { duration: 420 * sp, delay: at })
+          setTimeout(() => glowAt({ x: s.x, y: s.y + 10 }, col, doom ? 120 : 54, 280), at + 130 * sp) })
+        flash('#fff', 0.3, 200); return done(doom ? 640 : 560) }
+      case 'rush': { const fire = mv.type === 'fire', fast = mv.prio > 0, heavy = ['GIGA IMPACT', 'HEAD SMASH', 'DOUBLE-EDGE', 'WOOD HAMMER', 'FLARE BLITZ'].includes(mv.name)
+        const aura = mv.name === 'GIGA IMPACT' ? '#a855f7' : mv.type === 'normal' ? '#fde68a' : c2
+        if (el) anim(el, [{ filter: 'none' }, { filter: `brightness(1.25) drop-shadow(0 0 10px ${aura}) drop-shadow(0 0 4px ${aura})`, offset: 0.25 }, { filter: `brightness(1.25) drop-shadow(0 0 10px ${aura})`, offset: 0.7 }, { filter: 'none' }], { duration: 640 * sp })
+        if (fast) speedLines(A, T, c1)
+        const trail = fire ? `border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(${c1},${c2} 60%,transparent 72%)` : `border-radius:50%;background:radial-gradient(${c1},${aura} 60%,transparent 72%)`
+        for (let i = 0; i < 8; i++) { const k = i / 8 * 0.8
+          part(A.x + (T.x - A.x) * k - 9 + rnd(-8, 8), A.y + (T.y - A.y) * k - 9 + rnd(-8, 8), 'width:18px;height:18px;' + trail, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 0.9, offset: 0.3 }, { transform: 'scale(.3) translateY(-12px)', opacity: 0 }], { duration: 420 * sp, delay: ((fast ? 40 : 100) + i * 22) * sp }) }
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.88, dur: 260 } : { reach: 0.85, dur: 460 }); else await W(200 * sp)
+        powAt(T, aura, heavy ? 112 : 86); ringAt(T, aura, heavy ? 124 : 92, 380 * sp, 6); if (fire) elemAt(T, 'fire', sp)
+        if (heavy) { shake(7, 380); flash(aura, 0.25, 160) }
+        await W(150 * sp); return }
+      case 'flurry': { const dx = T.x - A.x, dy = T.y - A.y
+        if (el) anim(el, [{ transform: 'translate(0,0)' }, { transform: `translate(${dx * 0.8}px,${dy * 0.8}px)`, offset: 0.2 },
+          ...[0, 1, 2, 3].flatMap((i) => [{ transform: `translate(${dx * 0.7}px,${dy * 0.7}px)`, offset: 0.25 + i * 0.13 }, { transform: `translate(${dx * 0.82}px,${dy * 0.82}px)`, offset: 0.31 + i * 0.13 }]), { transform: 'translate(0,0)' }], { duration: 760 * sp })
+        await W(150 * sp); for (let i = 0; i < 6; i++) powAt({ x: T.x + rnd(-32, 32), y: T.y + rnd(-30, 24) }, i % 2 ? c2 : '#fde68a', rnd(44, 66), i * 70 * sp)
+        setTimeout(() => shake(4, 300), 300 * sp); await W(520 * sp); return }
+      case 'grip': for (const s of [-1, 1]) part(T.x - 22 + s * 70, T.y - 40, 'width:44px;height:80px;border-radius:22px 22px 18px 18px;background:repeating-linear-gradient(180deg,#e5e7eb 0 15px,#6b7280 15px 18px);border:3px solid #4b5563',
+          [{ transform: 'translateX(0) scaleX(1)', opacity: 0 }, { transform: `translateX(${-s * 30}px)`, opacity: 1, offset: 0.4 }, { transform: `translateX(${-s * 46}px) scaleX(.85)`, opacity: 1, offset: 0.75 }, { transform: `translateX(${-s * 46}px) scaleX(.85)`, opacity: 0 }], { duration: 560 * sp, easing: 'ease-in' })
+        setTimeout(() => { powAt(T, '#fde68a', 72); shake(4, 260) }, 400 * sp); return done(580)
+      case 'geyser': { const fire = mv.type === 'fire', col = fire ? '#f97316' : '#3b82f6', light = fire ? '#fde68a' : '#e0f2fe'
+        part(A.x - 18, A.y - 150, `width:36px;height:170px;transform-origin:50% 100%;border-radius:18px 18px 6px 6px;background:linear-gradient(${light},${col} 50%,transparent);box-shadow:0 0 16px ${col}`,
+          [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1.05)', opacity: 1, offset: 0.6 }, { transform: 'scaleY(1.1) scaleX(.3)', opacity: 0 }], { duration: 640 * sp, easing: 'ease-out' })
+        scatterAt({ x: A.x, y: A.y - 140 }, `width:12px;height:12px;border-radius:50%;background:radial-gradient(${light},${col} 70%)`, 10, 50, 500 * sp, { up: -10, gravity: 40, size: 12 })
+        for (let i = 0; i < 14; i++) { const at = { x: T.x + rnd(-46, 46), y: T.y + rnd(-26, 26) }
+          travel({ x: at.x - 24 + rnd(-10, 10), y: at.y - 110 }, at, `border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;background:radial-gradient(circle at 40% 60%,${light},${col} 60%);box-shadow:0 0 8px ${col}`, 260 * sp, { delay: (280 + i * 30) * sp, arc: 1, from: 0.8, to: 1.3, w: fire ? 14 : 11, h: fire ? 14 : 15 }) }
+        setTimeout(() => glowAt(T, col, 110, 360), 560 * sp)
+        if (fire) shake(5, 500); return done(860) }
+      case 'cannon': { const look = { water: ['#e0f2fe', '#2563eb'], fire: ['#fef08a', '#ea580c'] }[mv.type] ?? [c1, c2], rocky = mv.type === 'rock'
+        const css = rocky ? 'border-radius:42% 55% 48% 52%;background:radial-gradient(circle at 35% 30%,#e7d7a8,#8b6d3a 60%,#57401f);border:2px solid #44300f' : `border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,${look[0]} 25%,${look[1]} 65%);box-shadow:0 0 22px ${look[1]}`
+        glowAt(A, look[1], 90, 360 * sp)
+        travel(A, T, css, 460 * sp, { from: 0.6, to: 2.2, spin: rocky ? 400 : 0, arc: rocky ? 40 : 0, w: 34, h: 32 }); await W(460 * sp)
+        glowAt(T, look[1], 160, 420); ringAt(T, look[0], 140, 440, 7); ringAt(T, look[1], 110, 380, 5, 80); shake(7, 420)
+        if (mv.type === 'water') scatterAt(T, 'width:10px;height:10px;border-radius:50%;background:#93c5fd;box-shadow:0 0 6px #3b82f6', 16, 80, 560, { gravity: 50, size: 10 })
+        else if (rocky) scatterAt(T, 'width:14px;height:12px;border-radius:30%;background:#a8a29e;border:1px solid #57534e', 12, 70, 600, { gravity: 60, spin: 400, size: 14 })
+        else elemAt(T, 'fire', sp)
+        return done(220) }
+      case 'roots': for (let i = 0; i < 5; i++) { const x = T.x - 50 + i * 25 + rnd(-6, 6), h = rnd(60, 100), lean = rnd(-18, 18)
+          part(x - 9, T.y + 40 - h, `width:18px;height:${h}px;transform-origin:50% 100%;border-radius:50% 50% 4px 4px / 90% 90% 4px 4px;background:linear-gradient(90deg,#14532d,#22c55e 45%,#86efac 55%,#15803d)`,
+            [{ transform: `rotate(${lean}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${lean * 0.6}deg) scaleY(1.1)`, opacity: 1, offset: 0.35 }, { transform: `rotate(${lean * 0.4}deg) scaleY(1)`, opacity: 1, offset: 0.75 }, { transform: `rotate(${lean * 0.4}deg) scaleY(.2)`, opacity: 0 }], { duration: 640 * sp, delay: i * 50 * sp, easing: 'ease-out' }) }
+        scatterAt({ x: T.x, y: T.y + 36 }, 'width:9px;height:8px;border-radius:30%;background:#a16207', 10, 60, 520 * sp, { up: -40, gravity: 30, spin: 300, size: 9 }); shake(5, 400); return done(640)
+      case 'storm': { const fire = mv.type === 'fire', css = fire ? `width:16px;height:22px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(#fff,${c1} 30%,${c2} 65%,transparent 75%)` : 'width:14px;height:10px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#4ade80,#15803d)'
+        if (fire) jet(A, T, [c1, c2], 360 * sp, 10, 14)
+        else for (let i = 0; i < 10; i++) travel(A, T, 'border-radius:0 100% 0 100%;background:linear-gradient(135deg,#4ade80,#15803d)', 340 * sp, { delay: i * 25 * sp, spin: 540, arc: rnd(-30, 40), off: rnd(-24, 24), w: 14, h: 10 })
+        for (let i = 0; i < 16; i++) { const r0 = rnd(26, 54), a0 = rnd(0, 360), frames = []
+          for (let k = 0; k <= 6; k++) { const a = (a0 + k * 120) * Math.PI / 180, r = r0 * (1 - k * 0.05); frames.push({ transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.5 - k * 8}px) rotate(${k * 120}deg)`, opacity: k === 6 ? 0 : 1 }) }
+          part(T.x - 7, T.y + 10, css, frames, { duration: 620 * sp, delay: (260 + i * 18) * sp }) }
+        if (fire) glowAt(T, c2, 130, 700 * sp); return done(940) }
+      case 'wind': { const ghost = mv.type === 'ghost', css = ghost ? 'border-radius:50%;background:radial-gradient(#c4b5fd,#6d28d9aa 50%,transparent 72%)' : 'border-radius:50%;background:linear-gradient(135deg,#fff,#cbd5e1 60%,#94a3b8);box-shadow:0 0 6px #fff'
+        for (let i = 0; i < 22; i++) travel(A, T, css, 420 * sp, { delay: i * 20 * sp, arc: Math.sin(i) * 40, spin: 360, off: rnd(-34, 34), from: 0.6, to: ghost ? 1.8 : 1.2, w: ghost ? 20 : 9, h: ghost ? 20 : 6 })
+        for (let i = 0; i < 2; i++) travel(A, T, `border-radius:50%;border:3px solid transparent;border-top-color:${ghost ? '#a78bfa' : '#e2e8f0'}`, 420 * sp, { delay: i * 120 * sp, spin: 540, from: 0.8, to: 2, w: 40, h: 40 }); return done(820) }
+      case 'timewarp': flash('#bfdbfe', 0.45, 260)
+        for (let i = 0; i < 4; i++) ringAt(A, i % 2 ? '#60a5fa' : '#e0e7ff', 120, 600 * sp, 4, i * 70 * sp)
+        wavesTo(A, T, '#93c5fd', 520 * sp, 5, false, '#3b82f6')
+        if (el) anim(el, [{ filter: 'none' }, { filter: 'brightness(1.4) drop-shadow(0 0 12px #60a5fa)', offset: 0.4 }, { filter: 'none' }], { duration: 700 * sp })
+        part(T.x - 42, T.y - 42, 'width:84px;height:84px;border-radius:50%;border:3px solid #e0e7ff;box-shadow:0 0 12px #60a5fa,inset 0 0 12px #60a5fa', [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 760 * sp, delay: 300 * sp })
+        part(T.x - 2, T.y - 34, 'width:4px;height:34px;transform-origin:50% 100%;background:#fff;border-radius:2px;box-shadow:0 0 6px #60a5fa', [{ transform: 'rotate(0)', opacity: 1 }, { transform: 'rotate(-720deg)', opacity: 0 }], { duration: 760 * sp, delay: 300 * sp })
+        return done(860)
+      case 'tide': { const mud = mv.name === 'MUDDY WATER', top = mud ? '#d6b878' : '#e0f2fe', body = mud ? '#92602a' : '#3b82f6'
+        travel({ x: A.x, y: A.y + 10 }, { x: T.x, y: T.y + 10 }, `border-radius:70% 40% 8px 8px / 100% 80% 8px 8px;background:linear-gradient(${top},${body} 30%,${body}cc);box-shadow:inset 0 6px 0 #ffffffcc,inset 10px 0 12px #ffffff55`, 520 * sp, { from: 0.5, to: 1.6, w: 90, h: 50 })
+        for (let i = 0; i < 10; i++) travel({ x: A.x - 30 + i * 7, y: A.y - 12 }, { x: T.x - 50 + i * 11, y: T.y - 30 }, 'border-radius:50%;background:#fff;box-shadow:0 0 4px #fff', 520 * sp, { from: 0.6, to: 1.4, arc: rnd(4, 16), w: 9, h: 9 })
+        setTimeout(() => scatterAt(T, `width:9px;height:9px;border-radius:50%;background:${mud ? '#a16207' : '#93c5fd'}`, 14, 60, 560, { gravity: 50, up: -30, size: 9 }), 460 * sp); return done(640) }
+      case 'plume': for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2
+          travel(A, { x: A.x + Math.cos(a) * 160, y: A.y + Math.sin(a) * 90 }, `border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(#fff,${c1} 25%,${c2} 60%,transparent 74%)`, 520 * sp, { from: 0.6, to: 1.8, w: 22, h: 26 }) }
+        travel(A, T, `border-radius:50%;background:radial-gradient(#fff,${c1} 25%,${c2} 60%,transparent 74%)`, 420 * sp, { from: 0.8, to: 2.4, w: 26, h: 26 })
+        ringAt(A, c2, 200, 520 * sp, 8); glowAt(A, c2, 120, 400 * sp); return done(560)
+      case 'flare': { const fire = mv.type === 'fire', col = fire ? '#f97316' : '#4ade80'
+        glowAt(A, col, 150, 420 * sp); flash(fire ? '#fed7aa' : '#dcfce7', 0.5, 220)
+        for (let i = 0; i < 3; i++) ringAt(A, i ? col : '#fff', 220, 560 * sp, 8 - i * 2, i * 90 * sp)
+        burstAt(A, col, 14, 70, 6, 420 * sp)
+        jet(A, T, fire ? ['#fef08a', '#ea580c'] : ['#f0fdf4', '#22c55e'], 420 * sp, 14, 18); return done(560) }
       default: await lunge(el, A, T, sp)   // strike, bite, claws, chops and the rest: the look lands at contact
     }
     if (R === 'bite') chomp(T, mv.name === 'FIRE FANG' ? '#fed7aa' : '#f8fafc')
@@ -7105,8 +8798,9 @@ async function run(id) {
    * have the foe's lunge instead, and a feint gets none (it would give the
    * feint away).
    */
-  const CONTACT_FX = new Set(['strike', 'bite', 'claws', 'xslash', 'chop', 'whip', 'rough', 'quick', 'phantom', 'dig', 'roll', 'volt'])
-  const FX_LEAD = { bolt: 150, thunder: 150, discharge: 250, beam: 200, psy: 250, gleam: 150, spikes: 200, erupt: 150, sound: 300, waves: 300 }
+  const CONTACT_FX = new Set(['strike', 'bite', 'claws', 'xslash', 'chop', 'whip', 'rough', 'quick', 'phantom', 'dig', 'roll', 'volt', 'punch', 'fang', 'blade', 'rush', 'flurry'])
+  const FX_LEAD = { bolt: 150, thunder: 150, discharge: 250, beam: 200, psy: 250, gleam: 150, spikes: 200, erupt: 150, sound: 300, waves: 300,
+    cutter: 320, rend: 200, sphere: 600, meteor: 450, skybeam: 330, grip: 400, geyser: 650, cannon: 460, roots: 220, storm: 600, wind: 440, timewarp: 400, tide: 520, flare: 220 }
   function incomingFx(mv, from, to, approach) {
     const shot = { ...mv, fx: mv.fx ?? 'spray' }, R = fxRecipe(shot)
     if (CONTACT_FX.has(R)) return
@@ -7209,7 +8903,7 @@ async function run(id) {
    * Your trainer level. The full app would track it on its own; here your
    * best Pokémon's level stands in for it.
    */
-  const trainerLevel = () => Math.max(1, ...party.map((m) => m.level))
+  const trainerLevel = () => Math.max(1, ...party.filter((m) => !overCap(m)).map((m) => m.level))
   /**
    * A scalper's Pokémon for one battle, drawn from their pool: only ones they
    * can have at your trainer level, at about your level. How many they carry
@@ -7233,7 +8927,7 @@ async function run(id) {
    * doesn't pay as well, since their Pokémon stop growing and EXP follows
    * the foe's level.
    */
-  const leadLevel = () => (party.find((m) => m.hp > 0) ?? party[0])?.level ?? 5
+  const leadLevel = () => (party.find(canFight) ?? party.find((m) => !overCap(m)) ?? party[0])?.level ?? 5
   // Balanced from Lv 10 (tests/rpg/sim.mjs): Herb and Paul at your level to 2 above, everyone else 1 below to even; gentler before that.
   const levelBand = (T, lv = leadLevel()) => (T === HERB || T === PAUL ? (lv < 10 ? [-1, 1] : [0, 2]) : (lv < 10 ? [-3, -2] : [-1, 0]))
   /**
@@ -7242,6 +8936,7 @@ async function run(id) {
    * upcoming gym (Falkner: Lv 10). No cap once there's no challenge left.
    */
   function trainerCap() {
+    if (inHS()) return hsCap() >= LEVEL_CAP ? LEVEL_CAP : Math.max(2, hsCap() - 3)
     const n = nextChallenge(badges, champion)
     const L = n === 'elite' ? ELITE[eliteStep] : n != null ? GYMS[n] : leagueNow() === 'kanto' ? KANTO_ELITE[kantoStep] : null
     return L ? L.min - L.gap : LEVEL_CAP
@@ -7258,7 +8953,8 @@ async function run(id) {
   function deckFor(T, lv, force, poolIx) {
     const tl = trainerLevel()
     // One of their pools: the main one or an alternate (POOL_ALTS), at random; the Watch demos keep the main one.
-    const pools = [POOLS[T.short], ...(POOL_ALTS[T.short] ?? [])], ix = force ? 0 : poolIx ?? (demo ? 0 : Math.floor(rand() * pools.length))
+    // In Hoenn and Sinnoh, their teams there (HS_POOLS).
+    const pools = inHS() && HS_POOLS[T.short] ? [HS_POOLS[T.short]] : [POOLS[T.short], ...(POOL_ALTS[T.short] ?? [])], ix = force ? 0 : poolIx ?? (demo ? 0 : Math.floor(rand() * pools.length))
     const names = force ?? (() => {
       // Two or three, then three from trainer level 30, then three or four from 45 (the late-game teams above).
       const size = tl >= 45 ? (rand() < 0.5 ? 3 : 4) : tl >= 30 ? 3 : rand() < 0.5 ? 2 : 3
@@ -7411,7 +9107,7 @@ async function run(id) {
    */
   async function shareExp(amount, fought) {
     if (!bag.expshare || !shareOn) return
-    const rest = party.filter((m) => m.hp > 0 && !fought.includes(m)); if (!rest.length) return
+    const rest = party.filter((m) => canFight(m) && !fought.includes(m)); if (!rest.length) return
     const half = Math.max(1, Math.round(amount / 2))
     await say(`The rest of your party got ${half} EXP.`, 'thanks to the EXP. SHARE.', 300)
     for (const m of rest) { addBond(m, 4); await offFieldExp(m, half) }
@@ -7421,7 +9117,7 @@ async function run(id) {
   async function offFieldExp(m, amount) {
     m.exp ??= 0
     let left = amount
-    while (left > 0 && m.level < LEVEL_CAP) {
+    while (left > 0 && m.level < levelCap()) {
       const need = expToNext(m.level), take = Math.min(left, need - m.exp)
       m.exp += take; left -= take
       if (m.exp < need) break
@@ -7451,11 +9147,11 @@ async function run(id) {
   async function gainExp(m, amount, bar, onLevel) {
     m.exp ??= 0
     addBond(m, 10)   // fought in it
-    // Lv 100 is as far as it goes (LEVEL_CAP): no EXP past it, as off the field (offFieldExp) and with a Rare Candy.
-    if (m.level >= LEVEL_CAP) { m.exp = 0; renderTools(); return }
+    // Lv 100 is as far as it goes (LEVEL_CAP), or the region's cap in Hoenn and Sinnoh: no EXP past it, as off the field (offFieldExp) and with a Rare Candy.
+    if (m.level >= levelCap()) { m.exp = 0; renderTools(); return }
     await say(`${m.name} gained`, `${amount} EXP. Points!`, 180)
     let left = amount
-    while (left > 0 && m.level < LEVEL_CAP) {
+    while (left > 0 && m.level < levelCap()) {
       const need = expToNext(m.level), take = Math.min(left, need - m.exp)
       const a = m.exp / need * 100; m.exp += take; left -= take
       const b = m.exp / need * 100
@@ -7505,7 +9201,7 @@ async function run(id) {
    */
   async function duoBattle(o) {
     CRUMBS.phase('2v2 set up'); CRUMBS.set({ kind: 'duo', who: (o.trainers ?? []).map((T) => T.short).join(' + '), party: party.map((m) => `${m.name} ${m.level}`).join(', ') })
-    Sound.prefetch(['victory', 'win']); Sound.preloadCries([...(o.foes ?? []), ...(o.bench ?? [])].map((x) => x.mon?.id).concat(party.filter((m) => m.hp > 0).slice(0, 2).map((m) => m.id)))
+    Sound.prefetch(['victory', 'win']); Sound.preloadCries([...(o.foes ?? []), ...(o.bench ?? [])].map((x) => x.mon?.id).concat(party.filter(canFight).slice(0, 2).map((m) => m.id)))
     MOVE_LOG.reset(); let res = null
     try { res = await duoBattleCore(o); return res } finally { restoreForms(); MOVE_LOG.send('duo', res?.result); Sound.musicReport() }
   }
@@ -7535,8 +9231,41 @@ async function run(id) {
       const m = s.mon
       return `<div class="row"><span>${m.name}${s.owner?.ally ? `<em class="own">${s.owner.short}</em>` : ''}</span><span class="lv">Lv${m.level}</span></div>` +
         `<div class="hpl"><b>HP</b><div class="hpb"><i style="width:${m.hp / m.stats.hp * 100}%;background:${hpColor(m.hp / m.stats.hp * 100)}"></i></div></div>` +
-        (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div>` : '') + `<div class="tags"></div>`
+        (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div>` : '') +
+        (s.side === 'p' && !s.owner?.ally ? '<div class="gd2"><i style="width:100%"></i></div>' : s.side === 'e' ? '<div class="sd2"><i></i></div>' : '') + `<div class="tags"></div>`
     }
+    /* Guard (your two) and stun (theirs), as in 1v1: see GUARD and STUN. Never in the demos, nor for a partner's Pokémon. */
+    function paintBar(s) {
+      if (!s?.hud) return
+      const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
+      if (g) { g.firstElementChild.style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
+      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunMax(s.owner) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
+    }
+    /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
+    function spendGuardDuo(T, cost) {
+      if (demo || !cost) return
+      const t = S(T.mon)
+      t.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, (t.guard ?? GUARD.max) - cost))
+      if (t.guard > 0) return paintBar(T)
+      t.broken = true; MOVE_LOG.guardBreak()
+      sfx('flinch'); pop('GUARD BREAK!', T.c.x, T.c.y - 96, 'red'); shake(6, 300); paintBar(T)
+    }
+    /** As 1v1's mendGuard, for one of yours. */
+    function mendGuardDuo(T, n) {
+      if (demo || T.side !== 'p' || T.ally) return
+      const t = S(T.mon); t.guard = Math.min(GUARD.max, (t.broken ? 0 : t.guard ?? GUARD.max) + n); t.broken = false
+      pop('GUARD ▲', T.c.x, T.c.y - 96, 'blue small'); paintBar(T)
+    }
+    /** Fill a foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
+    function addStunDuo(F, n, theirs) {
+      const t = S(F.mon), max = stunMax(F.owner)
+      if (demo || !n || t.stunned || F.mon.hp <= 0) return false
+      t.stun = Math.min(max, (t.stun ?? 0) + n)
+      if (t.stun < max) { paintBar(F); return false }
+      t.stunned = { skip: !theirs }; MOVE_LOG.stun(); sfx('counter'); pop('STUNNED!', F.c.x, F.c.y - 90, 'gold'); sparks(F.c.x, F.c.y - 24, '#fde047', 14)
+      paintBar(F); return true
+    }
+    async function hint(k, l1, l2) { if (demo || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
     function tags(s) {
       const t = S(s.mon), out = [...statTags(t)]
       if (sides[s.side].tailwind) out.push('TAILWIND')
@@ -7547,6 +9276,7 @@ async function run(id) {
       if (t.boost > 1) out.push('HELPED')
       out.push(...stageTags(t), ...volTags(t))
       s.hud.querySelector('.tags').innerHTML = statusChip(s.mon) + out.map((x) => `<span>${x}</span>`).join('')
+      paintBar(s)
     }
     const retag = () => [...sides.p.slots, ...sides.e.slots].forEach((s) => s.mon.hp > 0 && tags(s))
     async function hpTo(s, to) {
@@ -7591,7 +9321,7 @@ async function run(id) {
     }
     const allyOf = (s) => sides[s.side].slots.find((x) => x && x !== s && x.mon.hp > 0)
     const other = (side) => (side === 'p' ? 'e' : 'p')
-    const bench = () => party.filter((m) => m.hp > 0 && !sides.p.slots.some((s) => s?.mon === m))
+    const bench = () => party.filter((m) => canFight(m) && !sides.p.slots.some((s) => s?.mon === m))
 
     /* ── openers ── */
     $('msg').style.display = 'block'
@@ -7599,7 +9329,7 @@ async function run(id) {
     for (let i = 0; i < foes.length; i++) { await say(...sentOut(foes[i].owner, foes[i].mon), 60); await enter('e', i, foes[i].mon, foes[i].owner) }
     if (foes.length === 1) await say(`${foes[0].owner.short} only has`, 'one Pokémon ready. 2 on 1!', 300)
     // Yours fill the slots a partner isn't using.
-    const firstTwo = party.filter((m) => m.hp > 0).slice(0, 2 - allies.length)
+    const firstTwo = party.filter(canFight).slice(0, 2 - allies.length)
     await say(`Go! ${firstTwo.map((m) => m.name).join(' and ')}!`, '', 80)
     for (let i = 0; i < firstTwo.length; i++) await enter('p', i, firstTwo[i])
     for (const [j, a] of allies.entries()) { await say(...sentOut(a.owner, a.mon), 80); await enter('p', firstTwo.length + j, a.mon, a.owner) }
@@ -7619,7 +9349,7 @@ async function run(id) {
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1, eff = soften(gameMult(mv.type, def.types))
       const burn = att.status === 'brn' && mv.cat !== 'spec' ? 0.5 : 1
-      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * S(att).boost * burn)), eff }
+      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * S(att).boost * burn * wonderGuard(def, mv))), eff }
     }
     const speed = (s) => s.mon.stats.spe * stageMult(S(s.mon).spe) * (sides[s.side].tailwind ? 2 : 1) * (s.mon.status === 'par' ? 0.5 : 1)
     const slotOf = (m) => [...sides.p.slots, ...sides.e.slots].find((x) => x && x.mon === m && !x.gone)
@@ -7833,7 +9563,7 @@ async function run(id) {
         // A pair member's Pokémon picks the attack and the target that do the most (duoSmartPick).
         if (!scripted && s.owner?.smart) {
           const up = alive('p'), ms = pairMoves(s.owner, s.mon, !!s.mon.pairAce).filter((m) => S(s.mon).disabled?.name !== m.name)
-          const p = duoSmartPick(s.mon, ms, up.map((x) => x.mon), allyOf(s)?.mon, rand)
+          const p = duoSmartPick(s.mon, ms, up.map((x) => x.mon), allyOf(s)?.mon, rand, s.owner?.hard && !demo ? new Set(up.filter((x) => !x.ally && S(x.mon).broken).map((x) => x.mon)) : null)
           if (p) return { actor: s, move: { ...p.mv, kind: p.mv.kind ?? 'strike', foe: true }, target: up.find((x) => x.mon === p.target) ?? up[0] }
         }
         s.turn = (s.turn ?? 0)
@@ -7876,12 +9606,13 @@ async function run(id) {
       }
       if (whiffOnMiss && acc.label === 'MISS') { pop('MISSED', T.c.x, T.c.y - 70, 'red small'); sfx('dodge'); return null }
       // A leader's Pokémon can parry it (not a PERFECT): a fifth of the damage and nothing else, or, a PERFECT parry, none at all and a counter after (leaderParries).
-      const parried = !demo && T.side !== 'p' && leaderParries(T.owner, T.mon, acc.label, !!S(T.mon).conf, chance)
-      pop(parried === 'perfect' ? `${T.owner.short}'S PERFECT PARRY!` : parried ? `${T.owner.short} PARRIED!` : `${acc.label} ×${acc.mult.toFixed(1)}`, T.c.x - 24, T.c.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
+      const stunned = T.side === 'e' && !!S(T.mon).stunned   // stunned (STUN): it can't parry, and the hit does more
+      const parried = !demo && T.side !== 'p' && !stunned && leaderParries(T.owner, T.mon, acc.label, !!S(T.mon).conf, chance)
+      pop(parried === 'perfect' ? `${T.owner.short}'S PERFECT PARRY!` : parried ? `${T.owner.short} PARRIED!` : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, T.c.x - 24, T.c.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
       sfx(parried ? 'parry' : mv.snd); await strikeFx(mv, actor.c, T.c, actor.el, approach < 820)
       if (parried) { anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(T.c.x - 20, T.c.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
       if (parried === 'perfect') { parriers?.add(T); return null }   // not a scratch on it: the counter comes once the attack's done
-      const { dmg, eff } = dmgOf(actor.mon, T.mon, mv, acc.mult * mult * (parried ? DEFEND_TAKEN.parry : 1))
+      const { dmg, eff } = dmgOf(actor.mon, T.mon, mv, acc.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1))
       const from = T.mon.hp
       sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); if (eff > 1 || acc.crit) shake(5, 280)
       impactFx(T.c, mv.type, eff > 1 || acc.crit); hitReact(T.el, actor.c, T.c, mv.type, eff > 1 || acc.crit)
@@ -7891,6 +9622,7 @@ async function run(id) {
       if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
       if (mv.recoil && actor.mon.hp > 1) { await hpTo(actor, Math.max(1, actor.mon.hp - Math.max(1, Math.round((from - T.mon.hp) * mv.recoil)))); await say(actor.mon.name, 'is damaged by recoil!', 250) }
       if (parried) return { eff, crit: false, label: acc.label, parried }
+      if (!actor.ally && T.side === 'e' && T.mon.hp > 0) addStunDuo(T, stunFromStrike(acc.label, eff, mv.name), false)
       if (T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
       if (T.mon.hp > 0) await afflict(T, statusFromHit(T.mon, mv, rand))
       if (T.mon.hp > 0 && FLINCH[mv.name] && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < FLINCH[mv.name]) S(T.mon).flinch = true
@@ -7908,10 +9640,11 @@ async function run(id) {
         // Power worked out now (the flags are cleared on the copy, so this runs once).
         const t = S(actor.mon); let m2 = mv
         if (mv.flail) m2 = { ...m2, power: flailPower(actor.mon) }
+        if (mv.spout) m2 = { ...m2, power: spoutPower(actor.mon) }
         if (mv.furyCutter) { t.fury = t.lastMove === mv.name ? Math.min(2, (t.fury ?? 0) + 1) : 0; m2 = { ...m2, power: mv.power * 2 ** t.fury } }
         if (mv.knockOff) m2 = { ...m2, power: Math.round(mv.power * 1.5) }   // a 2v2 is always against trainers
         t.lastMove = mv.name
-        if (m2 !== mv) return strike({ ...act, move: { ...m2, flail: false, furyCutter: false, knockOff: false } }, step)
+        if (m2 !== mv) return strike({ ...act, move: { ...m2, flail: false, spout: false, furyCutter: false, knockOff: false } }, step)
       }
       if (mv.firstTurn && actor.turns) {
         await announce(`${actor.mon.name} used`, `${mv.name}!`, 100); if (!actor.ally) setDPP(dpp - (mv.cost ?? 0))
@@ -7947,6 +9680,10 @@ async function run(id) {
       }
       S(actor.mon).boost = 1; if (actor.mon.hp > 0) tags(actor)
       if (mv.recharge) S(actor.mon).recharge = true
+      if (mv.selfDrop && actor.mon.hp > 0 && results.some((r) => r && r.label !== 'MISS')) for (const [k, by] of Object.entries(mv.selfDrop)) {
+        const t = S(actor.mon), from = t[k] ?? 0; t[k] = Math.max(-6, from + by); tags(actor); sfx('flinch')
+        await say(`${actor.mon.name}'s ${STAGE_WORD[k]}`, t[k] === from ? "won't go any lower!" : `fell${from - t[k] > 1 ? ' sharply' : ''}!`, 250)
+      }
       if (mv.rampage && actor.mon.hp > 0 && !results.some((r) => r?.crit) && !S(actor.mon).conf) { S(actor.mon).conf = 2 + Math.floor(rand() * 2); tags(actor); await say(actor.mon.name, 'became confused from fatigue!', 300) }
       const landed = results.filter(Boolean)
       if (actor.side === 'p' && !actor.ally) { MOVE_LOG.use(mv.name); for (const r of results) MOVE_LOG.hit(mv.name, r?.label ?? 'MISS') }   // usage, for balancing
@@ -7955,6 +9692,8 @@ async function run(id) {
       if (landed.some((r) => r.crit)) await say('A critical hit!')
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
       if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
+      const dazed = alive('e').find((f) => S(f.mon).stunned)
+      if (dazed && !actor.ally) await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.")
       // Each that PERFECT parried a hit of it counters (LEADER_COUNTER), never for the knockout.
       for (const P of parriers) {
         if (P.gone || P.mon.hp <= 0 || actor.mon.hp <= 1) continue
@@ -7974,7 +9713,7 @@ async function run(id) {
      * hit but earns no PP. Returns 'parry', 'dodge', 'jump' or 'miss'.
      */
     let defendShownAt = 0   // when the last attack's announcement was moved on (see DEFEND_SETTLE_MS)
-    async function defendHit(T, actor, mv, h, step, mult, ownPartner = false) {
+    async function defendHit(T, actor, mv, h, step, mult, ownPartner = false, heavy = false) {
       const dr = defendRing(ringNet(S(actor.mon).acc, S(T.mon).eva)); if (S(T.mon).conf) dr.wide *= CONF_DEFEND
       // Every ring closes at its own speed, after a wind-up of its own (see attackPace).
       const pace = attackPace(ownPartner ? null : actor.owner, leadLevel())
@@ -7983,10 +9722,12 @@ async function run(id) {
       const approach = Math.round((mv.fast ? 640 : h === 0 ? 820 : 560) * dr.speed * vary * (ownPartner ? 1 : actor.owner?.duoFast ?? 1))
       let first = null
       const auto = T.ally   // a partner's Pokémon: they defend it, and your presses don't count here
+      const broke = !demo && !auto && !ownPartner && !!S(T.mon).broken   // a broken guard (GUARD): this one can't be defended
       // Armed through the wind-up, so tapping early still counts as your press (and misses), after a moment's grace once the text is gone.
       const armed = Math.max(performance.now(), defendShownAt + DEFEND_SETTLE_MS)
       const off = auto ? () => {} : listen((btn, t) => { if (!first && t >= armed && ['a', 'b', 'up'].includes(btn)) first = { btn, t } })
-      if (auto) panel(null); else { panel('pDefend'); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.add('armed')); if (lockDefend(T.mon) && h === 0) pop(`${STATUS_NAME[T.mon.status]}: CAN'T DEFEND`, T.c.x, T.c.y - 90, 'small') }
+      if (auto) panel(null); else { panel('pDefend'); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.add('armed')); if (lockDefend(T.mon, broke) && (h === 0 || broke)) pop(broke ? "GUARD BROKEN: CAN'T DEFEND" : `${STATUS_NAME[T.mon.status]}: CAN'T DEFEND`, T.c.x, T.c.y - 90, 'small') }
+      if (heavy) { pop('HEAVY! DODGE IT', T.c.x, T.c.y + 44, 'red small'); sfx('heavy') }   // below it: above, it would cover a foe's HP box
       if (windup) await W(windup)
       const t0 = performance.now(), hitAt = t0 + approach
       if (demo && !auto) {
@@ -7995,6 +9736,7 @@ async function run(id) {
         setTimeout(() => { if (!live()) return; const b = { parry: 'a', dodge: 'b', jump: 'up', late: 'a' }[p]; hot($('pDefend').querySelector(`[data-btn="${b}"]`)); press(b) }, at)
       }
       const rg = mv.kind === 'low' ? groundRing(T.c.x, DUO_AT.p[T.i].y - 4, approach) : ring(T.c.x, T.c.y, approach, '')
+      if (heavy) rg.el.classList.add('heavy')
       const dx = T.c.x - actor.c.x, dy = T.c.y - actor.c.y
       if (mv.kind === 'low') {
         const w = document.createElement('div'); w.className = 'groundwave'; w.style.left = (actor.c.x - 30) + 'px'; w.style.top = (actor.c.y + 30) + 'px'; fx.appendChild(w)
@@ -8006,15 +9748,18 @@ async function run(id) {
       await W(approach); rg.clear()
       if (!first) await W(240)
       off(); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.remove('armed')); panel(null)
-      if (cantDefend(T.mon)) first = null   // asleep, frozen or paralyzed: no parry, dodge or jump (the buttons were greyed out)
+      if (window.__autoParry && !demo && !auto && !ownPartner) first = { btn: heavy ? 'b' : mv.kind === 'low' ? 'up' : 'a', t: hitAt }   // testing only, as in 1v1
+      if (cantDefend(T.mon) || broke) first = null   // asleep, frozen, paralyzed or guard broken: no parry, dodge or jump (the buttons were greyed out)
       const dt = first ? first.t - hitAt : Infinity
-      // A partner defends their own: usually good, now and then PERFECT.
-      const res = auto && cantDefend(T.mon) ? { r: 'miss' } : auto ? (flavor() < (mv.kind === 'low' ? 0.8 : 0.65) * (S(T.mon).conf ? CONF_DEFEND : 1) ? { r: mv.kind === 'low' ? 'jump' : 'parry', perfect: flavor() < 0.3 } : { r: 'miss' })
-        : defendResult(first, dt, mv.kind === 'low', dr.wide)
-      const { r, perfect } = res, taken = takenOf(res)
+      // A partner defends their own: usually good, now and then PERFECT (a heavy blow: dodged, usually).
+      const res = auto && cantDefend(T.mon) ? { r: 'miss' } : auto ? (heavy ? (flavor() < 0.65 ? { r: 'dodge' } : { r: 'miss' }) : flavor() < (mv.kind === 'low' ? 0.8 : 0.65) * (S(T.mon).conf ? CONF_DEFEND : 1) ? { r: mv.kind === 'low' ? 'jump' : 'parry', perfect: flavor() < 0.3 } : { r: 'miss' })
+        : defendResult(first, dt, mv.kind === 'low', dr.wide, heavy)
+      const { r, perfect } = res, taken = takenOf(res, heavy) * (broke ? GUARD.broken : 1)
+      if (!demo && !auto && !ownPartner) MOVE_LOG.ring(res, heavy)   // yours, for balancing (v127)
       if (mv.fx === 'quake' && !ownPartner) { sfx('quake'); shake(8, 420) }
-      if (r === 'parry') { sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', T.c.x, T.c.y - 64, perfect ? 'gold' : 'gold small'); if (perfect) sparks(T.c.x + 20, T.c.y - 20) }
-      else if (r === 'dodge') { sfx('dodge'); pop('DODGE', T.c.x, T.c.y - 64, 'blue'); anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-26px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 340 }) }
+      if (r === 'parry' && heavy) spendGuardDuo(T, Infinity)   // a heavy blow parried: the guard breaks on the spot
+      else if (r === 'parry') { sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', T.c.x, T.c.y - 64, perfect ? 'gold' : 'gold small'); if (perfect) sparks(T.c.x + 20, T.c.y - 20) }
+      else if (r === 'dodge') { sfx('dodge'); pop(heavy ? (perfect ? 'PERFECT DODGE!' : 'DODGED!') : 'DODGE', T.c.x, T.c.y - 64, heavy && perfect ? 'gold' : 'blue'); anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-26px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 340 }) }
       else if (r === 'jump') { sfx('jump'); pop(perfect ? 'PERFECT JUMP!' : 'JUMP!', T.c.x, T.c.y - 76, 'green'); anim(T.el, [{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)', offset: .45 }, { transform: 'translateY(0)' }], { duration: 520 }) }
       // A clean hit does it all; a dodge or a good-but-not-PERFECT parry or jump lets some through (DEFEND_TAKEN).
       if (taken > 0) {
@@ -8031,6 +9776,11 @@ async function run(id) {
         if (hit && T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
         if (hit && T.mon.hp > 0) await afflict(T, statusFromHit(T.mon, mv, rand))
         if (hit && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name]) S(T.mon).flinch = true
+      }
+      if (!auto && !ownPartner && !demo) {
+        if (broke) { S(T.mon).broken = false; S(T.mon).guard = GUARD.back; paintBar(T) }   // the broken guard took its hit: back, half full
+        else if (!(r === 'parry' && heavy)) spendGuardDuo(T, guardCost(res, heavy))
+        addStunDuo(actor, stunFromDefend(res, heavy), true)
       }
       await W(mv.hits > 1 ? 70 : 160)
       return res
@@ -8050,6 +9800,8 @@ async function run(id) {
         anim(actor.el, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 10px #fde047)' }, { filter: 'brightness(1)' }], { duration: 700, iterations: 2 }); return
       }
       const released = actor.charged === mv; actor.charged = null
+      // A heavy blow (HEAVY): a red ring to dodge. Not a spread move, nor in the demos or the tutorial.
+      const heavy = !demo && !tips && !spread && heavyRoll(mv, actor.owner, rand, released)
       S(actor.mon).lastMove = mv.name; for (const x of targets) S(x.mon).lastFoe = mv.name
       // A rampage (Outrage): 3 to 5 hits in a fast row on one target, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
@@ -8058,8 +9810,10 @@ async function run(id) {
       panel(null)
       await announce(`${actor.owner ? `${actor.owner.short}'s ` : ''}${actor.mon.name} used`, `${mv.name}!${spread ? ' (hits all around it)' : ''}`, READ_MS)
       defendShownAt = performance.now()
+      if ((heavy || (rampage && !tips)) && targets.some((x) => !x.ally)) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       let rings = 0, evaded = 0
       for (const T of targets) {
+        if (S(actor.mon).stunned) break   // stunned on an earlier target: the rest of the attack is lost
         let allParried = true, countered = 0
         if (S(T.mon).protect) {
           // Yours: hold B through the wind-up and let go as the ring closes. A partner's and the demo's always hold.
@@ -8069,10 +9823,12 @@ async function run(id) {
         for (let h = 0; h < hitsOf; h++) {
           if (T.mon.hp <= 0) break
           if (h === 0) await tip(T.ally ? 'partner' : mv.kind === 'low' ? 'jump' : 'defend')
-          const { r, perfect } = await defendHit(T, actor, mvHit, h, step, spread ? 0.75 : 1)
-          if (!T.ally) { rings++; if (r === 'parry' || r === 'jump') evaded++ }   // PP is yours: only your rings count
+          const hv = heavy || (!demo && !tips && rampage > 0 && h === hitsOf - 1)   // a rampage's last hit comes heavy
+          const { r, perfect } = await defendHit(T, actor, mvHit, h, step, spread ? 0.75 : 1, false, hv)
+          if (!T.ally) { rings++; if ((r === 'parry' && !hv) || r === 'jump' || (hv && r === 'dodge')) evaded++ }   // PP is yours: only your rings count
           if (r !== 'parry' || !perfect) allParried = false
-          if (r === 'parry' && S(T.mon).counter === mv.cat) countered += dmgOf(actor.mon, T.mon, mv, spread ? 0.75 : 1).dmg * 2   // Counter / Mirror Coat
+          if (r === 'parry' && !hv && S(T.mon).counter === mv.cat) countered += dmgOf(actor.mon, T.mon, mv, spread ? 0.75 : 1).dmg * 2   // Counter / Mirror Coat
+          if (S(actor.mon).stunned) { if (h < hitsOf - 1 || targets.length > 1) await say(actor.mon.name, 'is stunned! Its attack stops.', 250); break }
         }
         if (countered && actor.mon.hp > 0) {
           sfx('counter'); pop(`${S(T.mon).counter === 'phys' ? 'COUNTER' : 'MIRROR COAT'} ×2`, T.c.x + 40, T.c.y - 90, 'orange'); await W(120)
@@ -8094,6 +9850,8 @@ async function run(id) {
       // One PP per attack, only when every ring of it was parried or jumped.
       if (rings && evaded === rings) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small'); await tip('pp') }
       else if (evaded) pop(`${evaded}/${rings} — no PP`, 236, 136, 'small')
+      if (alive('p').some((x) => !x.ally && S(x.mon).broken)) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
+      if (S(actor.mon).stunned && actor.mon.hp > 0) await hint('stun', `${actor.mon.name} is stunned!`, "It can't parry, and your hits do ×1.5.")
       // Their spread moves hit their own partner too.
       const partner = spread ? allyOf(actor) : null
       if (partner && actor.mon.hp > 0) {
@@ -8141,6 +9899,7 @@ async function run(id) {
         case 'rest': {
           if (actor.mon.hp >= actor.mon.stats.hp) return false
           sfx('heal'); healFx(actor); await hpTo(actor, actor.mon.stats.hp); actor.mon.status = 'slp'; actor.mon.sleep = 2; actor.mon.restful = true; tags(actor)
+          mendGuardDuo(actor, GUARD.max)   // yours: its guard (GUARD) all back
           await say(`${actor.mon.name} slept`, 'and became healthy!', 300); return true
         }
         case 'wish': {
@@ -8258,6 +10017,10 @@ async function run(id) {
           if (t[k] > from) buffFx(tgt); sfx(t[k] > from ? 'levelup' : 'flinch')
           await say(`${tgt.mon.name}'s ${STAGE_WORD[k]}`, t[k] === from ? `won't go any ${by > 0 ? 'higher' : 'lower'}!` : `${t[k] > from ? 'rose' : 'fell'}${Math.abs(t[k] - from) > 1 ? ' sharply' : ''}!`, 250)
         }
+        // Your guard (GUARD), as in 1v1: a DEF boost of yours wins some back; a foe's DEF drop on yours wears some off.
+        const def = (mv.stages.def ?? 0) * (strong && !mine ? 2 : 1)
+        if (mine && tgt === actor && def > 0) mendGuardDuo(actor, GUARD.mend)
+        else if (!mine && tgt.side === 'p' && !tgt.ally && def < 0 && !demo && !S(tgt.mon).broken) { pop('GUARD ▼', tgt.c.x, tgt.c.y - 96, 'red small'); spendGuardDuo(tgt, GUARD.chip * -def) }
       } else if (mv.effect === 'protect') {
         const t = S(actor.mon)
         if (weak || !protectWorks(t, chance)) { t.protectRun = 0; await say('But it failed!', '', 250); return }
@@ -8417,6 +10180,11 @@ async function run(id) {
       while (queue.length) {
         const act = queue.shift()
         if (act.actor.mon.hp <= 0 || act.actor.gone) continue   // fainted, or switched out (Teleport) before its turn
+        // A stunned foe (STUN) loses this action; or, stunned during its last attack, the stun just ends.
+        if (act.actor.side === 'e' && S(act.actor.mon).stunned) {
+          const { skip } = S(act.actor.mon).stunned; S(act.actor.mon).stunned = null; S(act.actor.mon).stun = 0; paintBar(act.actor)
+          if (skip) { sfx('flinch'); await say(act.actor.mon.name, "is stunned and can't move!", 300); continue }
+        }
         if (step?.capAt?.[act.move.name]) cap(...step.capAt[act.move.name])
         if (act.move.kind === 'blunder') await blunderLine(act.actor.owner, act.actor.mon)
         else if (act.move.kind === 'item') await useItemDuo(act)
@@ -8431,6 +10199,11 @@ async function run(id) {
       }
       for (const s of [...alive('p'), ...alive('e')]) {
         const t = S(s.mon), d = statusTick(s.mon)
+        if (!demo) {   // guard comes back, stun drains (GUARD, STUN)
+          if (s.side === 'p' && !s.ally && !t.broken) t.guard = Math.min(GUARD.max, (t.guard ?? GUARD.max) + GUARD.regen)
+          if (s.side === 'e' && !t.stunned) t.stun = Math.max(0, (t.stun ?? 0) - STUN.decay)
+          paintBar(s)
+        }
         if (d) { sfx('hitWeak'); await hpTo(s, s.mon.hp - d); await say(s.mon.name, `is hurt by ${s.mon.status === 'brn' ? 'its burn' : 'poison'}!`, 250) }
         if (s.mon.hp > 0 && t.seeded) {
           const sap = Math.min(s.mon.hp, Math.max(1, Math.floor(s.mon.stats.hp / 8))), to = t.seeded
@@ -8474,8 +10247,8 @@ async function run(id) {
   const trainerTheme = () => (demo || Math.random() < 0.5 ? 'battle' : 'battleB')
   async function duoEncounter(demoPlan, variant = 'tag', state = 'in') {
     toolsEnabled(false)
-    if (!party.some((m) => m.hp > 0)) { $('homeSub').textContent = 'heal your party first'; toolsEnabled(true); return }
-    const lead = party.filter((m) => m.hp > 0).slice(0, 2)
+    if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party first'); toolsEnabled(true); return }
+    const lead = party.filter(canFight).slice(0, 2)
     const lv = Math.round(lead.reduce((n, m) => n + m.level, 0) / lead.length)   // your first two, on average: deckFor() sets the band around it
     // A tag team is any two trainers; the demo's is Herb and Paul. Solo: one trainer with two out.
     const crew = demoPlan ? (variant === 'tag' ? [HERB, PAUL] : [pickOf(SCALPERS)]) : randomTrainers(variant === 'tag' ? 2 : 1)
@@ -8582,10 +10355,75 @@ async function run(id) {
     b.hidden = !show
     if (show) { const c = dailyChallenge(); b.innerHTML = `<b>DAILY CHALLENGE</b> · ${c.label} · <span>a pack and ${DAILY_TOKENS} tk</span>` }
   }
-  if (!demo) setInterval(() => { if (live()) paintDaily() }, 1000)
+  if (!demo) setInterval(() => { if (live()) { paintDaily(); paintTravel() } }, 1000)
+  /* ══════════ travel: Kanto & Johto ⇄ Hoenn & Sinnoh ══════════
+     Once Hoenn and Sinnoh are open (hsUnlocked), a bar under the machine takes
+     you from one region to the other. The machine, its packs and your tokens
+     stay the same; the wild pool, the trainers' teams, the badges and the level
+     cap are the region's. Hoenn and Sinnoh's machine is sapphire blue
+     (body.hs), Kanto and Johto's the usual red. The first trip there, Alex
+     has you pick a new partner (hsArrival). */
+  const travelOpen = () => MODE === 'play' && tutorialDone && hsUnlocked()
+  /** The machine and the wild pool in the colours and name of the region you're in. */
+  function paintRegion() {
+    document.body.classList.toggle('hs', inHS())
+    const h = $('poolPanel')?.querySelector('.phead b'); if (h) h.textContent = inHS() ? 'WILD POOL · HOENN & SINNOH' : 'WILD POOL'
+  }
+  function paintTravel() {
+    const b = $('travelBar'); if (!b) return
+    const show = travelOpen() && !busy && homeState === 'idle' && $('battleL').style.display !== 'block' && !$('sheet').classList.contains('open')
+    b.hidden = !show
+    if (show) b.innerHTML = inHS() ? '<b>TRAVEL</b> · back to Kanto &amp; Johto' : `<b>TRAVEL</b> · to Hoenn &amp; Sinnoh${hsStarted ? '' : ' · <span>NEW</span>'}`
+  }
+  /**
+   * Arriving in Hoenn and Sinnoh: the party Pokémon over the cap go to the Box,
+   * and stay there (back in Kanto and Johto too) until you move them. Should
+   * that leave nobody, the strongest under the cap come out of the Box instead
+   * (and if there's none, one stays). Returns how many went.
+   */
+  function boxOverCap() {
+    const out = party.filter(overCap)
+    for (const m of out) { party.splice(party.indexOf(m), 1); toBox(m) }
+    if (!party.length) for (const m of box.filter((x) => !overCap(x)).sort((a, b) => b.level - a.level).slice(0, 6)) { box.splice(box.indexOf(m), 1); party.push(m) }
+    if (!party.length && out.length) { const m = out[0]; box.splice(box.indexOf(m), 1); party.push(m) }
+    return out.length - (out.some((m) => party.includes(m)) ? 1 : 0)
+  }
+  const boxedLine = (n) => `${n === 1 ? '1 Pokémon' : `${n} Pokémon`} over the Lv ${hsCap()} cap went to the Box.`
+  // (Not `travel`: that's the attack effects' particle mover, in this same scope.)
+  async function regionTrip() {
+    if (!travelOpen()) return
+    toolsEnabled(false); $('travelBar').hidden = true
+    const to = inHS() ? 'kj' : 'hs'
+    sfx('select')
+    await fadeThrough(async () => { region = to; paintRegion(); renderHome('idle') })
+    renderPool(true)
+    feed(`<b>You</b> travelled to ${to === 'hs' ? 'Hoenn and Sinnoh' : 'Kanto and Johto'}.`)
+    if (to === 'hs' && !hsStarted) await hsArrival()
+    else if (to === 'hs') { const n = boxOverCap(); homePop(`<b>Hoenn &amp; Sinnoh.</b> Level cap: Lv ${hsCap()}.${n ? ` ${boxedLine(n)}` : ''}`); if (n) feed(`<b>You</b>: ${boxedLine(n)}`) }
+    else homePop('<b>Kanto &amp; Johto.</b> No level cap here.')
+    renderTools(); toolsEnabled(true); saveGame()
+  }
+  /** Your first trip to Hoenn and Sinnoh: Alex explains, and you pick a new partner (Hoenn's three first), who leads your party here. */
+  async function hsArrival() {
+    const A = { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body }   // in his Hoenn & Sinnoh look
+    Sound.music('vs')
+    await wipeTrainer(async () => { setScene(SCALPER_SCENES, sceneRoll); showLayer('battle') })
+    await trainerOn(A); await talk(A, ALEX.hoenn); await trainerOff()
+    const me = await pickStarter(2)
+    party.unshift(me)
+    const boxed = boxOverCap(); if (party.length > 6) toBox(party.pop())
+    renderTools()
+    await summary(me, `A fresh start: Lv ${me.level}, under the Lv ${hsCap()} cap here.`, `${me.name} joined your party!`, 'It leads your party in Hoenn and Sinnoh.')
+    if (boxed) { await say(boxedLine(boxed), 'They\'ll be waiting there.', 900); feed(`<b>You</b>: ${boxedLine(boxed)}`) }
+    await trainerOn(A); await talk(A, ALEX.hoennPicked(me.name)); await trainerOff()
+    hsStarted = true
+    feed(`<b>You</b> picked ${me.name} for Hoenn and Sinnoh.`)
+    Sound.stopMusic(); await backToMachine('idle')
+  }
+  $('travelBar') && ($('travelBar').onclick = (e) => { e.stopPropagation(); if (MODE !== 'play' || busy || !live()) return; guard(regionTrip)() })
   async function dailyEncounter(state = 'in') {
     const c = dailyChallenge()
-    if (!dailyOpen() || !party.some((m) => m.hp > 0)) { if (!party.some((m) => m.hp > 0)) $('homeSub').textContent = 'heal your party to take on the daily challenge'; return }
+    if (!dailyOpen() || !party.some(canFight)) { if (!party.some(canFight)) $('homeSub').textContent = noFighter('heal your party to take on the daily challenge'); return }
     const T = { ...c.who, title: 'DAILY CHALLENGE', smart: true, blunder: 0, easy: false }
     toolsEnabled(false); $('dailyBar').hidden = true
     Sound.music('vs')
@@ -8667,6 +10505,7 @@ async function run(id) {
     })
   }
   let pendingRematch = null   // a ticket used in the Bag, to fight once the sheet closes
+  let pendingLesson = false   // Alex's notes, used in the Bag: the lesson once the sheet closes
   /** The rematch itself (`duo`: true for a 2v2, false for a 1v1; random if left out). */
   async function rematchBattle(id, duo = rand() < 0.5) {
     const r = rematchOf(id); if (!r) return
@@ -8712,14 +10551,14 @@ async function run(id) {
 
   /* ══════════ double battles: two you've beaten, at once (PAIRS) ══════════ */
   const DOUBLE_TOKENS = '6.00'
-  /** Whether you've beaten a pair's member: as their rematch ticket counts it. */
+  /** Whether you've beaten a pair's member: as their rematch ticket counts it, and the second region's gyms and Leagues the same way. */
   function memberBeaten(ref) {
     if (ref === 'alex') return rivalStep >= 1
     const i = ref.indexOf('_'), kind = ref.slice(0, i), arg = ref.slice(i + 1)
-    if (kind === 'gym') return badges.includes(+arg)
-    const list = { elite: ELITE, kanto: KANTO_ELITE }[kind], j = list ? list.findIndex((L) => L.short.toLowerCase() === arg) : -1
+    if (kind === 'gym') return (+arg >= 16 ? hsBadges : badges).includes(+arg)
+    const list = { elite: ELITE, kanto: KANTO_ELITE, hoenn: HOENN_ELITE, sinnoh: SINNOH_ELITE }[kind], j = list ? list.findIndex((L) => L.short.toLowerCase() === arg) : -1
     if (j < 0) return false
-    return kind === 'elite' ? champion || eliteStep > j : redBeaten || kantoStep > j
+    return kind === 'elite' ? champion || eliteStep > j : kind === 'kanto' ? redBeaten || kantoStep > j : kind === 'hoenn' ? hs.hoenn || hs.hoennStep > j : hs.sinnoh || hs.sinnohStep > j
   }
   /** Every pair, with its two members as they'd battle now (Alex as of his last battle with you), and whether you've beaten both. */
   function pairFoes() {
@@ -8788,7 +10627,7 @@ async function run(id) {
   /** A leader's team for this fight: their set levels (leaderLevels), every IV at least their floor (`ivs`, 20 unless set). */
   function gymTeam(n) {
     // leaderLevels(): set levels, from `low` up to the ace at `min`.
-    const L = GYMS[n], lv = leaderLevels(L)
+    const L = gymAt(n), lv = leaderLevels(L)
     return (demo ? L.team : teamFor(L, rand)).map((name, i) => {
       const m = individual(DATA.trainer.find((t) => t.name === name) ?? speciesByName(name), lv[i], rand)
       for (const k of STAT_KEYS) m.ivs[k] = Math.max(L.ivs ?? 20, m.ivs[k])
@@ -8802,18 +10641,19 @@ async function run(id) {
    * next gym's instead. Returns what moved, for the feed.
    */
   function carrySummons() {
-    const g = nextGym(); if (g >= GYMS.length) return ''
+    const g = nextGym(), lo = inHS() ? 16 : 0; if (g >= lo + 16) return ''
     let n = 0
-    for (const k of Object.keys(bag)) { const m = /^summon:(\d+)$/.exec(k); if (m && +m[1] < g && bag[k] > 0) { n += bag[k]; bag[k] = 0 } }
+    // Only this region's: a Kanto summon held in Hoenn is still good back in Kanto.
+    for (const k of Object.keys(bag)) { const m = /^summon:(\d+)$/.exec(k); if (m && +m[1] >= lo && +m[1] < g && bag[k] > 0) { n += bag[k]; bag[k] = 0 } }
     if (!n) return ''
     summonItem(g); bag[summonKey(g)] = (bag[summonKey(g)] ?? 0) + n
-    return `<b>${n === 1 ? 'Your spare summon' : `Your ${n} spare summons`}</b> now ${n === 1 ? 'summons' : 'summon'} ${GYMS[g].short} of ${GYMS[g].city}.`
+    return `<b>${n === 1 ? 'Your spare summon' : `Your ${n} spare summons`}</b> now ${n === 1 ? 'summons' : 'summon'} ${gymAt(g).short} of ${gymAt(g).city}.`
   }
   /** Summoned from the Bag: the leader's VS, their words, the battle, a badge. The summon is spent either way. */
   async function gymBattle(n, demoPlan) {
-    const L = GYMS[n]
+    const L = gymAt(n)
     toolsEnabled(false)
-    Sound.music('gymIntro')   // the fanfare, then the intro loop under their words
+    Sound.music(gymTheme(n, true))   // the fanfare, then the intro loop under their words
     await wipeTrainer(async () => {
       setScene([L.scene]); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', L.color)
@@ -8824,14 +10664,14 @@ async function run(id) {
     await W(1400)
     await talk(L, L.intro)
     vsHide()
-    Sound.music('gym')
+    Sound.music(gymTheme(n))
     const team = gymTeam(n)
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: L, plan: demoPlan?.turns, planD: demoPlan?.defend })
     if (out.result === 'won') {
       Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
       await trainerOn(L); await talk(L, L.outro); await trainerOff()
       await out.exp?.()
-      badges.push(n); sfx('levelup'); showBadge(L)
+      ;(n >= 16 ? hsBadges : badges).push(n); sfx('levelup'); showBadge(L)
       { const moved = carrySummons(); if (moved) feed(moved) }
       await say(`You got the ${L.badge} BADGE`, `from ${L.short}!`, 1100)
       await payMilestone(`gym:${n}`, L.tokens)
@@ -8865,10 +10705,10 @@ async function run(id) {
    */
   async function leagueBattle(id = 'elite', demoPlan) {
     const G = LEAGUES[id], list = G.members, st = leagueStep(id), L = list[st], key = summonKey(id), name = G.card.summonName
-    const setStep = (n) => { if (id === 'kanto') kantoStep = n; else eliteStep = n }
+    const setStep = (n) => { if (id === 'kanto') kantoStep = n; else if (id === 'hoenn') hs.hoennStep = n; else if (id === 'sinnoh') hs.sinnohStep = n; else eliteStep = n }
     toolsEnabled(false)
     // Each member's own intro under the splash and their words; Red says nothing, under the start of their theme.
-    Sound.music(L.red ? G.battle(L) : L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? 'gymIntro')
+    Sound.music(L.red ? G.battle(L) : leagueIntro(L))
     await wipeTrainer(async () => {
       setScene([L.scene]); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', L.color)
@@ -8885,12 +10725,14 @@ async function run(id) {
       Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
       await trainerOn(L); await talk(L, L.outro); await trainerOff()
       await out.exp?.()
-      await payMilestone(`${id === 'kanto' ? 'kanto' : 'elite'}:${L.short}`, L.tokens)
+      await payMilestone(`${id}:${L.short}`, L.tokens)
       { const p = await givePack('elite'); if (p) { sfx('click'); await say(`${L.short} gave you`, `${p}!`, 700) } }
       setStep(st + 1)
       if (st + 1 === list.length) {
         setStep(0); bag[key] = Math.max(0, (bag[key] ?? 0) - 1); sfx('levelup')
         if (id === 'kanto') { redBeaten = true; await say('RED nodded,', 'then turned back to the snow.', 1300); await say('You beat RED!', `The ${name} is spent.`, 1500) }
+        else if (id === 'hoenn') { hs.hoenn = true; await say("You're HOENN's new CHAMPION!", `The ${name} is spent. Sinnoh's gyms are open, and the cap is Lv ${hsCap()}.`, 1600) }
+        else if (id === 'sinnoh') { hs.sinnoh = true; await say("You're SINNOH's new CHAMPION!", `The ${name} is spent. There's no level cap now.`, 1600) }
         else { champion = true; await say("You're the new CHAMPION!", `The ${name} is spent. Kanto's gyms are open.`, 1500) }
       } else await say(`Next up: ${list[st + 1].full}.`, `Use your ${name} whenever you're ready.`, 900)
     } else {
@@ -9099,7 +10941,13 @@ async function run(id) {
    * rare one is in about 1 machine's pool in 7. The demo keeps its old
    * even draw, so it plays out the same.
    */
-  function poolFor(code, week = thisWeek()) {
+  function poolFor(code, week = thisWeek(), where = region) {
+    // Each region draws its own: Kanto and Johto's from DATA.wild, Hoenn and Sinnoh's from theirs (HOENN_SINNOH_WILD).
+    if (where === 'hs' && !demo) {
+      const r = rng(hashStr(`${code}:hs:${week}`)), left = HS_WILD(), out = []
+      while (out.length < POOL_SIZE && left.length) out.push(left.splice(left.indexOf(weightedPick(left, rarityWeight, r)), 1)[0].name)
+      return out
+    }
     const r = rng(hashStr(`${code}:${week}`))
     if (demo) {
       const names = DATA.wild.map((w) => w.name)
@@ -9139,7 +10987,7 @@ async function run(id) {
   }
   /** A wild Pokémon from that trainer's pool: by rarity again, so a rare one in the pool is still a rare find. */
   const wildFrom = (who, roll = Math.random) => {
-    const pool = poolFor(seedOf(who).m.code).map((n) => DATA.wild.find((w) => w.name === n))
+    const pool = poolFor(seedOf(who).m.code).map(speciesByName)
     return demo ? pool[Math.floor(roll() * pool.length)] : weightedPick(pool, rarityWeight, roll)
   }
   let poolWeek = null   // the week the panel shows: when it turns (the game left open, or a phone bringing back a tab from last week), it's redrawn
@@ -9150,7 +10998,7 @@ async function run(id) {
     const { m, why } = seedOf(YOU), ms = nextRotation(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24
     $('poolWhere').innerHTML = `<b>${esc(m.code)}</b> · ${esc(m.venue)}${m.city ? `, ${esc(m.city)}` : ''}<small>${why === 'report' ? 'from your latest timer report' : `random machine this week (no timer reports yet) · report a timer${realSeed ? ' on the Timers tab' : ''} to choose`}</small>`
     $('poolWhen').textContent = demo ? 'changes every Monday' : weekShift ? `week +${weekShift}` : `changes in ${dd}d ${hh}h`
-    $('poolMons').innerHTML = poolFor(m.code).map((n) => { const w = DATA.wild.find((x) => x.name === n), k = rarityOf(w); return `<span class="${k}"><img src="${ART[w.id]}" alt=""><b class="nm">${n.replace(/[♀♂]/, (g) => `<i class="sx ${g === '♀' ? 'f' : 'm'}">${g}</i>`)}</b>${k === 'common' ? '' : `<em>${k}</em>`}</span>` }).join('')
+    $('poolMons').innerHTML = poolFor(m.code).map((n) => { const w = speciesByName(n), k = rarityOf(w); return `<span class="${k}"><img src="${ART[w.id]}" alt=""><b class="nm">${n.replace(/[♀♂]/, (g) => `<i class="sx ${g === '♀' ? 'f' : 'm'}">${g}</i>`)}</b>${k === 'common' ? '' : `<em>${k}</em>`}</span>` }).join('')
     if (flash) anim($('poolPanel'), [{ boxShadow: '0 0 0 3px #facc15' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900 })
   }
 
@@ -9238,19 +11086,24 @@ async function run(id) {
     const state = machine.state
     tickRest()   // beaten trainers' rest counts down with your taps
     if (rivalWait > 0) rivalWait--   // so does Alex's, after beating you
+    if (hs.rival.wait > 0) hs.rival.wait--   // (and in Hoenn)
     for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and Herb's and Paul's
     if (storyGap.taps > 0) storyGap.taps--   // and the gap between story battles
     let { enc, pity } = rollTap(YOU, streams[YOU], 'enc' in force ? force.enc : undefined)
     // A kind of battle that's off (yours, or not live) doesn't jump out: the tap is an empty one.
     if ((enc === 'wild' && !modeOn('wild')) || ((enc === 'scalper' || enc === 'duo') && !modeOn('trainers'))) { enc = null; pity = false }
     // A rival battle that's due takes this tap: Alex is waiting at the machine (with trainer battles on, and a Pokémon that can fight).
-    if (force.enc === 'rival' || (!demo && !('enc' in force) && rivalDue() && modeOn('trainers') && party.some((m) => m.hp > 0))) { enc = 'rival'; pity = false }
+    if (force.enc === 'rival' || (!demo && !('enc' in force) && rivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'rival'; pity = false }
+    // In Hoenn, his friendly battle there, once it's due (hsRivalDue).
+    if (force.enc === 'hsrival' || (!demo && !('enc' in force) && enc !== 'rival' && hsRivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'hsrival'; pity = false }
+    // Before any of it, Alex's lesson, once (lessonDue).
+    if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
     // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
-    if (!glitcher && enc !== 'rival' && !demo && !('enc' in force) && modeOn('trainers') && party.some((m) => m.hp > 0)) glitcher = storyDue()
+    if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
     // Either way, the other story characters keep their distance for a while.
-    if (!demo && (enc === 'rival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: enc === 'rival' ? 'ALEX' : glitcher }
+    if (!demo && (enc === 'rival' || enc === 'hsrival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: glitcher || 'ALEX' }
     // An empty tap may still turn up something small ("Your next tap" can ask for one; the demo's pinned taps never do).
     const found = enc ? null : force.find ? rollFind(true) : 'enc' in force ? null : rollFind()
     // Each enabled supply is on a stocked shelf with its appearance rate as the chance.
@@ -9275,6 +11128,8 @@ async function run(id) {
     if (enc === 'wild') return wildEncounter(force.plan, state, force.legend)
     if (enc === 'scalper') return scalperEncounter(force.plan, state)
     if (enc === 'rival') return rivalEncounter(state)
+    if (enc === 'hsrival') return hsRivalEncounter(state)
+    if (enc === 'lesson') return lessonEncounter(state)
     if (enc === 'story') return storyEncounter(glitcher, state)
     if (enc === 'duo') return duoEncounter(force.plan, flavor() < 0.5 ? 'tag' : 'solo', state)
   }
@@ -9808,12 +11663,12 @@ async function run(id) {
   async function battle(o) {
     CRUMBS.set({ kind: o.kind, who: o.trainer?.full ?? o.trainer?.short ?? `wild ${o.foe?.name}`, foeLv: o.foe?.level, party: party.map((m) => `${m.name} ${m.level}`).join(', ') })
     CRUMBS.phase('battle set up')
-    Sound.prefetch(['victory', 'win']); Sound.preloadCries([o.foe?.id, ...party.filter((m) => m.hp > 0).slice(0, 2).map((m) => m.id), ...(o.roster ?? []).map((m) => m.id)])
+    Sound.prefetch(['victory', 'win']); Sound.preloadCries([o.foe?.id, ...party.filter(canFight).slice(0, 2).map((m) => m.id), ...(o.roster ?? []).map((m) => m.id)])
     MOVE_LOG.reset(); let res = null
-    try { res = await battleCore(o); return res } finally { restoreForms(); MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
+    try { res = await battleCore(o); return res } finally { restoreForms(); if (o.lesson) MOVE_LOG.reset(); else MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
   }
-  async function battleCore({ kind, foe, trainer, roster = [], plan, planD }) {
-    let me = party.find((m) => m.hp > 0)
+  async function battleCore({ kind, foe, trainer, roster = [], plan, planD, lesson = false }) {
+    let me = party.find(canFight)
     const foeTeam = kind === 'trainer' ? [foe, ...roster] : null   // a wild Pokémon has no team to show
     watchBalls($('eBalls'), $('pBalls'), () => ({ enemy: foeTeam, enemyOut: [foe], mine: party, mineOut: [me] }), () => getComputedStyle($('battleL')).display !== 'none')
     // Stat stages for this battle (Howl, Growth). Switching out clears them, as in the games.
@@ -9829,8 +11684,90 @@ async function run(id) {
       const field = (m) => { const c = scr[m === me ? 'p' : 'e']; return [c.reflect && 'REFLECT', c.light && 'L.SCREEN', ST(m).protect && 'PROTECT', m === me && weather && WEATHER_TEXT[weather.kind][2]] }
       const line = (m) => { const t = ST(m); return statusChip(m) + [...statTags(t), ...stageTags(t), ...volTags(t), t.taunt && 'TAUNT', ...field(m)].filter(Boolean).map((x) => `<span>${x}</span>`).join('') }
       $('ptags').innerHTML = line(me); $('etags').innerHTML = line(foe)
+      paintBars()
     }
     const who = (m) => `${m === foe && kind === 'wild' ? 'The wild ' : ''}${m.name}`
+    /* Guard (yours) and stun (theirs), for this battle: see GUARD and STUN. Never in the demos. */
+    function paintBars() {
+      const g = ST(me), f = ST(foe)
+      $('pguard').style.width = (g.broken ? 0 : (g.guard ?? GUARD.max) / GUARD.max * 100) + '%'
+      $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry)
+      $('estun').style.width = Math.min(100, (f.stun ?? 0) / stunMax(trainer) * 100) + '%'
+      $('estun').parentElement.classList.toggle('stunned', !!f.stunned)
+    }
+    /** After a defended hit: your guard spent or won back. Empty, it breaks (the next hit can't be defended); Infinity breaks it outright. */
+    function spendGuard(cost) {
+      if (demo || !cost) return
+      const g = ST(me)
+      g.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, (g.guard ?? GUARD.max) - cost))
+      if (g.guard > 0) return paintBars()
+      g.broken = true; MOVE_LOG.guardBreak()
+      sfx('flinch'); pop('GUARD BREAK!', C.p.x, C.p.y - 104, 'red'); shake(7, 320); flash('#ef4444', .2, 140); paintBars()
+    }
+    /** Guard won back by a move (Iron Defense, Bulk Up: GUARD.mend; Rest: all of it), mending a break. */
+    function mendGuard(n) {
+      if (demo) return
+      const g = ST(me); g.guard = Math.min(GUARD.max, (g.broken ? 0 : g.guard ?? GUARD.max) + n); g.broken = false
+      pop('GUARD ▲', C.p.x, C.p.y - 96, 'blue small'); paintBars()
+    }
+    /** Fill the foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
+    function addStun(n, theirs) {
+      const f = ST(foe), max = stunMax(trainer)
+      if (demo || !n || f.stunned || foe.hp <= 0) return false
+      f.stun = Math.min(L && !L.stunOk ? max - 1 : max, (f.stun ?? 0) + n)   // the lesson: no stun before Alex explains it
+      if (f.stun < max) { paintBars(); return false }
+      if (L) L.stunSeen = theirs ? 'theirs' : 'skip'
+      f.stunned = { skip: !theirs }; MOVE_LOG.stun(); sfx('counter'); pop('STUNNED!', C.e.x, C.e.y - 96, 'gold'); sparks(C.e.x, C.e.y - 30, '#fde047', 16); flash('#fde047', .25, 140)
+      anim($('enemy'), [{ filter: 'brightness(1)' }, { filter: 'brightness(1.7) saturate(.4)' }, { filter: 'brightness(1)' }], { duration: 360, iterations: 2 })
+      paintBars(); return true
+    }
+    /** A line of explanation, the first time something happens in a visit (in Alex's lesson, he explains instead). */
+    async function hint(k, l1, l2) { if (demo || lesson || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
+    /*
+     * Alex's lesson (LESSON): at the start of each of your turns, the next step,
+     * from what happened since (L). True once it's over.
+     */
+    const L = lesson ? { step: 'guard', heavyNext: false, heavyTries: 0, lastHeavy: null, stunOk: false, stunSeen: null, stunWait: 0 } : null
+    async function coach(lines) {   // Alex steps in where Porygon stands, as a trainer does before their last Pokémon
+      panel(null); const E = $('enemy')
+      await anim(E, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished
+      await trainerOn(trainer); await talk(trainer, lines); await trainerOff()
+      await anim(E, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }).finished
+      E.getAnimations().forEach((a) => a.cancel())
+    }
+    async function lessonTurn() {
+      const go = async (step, lines) => { L.step = step; if (lines) await coach(lines) }
+      switch (L.step) {
+        case 'guard': await go('break', LESSON_LINES.guard); return false   // this turn, an ordinary attack to parry
+        case 'break': {
+          await coach(LESSON_LINES.brk)
+          const g = ST(me); g.guard = 0; g.broken = true; sfx('flinch'); pop('GUARD BREAK!', C.p.x, C.p.y - 104, 'red'); shake(7, 320); paintBars()
+          L.step = 'afterBreak'; return false   // and Alex makes the most of it
+        }
+        case 'afterBreak': await coach(LESSON_LINES.afterBreak); await go('heavy', LESSON_LINES.heavy); L.heavyNext = true; return false
+        case 'heavy': {
+          const r = L.lastHeavy; L.lastHeavy = null
+          if (r === 'dodge' || ++L.heavyTries >= LESSON.heavyTries) {
+            await coach(r === 'dodge' ? LESSON_LINES.heavyOk : LESSON_LINES.heavyGiveUp)
+            L.heavyNext = false; L.stunOk = true; await go('stun', LESSON_LINES.stun); return false
+          }
+          await coach(r === 'parry' ? LESSON_LINES.heavyParried : LESSON_LINES.heavyMissed); return false
+        }
+        case 'stun': {
+          if (L.stunSeen) { await go('done', L.stunSeen === 'skip' ? LESSON_LINES.stunnedSkip : LESSON_LINES.stunnedTheirs); return false }   // a turn to use it
+          if (++L.stunWait >= LESSON.stunWait) { await coach(LESSON_LINES.stunNudge); ST(foe).stun = stunMax(trainer) - 1; paintBars() }
+          return false
+        }
+        case 'done': await coach(LESSON_LINES.done); return true
+      }
+      return false
+    }
+    /** The lesson can't be lost, or won early: both sides keep at least 1 HP. */
+    function lessonFloor() {
+      if (!lesson) return
+      if (me.hp <= 0) { me.hp = 1; setHP('p', me.hp, me.stats.hp) }
+      if (foe.hp <= 0) { foe.hp = 1; setHP('e', foe.hp, foe.max) }
+    }
     /** Inflict a status (from a hit or a move); false if it can't take it. */
     async function afflict(m, st) {
       if (!st || !canTake(m, st)) return false
@@ -9905,6 +11842,10 @@ async function run(id) {
         if (miss && target !== user) return false
         if (target !== user && ST(target).protect) { await say(who(target), 'protected itself!', 300); return true }
         for (const [k, by] of Object.entries(mv.stages)) await stage(target, k, by * n, target === foe)
+        // Your guard (GUARD): a DEF boost of yours wins some back; a foe's DEF drop on you wears some off.
+        const def = (mv.stages.def ?? 0) * n
+        if (target === me && def > 0) mendGuard(GUARD.mend)
+        else if (target === me && def < 0 && !demo && !ST(me).broken) { pop('GUARD ▼', C.p.x, C.p.y - 96, 'red small'); spendGuard(GUARD.chip * -def) }
         return true
       }
       if (mv.effect === 'protect') {
@@ -9992,6 +11933,7 @@ async function run(id) {
         case 'rest': {
           if (user.hp >= user.stats.hp) return false
           sfx('heal'); await setHPOf(user, user.stats.hp); user.status = 'slp'; user.sleep = 2; user.restful = true; showTags()
+          if (user === me) mendGuard(GUARD.max)   // and its guard (GUARD) all back
           await say(`${who(user)} slept`, 'and became healthy!', 400); return true
         }
         case 'wish': if (wish) return false; wish = { turns: 2, amt: Math.floor(user.stats.hp / 2), mine: user === me }; sfx('perfect'); await say(`${who(user)} made a wish!`, '', 300); return true
@@ -10005,9 +11947,9 @@ async function run(id) {
           sfx('shadow'); showTags(); await say('All Pokémon that heard the song', 'will faint in three turns!', 450); return true
         }
         case 'baton': {
-          const others = party.filter((m) => m.hp > 0 && m !== me); if (!others.length) return false
+          const others = party.filter((m) => canFight(m) && m !== me); if (!others.length) return false
           let next = others[0]
-          if (others.length > 1 && !demo) { drawParty(); panel('pParty'); msg0('Pass to which Pokémon?', ''); const p = await choose('pParty', null); panel(null); if (p !== 'back' && party[+p.slice(1)]?.hp > 0 && party[+p.slice(1)] !== me) next = party[+p.slice(1)] }
+          if (others.length > 1 && !demo) { drawParty(); panel('pParty'); msg0('Pass to which Pokémon?', ''); const p = await choose('pParty', null); panel(null); if (p !== 'back' && canFight(party[+p.slice(1)]) && party[+p.slice(1)] !== me) next = party[+p.slice(1)] }
           const keep = Object.fromEntries(['atk', 'spa', 'def', 'spd', 'spe', 'acc', 'eva'].map((k) => [k, t[k] ?? 0]))
           await switchTo(next); Object.assign(ST(me), keep); showTags(); await say(`${me.name} took over`, 'with the stat changes!', 300); return true
         }
@@ -10028,10 +11970,10 @@ async function run(id) {
           // A trainer battle: a flash that lowers the other side's accuracy, then it switches out.
           sfx('zap'); flash('#fff', .85, 280); await stage(other, 'acc', -1, other === foe)
           if (user === me) {
-            const others = party.filter((m) => m.hp > 0 && m !== me)
+            const others = party.filter((m) => canFight(m) && m !== me)
             if (!others.length || t.trapped) return true
             let next = others[0]
-            if (others.length > 1 && !demo) { drawParty(); panel('pParty'); msg0('Switch to which Pokémon?', ''); const p = await choose('pParty', null); panel(null); const c = party[+p.slice(1)]; if (p !== 'back' && c?.hp > 0 && c !== me) next = c }
+            if (others.length > 1 && !demo) { drawParty(); panel('pParty'); msg0('Switch to which Pokémon?', ''); const p = await choose('pParty', null); panel(null); const c = party[+p.slice(1)]; if (p !== 'back' && canFight(c) && c !== me) next = c }
             await switchTo(next)
           } else if (roster.length) await foeSwap()
           return true
@@ -10115,7 +12057,7 @@ async function run(id) {
       const stab = att.types.includes(mv.type) ? 1.5 : 1
       const eff = soften(gameMult(mv.type, def.types))
       const burn = att.status === 'brn' && mv.cat !== 'spec' ? 0.5 : 1
-      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * burn)), eff }
+      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * burn * wonderGuard(def, mv))), eff }
     }
 
     /* ── menus: one top level, each with its own page ── */
@@ -10169,7 +12111,7 @@ async function run(id) {
       $('pParty').innerHTML = [...Array(n).keys()].map((i) => {
         const m = party[i]; if (!m) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const pct = m.hp / m.stats.hp * 100
-        return `<button class="btn fm${i} t-party pmon${m.hp <= 0 ? ' off' : ''}${m === me ? ' sel' : ''}" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>${m.hp}/${m.stats.hp} HP</small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>`
+        return `<button class="btn fm${i} t-party pmon${!canFight(m) ? ' off' : ''}${m === me ? ' sel' : ''}" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>${overCap(m) ? `Lv ${m.level} · over the Lv ${levelCap()} cap` : `${m.hp}/${m.stats.hp} HP`}</small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>`
       }).join('') + (sending ? '' : `<button class="btn fback t-run" data-act="back">◀ BACK</button>`)
     }
     function choose(panelId, scripted) {
@@ -10205,6 +12147,7 @@ async function run(id) {
       if (mv.sleepOk && !opts.snoring) { await say('But it failed!', `${me.name} isn't asleep.`, 300); return }
       // Moves whose power is worked out now: Flail by HP, Fury Cutter by its run, Knock Off on a trainer's Pokémon.
       if (mv.flail) mv = { ...mv, power: flailPower(me) }
+      if (mv.spout) mv = { ...mv, power: spoutPower(me) }
       if (mv.furyCutter) { t.fury = t.lastMove === name ? Math.min(2, (t.fury ?? 0) + 1) : 0; mv = { ...mv, power: mv.power * 2 ** t.fury } }
       if (mv.knockOff && kind === 'trainer') mv = { ...mv, power: Math.round(mv.power * 1.5) }
       t.lastMove = name
@@ -10224,15 +12167,16 @@ async function run(id) {
           // every ring deals the move's full damage.
           if (hits > 1 && acc.label === 'MISS') { pop('MISSED', C.e.x, C.e.y - 70, 'red small'); sfx('dodge'); continue }
           // A leader can parry it (not a PERFECT): a fifth of the damage and nothing else, or, a PERFECT parry, none at all and a counter after (leaderParries).
-          const parried = !demo && leaderParries(trainer, foe, acc.label, !!ST(foe).conf, chance)
-          pop(parried === 'perfect' ? `${trainer.short}'S PERFECT PARRY!` : parried ? `${trainer.short} PARRIED!` : `${acc.label} ×${acc.mult.toFixed(1)}`, C.e.x - 24, C.e.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
+          const stunned = !!ST(foe).stunned   // stunned (STUN): it can't parry, and the hit does more
+          const parried = !demo && !stunned && leaderParries(trainer, foe, acc.label, !!ST(foe).conf, chance)
+          pop(parried === 'perfect' ? `${trainer.short}'S PERFECT PARRY!` : parried ? `${trainer.short} PARRIED!` : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, C.e.x - 24, C.e.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
           sfx(parried ? 'parry' : mv.snd)
           await strikeFx(mv, C.p, C.e, $('player'), h > 0)
           if (parried) { anim($('enemy'), [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(C.e.x - 20, C.e.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
           if (parried === 'perfect') { perfectParried = true; if (mv.furyCutter) t.fury = -1; continue }   // not a scratch on it, and the run starts over
-          const r = damage(me, foe, mv, parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult)
+          const r = damage(me, foe, mv, (parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult) * (stunned ? STUN.mult : 1))
           if (mv.furyCutter && acc.label === 'MISS') t.fury = -1   // a miss starts the run over
-          const from = foe.hp; foe.hp = Math.max((demo && kind === 'wild') || mv.falseSwipe ? 1 : 0, foe.hp - r.dmg)   // False Swipe never knocks out
+          const from = foe.hp; foe.hp = Math.max((demo && kind === 'wild') || mv.falseSwipe || lesson ? 1 : 0, foe.hp - r.dmg)   // False Swipe never knocks out, nor does sparring
           sfx(r.eff > 1 ? 'hitSuper' : r.eff < 1 ? 'hitWeak' : 'hit')
           if (r.eff > 1 || acc.crit) shake(6, 320)
           impactFx(C.e, mv.type, r.eff > 1 || acc.crit); hitReact($('enemy'), C.p, C.e, mv.type, r.eff > 1 || acc.crit)
@@ -10245,6 +12189,7 @@ async function run(id) {
           if (acc.crit) addBond(me, 2)
           landed++; crit ||= acc.crit; eff = r.eff; if (acc.label !== 'MISS') clean = true
           if (parried) continue
+          if (foe.hp > 0) addStun(stunFromStrike(acc.label, r.eff, name), false)
           if (foe.hp > 0 && foe.status === 'frz' && mv.type === 'fire') { foe.status = null; showTags(); await say(who(foe), STATUS_TEXT.thaw, 300) }
           if (foe.hp > 0) await afflict(foe, statusFromHit(foe, { ...mv, name }, rand))
           if (foe.hp > 0 && FLINCH[name] && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < FLINCH[name]) ST(foe).flinch = true
@@ -10255,10 +12200,12 @@ async function run(id) {
       if (accDownOf(mv) && clean && foe.hp > 0) await stage(foe, 'acc', -accDownOf(mv), true)
       if (hits > 1) await say(landed === hits ? `Hit ${hits} times — full damage!` : `Hit ${landed} of ${hits} times.`)
       if (mv.recharge) ST(me).recharge = true
+      if (mv.selfDrop && clean && me.hp > 0) for (const [k, by] of Object.entries(mv.selfDrop)) await stage(me, k, by)
       if (mv.rampage && !crit && !ST(me).conf && me.hp > 0) { ST(me).conf = 2 + Math.floor(rand() * 2); showTags(); await say(me.name, 'became confused from fatigue!', 300) }
       if (crit) await say('A critical hit!')
       if (landed && eff > 1) await say("It's super effective!")
       if (landed && eff < 1) await say("It's not very effective...")
+      if (ST(foe).stunned && foe.hp > 0) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "It loses its turn, your hits do ×1.5, and it's easier to catch." : "It loses its turn, can't parry, and your hits do ×1.5.")
       // A hit of it PERFECT parried: the leader's Pokémon counters (LEADER_COUNTER), never for the knockout.
       if (perfectParried && foe.hp > 0 && me.hp > 1) {
         sfx('counter'); pop(`${trainer.short}'S COUNTER!`, C.p.x, C.p.y - 96, 'orange'); await W(120)
@@ -10347,7 +12294,7 @@ async function run(id) {
       await anim(ball, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy + 38}px)`, offset: .6 }, { transform: `translate(${dx}px,${dy + 30}px)`, offset: .8 }, { transform: `translate(${dx}px,${dy + 38}px)` }], { duration: 420, easing: 'ease-in' }).finished
       let shakes = forcedShakes ?? window.__forceShakes   // __forceShakes: testing only
       if (shakes == null) {
-        const b = shakeOdds(foe, k, throwMult)
+        const b = shakeOdds(foe, k, throwMult, !!ST(foe).stunned)
         shakes = 0; while (shakes < 4 && Math.random() < b) shakes++
       }
       if (foe.roamer) foe.balls = (foe.balls ?? 0) + 1   // the next ball at it, anyone's, has better odds
@@ -10499,7 +12446,15 @@ async function run(id) {
     const LEADER_STATUS = { koga: 'POISON POWDER', janine: 'POISON POWDER', erika: 'POISON POWDER', bugsy: 'POISON POWDER',
       karen: 'WILL-O-WISP', morty: 'WILL-O-WISP', blaine: 'WILL-O-WISP', lt_surge: 'THUNDER WAVE', sabrina: 'THUNDER WAVE', will: 'THUNDER WAVE', lance: 'THUNDER WAVE' }
     async function foeTurn() {
-      if (kind === 'trainer' && !demoNoBlunder && (await blunder(trainer, foe))) return
+      // Stunned (STUN): its turn is lost; or, stunned during its last attack (which it lost the rest of), the stun just ends.
+      if (ST(foe).stunned) {
+        const { skip } = ST(foe).stunned; ST(foe).stunned = null; ST(foe).stun = 0; paintBars()
+        if (skip) {
+          sfx('flinch'); anim($('enemy'), [{ transform: 'translateX(0)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(0)' }], { duration: 260, iterations: 2 })
+          await say(who(foe), "is stunned and can't move!", 400); return   // not a turn it took: like sleep, it doesn't count towards a roaming legendary's LEGEND_TURNS
+        }
+      }
+      if (kind === 'trainer' && !demoNoBlunder && !lesson && (await blunder(trainer, foe))) return
       // A Full Heal, used instead of moving (so even asleep or frozen), unless a Full Restore is about to cover it.
       if (fullHeals > 0 && !(restores > 0 && foe.hp < foe.max * 0.35) && foeWantsFullHeal(foe, trainer, rand)) {
         fullHeals--; const was = foe.status
@@ -10545,14 +12500,17 @@ async function run(id) {
         await say(`${foe.name}'s HP was restored!`); return
       }
       // Leaders choose: usually the move that hits you hardest, sometimes the next best.
+      // Your guard broken (GUARD): a leader sees the opening and puts its hardest hit through it, no status move this turn.
+      const exposed = !demo && !!trainer?.hard && !!ST(me).broken
       const pickHard = () => {
         const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(gameMult(m.type, me.types)) * (foe.types.includes(m.type) ? 1.5 : 1)
         const ranked = foeMoves.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
-        return ranked[rand() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
+        return ranked[exposed || rand() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
       }
+      if (exposed && !foe.charged) await say(`${trainer.short} saw an opening!`, '', 250)
       // Leaders with a signature status move use it on purpose, once a battle, early, on a Pokémon that can take it.
       const sig = LEADER_STATUS[trainer?.key]
-      if (sig && !sigUsed && !ST(foe).taunt && foe.turn < 2 && canTake(me, SUPPORT[sig].status) && rand() < 0.6) {
+      if (sig && !exposed && !sigUsed && !ST(foe).taunt && foe.turn < 2 && canTake(me, SUPPORT[sig].status) && rand() < 0.6) {
         sigUsed = true
         await announce(`${trainer.short}'s ${foe.name} used`, `${sig}!`, READ_MS)
         if (ST(me).protect) await say(who(me), 'protected itself!', 300)
@@ -10562,7 +12520,7 @@ async function run(id) {
         return
       }
       // Now and then (more often for leaders), once per Pokémon: its type's accuracy or evasion move.
-      const statusTurn = !foe.roamer && !foe.usedStatus && !ST(foe).taunt && (window.__forceStatusMove || rand() < (trainer?.hard ? 0.25 : 0.1))   // __forceStatusMove: testing only
+      const statusTurn = !foe.roamer && !exposed && !lesson && !foe.usedStatus && !ST(foe).taunt && (window.__forceStatusMove || rand() < (trainer?.hard ? 0.25 : 0.1))   // __forceStatusMove: testing only
       // Only a move that would do something (moveWorks); with none, it attacks instead and may try again later.
       const sn = !statusTurn ? null : demo ? statusOf(foe) : foeStatusMove(foe, rand, !!trainer?.hard, (n) => moveWorks(n, foe, me, ST, { weather: weather?.kind, ...scr.e }))
       if (sn) {
@@ -10580,6 +12538,7 @@ async function run(id) {
       }
       let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, foeMoves[Math.floor(rand() * foeMoves.length)]) : foeMoves[foe.turn++ % foeMoves.length])
       if (ST(foe).disabled?.name === mv.name) mv = foeMoves.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
+      if (L?.heavyNext) mv = foeMoves.find((m) => m.kind !== 'low' && !m.fast && (m.hits ?? 1) === 1 && !m.rampage && !m.charge) ?? mv   // the lesson's heavy blow
       // A charged move (Hyper Beam): a turn spent gathering power, then a fast ring, then a turn to recharge.
       if (mv.charge && !demo && foe.charged !== mv) {
         foe.charged = mv; await announce(`${who(foe)} is gathering`, 'power!', 300); sfx('levelup')
@@ -10609,17 +12568,22 @@ async function run(id) {
       }
       // A tell, on some attacks: a feint, a second ring, or low-then-high. Leaders most, scalpers and veterans now and then.
       const pace = attackPace(kind === 'trainer' ? trainer : null, me.level)
-      const tell = trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell ? leaderTell(foe) : null
+      // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos.
+      const heavy = !demo && (L ? L.heavyNext && mv.kind !== 'low' : heavyRoll(mv, trainer, rand, released))
+      const tell = heavy ? null : trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell ? leaderTell(foe) : null
       // A rampage (Outrage): 3 to 5 hits in a fast row, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
       const hits = rampage || (tell === 'double' ? (mv.hits ?? 1) + 1 : tell === 'lowHigh' ? 2 : mv.hits)
       const kindOf = (h) => (tell === 'lowHigh' ? (h === 0 ? 'low' : 'strike') : mv.kind)
       if (tell) { pop(TELL_LABEL[tell], C.e.x - 10, C.e.y - 86, 'orange'); sfx('blocked'); await W(350) }
+      if (heavy || rampage) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       // Now the buttons. Presses in their first moments (a quick double tap on the text) don't count as an early miss.
       panel('pDefend'); const shownAt = performance.now()
-      let allParried = true, evaded = 0, countered = 0
+      let allParried = true, evaded = 0, countered = 0, ringsFaced = 0
       for (let h = 0; h < hits; h++) {
         const kind_ = kindOf(h), feint = tell === 'feint' && h === 0 ? 450 : 0   // a feint holds the ring still this long
+        const hv = heavy || (!demo && rampage > 0 && h === hits - 1)   // a rampage's last hit comes heavy
+        const broke = !demo && !!ST(me).broken   // your guard is broken: this one can't be defended
         // Leaders' attacks close faster: less time to react.
         const dr = defendRing(ringNet(ST(foe).acc, ST(me).eva)); if (ST(me).conf) dr.wide *= CONF_DEFEND
         // Every ring closes at its own speed, after a wind-up of its own: no two attacks share a rhythm.
@@ -10632,7 +12596,8 @@ async function run(id) {
         let first = null
         const off = listen((btn, t) => { if (!first && t >= armed && ['a', 'b', 'up'].includes(btn)) first = { btn, t } })
         document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.add('armed'))
-        if (lockDefend(me) && h === 0) pop(`${STATUS_NAME[me.status]}: CAN'T DEFEND`, C.p.x, C.p.y - 110, 'small')   // greyed out, and said so before the ring
+        if (lockDefend(me, broke) && (h === 0 || broke)) pop(broke ? "GUARD BROKEN: CAN'T DEFEND" : `${STATUS_NAME[me.status]}: CAN'T DEFEND`, C.p.x, C.p.y - 110, 'small')   // greyed out, and said so before the ring
+        if (hv) { pop('HEAVY! DODGE IT', C.p.x, C.p.y + 52, 'red small'); sfx('heavy') }   // below it: above, it would cover the foe's HP box
         if (windup) await W(windup)
         const t0 = performance.now(), hitAt = t0 + approach + feint
         if (demo) {
@@ -10641,6 +12606,7 @@ async function run(id) {
           setTimeout(() => { if (!live()) return; const b = { parry: 'a', dodge: 'b', jump: 'up', late: 'a' }[p]; hot($('pDefend').querySelector(`[data-btn="${b}"]`)); press(b) }, at)
         }
         const rg = kind_ === 'low' ? groundRing(FOOT.p.x, FOOT.p.y - 4, approach) : ring(C.p.x, C.p.y, approach, '')
+        if (hv) rg.el.classList.add('heavy')
         if (feint) setTimeout(() => {   // the feint: the ring stops halfway and flickers, then carries on
           if (!live()) return
           rg.el.getAnimations().forEach((x) => x.pause()); rg.el.classList.add('feint')
@@ -10657,23 +12623,27 @@ async function run(id) {
         await W(approach + feint); rg.clear()
         if (!first) await W(kind_ === 'low' ? 260 : 230)
         off(); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.remove('armed'))
-        if (window.__autoParry && !demo) first = { btn: 'a', t: hitAt }   // testing only: a PERFECT parry on every ring
-        if (cantDefend(me)) first = null   // asleep, frozen or paralyzed: no parry, dodge or jump (the buttons were greyed out)
+        if (window.__autoParry && !demo) first = { btn: hv ? 'b' : kind_ === 'low' ? 'up' : 'a', t: hitAt }   // testing only: a PERFECT defence on every ring (a dodge for a heavy one)
+        if (cantDefend(me) || broke) first = null   // asleep, frozen, paralyzed or guard broken: no parry, dodge or jump (the buttons were greyed out)
         const dt = first ? first.t - hitAt : Infinity
-        const res = defendResult(first, dt, kind_ === 'low', dr.wide), { r, perfect } = res, taken = takenOf(res)
+        const res = defendResult(first, dt, kind_ === 'low', dr.wide, hv), { r, perfect } = res, taken = takenOf(res, hv) * (broke ? GUARD.broken : 1)
+        if (!demo) MOVE_LOG.ring(res, hv)   // for balancing (v127)
+        if (L && hv) L.lastHeavy = r   // the lesson's heavy blow: dodged, parried, or missed
+        ringsFaced++
         if (mv.fx === 'quake') { sfx('quake'); shake(10, 520) }
         if (mv.snd === 'coin') sfx('coin')
         if (r !== 'parry' || !perfect) allParried = false   // the counter takes PERFECT parries
-        if (r === 'parry' && ST(me).counter === mv.cat) countered += damage(foe, me, mv, 1).dmg * 2   // Counter / Mirror Coat
-        if (r === 'parry') { addBond(me, perfect ? 2 : 1); sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', C.p.x + h * 14, C.p.y - 64 - h * 18, perfect ? 'gold' : 'gold small'); if (perfect) { sparks(C.p.x + 30, C.p.y - 26); flash('#fff', .35, 90) } evaded++ }
-        else if (r === 'dodge') { sfx('dodge'); pop('DODGE', C.p.x, C.p.y - 64, 'blue'); anim($('player'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-34px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 360 }) }
+        if (r === 'parry' && !hv && ST(me).counter === mv.cat) countered += damage(foe, me, mv, 1).dmg * 2   // Counter / Mirror Coat
+        if (r === 'parry' && hv) spendGuard(Infinity)   // a heavy blow parried: your guard breaks on the spot
+        else if (r === 'parry') { addBond(me, perfect ? 2 : 1); sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', C.p.x + h * 14, C.p.y - 64 - h * 18, perfect ? 'gold' : 'gold small'); if (perfect) { sparks(C.p.x + 30, C.p.y - 26); flash('#fff', .35, 90) } evaded++ }
+        else if (r === 'dodge') { sfx('dodge'); pop(hv ? (perfect ? 'PERFECT DODGE!' : 'DODGED!') : 'DODGE', C.p.x, C.p.y - 64, hv && perfect ? 'gold' : 'blue'); anim($('player'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-34px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 360 }); if (hv) evaded++ }
         else if (r === 'jump') { sfx('jump'); pop(perfect ? 'PERFECT JUMP!' : 'JUMP!', C.p.x, C.p.y - 80, 'green'); anim($('player'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)', offset: .45 }, { transform: 'translateY(0)' }], { duration: 540 }); evaded++ }
         // A clean hit does it all; a dodge or a good-but-not-PERFECT parry or jump lets some through (DEFEND_TAKEN).
         if (taken > 0) {
           const hit = r === 'miss'
           if (hit && mv.snd && mv.snd !== 'coin' && mv.snd !== 'shadow') sfx(mv.snd)
-          const { dmg, eff } = damage(foe, me, mv, taken)
-          const from = me.hp; me.hp = Math.max(0, me.hp - dmg)
+          const { dmg, eff } = damage(foe, me, mv, taken * (lesson ? LESSON.hit : 1))
+          const from = me.hp; me.hp = Math.max(lesson ? 1 : 0, me.hp - dmg)   // sparring: it never knocks you out
           sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); flash('#ef4444', hit ? .25 : .12, 160); buzz(hit ? (eff > 1 ? 60 : 30) : 15)
           impactFx(C.p, mv.type, hit && eff > 1); if (hit) hitReact($('player'), C.e, C.p, mv.type, eff > 1)
           pop(`-${dmg}`, C.p.x + 40, C.p.y - 40, hit ? 'red' : 'red small')
@@ -10682,16 +12652,22 @@ async function run(id) {
           renderTools()
           if (me.hp <= 0) { panel(null); return }
           if (hit && me.status === 'frz' && mv.type === 'fire') { me.status = null; showTags(); await say(who(me), STATUS_TEXT.thaw, 300) }
-          if (hit) await afflict(me, statusFromHit(me, mv, rand))
+          if (hit && !lesson) await afflict(me, statusFromHit(me, mv, rand))
         }
+        if (broke) { ST(me).broken = false; ST(me).guard = GUARD.back; paintBars() }   // the broken guard took its hit: it's back, half full
+        else if (!(r === 'parry' && hv)) spendGuard(guardCost(res, hv))
+        const stunned = addStun(stunFromDefend(res, hv), true)
         await W(hits > 1 ? 80 : 220)
+        if (stunned) { if (h < hits - 1) await say(who(foe), 'is stunned! Its attack stops.', 300); break }   // the rest of its attack is lost
       }
       panel(null)
       // One PP per attack, and only for a clean sweep: parry (or jump) 2 of 3 hits and it's nothing.
-      if (evaded === hits) { setPP(pp + 1, true); pop('+1 PP', C.p.x - 30, C.p.y - 96, 'blue small') }
-      else if (evaded) pop(`${evaded}/${hits} — no PP`, C.p.x - 30, C.p.y - 96, 'small')
+      if (evaded === ringsFaced) { setPP(pp + 1, true); pop('+1 PP', C.p.x - 30, C.p.y - 96, 'blue small') }
+      else if (evaded) pop(`${evaded}/${ringsFaced} — no PP`, C.p.x - 30, C.p.y - 96, 'small')
+      if (ST(me).broken) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
+      if (ST(foe).stunned) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "Your hits do ×1.5, and it's easier to catch." : "It can't parry, and your hits do ×1.5.")
       // A foe's Mud-Slap that got through lowers your accuracy too (it only ever lowered theirs).
-      if (accDownOf(mv) && evaded < hits && me.hp > 0) await stage(me, 'acc', -accDownOf(mv), false)
+      if (accDownOf(mv) && evaded < ringsFaced && me.hp > 0) await stage(me, 'acc', -accDownOf(mv), false)
       if (released) ST(foe).recharge = true
       if (rampage && foe.hp > 0 && !ST(foe).conf) { ST(foe).conf = 2 + Math.floor(rand() * 2); showTags(); await say(who(foe), 'became confused from fatigue!', 300) }
       if (countered && foe.hp > 0) {
@@ -10727,6 +12703,7 @@ async function run(id) {
 
     /* the turn loop */
     for (;;) {
+      if (L && (await lessonTurn())) return { result: 'lesson' }
       // If the script runs short (rolls differ), keep attacking rather than stall.
       const affordable = () => movesOf(me).filter((n) => !SUPPORT[n] && moveCost(n) <= pp).sort((a, b) => (MOVEDEX[b].power * (MOVEDEX[b].hits ?? 1)) - (MOVEDEX[a].power * (MOVEDEX[a].hits ?? 1)))[0] ?? movesOf(me)[0]
       const step = demo ? (plan.shift() ?? { menu: 'fight', move: affordable(), planned: 'perfect' }) : null
@@ -10754,6 +12731,7 @@ async function run(id) {
         else if (SUPPORT[name]) await useSupport(name, demo ? step.planned : null); else await useMove(name, demo ? step.planned : null)
         used = true
         if (escaped) return { result: 'ran' }
+        lessonFloor()
         if (foe.hp <= 0) { const r = await foeDown(); if (r) return r; continue }
       }
       if (top === 'bag') {
@@ -10807,13 +12785,15 @@ async function run(id) {
       if (me.hp > 0) await foeTurn()   // (it may have hurt itself in confusion and fainted)
       if (fled) return { result: 'fled' }
       await endTurn(me, foe); await endTurn(foe, me); await endField()
+      if (!demo) { const g = ST(me), f = ST(foe); if (!g.broken) g.guard = Math.min(GUARD.max, (g.guard ?? GUARD.max) + GUARD.regen); if (!f.stunned && !L) f.stun = Math.max(0, (f.stun ?? 0) - STUN.decay); paintBars() }   // the lesson's stun doesn't drain
+      lessonFloor()
       if (foe.hp <= 0) { const r = await foeDown(); if (r) return r }
       if (me.hp <= 0) {
         sfx('faint')
         await anim($('player'), [{ transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' }, { transform: 'translateY(120px)', clipPath: 'inset(0 0 120px 0)' }], { duration: 520 }).finished
         $('player').style.visibility = 'hidden'
         await say(`${me.name} fainted!`); addBond(me, -10)
-        const up = party.filter((m) => m.hp > 0)
+        const up = party.filter(canFight)
         if (!up.length) { $('phud').style.visibility = 'hidden'; return { result: 'lost' } }
         // Your call who goes in next (the demo takes the first).
         let next = up[0]
@@ -10892,6 +12872,12 @@ async function run(id) {
         evolveInto(m, to.name)
         await say('Congratulations! Your', `${was} evolved into ${m.name}!`, 1400)
         for (const r of learnAtLevel(m)) await say(`${m.name} learned ${r.name}!`, r.equipped ? '' : 'Swap it in from the Box.', 600)
+        if (was === 'NINCADA' && m.name === 'NINJASK') {
+          // The shell it left behind comes to life: a SHEDINJA, as strong as it was (same level, IVs and nature).
+          const sh = shedinjaOf(m); cry(sh)
+          const boxed = party.length < 6 ? (party.push(sh), null) : toBox(sh)
+          await say('Something appeared in the empty shell...', `SHEDINJA ${boxed === null ? 'joined your party' : `went to Box ${boxed + 1}`}!`, 1200)
+        }
         renderTools()
       }
       stage.remove()
@@ -10917,14 +12903,15 @@ async function run(id) {
   }
 
   async function wildEncounter(demoPlan, state = homeState, legend = false) {
-    if (!party.some((m) => m.hp > 0)) { renderHome(homeState); $('homeSub').textContent = 'your party has fainted. Heal them first!'; sfx('blocked'); return }
+    if (!party.some(canFight)) { renderHome(homeState); $('homeSub').textContent = noFighter('your party has fainted. Heal them first!'); sfx('blocked'); return }
     toolsEnabled(false)
     // The machine shudders, and something leaps out from behind it.
     sfx('rustle')
     await anim($(state === 'maint' ? 'maint' : 'attractRows'), [0, -4, 4, -3, 3, 0].map((v) => ({ transform: `translateX(${v}px)` })), { duration: 360 }).finished
     const b = bangOn($('home'), 150, 160); await W(560); b.remove()
     // Now and then, one of the roaming legendaries instead: the shared one, HP and all.
-    const roamer = legend || (!demoPlan && flavor() < LEGEND_RATE) ? pickLegend() : null
+    // Johto's roaming legendaries stay in Kanto and Johto (they're far over Hoenn's caps).
+    const roamer = legend || (!demoPlan && !inHS() && flavor() < LEGEND_RATE) ? pickLegend() : null
     const species = demoPlan ? DATA.wild.find((w) => w.name === demoPlan.wild) : window.__forceWild ? speciesByName(window.__forceWild) : wildFrom(YOU)   // from your seed's pool this week (__forceWild: testing only)
     const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
     if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < 1 / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
@@ -11013,6 +13000,48 @@ async function run(id) {
     h.remove()
     await say('The machine hums on.', 'Battles and packs are still here.', 900)
   }
+  /**
+   * Alex's lesson (LESSON): his VS splash and words, then the sparring match
+   * (battleCore's `lesson`). Your party comes out of it as it went in. The
+   * first time, his gift: the IRON DEFENSE Move Disc and his notes (the key
+   * item that starts it again, `replay`).
+   */
+  async function lessonEncounter(state = 'in', replay = false) {
+    const T = lessonTrainer(hsUnlocked()), look = T.hsLook ? { ...RIVAL_LOOKS[1], color: ALEX_HS.color } : RIVAL_LOOKS[1]
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => {
+      setScene([look.scene]); showLayer('battle')
+      const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', look.color)
+      $('vsImg').src = ART[T.vs]; $('vsName').textContent = T.full; vs.querySelector('.name span').textContent = 'SPARRING · GUARD, HEAVY BLOWS, STUN'; vs.style.display = 'block'
+      vsIn(vs)
+    })
+    await W(1300)
+    await talk(T, replay || lessonDone ? LESSON_LINES.replay : LESSON_LINES.intro)
+    vsHide()
+    Sound.music(look.theme)
+    // Sparring: everyone back as they were afterwards, and the one you send out fresh for it.
+    const kept = party.map((m) => ({ m, hp: m.hp, status: m.status, sleep: m.sleep, toxN: m.toxN }))
+    const lead = party.find((m) => m.hp > 0) ?? party[0]; lead.hp = lead.stats.hp; lead.status = null   // (even one that had fainted: it's put back after)
+    const P = individual(speciesByName('PORYGON'), Math.max(5, lead.level), rand)
+    P.stats.hp *= LESSON.hpMult; P.hp = P.stats.hp
+    await battle({ kind: 'trainer', foe: P, roster: [], trainer: T, lesson: true })
+    for (const k of kept) Object.assign(k.m, { hp: k.hp, status: k.status, sleep: k.sleep, toxN: k.toxN })
+    // Porygon goes back in its ball (it never faints), so Alex has the stage to himself.
+    await anim($('enemy'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.1)' }], { duration: 320 }).finished
+    $('enemy').style.visibility = 'hidden'; $('ehud').style.visibility = 'hidden'
+    await trainerOn(T)
+    if (!lessonDone) {
+      await talk(T, LESSON_LINES.gift); await trainerOff()
+      discItem(LESSON.disc); bag[discKey(LESSON.disc)] = (bag[discKey(LESSON.disc)] ?? 0) + 1; bag.notes = 1
+      lessonDone = true; renderTools(); sfx('levelup')
+      await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
+      await say("And ALEX'S NOTES,", 'a key item, for another round.', 700)
+    } else { await talk(T, LESSON_LINES.bye); await trainerOff() }
+    // The other story characters keep their distance a while, as after a rival battle.
+    storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: 'ALEX' }
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
   async function rivalEncounter(state = 'in') {
     const n = Math.min(rivalStep, RIVAL_BATTLES.length - 1), R = rivalTrainer(n), look = RIVAL_LOOKS[R.phase]
     toolsEnabled(false)
@@ -11051,6 +13080,44 @@ async function run(id) {
     }
     if (out.result !== 'won') await say('ALEX headed off.', "There'll be a rematch soon.")
     else if (n === RIVAL_BATTLES.length - 1) { await hallOfFame(); claimEmblem() }
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /**
+   * Alex's next friendly battle in Hoenn (HS_RIVALS), in that battle's look:
+   * the VS splash and his words, then the battle. A win (a Rare Candy, maybe
+   * a pack, and its tokens the first time: hsrival:n) moves on to the next;
+   * a loss brings him back a few taps later.
+   */
+  async function hsRivalEncounter(state = 'in') {
+    const n = Math.min(hs.rival.step, HS_RIVALS.length - 1), R = hsRivalTrainer(n)
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => {
+      setScene([R.scene]); showLayer('battle')
+      const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', R.color)
+      $('vsImg').src = ART[R.vs]; $('vsName').textContent = R.full; vs.querySelector('.name span').textContent = R.title; vs.style.display = 'block'
+      vsIn(vs)
+    })
+    await W(1300)
+    await talk(R, hs.rival.lost ? R.again : R.intro)
+    vsHide()
+    Sound.music(SONGS.rivalHS ? 'rivalHS' : RIVAL_LOOKS[1].theme)   // the region's rival theme, once the music change is in
+    const team = rivalTeam(R)
+    const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: R })
+    if (out.result === 'won') {
+      Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
+      await trainerOn(R, 'down'); await talk(R, R.outro, 'faceDown'); await trainerOff()
+      await out.exp?.()
+      await payMilestone(`hsrival:${n}`, R.tokens)
+      await giveCandy(R, 1)
+      if (flavor() < 0.5) { const p = await givePack('rival'); if (p) { sfx('click'); await say('ALEX gave you', `${p}!`, 700) } }
+      Object.assign(hs.rival, { step: n + 1, lost: false, wait: 0 })
+      renderTools()
+    } else {
+      await trainerOn(R); await talk(R, R.gloat); await trainerOff()
+      Object.assign(hs.rival, { lost: true, wait: RIVAL_REMATCH_TAPS })
+      await say('ALEX headed off.', "There'll be a rematch soon.")
+    }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
   /**
@@ -11135,7 +13202,7 @@ async function run(id) {
     await W(560)
     renderHome(state, true); $('homeLoiterer').style.display = 'block'
     sfx('blocked'); const b = bangOn($('home'), 214, 92); await W(700); b.remove()
-    if (!party.some((m) => m.hp > 0)) { $('homeSub').textContent = 'heal your party to take them on'; toolsEnabled(true); return }
+    if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party to take them on'); toolsEnabled(true); return }
     Sound.music('vs')
     await wipeTrainer(async () => {
       setScene(SCALPER_SCENES, sceneRoll); showLayer('battle')
@@ -11175,9 +13242,9 @@ async function run(id) {
   }
 
   /* ══════════ starter pick ══════════ */
-  async function pickStarter() {
+  async function pickStarter(first = 0) {
     Sound.music('win')
-    let region = 0, sel = 1
+    let region = first, sel = 1
     const S = (r) => DATA.starters.filter((s) => s.region === r)
     $('showcase').style.display = 'block'
     // One region at a time: ◀ the name ▶, rather than nine three-letter tabs too small to read or tap.
@@ -11335,7 +13402,7 @@ async function run(id) {
   /** Other trainers use the same machine every few seconds, once you're past the tutorial. */
   const othersLoop = () => {
     if (vvm()) return   // in the app the other trainers are real (see syncMachine)
-    const tick = () => { if (!live()) return; if (tutorialDone) otherTaps(OTHERS[Math.floor(Math.random() * OTHERS.length)]); setTimeout(tick, 5000 + Math.random() * 5000) }
+    const tick = () => { if (!live()) return; if (tutorialDone && !window.__noOthers) otherTaps(OTHERS[Math.floor(Math.random() * OTHERS.length)]); setTimeout(tick, 5000 + Math.random() * 5000) }   // __noOthers: testing only
     setTimeout(tick, 3000)
   }
   /*
@@ -11361,7 +13428,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue }
+    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -11436,11 +13503,16 @@ async function run(id) {
     discDue.splice(0, discDue.length, ...(Array.isArray(s.discDue) ? s.discDue.filter((n) => DISC_POOL.includes(n)) : []))
     champion = !!s.champion; eliteStep = s.eliteStep ?? 0; kantoStep = s.kantoStep ?? 0; redBeaten = !!s.redBeaten; fame = s.fame ?? null; emblemSent = !!s.emblemSent; dailyWon = s.dailyWon ?? null; shareOn = s.shareOn ?? true; heals = s.heals ?? (s.healedOn ? { day: s.healedOn, used: 1 } : { day: null, used: 0 }); gifted = s.gifted ?? true; giftIds = s.giftIds ?? []
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
+    lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
     storyGap = { taps: 0, who: null, ...s.storyGap }
     // Only today's roamers: a save from when Raikou, Entei and Suicune roamed starts the birds fresh.
     for (const [n, m] of Object.entries(s.roam ?? {})) if (LEGENDS.includes(n)) ROAM[n] = m
     weekShift = s.weekShift ?? 0; Object.assign(reports, s.reports ?? {})
+    // Hoenn and Sinnoh: where you were (Kanto and Johto, if the region isn't open to this save), and its progress.
+    hsStarted = !!s.hsStarted; hsBadges.splice(0, hsBadges.length, ...(Array.isArray(s.hsBadges) ? s.hsBadges : []))
+    Object.assign(hs, { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {}); hs.rival = { step: 0, wait: 0, lost: false, ...(s.hs?.rival ?? {}) }
+    region = s.region === 'hs' && hsStarted && hsUnlocked() ? 'hs' : 'kj'; paintRegion()
     tutorialDone = true
     { const moved = carrySummons(); if (moved) setTimeout(() => feed(moved), 0) }
     $('wallet').textContent = `${wallet.toFixed(2)} tk`; renderRoamers?.(); renderPool?.(); renderTools()
@@ -11505,12 +13577,17 @@ async function run(id) {
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
   window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
+    lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },
     /** A strike ring as it's drawn with your accuracy `b` stages down and the target's evasion `v` up (left on screen; clear() removes it). */
     ringLook: (b, v, x = 160, y = 110) => { blind = b; veil = v; try { return ring(x, y, 60000, 'STRIKE') } finally { blind = 0; veil = 0 } }, setHeals: (h) => { heals = h }, FREE_HEALS, get healPrice() { return healPrice },
     leagueNow, leagueKey, get league() { return { elite: eliteStep, kanto: kantoStep, champion, red: redBeaten } }, get fame() { return fame }, hallOfFame, get shareOn() { return shareOn }, setLeague: (o) => { champion = o.champion ?? champion; redBeaten = o.red ?? redBeaten; kantoStep = o.kanto ?? kantoStep } }   // for tests: the shared machine, the other trainers, and your party, Bag and tokens
+  // Hoenn and Sinnoh, for the tests: the region, its progress and cap, and travelling.
+  // (getOwnPropertyDescriptors, so the getters stay live: Object.assign would copy their values once.)
+  Object.defineProperties(window.__vvm, Object.getOwnPropertyDescriptors({ get region() { return region }, setRegion: (v) => { region = v; paintRegion(); renderPool() }, get hsStarted() { return hsStarted }, setHsStarted: (v) => { hsStarted = v },
+    hsBadges, hs, hsCap, levelCap, canFight, overCap, trainerCap, trainerLevel, regionTrip: guard(regionTrip), setFame: (v) => { fame = v }, paintTravel, saveData: () => readLocal() }))
   $('machineState').onchange = () => { setMachine($('machineState').value); feed(`The machine is now <b>${{ in: 'stocked', out: 'sold out', maint: 'under maintenance' }[machine.state]}</b>, for everyone.`) }
   // Three trainers tap in the same instant: three independent rolls. Yours then plays out.
   $('bTogether').onclick = guard(async () => {
@@ -11557,6 +13634,7 @@ async function run(id) {
       // A summon chosen in the Bag: the Gym Leader appears once the sheet is closed.
       if (pendingSummon != null) { const n = pendingSummon; pendingSummon = null; await (LEAGUES[n] ? leagueBattle(n) : gymBattle(n)) }
       if (pendingRematch != null) { const id = pendingRematch; pendingRematch = null; await rematchBattle(id) }
+      if (pendingLesson) { pendingLesson = false; await lessonEncounter('in', true) }
       if (pendingPair != null) { const id = pendingPair; pendingPair = null; await pairBattle(id) }
       // An evolution item used in the Bag: the evolution plays on the battle screen, then back to the machine.
       if (pendingEvoItem) {
