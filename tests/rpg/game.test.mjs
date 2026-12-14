@@ -927,7 +927,7 @@ test('held items: each has its art and its numbers; given and swapped from the B
         sitrus: [sitrusHeal(half, m.stats.hp, spent) === Math.ceil(m.stats.hp / 4), sitrusHeal({ ...half, hp: m.stats.hp }, m.stats.hp, spent), sitrusHeal(half, m.stats.hp, new Set([half]))],
         left: [leftoversHeal({ item: 'leftovers', hp: 50 }, 160), leftoversHeal({ item: 'leftovers', hp: 160 }, 160), leftoversHeal({ item: 'leftovers', hp: 0 }, 160)],
         bell: bellHeal({ item: 'shellbell', hp: 10 }, 40, 100),
-        falkner: ace(GYMS[0]), lance: ace(ELITE.find((L) => L.role === 'CHAMPION')), crewOnly: [...Array(200)].map(() => giveFoeItems({ short: 'CAMPER' }, ['PIDGEY', 'BIDOOF', 'PSYDUCK'].map((n) => individual(speciesByName(n), 10, Math.random))).filter((x) => x.item).length),
+        falkner: ace(GYMS[0]), whitney: ace(GYMS[2]), lance: ace(ELITE.find((L) => L.role === 'CHAMPION')), crewOnly: [...Array(200)].map(() => giveFoeItems({ short: 'CAMPER' }, ['PIDGEY', 'BIDOOF', 'PSYDUCK'].map((n) => individual(speciesByName(n), 10, Math.random))).filter((x) => x.item).length),
       }
     })
     assert.deepEqual(r.noArt, [], 'every held item has its picture')
@@ -936,7 +936,8 @@ test('held items: each has its art and its numbers; given and swapped from the B
     assert.deepEqual(r.sash, [true, false, false, false], 'the sash: only from full HP, only for a knockout')
     assert.deepEqual(r.sitrus, [true, 0, 0], 'the berry: a quarter back at half HP, once')
     assert.deepEqual(r.left, [10, 0, 0], 'Leftovers: a sixteenth, not at full HP or fainted'); assert.equal(r.bell, 5)
-    assert.deepEqual(r.falkner, [null, null, 'sharpbeak'], "Falkner's ace holds a SHARP BEAK"); assert.ok(r.lance.at(-1), "Lance's ace holds one")
+    assert.deepEqual(r.whitney, [null, null, null, 'silkscarf'], "Whitney's ace holds a SILK SCARF")
+    assert.deepEqual(r.falkner, [null, null, null], 'Falkner\'s holds nothing (hold: null, too hard with one)'); assert.ok(r.lance.at(-1), "Lance's ace holds one")
     assert.ok(r.crewOnly.every((n) => n <= 1) && r.crewOnly.some((n) => n === 1) && r.crewOnly.some((n) => n === 0), 'an everyday trainer: now and then one of theirs')
 
     // The Bag: give the lead Leftovers, swap in a Charcoal (the Leftovers come back), then take it on the stats page.
