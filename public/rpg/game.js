@@ -6420,7 +6420,7 @@ const RIVAL_BATTLES = [
     intro: ["Five badges. You're keeping up. I hate that.", "Staryu evolved last night. Let's see you handle the full lineup."],
     outro: ['Again?! I ran every matchup. Every single one.', "...Fine. There's an upgrade I've been putting off. Not anymore."],
     gloat: ['Told you. Every matchup.', 'Keep training. I want you at your best when I win.'] },
-  { due: (p) => p.johto >= 7, low: 33, min: 37, restores: 1, tellRate: 0.69, ringFast: 0.76, tokens: '6.00', team: ['STARMIE', 'MAGNETON', 'PUPITAR', 'ARCANINE', 'PORYGON2'],
+  { due: (p) => p.johto >= 7, low: 33, min: 37, hold: null, restores: 1, tellRate: 0.69, ringFast: 0.76, tokens: '6.00', team: ['STARMIE', 'MAGNETON', 'PUPITAR', 'ARCANINE', 'PORYGON2'],
     intro: ["You noticed. Porygon's different now. I installed the UPGRADE.", "Friends? We were. Now you're just the number I have to beat."],
     outro: ["...That doesn't make sense. The numbers were on my side.", "I'll find what's missing. Whatever it takes."],
     gloat: ["The upgrade works. You don't.", "Go home. The machine's mine today."] },
@@ -6428,7 +6428,7 @@ const RIVAL_BATTLES = [
     intro: ['Champion. And? Lance was a pushover for me.', "I won't let you or those Team Unemployed freaks hog all the Kanto machines."],
     outro: ['…Stay out of my way, scalper.', "I won't let you bully the trainers here too."],
     gloat: ['Champion of what, exactly?', 'Go back to your badges.'] },
-  { due: (p) => p.kanto >= 7, low: 62, min: 66, restores: 1, tellRate: 0.65, ringFast: 0.88, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
+  { due: (p) => p.kanto >= 7, low: 62, min: 66, hold: null, restores: 1, tellRate: 0.65, ringFast: 0.88, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
     intro: ["You're better off vending with Paul and Herb. Do you even like Pokémon?", "Porygon-Z and I rewrote everything since last time. Let's see if it was enough."],
     outro: ["I won't let the other trainers down…", "There's one more thing. Something I found in a lab outside Cerulean. Next time, the last time."],
     gloat: ['Go back to Johto.', 'Come back when you can actually beat us.'] },
@@ -6857,7 +6857,10 @@ function giveFoeItems(T, team, r = Math.random) {
   if (!HS_LIVE || !T || !team?.length || team.some((m) => m.item)) return team
   const ace = team.at(-1)
   if (T.hard) {
-    ace.item = TYPE_ITEM[T.type && ace.types.includes(T.type) ? T.type : ace.types[0]] ?? 'leftovers'
+    // `hold: null`: a leader whose ace came out too hard holding one (sim.mjs, with the guard, heavy blows and stun):
+    // Falkner, Bugsy, Roxanne, Brawly (46% for an average player, aim 65%), Byron (48%), and Alex's 4th and 6th.
+    const k = 'hold' in T ? T.hold : TYPE_ITEM[T.type && ace.types.includes(T.type) ? T.type : ace.types[0]] ?? 'leftovers'
+    if (k) ace.item = k
   } else if (r() < 0.25) team[Math.floor(r() * team.length)].item = ['sitrusberry', 'lumberry', 'leftovers'][Math.floor(r() * 3)]
   return team
 }
@@ -7246,12 +7249,12 @@ $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet') && MOD
    Lance 66-71, then Red 71-75. Everyday trainers and wild Pokémon scale with
    you but stay 3 below the next challenge's ace (trainerCap). */
 const GYMS = [
-  { short: 'FALKNER', full: 'GYM LEADER FALKNER', city: 'VIOLET CITY', type: 'flying', badge: 'ZEPHYR', color: '#7fb2ff', scene: 'tower', low: 9, min: 13,
+  { short: 'FALKNER', full: 'GYM LEADER FALKNER', city: 'VIOLET CITY', type: 'flying', badge: 'ZEPHYR', color: '#7fb2ff', scene: 'tower', low: 9, min: 13, hold: null,
     team: ['PIDGEY', 'HOOTHOOT', 'PIDGEOTTO'],
     intro: ["Falkner, Violet City's Gym Leader. You summoned me to a vending machine?", "Fine. My birds don't care where they fly. Show me you can keep up with them!"],
     outro: ["You grounded my birds... Not bad. Not bad at all.", 'This is yours now: the ZEPHYR BADGE.'],
     gloat: ['Too slow. The wind was on our side.', 'Come back when you can read the sky.'] },
-  { short: 'BUGSY', full: 'GYM LEADER BUGSY', city: 'AZALEA TOWN', type: 'bug', badge: 'HIVE', color: '#86efac', scene: 'forest', low: 13, min: 17,
+  { short: 'BUGSY', full: 'GYM LEADER BUGSY', city: 'AZALEA TOWN', type: 'bug', badge: 'HIVE', color: '#86efac', scene: 'forest', low: 13, min: 17, hold: null,
     team: ['METAPOD', 'KAKUNA', 'SCYTHER'],
     intro: ["I'm Bugsy! I study bug Pokémon, and I've got notes on every one of yours.", "Let's see if my research holds up. Ready?"],
     outro: ["Huh! That's going straight in my notebook.", 'You earned it. Here, take the HIVE BADGE.'],
@@ -7475,13 +7478,13 @@ const HS_WILD = () => HOENN_SINNOH_WILD.map((n) => speciesByName(n))
    each League's Champion at its League cap (HS_LEAGUE_CAP). Their art is a
    placeholder until the real portraits are in (public/rpg/a/gym-<key>-*). */
 const HS_GYM_LIST = [
-  { short: 'ROXANNE', full: 'GYM LEADER ROXANNE', city: 'RUSTBORO CITY', type: 'rock', badge: 'STONE', color: '#d6b98c', scene: 'cave_1', low: 11, min: 15,
+  { short: 'ROXANNE', full: 'GYM LEADER ROXANNE', city: 'RUSTBORO CITY', type: 'rock', badge: 'STONE', color: '#d6b98c', scene: 'cave_1', low: 11, min: 15, hold: null,
     team: ['GRAVELER', 'LAIRON', 'PROBOPASS'],
     sig: [S_('ROCK TOMB', 'rock', 55, 'phys', 'thud', { ranged: true }), S_('TACKLE', 'normal', 40, 'phys', 'thud'), L_('ROLLOUT', 'rock', 30, 'phys', 'roll', 'thud', { hits: 2 })],
     intro: ["I'm Roxanne, Rustboro City's Gym Leader. I'd usually be teaching at the Trainers' School.", 'Lesson one: the basics of rock types. Shall we put what you know to the test?'],
     outro: ['...I see. I still have much to learn.', 'Please take the STONE BADGE. You earned it.'],
     gloat: ['That was a fine lesson in defense.', 'Study your type matchups and try again.'] },
-  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 13, min: 19,
+  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 13, min: 19, hold: null,
     team: ['BRELOOM', 'MEDICHAM', 'HARIYAMA'],
     sig: [S_('ARM THRUST', 'fighting', 15, 'phys', 'thud', { hits: 4 }), L_('LOW SWEEP', 'fighting', 45, 'phys', 'sweep', 'thud'), S_('KNOCK OFF', 'dark', 45, 'phys', 'crunch')],
     intro: ["Brawly here! I was out riding the big waves. Now I'm riding yours!", "Let's see if you can handle the surge!"],
@@ -7553,7 +7556,7 @@ const HS_GYM_LIST = [
     intro: ['Bonjour! I am Fantina, of Hearthome. You have summoned me, oui?', 'My ghosts will dance circles around you!'],
     outro: ['Magnifique! You are very strong.', 'This RELIC BADGE, it is yours.'],
     gloat: ['Ah, the ghosts, they win the dance!', 'Come back, and we dance again, oui?'] },
-  { short: 'BYRON', full: 'GYM LEADER BYRON', city: 'CANALAVE CITY', type: 'steel', badge: 'MINE', color: '#cbd5e1', scene: 'factory', low: 67, min: 72,
+  { short: 'BYRON', full: 'GYM LEADER BYRON', city: 'CANALAVE CITY', type: 'steel', badge: 'MINE', color: '#cbd5e1', scene: 'factory', low: 67, min: 72, hold: null,
     team: ['SKARMORY', 'STEELIX', 'BRONZONG', 'MAGNEZONE', 'METAGROSS', 'BASTIODON'],
     sig: [S_('FLASH CANNON', 'steel', 75, 'spec', 'zap', { ranged: true }), S_('IRON HEAD', 'steel', 70, 'phys', 'crunch'), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
     intro: ["Bwahahaha! I'm Byron, Roark's father, and Canalave's Gym Leader!", 'My steel types are harder than any rock. Bring it on!'],
@@ -7931,7 +7934,7 @@ function finalForm(name) {
 const PAIRS = [
   // Johto's and Kanto's gyms, two neighbours at a time.
   { id: 'falkner_bugsy', a: 'gym_0', b: 'gym_1', lift: 0.13 },
-  { id: 'whitney_morty', a: 'gym_2', b: 'gym_3', lift: 0.09 },
+  { id: 'whitney_morty', a: 'gym_2', b: 'gym_3', lift: 0.07 },   // 0.09 before held items
   { id: 'chuck_jasmine', a: 'gym_4', b: 'gym_5', lift: 0.06 },
   { id: 'pryce_clair', a: 'gym_6', b: 'gym_7', lift: -0.09 },
   { id: 'brock_misty', a: 'gym_8', b: 'gym_9', lift: 0.05 },
@@ -7945,7 +7948,7 @@ const PAIRS = [
   { id: 'bruno_lance', a: 'kanto_bruno', b: 'kanto_lance', lift: -0.07 },   // -0.04 before held items
   // Family, and the last word.
   { id: 'lance_clair', a: 'elite_lance', b: 'gym_7', top: true, lift: -0.18 },
-  { id: 'koga_janine', a: 'elite_koga', b: 'gym_12', lift: 0.17 },
+  { id: 'koga_janine', a: 'elite_koga', b: 'gym_12', lift: 0.14 },   // 0.17 before held items
   { id: 'alex_red', a: 'alex', b: 'kanto_red', top: true, lift: -0.02 },
   // Hoenn's and Sinnoh's gyms.
   { id: 'roxanne_brawly', a: 'gym_16', b: 'gym_17', lift: 0.09 },
