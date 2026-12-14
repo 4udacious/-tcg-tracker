@@ -5881,7 +5881,7 @@ const drawnArt = (c, p) => {
 const MALIK = {
   short: 'MALIK', full: 'SNEAKERHEAD MALIK', role: 'SNEAKERHEAD', title: 'SNEAKERHEAD · FIT CHECK', ...drawnArt('CH031', 'original'), tokens: '0.75', mon: 'AIPOM',
   intro: [
-    ['Hold up. Fit check first.', 'Okay. Now we can battle.'],
+    ['Hold up. Fit check first.', 'Okay. Now we can run it.'],
     ['I camped out for these shoes AND this restock.', "I'm not losing either one."],
     ['These are trail runners.', "Which means I'll run circles around you."],
     ['Careful, these are fresh out the box.', "Don't scuff 'em."],
@@ -5895,9 +5895,10 @@ const MALIK = {
     ['Man. My kicks are still clean, though.', "That's what matters. Mostly."],
     ['You out-paced me.', 'Respect. What size are you?'],
     ['Fair. You earned the restock.', "I'll catch the next drop."],
-    ['Good battle.', "Next time I'm wearing my lucky pair."],
+    ['Good run.', "Next time I'm wearing my lucky pair."],
     ['Bro. I matched my bag to my team for nothing?', 'Unreal.'],
     ['Alright, alright.', "Just don't tell the group chat."],
+    ['Lost the battle, kept the drip.', "I'll take that trade."],
   ],
   gloat: [
     ['Dub! Fit AND the win.', 'That never happens. Okay, it always happens.'],
@@ -6057,7 +6058,7 @@ Object.assign(SOLO_DOUBLE, {
   GRANT: [['A controlled experiment.', 'Two variables at once.'], ['Two at once. Twice the data.', 'Excellent.']],
   KYLE: [['Two at once. Alt accounts.', "Don't report me."], ['A double battle?', 'Double ratio.']],
   MIKA: [['Two at once! A matching set!', 'Collectors always buy two.'], ['One to battle,', 'and one to keep mint in the box.']],
-  MALIK: [['Two at once. Like a pair of kicks.', 'Left and right.'], ['Double drop!', 'Both of them, same colorway.']],
+  MALIK: [['Two at once. Like a pair of kicks.', 'One on each foot.'], ['Double drop!', 'Both of them, same colorway.']],
 })
 /* What each says teaming up with someone in a 2v2 (Herb and Paul have their own double act: TAG_BANTER). */
 /*
