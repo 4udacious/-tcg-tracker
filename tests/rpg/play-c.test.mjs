@@ -1,4 +1,4 @@
-// The battle game in a real browser: a Potion on the bench, Herb's first story battle, and the Pokémon Center's free and paid heals, played.
+// The battle game in a real browser: a Potion on the bench, Herb's first story battle, and the Pokémon Center's free and paid heals, played. Alex's friendly battle in Hoenn.
 // Part of `npm run test:rpg` (see game.test.mjs).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -232,6 +232,73 @@ test('double battles: a ticket in the Bag brings a pair, three each, for tokens 
     assert.equal(after.discs, before.discs + 2); assert.equal(after.ticket, 0, 'the ticket is spent')
     assert.equal(Math.round((after.wallet - before.wallet) * 100) / 100, 6, 'and 6 tokens')
     assert.deepEqual((await page.evaluate(() => window.__songs)).slice(0, 2), ['rematchIntro', 'rematch'], 'the rematch intro under their words, then the rematch theme')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test("Alex's friendly battle in Hoenn, played: due after the region's first badge, in his Hoenn & Sinnoh look, then the second after the fourth", { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    const before = await page.evaluate(() => {
+      const v = window.__vvm
+      v.setFame({ at: Date.now(), team: [] }); v.setRegion('hs'); v.setHsStarted(true); v.setRival(7)
+      // A partner under the cap, strong enough to win: this is about who turns up and how he looks.
+      const m = individual(speciesByName('TREECKO'), 16, Math.random); learnAtLevel(m); Object.assign(m.stats, { hp: 3000, atk: 900, spa: 900, def: 900, spd: 900, spe: 900 }); m.hp = 3000
+      v.party.splice(0, 9, m)
+      const none = v.hsRivalDue()
+      v.hsBadges.push(16)
+      return { none, due: v.hsRivalDue() }
+    })
+    assert.deepEqual(before, { none: false, due: true }, 'due with Hoenn\'s first badge, not before')
+    // Every VS picture and talking face as it shows.
+    await page.evaluate(() => {
+      window.__seen = []
+      for (const id of ['vsImg', 'face']) new MutationObserver(() => window.__seen.push(document.getElementById(id).getAttribute('src'))).observe(document.getElementById(id), { attributes: true, attributeFilter: ['src'] })
+    })
+    for (let i = 0; i < 30 && !(await bot.atHome()); i++) await bot.step()
+    // A plain tap (a state screen needs one back to idle first): he's waiting there.
+    let fought = false
+    for (let tries = 0; tries < 5 && !fought; tries++) {
+      await page.evaluate(() => document.getElementById('home').click())
+      for (let i = 0; i < 25 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
+    }
+    assert.ok(fought, 'the tap brought Alex\'s battle')
+    for (let i = 0; i < 700; i++) { await bot.step(); if (!(await bot.inBattle()) && (await bot.atHome())) break }
+    const r = await page.evaluate(() => ({ seen: [...new Set(window.__seen)], rival: { ...window.__vvm.hs.rival }, due: window.__vvm.hsRivalDue(), save: window.__vvm.saveData()?.hs?.rival?.step }))
+    assert.ok(r.seen.includes('/rpg/a/alex-hs-vs.jpg') && r.seen.includes('/rpg/a/alex-hs-face.jpg'), `his Hoenn & Sinnoh VS and face (${r.seen.join(' ')})`)
+    assert.ok(!r.seen.some((s) => /rival-\d|alex-(vs|face)\./.test(s ?? '')), 'none of his other looks')
+    assert.deepEqual([r.rival.step, r.due, r.save], [1, false, 1], 'won: on to the next, not due yet, and saved')
+    // The second: due with four Hoenn badges (Flannery's).
+    const second = await page.evaluate(() => { const v = window.__vvm, at3 = (v.hsBadges.push(17, 18), v.hsRivalDue()); v.hsBadges.push(19); return [at3, v.hsRivalDue()] })
+    assert.deepEqual(second, [false, true], 'the second friendly battle: due with the fourth Hoenn badge, not before')
+    // The fourth: only once you're Hoenn's Champion.
+    const fourth = await page.evaluate(() => { const v = window.__vvm; v.hsBadges.push(20, 21, 22, 23); v.setHsRival(3); const before = v.hsRivalDue(); v.hs.hoenn = true; return [before, v.hsRivalDue()] })
+    assert.deepEqual(fourth, [false, true], 'the fourth friendly battle: due once Wallace is beaten, not with the badges alone')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('the orientation teaches the battle tactics: Alex explains guard, calls a heavy blow to dodge, and the stun bar; then his notes and an IRON DEFENSE disc, and no lesson at the machine', { skip: quick }, async () => {
+  const g = await openGame({ lesson: true })
+  try {
+    const { page, bot } = g
+    await page.evaluate(() => {
+      window.__autoParry = true   // testing: a PERFECT parry or jump every time, and a dodge for a heavy blow
+      // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
+      window.__said = []; window.__pops = []
+      for (const id of ['msg', 'say']) { const el = document.getElementById(id); new MutationObserver(() => { const t = el.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(el, { childList: true, subtree: true, characterData: true }) }
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
+    })
+    await bot.finishTutorial()
+    const r = await page.evaluate(() => ({ said: window.__said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)), pops: [...window.__pops],
+      disc: window.__vvm.bag['disc:IRON DEFENSE'] ?? 0, notes: window.__vvm.bag.notes ?? 0, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue() }))
+    const has = (re) => r.said.some((l) => re.test(l))
+    for (const [re, what] of [[/PARRY, or B to DODGE/, 'parry and dodge'], [/That's your guard/, 'the guard'], [/That one is a heavy blow/, 'the heavy blow'],
+      [/That's their stun/, 'the stun bar'], [/Stunned!/, 'a stun'], [/my notes on guard/, 'the gift']]) assert.ok(has(re), `the orientation: ${what} (${r.said.slice(-6).join(' | ')})`)
+    for (const p of ['HEAVY! DODGE IT', 'STUNNED!']) assert.ok(r.pops.includes(p), `and the pop: ${p} (${r.pops.join(' | ')}; around: ${r.said.slice(Math.max(0, r.said.findIndex((l) => /a heavy blow\./.test(l)) - 3), r.said.findIndex((l) => /a heavy blow\./.test(l)) + 6).join(' | ')})`)
+    assert.deepEqual({ disc: r.disc, notes: r.notes, done: r.done, due: r.due }, { disc: 1, notes: 1, done: true, due: false }, 'the lesson\'s gift, and no lesson at the machine')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
