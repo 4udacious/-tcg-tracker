@@ -286,8 +286,14 @@ test('battle rules', async () => {
             singAsleep: works('SING', owl, asleep), singAwake: works('SING', owl, awake), seedGrass: works('LEECH SEED', owl, grass), toxicSteel: works('TOXIC', owl, steel),
             swordsAt4: works('SWORDS DANCE', boosted, awake), rainInRain: works('RAIN DANCE', owl, awake, { weather: 'rain' }),
             owlPick: foeStatusMove(owl, Math.random, false, (n) => works(n, owl, asleep)),
+            sandFromRock: works('SANDSTORM', mon('GEODUDE', 20), awake), sandFromOwl: works('SANDSTORM', owl, awake), hailFromIce: works('HAIL', mon('SWINUB', 20), awake),
           }
         })(),
+        // Sandstorm and hail: 1/16 a turn to all but their safe types; sand guards Rock types from special hits.
+        weather: (() => { const rock = mon('GEODUDE', 30), steel = mon('MAGNEMITE', 30), owl = mon('HOOTHOOT', 30), ice = mon('SWINUB', 30)
+          return { sand: [rock, steel, owl, ice].map((m) => weatherChip('sand', m)), owl16: Math.max(1, Math.floor(owl.stats.hp / 16)), hail: [rock, ice].map((m) => weatherChip('hail', m)),
+            spdRock: weatherMult('sand', 'water', rock, 'spec'), physRock: weatherMult('sand', 'water', rock, 'phys'), hailMult: weatherMult('hail', 'ice', owl, 'spec'),
+            discs: ['SANDSTORM', 'HAIL'].every((n) => DISC_POOL.includes(n) && SUPPORT[n].effect === 'weather') } })(),
       }
     })
     assert.deepEqual(r.defend, ['parry*', 'parry', 'miss', 'dodge', 'miss', 'jump*', 'jump', 'miss'])
@@ -327,7 +333,11 @@ test('battle rules', async () => {
     assert.deepEqual(r.stones, ['CLEFABLE', 'BELLOSSOM', 'VILEPLUME', 'HONCHKROW', 'SCIZOR', 'TOGEKISS', 'ROSERADE', 'FLOETTE'])
     assert.deepEqual(r.babies, ['CLEFAIRY', null]); assert.ok(r.tyrogue, 'Tyrogue evolves at 20')
     assert.equal(r.tangela[0], null); assert.equal(r.tangela[1], 'TANGROWTH')
-    assert.deepEqual({ ...r.works, owlPick: undefined }, { singAsleep: false, singAwake: true, seedGrass: false, toxicSteel: false, swordsAt4: false, rainInRain: false, owlPick: undefined })
+    assert.deepEqual({ ...r.works, owlPick: undefined }, { singAsleep: false, singAwake: true, seedGrass: false, toxicSteel: false, swordsAt4: false, rainInRain: false, owlPick: undefined,
+      sandFromRock: true, sandFromOwl: false, hailFromIce: true })
+    assert.deepEqual(r.weather.sand, [0, 0, r.weather.owl16, 0], 'Swinub is part Ground'); assert.ok(r.weather.owl16 >= 1)
+    assert.equal(r.weather.hail[1], 0); assert.ok(r.weather.hail[0] > 0)
+    assert.ok(Math.abs(r.weather.spdRock - 2 / 3) < 1e-9); assert.equal(r.weather.physRock, 1); assert.equal(r.weather.hailMult, 1); assert.ok(r.weather.discs)
     assert.notEqual(r.works.owlPick, 'HYPNOSIS', 'Hoothoot doesn\'t try to put a sleeping Pokémon to sleep')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
