@@ -2763,7 +2763,21 @@ test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tacti
       }
       // A save in Hoenn & Sinnoh, with the update on; then off (as a member's machine answers), then on again.
       v.setFame({ at: Date.now(), team: [] }); v.setHsStarted(true); v.setRegion('hs')
-      probe('on'); v.setHsLive(false); probe('off'); v.setHsLive(true); out.back = v.hsLive
+      probe('on'); v.setHsLive(false); probe('off')
+      // Held items and ghost teams, off: no foe or Pokémon holds anything, no HELD pocket, no ghosts at the machine, and a
+      // badge won now is owed its Gym Leader's item, handed over once the update is live.
+      v.setTutorialDone(true); if (!v.party.length) v.party.push(individual(speciesByName('PIKACHU'), 30, Math.random))
+      v.setGhostList([{ key: 'g1', name: 'GHOSTY', team: [v.ghostOf(individual(speciesByName('GENGAR'), 30, Math.random))] }])
+      const foes = [individual(speciesByName('ONIX'), 30, Math.random), individual(speciesByName('STEELIX'), 40, Math.random)]
+      giveFoeItems({ hard: true, type: 'steel' }, foes)
+      v.party[0].item = 'leftovers'
+      v.badges.push(0)   // Falkner's: SHARP BEAK
+      v.catchUpHolds()
+      out.offItems = { foes: foes.filter((m) => m.item).length, held: !!heldOf(v.party[0]), tab: /data-tab="held"/.test(v.bagList()), ghost: !!v.ghostDue(true), beak: v.bag.sharpbeak ?? 0 }
+      v.setHsLive(true); out.back = v.hsLive
+      giveFoeItems({ hard: true, type: 'steel' }, foes)
+      out.onItems = { foes: foes.filter((m) => m.item).length, held: !!heldOf(v.party[0]), tab: /data-tab="held"/.test(v.bagList()), ghost: !!v.ghostDue(true), beak: v.bag.sharpbeak ?? 0, owed: v.heldFor.includes(0) }
+      delete v.party[0].item
       return out
     })
     assert.equal(r.on.live, true, 'outside the app (and for admins) it is on')
@@ -2772,6 +2786,8 @@ test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tacti
     assert.deepEqual(r.off, { live: false, notactics: true, leafBlade: false, newDiscs: 0, icePunch: false, newCrew: false, rose: true, newEvos: 0, perfect: 0, heavy: false, guard: 0, stun: 0, tips: 0, region: 'kj' },
       'off: no new moves (by level or disc), trainers, evolutions or tactics (a PERFECT parry blocks it all), and back in Kanto & Johto')
     assert.equal(r.back, true)
+    assert.deepEqual(r.offItems, { foes: 0, held: false, tab: false, ghost: false, beak: 0 }, 'off: no held items anywhere, no HELD pocket, no ghost teams, and no Gym Leader\'s item yet')
+    assert.deepEqual(r.onItems, { foes: 1, held: true, tab: true, ghost: true, beak: 1, owed: true }, 'on again: the ace holds its item, the HELD pocket and ghosts are back, and the owed SHARP BEAK is handed over')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

@@ -283,8 +283,12 @@ function GhostIntroRow() {
   const [saved, setSaved] = useState<string[] | null>(null)
   const [lines, setLines] = useState(['', ''])
   const [busy, setBusy] = useState(false)
+  // Ghost teams come with the Hoenn & Sinnoh update (v141's hs_live): the row stays hidden until it's live.
+  const [live, setLive] = useState(false)
   useEffect(() => {
-    createClient().rpc('ghost_intro_get').then(({ data, error }) => {
+    const supabase = createClient()
+    supabase.rpc('hs_live').then(({ data }) => setLive(data === true))
+    supabase.rpc('ghost_intro_get').then(({ data, error }) => {
       if (error) return   // before v137: the row stays disabled
       const got = Array.isArray(data) ? (data as string[]).slice(0, 2) : []
       setSaved(got); setLines([got[0] ?? '', got[1] ?? ''])
@@ -304,6 +308,7 @@ function GhostIntroRow() {
     toast.ok(got.length ? 'Ghost team intro saved.' : 'Cleared: your ghost team uses the game\'s intros.')
   }
 
+  if (!live) return null
   return (
     <Row label="Ghost team intro" hint="What your ghost team says when another player meets it at the machine. Leave it blank and the game picks one of its own. Saved to your account.">
       <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (changed && !busy) save() }}>

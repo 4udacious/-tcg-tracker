@@ -6833,8 +6833,8 @@ for (const [k, it] of Object.entries(HOLD_ITEMS)) { ITEMS[k] = { cls: 't-hold', 
 const HOLD_DROPS = ['leftovers', 'sitrusberry', 'lumberry', 'focussash', 'shellbell', 'muscleband', 'wiseglasses']
 const WILD_HOLDS = ['sitrusberry', 'sitrusberry', 'lumberry', 'lumberry', 'leftovers', 'shellbell']
 const WILD_HOLD_RATE = 0.06
-/** The held item `m` has (its ITEMS entry), or null. */
-const heldOf = (m) => (m?.item && ITEMS[m.item]?.hold ? ITEMS[m.item] : null)
+/** The held item `m` has (its ITEMS entry), or null. Held items are part of the Hoenn & Sinnoh update: off (HS_LIVE), nothing holds anything. */
+const heldOf = (m) => (HS_LIVE && m?.item && ITEMS[m.item]?.hold ? ITEMS[m.item] : null)
 /** The damage multiplier from the attacker's held item for `mv`: a type item on its type, a Muscle Band or Wise Glasses on its kind. */
 const heldPower = (att, mv) => { const h = heldOf(att); return !h?.power ? 1 : h.hold === 'type' ? (mv.type === h.type ? h.power : 1) : mv.cat === h.cat ? h.power : 1 }
 /** Focus Sash: `m` at full HP (`from` of `max`) about to drop to 0 holds on at 1, once a battle (`spent` holds who's used theirs). */
@@ -6854,7 +6854,7 @@ const bellHeal = (m, dealt, max) => (heldOf(m)?.hold === 'bell' && dealt > 0 && 
  * 8 to 10 points off every League win rate, too much on top of the ace's.)
  */
 function giveFoeItems(T, team, r = Math.random) {
-  if (!T || !team?.length || team.some((m) => m.item)) return team
+  if (!HS_LIVE || !T || !team?.length || team.some((m) => m.item)) return team
   const ace = team.at(-1)
   if (T.hard) {
     ace.item = TYPE_ITEM[T.type && ace.types.includes(T.type) ? T.type : ace.types[0]] ?? 'leftovers'
@@ -8265,6 +8265,7 @@ async function run(id) {
     document.body.classList.toggle('notactics', !HS_LIVE)   // the guard and stun bars (no tactics without it)
     if (!HS_LIVE && region === 'hs') { region = 'kj'; paintRegion(); renderPool() }
     paintTravel()
+    catchUpHolds()
   }
   /** Can this kind of battle happen to you now? The demos always have both. */
   const modeOn = (k) => demo || (playerOn[k] && modeLive[k])
@@ -8284,6 +8285,19 @@ async function run(id) {
   // heals were used that day; a new day brings the free ones back.
   const FREE_HEALS = 3
   let heals = { day: null, used: 0 }, healPrice = 0.5
+  /** The gyms whose held item (giveGymHold) you've had: badges won while the update was off are owed theirs. */
+  let heldFor = []
+  /** Held items owed for badges won before held items, or while the Hoenn & Sinnoh update was off: handed over once it's live. */
+  function catchUpHolds() {
+    if (demo || !HS_LIVE || !tutorialDone) return
+    const owed = [...badges, ...hsBadges].filter((n) => !heldFor.includes(n) && TYPE_ITEM[gymAt(n)?.type])
+    if (!owed.length) return
+    const got = owed.map((n) => TYPE_ITEM[gymAt(n).type])
+    for (const k of got) bag[k] = (bag[k] ?? 0) + 1
+    heldFor.push(...owed); renderTools()
+    feed(`<b>Held items are here!</b> Your Gym Leaders sent ${got.length === 1 ? 'the item' : `${got.length} items`} they now give with their badges: ${got.map((k) => ITEMS[k].name).join(', ')}. Find them in the Bag's HELD pocket.`)
+    saveGame()
+  }
   const localDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' })
   const healsUsed = () => (heals.day === localDay() ? heals.used : 0)
   const freeHealsLeft = () => Math.max(0, FREE_HEALS - healsUsed())
@@ -9070,7 +9084,7 @@ async function run(id) {
       <table class="svt"><tr><th></th><th>Stat</th><th>IV</th><th></th></tr>${rows}</table>
       ${evoText(m) ? `<p class="note">Evolves: ${evoText(m)}</p>` : ''}
       ${bondEvolves(m) ? `<div class="svbond"><span>♥ BOND</span><div><i style="width:${(m.bond ?? 0) / BOND_FULL * 100}%"></i></div><b>${m.bond ?? 0}/${BOND_FULL}</b><small>${(m.bond ?? 0) >= BOND_FULL ? 'full: it evolves at its next level-up' : 'grows as it battles with you'}</small></div>` : ''}
-      <div class="svheld"><div class="lbl">Held item</div>${heldRow(m)}</div>
+      ${HS_LIVE ? `<div class="svheld"><div class="lbl">Held item</div>${heldRow(m)}</div>` : ''}
       <div class="svmoves"><div class="lbl">Moves <span>change them in the Box</span></div>${movesOf(m).map((n) => `<span style="background:${TYPE_COL[moveInfo(n).type]}">${n} · ${moveCost(n)} PP</span>`).join('')}</div>
       <div class="svitems"><div class="lbl">Use an item</div>${itemButtons(m)}</div>`
   }
@@ -9083,7 +9097,8 @@ async function run(id) {
     // Only what you actually have: an item at 0 drops out of the list.
     const all = Object.entries(ITEMS).filter(([k]) => k !== 'summon' && k !== 'elite' && k !== 'disc' && bag[k] > 0)
     const held = all.filter(([k, it]) => pocketOf(k, it) === bagTab)
-    const tabs = `<div class="bagtabs" role="tablist">${BAG_TABS.map(([t, label]) => { const n = all.filter(([k, it]) => pocketOf(k, it) === t).reduce((a, [k]) => a + bag[k], 0)
+    if (!HS_LIVE && bagTab === 'held') bagTab = 'medicine'
+    const tabs = `<div class="bagtabs" role="tablist">${BAG_TABS.filter(([t]) => HS_LIVE || t !== 'held').map(([t, label]) => { const n = all.filter(([k, it]) => pocketOf(k, it) === t).reduce((a, [k]) => a + bag[k], 0)
       return `<button role="tab" aria-selected="${t === bagTab}" class="${t === bagTab ? 'on' : ''}" data-tab="${t}">${label}${n ? `<i>${n}</i>` : ''}</button>` }).join('')}</div>`
     return tabs + (held.length ? '' : `<p class="note">${all.length ? POCKET_EMPTY[bagTab] : 'Your Bag is empty.'}</p>`) + held.map(([k, it]) => {
       if (it.lesson) { const ok = modeOn('trainers')
@@ -9451,7 +9466,7 @@ async function run(id) {
         else if (a.release === 'no') { view.release = false; sfx('move') }
         else if (a.release === 'yes') {
           const m = view.mon; box.splice(box.indexOf(m), 1)
-          if (heldOf(m)) { bag[m.item] = (bag[m.item] ?? 0) + 1; delete m.item }   // its held item stays with you
+          if (m.item && ITEMS[m.item]?.hold) { bag[m.item] = (bag[m.item] ?? 0) + 1; delete m.item }   // its held item stays with you (even while the update is off)
           view = { page: 'list' }; sfx('dodge'); toast = `${m.name} was released. Bye, ${m.name}!`
           saveGame()
         }
@@ -10162,14 +10177,14 @@ async function run(id) {
     if (flavor() < 0.15) { const p = await givePack('trainer'); if (p) got.push(p) }
     if (flavor() < 0.08) { const k = pickOf(EVO_DROPS); bag[k] = (bag[k] ?? 0) + 1; got.push(`${aOrAn(ITEMS[k].name)}`) }
     if ((T === HERB || T === PAUL) && flavor() < 0.1) { bag.rarecandy = (bag.rarecandy ?? 0) + 1; got.push('a RARE CANDY') }   // Team Unemployed's everyday battles, 1 in 10
-    if (!demo && flavor() < 0.08) { const k = pickOf(HOLD_DROPS); bag[k] = (bag[k] ?? 0) + 1; got.push(aOrAn(ITEMS[k].name)) }   // a held item, 1 in 12
+    if (!demo && HS_LIVE && flavor() < 0.08) { const k = pickOf(HOLD_DROPS); bag[k] = (bag[k] ?? 0) + 1; got.push(aOrAn(ITEMS[k].name)) }   // a held item, 1 in 12
     renderTools()
     if (got.length) { sfx('click'); await say(`${T.short} dropped`, `${got.join(' and ')}!`, 700) }
   }
   /** A Gym Leader's held item with their badge: the one for their type (TYPE_ITEM). */
-  async function giveGymHold(L) {
-    const k = TYPE_ITEM[L.type]; if (!k) return
-    bag[k] = (bag[k] ?? 0) + 1; renderTools()
+  async function giveGymHold(L, n) {
+    const k = TYPE_ITEM[L.type]; if (!k || !HS_LIVE) return   // off: owed, and handed over when the update goes live (catchUpHolds)
+    heldFor.push(n); bag[k] = (bag[k] ?? 0) + 1; renderTools()
     sfx('click'); await say(`${L.short} also gave you`, `${aOrAn(ITEMS[k].name)} to hold!`, 800)
   }
   /** Rare Candy as a battle reward: Gym Leaders, Alex and Herb's and Paul's story battles hand one over (or more). */
@@ -11683,7 +11698,7 @@ async function run(id) {
   /** Puts your ghost up, once a day, from the party as it is now. */
   async function submitGhost() {
     const day = localDay()
-    if (demo || MODE !== 'play' || !tutorialDone || !party.length || myGhost.day === day || ghostSending) return
+    if (demo || !HS_LIVE || MODE !== 'play' || !tutorialDone || !party.length || myGhost.day === day || ghostSending) return   // ghost teams are part of the Hoenn & Sinnoh update
     const team = party.slice(0, GHOST_MAX).map(ghostOf), api = vvm()
     ghostSending = true
     try {
@@ -11701,13 +11716,13 @@ async function run(id) {
   const ghostBeaten = (g) => ghostBeat.day === localDay() && ghostBeat.keys.includes(g.key)
   /** A ghost to meet on this tap, if one's due: one you haven't beaten today. */
   function ghostDue(sure = false) {
-    if (demo || MODE !== 'play' || !tutorialDone || !modeOn('trainers') || !party.some((m) => m.hp > 0)) return null
+    if (demo || !HS_LIVE || MODE !== 'play' || !tutorialDone || !modeOn('trainers') || !party.some((m) => m.hp > 0)) return null
     const open = (ghostList ?? []).filter((g) => !ghostBeaten(g))
     if (!open.length || (!sure && flavor() >= GHOST_CHANCE)) return null
     return open[Math.floor(flavor() * open.length)]
   }
   // Today's ghosts are read in the background (at most once a minute) while you're at the machine, so a tap can meet one.
-  if (!demo) setInterval(() => { if (live() && MODE === 'play' && tutorialDone && homeState === 'idle' && !busy) loadGhosts().catch(() => {}) }, 5000)
+  if (!demo) setInterval(() => { if (live() && HS_LIVE && MODE === 'play' && tutorialDone && homeState === 'idle' && !busy) loadGhosts().catch(() => {}) }, 5000)
   /*
    * What a ghost says when you meet it: what its player wrote in the app's Settings (Battle game -> Ghost team intro,
    * ghost_intro_set: one or two lines of up to GHOST_INTRO_LEN), or else one of these, the same one all day for that
@@ -11983,7 +11998,7 @@ async function run(id) {
       const disc = gymDisc(L); bag[discKey(disc)] = (bag[discKey(disc)] ?? 0) + 1
       sfx('click'); await say(`${L.short} gave you a MOVE DISC:`, `${disc}!`, 900)
       await giveCandy(L)
-      await giveGymHold(L)
+      await giveGymHold(L, n)
       if (flavor() < 0.5) { const p = await givePack('gym'); if (p) await say(`${L.short} also gave you`, `${p}!`, 700) }
       renderTools()
     } else {
@@ -14266,7 +14281,7 @@ async function run(id) {
     const species = demoPlan ? DATA.wild.find((w) => w.name === demoPlan.wild) : window.__forceWild ? speciesByName(window.__forceWild) : wildFrom(YOU)   // from your seed's pool this week (__forceWild: testing only)
     const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
     if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < 1 / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
-    if (!roamer && !demoPlan && (window.__forceWildHold || Math.random() < WILD_HOLD_RATE)) foe.item = window.__forceWildHold ?? pickOf(WILD_HOLDS)   // carried, and yours if you catch it; __forceWildHold: testing only
+    if (!roamer && !demoPlan && HS_LIVE && (window.__forceWildHold || Math.random() < WILD_HOLD_RATE)) foe.item = window.__forceWildHold ?? pickOf(WILD_HOLDS)   // carried, and yours if you catch it; __forceWildHold: testing only
     if (roamer) { sfx('quake'); $('homeSub').textContent = `a powerful presence... ${roamer.name} burst out!` }
     await wipeWild(async () => { setScene(WILD_SCENES, sceneRoll); showLayer('battle') })
     const out = await battle({ kind: 'wild', foe, plan: demoPlan?.turns, planD: demoPlan?.defend })
@@ -14906,7 +14921,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, heldGift: true, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat }
+    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -14998,11 +15013,9 @@ async function run(id) {
     tutorialDone = true
     { const moved = carrySummons(); if (moved) setTimeout(() => feed(moved), 0) }
     // A save from before held items: the item each Gym Leader now hands over with the badge, for the badges already won.
-    if (!s.heldGift && badges.length) {
-      const got = badges.map((n) => TYPE_ITEM[GYMS[n]?.type]).filter(Boolean)
-      for (const k of got) bag[k] = (bag[k] ?? 0) + 1
-      if (got.length) setTimeout(() => feed(`<b>Held items are here!</b> Your Gym Leaders sent ${got.length === 1 ? 'the item' : `${got.length} items`} they now give with their badges: ${got.map((k) => ITEMS[k].name).join(', ')}. Find them in the Bag's HELD pocket.`), 0)
-    }
+    // (heldGift: a save from the held items branch, which had them for every badge it had then.)
+    heldFor = Array.isArray(s.heldFor) ? s.heldFor.filter(Number.isInteger) : s.heldGift ? [...badges, ...hsBadges] : []
+    setTimeout(catchUpHolds, 0)
     $('wallet').textContent = `${wallet.toFixed(2)} tk`; renderRoamers?.(); renderPool?.(); renderTools()
     return new Date(s.at)
   }
@@ -15065,7 +15078,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
