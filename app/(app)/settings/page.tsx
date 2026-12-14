@@ -222,17 +222,21 @@ function PoseRow() {
   const router = useRouter()
   const [choice, setChoice] = useState<Choice | null | undefined>(undefined)
   const [busy, setBusy] = useState<Pose | null>(null)
+  // Picking a character comes with the Hoenn & Sinnoh update (v141's hs_live; false before it, or on an error).
+  const [live, setLive] = useState(false)
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return
-      const { data } = await supabase.from('profiles').select('avatar').eq('id', user.id).single()
+      const [{ data }, hs] = await Promise.all([supabase.from('profiles').select('avatar').eq('id', user.id).single(), supabase.rpc('hs_live')])
+      setLive(hs.data === true)
       setChoice(readChoice((data as { avatar?: unknown } | null)?.avatar))
     })
   }, [])
   if (choice === undefined) return null
   const ch = choice && characterById(choice.c)
   if (!choice || !ch) {
+    if (!live) return null   // (until the update is live, your picture is your trainer sprite: Profile)
     return <Row label="Your picture" hint="Pick your character with Alex in the battle game. Then you can change their pose here.">{null}</Row>
   }
 

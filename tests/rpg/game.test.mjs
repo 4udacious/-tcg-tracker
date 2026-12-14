@@ -2669,3 +2669,51 @@ test('shiny Pokémon: every shiny sprite loads, and shininess survives evolution
   } finally { await g.close() }
 })
 
+
+test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tactics, the new trainers, Pokémon and moves); on, all of it", async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      const v = window.__vvm, out = { on: {}, off: {} }
+      const old = [...new Map([...DATA.starters, ...DATA.wild, ...DATA.trainer, ...DATA.forms].filter((s) => !v.HS_NEW_SPECIES.has(s.name)).map((s) => [s.name, s])).values()]
+      const probe = (k) => {
+        const grovyle = individual(speciesByName('GROVYLE'), 60, Math.random)
+        const punchy = individual(speciesByName('MACHOKE'), 40, Math.random)
+        // Every evolution into one of the update's species from one that was already in the game: Yanma's (knowing
+        // Ancient Power), Gligar's and Sneasel's (full Bond at night), and by level or item from any other.
+        const evos = new Set(), night = timeOfDay() === 'night'
+        for (const sp of old) {
+          for (let pick = 0; pick < (DATA.evos?.[sp.name]?.length ?? 0); pick++) { const m = individual(sp, 100, Math.random); m.evoPick = pick; const e = evoDue(m); if (e) evos.add(e.to) }
+          for (const rule of EVO_HOW[sp.name] ?? []) {
+            const m = individual(sp, 60, Math.random); m.bond = 100; if (rule.move) learn(m).learned.push(rule.move)
+            if (rule.item) { const e = evoByItem(m, rule.item, { [rule.item]: 1, [rule.needs]: 1 }); if (e.rule) evos.add(e.rule.to) }
+            else if (!rule.time || (rule.time === 'night') === night) { const e = evoDue(m); if (e) evos.add(e.to) }
+          }
+        }
+        out[k] = {
+          live: v.hsLive, notactics: document.body.classList.contains('notactics'),
+          leafBlade: levelMoves(grovyle).some(([, n]) => n === 'LEAF BLADE'),
+          newDiscs: v.discPool().filter((n) => v.HS_NEW_MOVES.has(n)).length, icePunch: canLearnDisc(punchy, 'ICE PUNCH'),
+          newCrew: NEW_CREW.some((T) => v.crewLive(T)) || v.crewLive(MALIK), rose: v.crewLive(ROSE),
+          newEvos: [...evos].filter((n) => v.HS_NEW_SPECIES.has(n)).length,
+          perfect: takenOf({ r: 'parry', perfect: true }), heavy: heavyRoll({ power: 120 }, { hard: true }, () => 0, true), guard: guardCost({ r: 'parry', perfect: false }),
+          stun: stunFromStrike('PERFECT', 2, 'BRICK BREAK') + stunFromDefend({ r: 'parry', perfect: true }),
+          tips: Object.keys(tutorialTips()).filter((t) => TACTIC_TIPS.includes(t)).length,
+          region: v.region,
+        }
+      }
+      // A save in Hoenn & Sinnoh, with the update on; then off (as a member's machine answers), then on again.
+      v.setFame({ at: Date.now(), team: [] }); v.setHsStarted(true); v.setRegion('hs')
+      probe('on'); v.setHsLive(false); probe('off'); v.setHsLive(true); out.back = v.hsLive
+      return out
+    })
+    assert.equal(r.on.live, true, 'outside the app (and for admins) it is on')
+    assert.ok(r.on.leafBlade && r.on.newDiscs > 0 && r.on.icePunch && r.on.newCrew && r.on.newEvos > 0 && r.on.tips === 5, `on: the new moves, discs, trainers and evolutions (${JSON.stringify(r.on)})`)
+    assert.deepEqual([r.on.perfect, r.on.heavy, r.on.guard > 0, r.on.stun > 0, r.on.notactics, r.on.region], [0.1, true, true, true, false, 'hs'], 'on: the battle tactics, and the save stays in Hoenn & Sinnoh')
+    assert.deepEqual(r.off, { live: false, notactics: true, leafBlade: false, newDiscs: 0, icePunch: false, newCrew: false, rose: true, newEvos: 0, perfect: 0, heavy: false, guard: 0, stun: 0, tips: 0, region: 'kj' },
+      'off: no new moves (by level or disc), trainers, evolutions or tactics (a PERFECT parry blocks it all), and back in Kanto & Johto')
+    assert.equal(r.back, true)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})

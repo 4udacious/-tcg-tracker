@@ -29,6 +29,8 @@ export interface VvmMachine {
   /** Which battles are on for you: always both for admins; for members, what an admin has made live. */
   wild: boolean
   trainers: boolean
+  /** The Hoenn & Sinnoh update (v141): its region, battle tactics, trainers, Pokémon, moves and character picking. Always for admins. */
+  hs: boolean
   /** What a Pokémon Center heal costs after the day's free ones (v79; null before it). */
   heal_price: number | null
   /** How often an empty tap turns up a spare item, 0-1 (v80; null before it). */
@@ -98,6 +100,7 @@ export function makeVvmApi(userId: string) {
         me: userId, cooldown_until: (me.data as { vending_cooldown_until: string | null } | null)?.vending_cooldown_until ?? null, balance: bal,
         wild: one(battles.data as { wild: boolean } | null)?.wild === true,
         trainers: one(battles.data as { trainers: boolean } | null)?.trainers === true,
+        hs: one(battles.data as { hs?: boolean } | null)?.hs === true,   // false before v141
         heal_price: one(battles.data as { heal_price?: number | null } | null)?.heal_price != null ? n(one(battles.data as { heal_price: number })!.heal_price) : null,
         find_chance: one(battles.data as { find_chance?: number | null } | null)?.find_chance != null ? n(one(battles.data as { find_chance: number })!.find_chance) : null,
         pool_days: one(battles.data as { pool_days?: number | null } | null)?.pool_days != null ? n(one(battles.data as { pool_days: number })!.pool_days) : null,

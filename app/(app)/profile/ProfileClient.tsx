@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { checkAchievements } from '@/lib/checkAchievements'
 import MemberPic from '@/components/MemberPic'
+import TrainerIconPicker from '@/components/TrainerIconPicker'
 import { POSE_LABELS, characterById, readChoice } from '@/lib/characters'
 import { useToast } from '@/components/ui/Toast'
 
@@ -68,6 +69,9 @@ interface Props {
   achievements: Achievement[]
   progress: ProgressRow[]
   tokenBalance: number
+  /** Picking a character is live (the Hoenn & Sinnoh update, v141's hs_live). Until it is, the trainer sprites are the pictures. */
+  charactersLive?: boolean
+  trainerIcons?: TrainerIcon[]
   /** Which tab to open on: the card's "Achievement progress" button asks for achievements. */
   initialTab?: 'profile' | 'achievements'
 }
@@ -135,7 +139,7 @@ function timeAgo(iso: string) {
   return `${days}d ago`
 }
 
-export default function ProfileClient({ userId, profile, achievements, progress, tokenBalance, initialTab = 'profile' }: Props) {
+export default function ProfileClient({ userId, profile, achievements, progress, tokenBalance, charactersLive = false, trainerIcons = [], initialTab = 'profile' }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<'profile' | 'achievements'>(initialTab)
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '')
@@ -143,6 +147,15 @@ export default function ProfileClient({ userId, profile, achievements, progress,
   const toast = useToast()
 
   const showToast = (msg: string, ok: boolean) => toast.show(msg, ok ? 'ok' : 'info')
+  // Before characters are live (and for anyone without one), the trainer sprite picker, as it was.
+  const choice = readChoice(profile?.avatar)
+  const sprites = !charactersLive && !choice
+  const initialIcon = one(profile?.trainer_icons ?? null)
+  const [trainerIconFile, setTrainerIconFile] = useState<string | null>(initialIcon?.file ?? null)
+  const [trainerIconId, setTrainerIconId] = useState<number | null>(profile?.trainer_icon_id ?? null)
+  const pic = (size: number, alt = '') => sprites
+    ? <MemberPic id={userId} size={size} hasAvatar={false} iconFile={trainerIconFile} photoUrl={profile?.avatar_url} name={profile?.display_name || profile?.username} alt={alt} />
+    : <MemberPic id={userId} size={size} name={profile?.display_name || profile?.username} alt={alt} />
 
   // Safety net: evaluate achievements on profile open so anything already
   // qualified (e.g. via data that predates a trigger) gets granted here.
@@ -218,7 +231,7 @@ export default function ProfileClient({ userId, profile, achievements, progress,
         <section className="space-y-4">
           {/* Avatar + username */}
           <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
-            <MemberPic id={userId} size={56} name={profile?.display_name || profile?.username} alt="Your picture" />
+            {pic(56, 'Your picture')}
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-sm truncate">{profile?.username}</p>
               <p className="font-mono text-xs text-muted capitalize">{profile?.role}</p>
@@ -250,9 +263,20 @@ export default function ProfileClient({ userId, profile, achievements, progress,
             </button>
           </div>
 
+          {/* Their trainer sprite, until characters are live (charactersLive) */}
+          {sprites && trainerIcons.length > 0 && (
+            <div className="bg-card border border-card-border rounded-2xl p-4">
+              <TrainerIconPicker
+                icons={trainerIcons}
+                selectedId={trainerIconId}
+                userId={userId}
+                onSelect={(id, file) => { setTrainerIconId(id); setTrainerIconFile(file) }}
+              />
+            </div>
+          )}
+
           {/* Their character: picked once, with Alex at the VVM (public/rpg/game.js, LOOK), so it's shown, not changed */}
-          {(() => {
-            const choice = readChoice(profile?.avatar)
+          {!sprites && (() => {
             const ch = choice ? characterById(choice.c) : null
             const colour = ch?.palettes.find((x) => x.slug === choice?.p)?.label
             return (

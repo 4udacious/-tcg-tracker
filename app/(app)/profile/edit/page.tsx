@@ -29,6 +29,12 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
     // Your own balance only; token_balance takes any user and is internal.
     supabase.rpc('token_breakdown'),
   ])
+  // Picking a character comes with the Hoenn & Sinnoh update (v141's hs_live; off before it). Until then, and for
+  // anyone who hasn't picked one, the trainer sprites are still there to pick from.
+  const [{ data: hsLive }, { data: trainerIcons }] = await Promise.all([
+    supabase.rpc('hs_live'),
+    supabase.from('trainer_icons').select('id, file, label').order('id'),
+  ])
   const tokenBalance = Number(
     ((Array.isArray(breakdown) ? breakdown[0] : breakdown) as { total: number } | null)?.total ?? 0
   )
@@ -48,6 +54,8 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
       achievements={achievements ?? []}
       progress={progress ?? []}
       tokenBalance={tokenBalance}
+      charactersLive={hsLive === true}
+      trainerIcons={trainerIcons ?? []}
     />
     </div>
   )

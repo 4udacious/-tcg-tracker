@@ -616,6 +616,8 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .hud.dh .gd2 i, .hud.dh .sd2 i { display: block; height: 100%; transition: width .25s ease-out; }
 .hud.dh .gd2 i { background: #38bdf8; } .hud.dh .gd2.low i { background: #f59e0b; } .hud.dh .gd2.broken { box-shadow: 0 0 0 1px #ef4444; animation: guardBroken .5s steps(2) infinite; }
 .hud.dh .sd2 i { width: 0; background: #f97316; } .hud.dh .sd2.stunned i { background: #fde047; box-shadow: 0 0 6px #fde047; animation: stunGlow .5s ease-in-out infinite alternate; }
+/* No guard or stun bars while the Hoenn & Sinnoh update, which brings the battle tactics, is off (HS_LIVE in game.js). */
+body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gdl, body.notactics .hpl.sdl { display: none; }
 .hud.dh .exp i { width: 0; }
 .hud.dh .tags { top: -8px; bottom: auto; }   /* pills sitting on the top edge, clear of the HP bar */
 .svexp { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; }
@@ -1388,6 +1390,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=TBD"></script>
+<script src="/rpg/game.js?v=09763eb853"></script>
 </body>
 </html>

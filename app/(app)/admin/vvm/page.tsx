@@ -154,6 +154,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
         <BattlesLiveClient
           wild={!!(settings as { wild_live: boolean } | null)?.wild_live}
           trainers={!!(settings as { battle_rewards_open: boolean } | null)?.battle_rewards_open}
+          hs={(settings as { hs_live?: boolean } | null)?.hs_live ?? null}
           healPrice={(settings as { battle_heal_price?: number | string | null } | null)?.battle_heal_price ?? null}
           findChance={(settings as { battle_find_chance?: number | string | null } | null)?.battle_find_chance ?? null}
           poolDays={(settings as { wild_pool_days?: number | null } | null)?.wild_pool_days ?? null}

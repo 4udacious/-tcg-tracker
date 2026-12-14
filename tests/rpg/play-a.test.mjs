@@ -247,3 +247,34 @@ test('a leader parries: a plain parry takes some of the damage, a PERFECT parry 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('with the Hoenn & Sinnoh update off (as for members until it goes live): the orientation without the tactics, no lesson or picking a look after it, and battles with no guard, stun or heavy blows', { skip: quick }, async () => {
+  const g = await openGame({ lesson: true, look: true })
+  try {
+    const { page, bot, log } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    await page.evaluate(() => {
+      window.__vvm.setHsLive(false)
+      // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
+      window.__said = []; window.__pops = []
+      for (const id of ['msg', 'say']) { const el = document.getElementById(id); new MutationObserver(() => { const t = el.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(el, { childList: true, subtree: true, characterData: true }) }
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
+    })
+    await page.click('#tts')
+    for (let i = 0; i < 400 && !log.some((l) => /VVM is free/.test(l)); i++) await bot.step()
+    for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+    const after = await page.evaluate(() => ({ live: window.__vvm.hsLive, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue(), look: window.__vvm.lookDue(), notes: window.__vvm.bag.notes ?? 0 }))
+    assert.deepEqual(after, { live: false, done: false, due: false, look: false, notes: 0 }, 'no tactics taught, no notes, and no lesson or look due')
+    // Then trainer battles, 1v1 and 2v2, healed first.
+    for (const kind of ['scalper', 'duo']) {
+      await page.evaluate(() => { for (const m of window.__vvm.party) m.hp = m.stats.hp })
+      assert.ok(await bot.encounter(kind), `a ${kind} battle`)
+    }
+    const r = await page.evaluate(() => ({ said: window.__said, pops: window.__pops, bars: [...document.querySelectorAll('.hpl.gdl, .hpl.sdl')].map((el) => getComputedStyle(el).display) }))
+    const bad = r.said.filter((l) => /guard|heavy blow|stun|red ring/i.test(l)).concat(r.pops.filter((p) => /HEAVY|STUNNED|GUARD/.test(p)))
+    assert.deepEqual(bad, [], 'none of the tactics, said or popped')
+    assert.ok(r.bars.length && r.bars.every((d) => d === 'none'), `the guard and stun bars are hidden (${r.bars})`)
+    assert.ok(r.said.some((l) => /PARRY, or B to DODGE\. Dodging is easier\.$/.test(l)), 'the orientation\'s ring tip as it was')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
