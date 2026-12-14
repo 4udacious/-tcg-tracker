@@ -9141,7 +9141,7 @@ async function run(id) {
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${n ? `${it.sub} · tap to use` : `your whole party is at Lv ${levelCap()}`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       const usable = HEALS.includes(k)
       return `<button class="irow" data-item="${k}" ${usable && bag[k] ? '' : 'disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${usable ? it.sub + ' · tap to use' : 'throw these in wild battles'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
-    }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection. Held items come from Gym Leaders (one of their type with each badge), beaten trainers and wild Pokémon that carry one.</p>`
+    }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection.${HS_LIVE ? ' Held items come from Gym Leaders (one of their type with each badge), beaten trainers and wild Pokémon that carry one.' : ''}</p>`
       + (vvm()?.sellable && all.some(([k]) => sellsBack(k)) ? `<button class="challenge sellgo" data-sellpage style="--c:#facc15">SELL ITEMS BACK TO THE VVM</button>` : '')
   }
   /**
