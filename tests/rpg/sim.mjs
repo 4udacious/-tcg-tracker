@@ -9,7 +9,7 @@
 //
 // It runs inside the game page, so it uses the game's own numbers: the same
 // damage formula, type chart, stats, leader levels (leaderLevels), teams, IVs,
-// move sets, Full Restores, tells (tellRate), ring speeds (ringFast) and the
+// move sets, Full Restores, held items (giveFoeItems), tells (tellRate), ring speeds (ringFast) and the
 // leaders' parries (parry, leaderParries). What
 // it can't use is a person: the player is modelled as timing errors on the
 // rings, at three skill levels (SKILLS). The aim, for the average player: about
@@ -99,7 +99,15 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const damage = (att, def, mv, mult) => {
     const spec = mv.cat === 'spec', A = spec ? att.stats.spa : att.stats.atk, D = spec ? def.stats.spd : def.stats.def
     const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * (mv.power ?? 60) * A / D) / 50) + 2
-    return Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(gameMult(mv.type, def.types)) * mult))
+    return Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(gameMult(mv.type, def.types)) * mult * heldPower(att, mv)))
+  }
+  // Held items (giveFoeItems: their ace's type item, a League's Sitrus Berry): HP lost, with a Focus Sash and a Sitrus Berry
+  // working as in the game, once a battle (`spent`); Leftovers at the end of a turn. Yours hold nothing here.
+  const hurtFoe = (m, d, spent) => {
+    const from = m.hp; let to = Math.max(0, from - d)
+    if (sashHolds(m, from, to, m.stats.hp, spent)) { to = 1; spent.add(m) }
+    m.hp = to
+    const s = sitrusHeal(m, m.stats.hp, spent); if (s) { spent.add(m); m.hp = Math.min(m.stats.hp, m.hp + s) }
   }
 
   /* ── your party, arriving at a leader: species from the game's own pools, evolved by level, best moves equipped ── */
@@ -126,7 +134,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
 
   /* ── one battle ── */
   function battle(skill, T, teamOf, party) {
-    const foes = teamOf(party.map((m) => m.level))
+    const foes = giveFoeItems(T, teamOf(party.map((m) => m.level)), R), spent = new Set()
     const movesFor = (f, last) => T.movesFor?.(f) || (T.sig && last && T.sig) || ((T.region === 'kanto' || (T.strong && !last)) && strongMoves(f)) || TRAINER_MOVES[f.name] || WILD_MOVES[f.types[0]] || WILD_MOVES.normal
     let restores = T.restores ?? 1, potions = skill.potions, pp = 3, switches = T.switches ?? 0
     // As the game keeps them: the one out, and the rest in order, the ace last.
@@ -154,7 +162,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
           const stunned = !!stunOf(stuns, foe).stunned
           const parried = !stunned && leaderParries(T, foe, label(dt), conf > 0, R)
           if (parried === 'perfect') { countered = true; continue }
-          foe.hp = Math.max(0, foe.hp - damage(me, foe, mv, g.mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1)))
+          hurtFoe(foe, damage(me, foe, mv, g.mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1)), spent)
           if (!parried) fill(stuns, foe, T, stunFromStrike(label(dt), gameMult(mv.type, foe.types), mv.name), false)
         }
         if (countered && foe.hp > 0) me.hp = Math.max(1, me.hp - Math.max(1, Math.round(damage(foe, me, MOVEDEX.TACKLE, 1) * LEADER_COUNTER)))
@@ -200,6 +208,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
         if (me.hp <= 0) break
         if (fill(stuns, foe, T, d.stun, true)) break   // stunned: the rest of its attack is lost
       }
+      foe.hp = Math.min(foe.stats.hp, foe.hp + leftoversHeal(foe, foe.stats.hp))
       if (evaded === faced) pp = Math.min(5, pp + 1)
       if (rampage && !conf) conf = 2 + Math.floor(R() * 2)
       if (me.hp <= 0) { if (!party.some((m) => m.hp > 0)) return false; switchIn(); pp = 3 }
@@ -212,7 +221,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const jumpTaken = (approach, skill) => takenOf(defendResult({ btn: 'up' }, Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach)), true, 1))
   function duoBattle(skill, crew, party) {
     const lv = Math.max(...party.map((m) => m.level))
-    const teams = crew.map((T) => { const t = pairTeam(T, lv, R); t.at(-1).pairAce = true; return t })
+    const teams = crew.map((T) => { const t = giveFoeItems(T, pairTeam(T, lv, R), R); t.at(-1).pairAce = true; return t }), spent = new Set()
     const field = teams.map((t, i) => ({ m: t[0], T: crew[i], bench: t.slice(1), charged: null, statused: false }))
     const restores = crew.map((T) => T.restores ?? 0)
     const mine = party.slice(0, 2), up = (side) => side.filter((x) => x && x.hp > 0)
@@ -273,7 +282,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
             const stunned = !!stunOf(stuns, f.m).stunned
             const parried = !stunned && leaderParries(f.T, f.m, label(dt), false, R)
             if (parried === 'perfect') { parriers.add(f.m); continue }
-            f.m.hp = Math.max(0, f.m.hp - damage(a.who, f.m, a.mv, g.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1)))
+            hurtFoe(f.m, damage(a.who, f.m, a.mv, g.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1)), spent)
             if (!parried) fill(stuns, f.m, f.T, stunFromStrike(label(dt), gameMult(a.mv.type, f.m.types), a.mv.name), false)
           }
           // Each that PERFECT parried counters, never for the knockout.

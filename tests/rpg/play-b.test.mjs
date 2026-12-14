@@ -392,3 +392,24 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('held items in play: Leftovers heal your Pokémon at the end of a turn, and a wild Pokémon can be carrying one', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot, log } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const m = individual(speciesByName('CHARMANDER'), 20, Math.random); learnAtLevel(m)
+      m.stats.atk = m.stats.spa = 1   // weak hits, so the battle lasts a few turns
+      m.hp = Math.floor(m.stats.hp / 2); m.item = 'leftovers'
+      window.__vvm.party.splice(0, 9, m); window.__forceWild = 'MAGIKARP'; window.__forceWildHold = 'lumberry'
+    })
+    const from = log.length
+    assert.ok(await bot.encounter('wild', 60), 'a wild battle started')
+    const r = await page.evaluate(() => ({ foeItem: window.__battleFoe?.()?.item, hp: window.__vvm.party[0].hp, half: Math.floor(window.__vvm.party[0].stats.hp / 2) }))
+    assert.ok(log.slice(from).some((l) => /restored a little HP/.test(l) && /LEFTOVERS/.test(l)), 'the Leftovers line')
+    assert.ok(r.hp > r.half, `HP came back: ${r.hp} from ${r.half}`)
+    assert.equal(r.foeItem, 'lumberry', 'the wild one carries what it was given')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
