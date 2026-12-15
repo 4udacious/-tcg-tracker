@@ -688,7 +688,11 @@ body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gd
 .bagtabs { display: flex; gap: 4px; margin: 0 0 10px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .bagtabs button { flex: 1; min-width: 0; padding: 7px 2px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .04em; cursor: pointer; white-space: nowrap; }
 .bagtabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-.bagtabs button i { font-style: normal; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); font-size: 9px; }
+.bagtabs button { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.bagtabs button i { font-style: normal; padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); font-size: 9px; }
+.bagtabs .ic { display: inline-block; flex: none; width: 24px; height: 24px; position: relative; opacity: .55; filter: grayscale(.6); transition: opacity .15s, filter .15s; }
+.bagtabs button.on .ic { opacity: 1; filter: none; }
+.bagtabs .ic.disc { border-radius: 50%; background: radial-gradient(circle, #f8fafc 0 18%, #1f2937 19% 24%, transparent 25%), conic-gradient(#a78bfa, #60a5fa, #34d399, #fbbf24, #f472b6, #a78bfa); }
 .boxnav { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .boxnav b { flex: 1; text-align: center; font-size: 13px; letter-spacing: .08em; }
 .boxnav span { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1399,6 +1403,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=f830b9d3bf"></script>
+<script src="/rpg/game.js?v=64277cfa13"></script>
 </body>
 </html>
