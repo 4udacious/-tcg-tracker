@@ -23,6 +23,13 @@ export default function SupplyIcon({ supplyKey, className }: { supplyKey: string
           <path d="M6.5 10a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3Z" fill="#facc15" stroke="#a16207" strokeWidth="1.2" />
           <path d="M12 11.5v6M9 14.5h6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
         </>
+      ) : supplyKey === 'prestige_token' ? (
+        <>
+          <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#92400e" strokeWidth="1.4" />
+          <circle cx="12" cy="12" r="7" fill="#fde68a" />
+          <circle cx="12" cy="12" r="4.6" fill="#7c3aed" />
+          <path d="M12 8.6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z" fill="#fef3c7" />
+        </>
       ) : STONES[supplyKey] ? (
         <Stone {...STONES[supplyKey]} />
       ) : supplyKey === 'linking_cord' ? (

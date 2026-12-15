@@ -1011,6 +1011,41 @@ test('Prestige Token: one on reaching Hoenn & Sinnoh and one per badge; a Pokém
   } finally { await g.close() }
 })
 
+test('in the app: the VVM sells the Prestige Token (one a day), only once you\'ve been to Hoenn & Sinnoh', async () => {
+  for (const started of [true, false]) {
+    const g = await openGame()
+    try {
+      const { page } = g
+      await page.evaluate((started) => {
+        let balance = 10; const owned = {}
+        window.__vvmApi = {
+          async machine() { return { status: 'in_stock', cycle_no: 7, seconds_left: 300, frozen: false, holder_id: null, holder_name: null, holder_expires: null, me: 'u1', cooldown_until: null, balance, wild: false, trainers: true, hs: true, heal_price: 0.5, find_chance: 0,
+            packs: [{ set_code: 'base2', set_name: 'Jungle', image: '/rpg/a/jungle-scyther.webp', quantity: 3, description: 'x' }], tickets: [],
+            supplies: [{ key: 'prestige_token', kind: 'item', name: 'Prestige Token', description: 'A strong Pokémon starts again for Hoenn & Sinnoh: down to the bottom of your level range, every IV +10', price: 5, contents: null, max: 1, left_today: 1 },
+              { key: 'potion', kind: 'item', name: 'Potion', description: 'Heals 30% HP', price: 0.25, contents: null, max: 9, left_today: null }], boxes: [] } },
+          async balance() { return balance }, async claim() { return { ok: true, reason: 'ok' } }, async heartbeat() {}, async release() {},
+          async checkout(p, t, sup) { for (const x of sup) owned[x.key] = (owned[x.key] ?? 0) + x.qty; return { ok: true, reason: 'ok', packs_bought: 0, supplies_bought: 1, balance } },
+          async takeItems(keys) { return [] }, async awardPack() { return { ok: false } }, async awardTokens() { return { ok: false } }, async awardMilestone() { return { ok: false } },
+          async loadSave() { return null }, async putSave(d, rev) { return { ok: true, reason: 'ok', rev: (rev ?? 0) + 1, data: null } }, async deleteSave() {},
+          async wildSeed() { return { report: null, machines: [{ code: 'TAC-07', venue: 'Safeway', city: 'Tacoma' }] } }, async buyHeal() { return { ok: false } },
+        }
+        const m = individual(speciesByName('CHARMANDER'), 15, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+        localStorage.setItem('vvm-save:u1', JSON.stringify({ v: 1, at: Date.now(), party: [m], box: [], bag: { ball: 1 }, wallet: 10, badges: [0, 1], champion: false, eliteStep: 0, gifted: true, roam: {}, weekShift: 0, reports: {}, hsStarted: started, fame: started ? { at: 1 } : null }))
+        const f = document.createElement('iframe'); f.id = 'game'; f.style.cssText = 'width:420px;height:900px;border:0'; f.src = '/rpg/index.html?app=1&u=u1'
+        RUN++; document.body.replaceChildren(f)
+      }, started)
+      const frame = await (await page.waitForSelector('#game')).contentFrame()
+      await frame.waitForFunction(() => window.__vvm && window.__vvm.realShelf, null, { timeout: 15000 })
+      await page.waitForTimeout(1200)
+      for (let t = 0; t < 4 && !(await frame.$('[data-buy="sup:potion"]')); t++) { await frame.evaluate(() => { document.getElementById('nextTap').value = 'none'; document.getElementById('home').click() }); await page.waitForTimeout(1500) }
+      await page.waitForTimeout(800)
+      assert.equal(!!(await frame.$('[data-buy="sup:prestige_token"]')), started, started ? 'on your shelf once you\'ve been there' : 'not before')
+      if (started) { await frame.click('[data-buy="sup:prestige_token"]'); await page.waitForTimeout(500); assert.match(await frame.textContent('.shelfpop'), /1 left today[\s\S]*Once per Pokémon/) }
+      assert.deepEqual(g.errors, [])
+    } finally { await g.close() }
+  }
+})
+
 test('accuracy down (Flash, Sand Attack, Smokescreen, Kinesis, Mud-Slap): your strike rings are dazzled, more each stage; a foe\'s Mud-Slap lowers yours', async () => {
   const g = await openGame()
   try {
