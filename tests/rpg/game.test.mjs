@@ -968,6 +968,49 @@ test('held items: each has its art and its numbers; given and swapped from the B
   } finally { await g.close() }
 })
 
+test('Prestige Token: one on reaching Hoenn & Sinnoh and one per badge; a Pokémon above the range drops to its bottom with every IV +10, once; none while the update is off', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, at = (n, hoenn = false, sinnoh = false) => { v.hsBadges.splice(0, v.hsBadges.length, ...Array.from({ length: n }, (_, i) => 16 + i)); Object.assign(v.hs, { hoenn, sinnoh }); return v.prestigeLevel() }
+      const levels = [at(0), at(1), at(3), at(8), at(8, true), at(9, true), at(16, true), at(16, true, true)]
+      const want = [10, HS_GYM_CAP[0], HS_GYM_CAP[2], HS_GYM_CAP[7], HS_LEAGUE_CAP.hoenn, HS_GYM_CAP[8], HS_GYM_CAP[15], HS_LEAGUE_CAP.sinnoh]
+      at(2); v.setHsStarted(true); delete v.bag.prestige
+      const got = [v.catchUpPrestige(), v.catchUpPrestige(), v.bag.prestige, v.prestigeGot]
+      return { levels, want, got }
+    })
+    assert.deepEqual(r.levels, r.want, 'the bottom of the range: the cap before the one you\'re working towards')
+    assert.deepEqual(r.got, [3, 0, 3, 3], 'one for arriving and one for each of 2 badges, handed over once')
+
+    // The Bag: a Lv 60 Charizard in the Box and a Lv 9 Pidgey in the party (2 badges: down to Lv 19).
+    await page.evaluate(() => {
+      const v = window.__vvm, c = individual(speciesByName('CHARIZARD'), 60, () => 0.5), p = individual(speciesByName('PIDGEY'), 9, Math.random)
+      c.hp = c.stats.hp; p.hp = p.stats.hp; c.ivs.atk = 28; v.party.splice(0, v.party.length, p); v.box.splice(0, v.box.length, c); v.bag.prestige = 2
+      document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click()
+    })
+    await page.waitForSelector('#sheetBody [data-tab]')
+    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(150)
+    assert.match(await page.textContent('#sheetBody [data-item="prestige"]'), /PRESTIGE TOKEN.*Lv 19.*1 Pokémon can use it/)
+    await page.dispatchEvent('#sheetBody [data-item="prestige"]', 'click'); await page.waitForTimeout(150)
+    assert.equal((await page.$$('#sheetBody [data-prestige]')).length, 1, 'only the one above Lv 19 (the Box counts)')
+    await page.dispatchEvent('#sheetBody [data-prestige]', 'click'); await page.waitForTimeout(150)
+    const st = await page.evaluate(() => { const c = window.__vvm.box[0]; return { name: c.name, level: c.level, ivs: c.ivs, prestige: c.prestige, hp: c.hp === c.stats.hp, stats: JSON.stringify(c.stats) === JSON.stringify(statsAt(c, 19)), bag: window.__vvm.bag.prestige, toast: document.querySelector('#sheetBody .toast')?.textContent } })
+    assert.deepEqual([st.name, st.level, st.prestige, st.hp, st.stats, st.bag], ['CHARIZARD', 19, 1, true, true, 1], 'Lv 19, its stats with it, still a Charizard, one token spent')
+    assert.equal(st.ivs.atk, 31, '28 + 10 stops at 31'); assert.equal(st.ivs.hp, 26, '16 + 10')
+    assert.match(st.toast, /Lv 60 → 19/)
+    await page.evaluate(() => { window.__vvm.box[0].level = 40 })
+    await page.dispatchEvent('#sheetBody [data-back]', 'click'); await page.waitForTimeout(150)
+    assert.match(await page.textContent('#sheetBody [data-item="prestige"]'), /nobody above Lv 19/, 'once per Pokémon')
+
+    // Off: no tokens in the Bag, and none handed over.
+    const off = await page.evaluate(() => { const v = window.__vvm; v.setHsLive(false); v.hsBadges.push(18); return { got: v.catchUpPrestige(), list: v.bagList() } })
+    assert.equal(off.got, 0); assert.doesNotMatch(off.list, /PRESTIGE/)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('accuracy down (Flash, Sand Attack, Smokescreen, Kinesis, Mud-Slap): your strike rings are dazzled, more each stage; a foe\'s Mud-Slap lowers yours', async () => {
   const g = await openGame()
   try {
