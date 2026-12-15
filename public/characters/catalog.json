@@ -333,33 +333,6 @@
       "mid": 0.5017
     },
     {
-      "id": "CH015",
-      "name": "Danny",
-      "palettes": [
-        {
-          "slug": "original",
-          "label": "Original"
-        },
-        {
-          "slug": "teal",
-          "label": "Teal"
-        },
-        {
-          "slug": "navy",
-          "label": "Navy"
-        },
-        {
-          "slug": "olive",
-          "label": "Olive"
-        }
-      ],
-      "aspect": 0.8265,
-      "height": 0.88,
-      "stand": 0.9566,
-      "foot": 0.023,
-      "mid": 0.4985
-    },
-    {
       "id": "CH016",
       "name": "Emma",
       "palettes": [
@@ -709,6 +682,94 @@
       "stand": 0.9556,
       "foot": 0.0211,
       "mid": 0.5283
+    },
+    {
+      "id": "CH031",
+      "name": "Malik",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_sand",
+          "label": "Forest & Sand"
+        },
+        {
+          "slug": "plum_rose",
+          "label": "Plum & Rose"
+        },
+        {
+          "slug": "maroon_steel",
+          "label": "Maroon & Steel"
+        }
+      ],
+      "aspect": 0.6523,
+      "height": 0.95,
+      "stand": 0.9766,
+      "foot": 0.0176,
+      "mid": 0.4865
+    },
+    {
+      "id": "CH032",
+      "name": "Bea",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_marigold",
+          "label": "Forest & Marigold"
+        },
+        {
+          "slug": "cobalt_coral",
+          "label": "Cobalt & Coral"
+        }
+      ],
+      "aspect": 0.6647,
+      "height": 0.9,
+      "stand": 0.9824,
+      "foot": 0.0117,
+      "mid": 0.4789
+    },
+    {
+      "id": "CH033",
+      "name": "Rafael",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "burgundy_slate",
+          "label": "Burgundy & Slate"
+        },
+        {
+          "slug": "deep_teal_stone",
+          "label": "Deep Teal & Stone"
+        }
+      ],
+      "aspect": 0.4883,
+      "height": 0.97,
+      "stand": 0.9727,
+      "foot": 0.0195,
+      "mid": 0.48
+    },
+    {
+      "id": "CH034",
+      "name": "Conan",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        }
+      ],
+      "aspect": 0.6523,
+      "height": 0.99,
+      "stand": 0.9501,
+      "foot": 0.0198,
+      "mid": 0.5015
     }
   ]
 }

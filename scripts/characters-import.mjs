@@ -37,8 +37,9 @@ const CATALOG = join(ROOT, 'public', 'characters', 'catalog.json')
 const CROPS = join(ROOT, 'lib', 'characters', 'crops.json')
 
 export const POSES = ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated']
-// CH018 and CH024 are deferred (the handoff). CH012 is left out: CH030 is the same visor athlete, redrawn.
-const DEFERRED = new Set(['CH012', 'CH018', 'CH024'])
+// CH018 and CH024 are deferred (the handoff). CH012 is left out: CH030 is the same visor athlete, redrawn. CH015
+// (Danny) was taken out of the picker on Alex's word (2026-12-15).
+const DEFERRED = new Set(['CH012', 'CH015', 'CH018', 'CH024'])
 const FULL_H = Number(process.env.FULL_H) || 640
 const HEAD_PX = Number(process.env.HEAD_PX) || 192
 const Q = Number(process.env.Q) || 82
@@ -62,7 +63,6 @@ const NAMES = {
   CH010: 'Jess', // raincoat woman
   CH013: 'Gus', // towel man
   CH014: 'Chloe', // pink-haired woman
-  CH015: 'Danny', // cap-wearing boy
   CH016: 'Emma', // purple ponytail girl
   CH017: 'Victor', // muscular man
   CH019: 'Tadashi', // elderly cane man
@@ -76,6 +76,10 @@ const NAMES = {
   CH028: 'Adrian', // burgundy coat man
   CH029: 'Kevin', // glasses student
   CH030: 'Nina', // visor athlete
+  CH031: 'Malik', // sneakerhead (the African American male trainer, from Drive)
+  CH032: 'Bea', // the Filipina trainer (Drive: filipino_trainer_duo/01)
+  CH033: 'Rafael', // the Filipino trainer (Drive: filipino_trainer_duo/02)
+  CH034: 'Conan', // jersey #80 fan, one colourway (Drive: Conan)
 }
 
 /**
@@ -84,8 +88,8 @@ const NAMES = {
  */
 const HEIGHTS = {
   CH001: 0.74, CH002: 0.92, CH003: 0.92, CH004: 1, CH005: 0.9, CH006: 0.9, CH007: 0.98, CH008: 1, CH009: 0.93,
-  CH010: 0.92, CH013: 0.96, CH014: 0.91, CH015: 0.88, CH016: 0.84, CH017: 1.04, CH019: 0.82, CH020: 0.9, CH021: 0.97,
-  CH022: 0.92, CH023: 0.96, CH025: 0.91, CH026: 1, CH027: 0.93, CH028: 1.02, CH029: 0.86, CH030: 0.93,
+  CH010: 0.92, CH013: 0.96, CH014: 0.91, CH016: 0.84, CH017: 1.04, CH019: 0.82, CH020: 0.9, CH021: 0.97,
+  CH022: 0.92, CH023: 0.96, CH025: 0.91, CH026: 1, CH027: 0.93, CH028: 1.02, CH029: 0.86, CH030: 0.93, CH031: 0.95, CH032: 0.9, CH033: 0.97, CH034: 0.99,
 }
 
 const slugify = (s) => String(s).toLowerCase().replace(/^\d+_/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
