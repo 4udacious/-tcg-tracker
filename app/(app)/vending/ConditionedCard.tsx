@@ -53,6 +53,8 @@ const VK = 245 / 342
  * Width and height radii in proportion so the corner is a true quarter
  * circle; inline, so it wins over whatever rounded-* the caller passes.
  */
+/** Carddass cards (cd97) round their corners as One Piece's do. */
+const CARDDASS = /\/cards\/cd\d/
 const OP_CORNER = { borderRadius: `7% / ${(7 * VK).toFixed(2)}%` }
 
 /*
@@ -674,7 +676,7 @@ export default function ConditionedCard({
 
   return (
     <div className={`relative overflow-hidden isolate ${className}`}
-         style={gameOf(src) === 'op' ? OP_CORNER : undefined}>
+         style={gameOf(src) === 'op' || CARDDASS.test(src) ? OP_CORNER : undefined}>
       {/* The frame is the card's border. Painting it the card's own yellow is
           what lets the margin and the border in the scan read as one edge.
           It, and the mask that cuts holes and tears out of the card, sit on

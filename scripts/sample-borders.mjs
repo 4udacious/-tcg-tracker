@@ -10,7 +10,8 @@ const EDGES_OUT = 'app/(app)/vending/cardEdges.ts'
 const median = (xs) => xs.sort((a, b) => a - b)[xs.length >> 1]
 
 /*
- * One Piece cards (op...) don't have one border colour: a Leader's frame is
+ * One Piece cards (op...), and the Carddass cards (cd97, whose frames fade
+ * from one colour at the top to white at the bottom), don't have one border colour: a Leader's frame is
  * its colour, a Super Rare's is foil, a full art bleeds to the edge, and a
  * two-colour card is red down one side and green down the other. So each is
  * read as 12 stretches of its edge, three to a side, clockwise from the top
@@ -44,7 +45,7 @@ async function sampleEdges(f) {
 
 const entries = []
 for (const f of readdirSync(DIR).filter((x) => x.endsWith('.webp'))) {
-  if (/^(op|eb)\d/.test(f)) { edges.push([`/cards/${f}`, await sampleEdges(f)]); continue }
+  if (/^(op|eb|cd)\d/.test(f)) { edges.push([`/cards/${f}`, await sampleEdges(f)]); continue }
   const { data, info } = await sharp(`${DIR}/${f}`)
     .removeAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: W, height: H, channels: C } = info

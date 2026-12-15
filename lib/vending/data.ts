@@ -29,6 +29,7 @@ const SET_NAMES: Record<string, string> = {
   ex1: 'EX Ruby & Sapphire',
   ex2: 'EX Sandstorm',
   ex3: 'EX Dragon',
+  cd97: 'Carddass 1997',
   // One Piece Card Game (v96).
   op01: 'Romance Dawn',
   op02: 'Paramount War',

@@ -431,6 +431,9 @@ const BINDERS: Record<string, Binder> = {
   si1:   { cover: '/binders/southern-islands.webp',     spine: '#164e63', body: '#0e7490', foil: '#fb923c', fit: 'cover', pos: '35% 50%',
            // A 3×6 binder: the 18 cards as two 9-pocket pages (1-9, 10-18), every card in its own pocket.
            pockets: { count: 18, cols: 3, page: 9 } },
+  // Carddass 1997 (v144): a cover made from the set's prism Pikachu under its name, in the purple of the cards'
+  // POCKET MONSTERS lettering, with the prism's gold for the foil.
+  cd97:  { cover: '/binders/carddass-1997.webp', spine: '#2e1065', body: '#4c1d95', foil: '#facc15', fit: 'cover', pos: '50% 0%' },
 }
 
 const DEFAULT_BINDER: Binder = { cover: '', spine: '#334155', body: '#475569', foil: '#cbd5e1', fit: 'contain' }
