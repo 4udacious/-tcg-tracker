@@ -12,7 +12,8 @@
 -- machines.
 --
 -- Art at /cards/cd97-<number>.webp like every set (image_url is generated),
--- 600x838 as One Piece's: Carddass cards are a little narrower than a TCG card.
+-- from Bulbapedia's scans (about 1400x2050), at 600x838 as One Piece's:
+-- Carddass cards are a little narrower than a TCG card.
 -- One wrapper, /packs/carddass-1997-pikachu.webp, made from the set's own
 -- Pikachu (there was no wrapper: the cards came out of the machine bare).
 --
