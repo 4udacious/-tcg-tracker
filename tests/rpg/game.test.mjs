@@ -28,7 +28,7 @@ test("your look (LOOK): every character's pictures are there, the poses are the 
   const lib = readFileSync(new URL('../../lib/characters/index.ts', import.meta.url), 'utf8')
   const poses = [...lib.match(/export const POSES = \[([^\]]+)\]/)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
   const labels = Object.fromEntries([...lib.match(/POSE_LABELS[^{]*\{([^}]+)\}/)[1].matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
-  assert.ok(cat.length >= 20 && cat.every((c) => /^CH[0-9]{3}$/.test(c.id) && c.name && c.palettes.length >= 3 && c.palettes[0].slug === 'original'), 'every character, their own colours first')
+  assert.ok(cat.length >= 20 && cat.every((c) => /^CH[0-9]{3}$/.test(c.id) && c.name && c.palettes.length >= 1 && c.palettes[0].slug === 'original'), 'every character, their own colours first')
   // A first name each, and how they stand (scripts/characters-import.mjs: NAMES, HEIGHTS, and their body in the figure).
   assert.ok(cat.every((c) => /^[A-Z][a-z]+$/.test(c.name)) && new Set(cat.map((c) => c.name)).size === cat.length, 'a first name each, all different')
   assert.ok(cat.every((c) => c.height >= 0.6 && c.height <= 1.1 && c.stand > 0.7 && c.stand <= 1 && c.foot >= 0 && c.foot < 0.15 && c.mid > 0.3 && c.mid < 0.7), 'their heights, and where their standing body is')

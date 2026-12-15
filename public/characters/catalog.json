@@ -333,33 +333,6 @@
       "mid": 0.5017
     },
     {
-      "id": "CH015",
-      "name": "Danny",
-      "palettes": [
-        {
-          "slug": "original",
-          "label": "Original"
-        },
-        {
-          "slug": "teal",
-          "label": "Teal"
-        },
-        {
-          "slug": "navy",
-          "label": "Navy"
-        },
-        {
-          "slug": "olive",
-          "label": "Olive"
-        }
-      ],
-      "aspect": 0.8265,
-      "height": 0.88,
-      "stand": 0.9566,
-      "foot": 0.023,
-      "mid": 0.4985
-    },
-    {
       "id": "CH016",
       "name": "Emma",
       "palettes": [
@@ -782,6 +755,21 @@
       "stand": 0.9727,
       "foot": 0.0195,
       "mid": 0.48
+    },
+    {
+      "id": "CH034",
+      "name": "Conan",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        }
+      ],
+      "aspect": 0.6523,
+      "height": 0.99,
+      "stand": 0.9501,
+      "foot": 0.0198,
+      "mid": 0.5015
     }
   ]
 }
