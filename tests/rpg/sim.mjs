@@ -51,7 +51,7 @@ const N = +(process.env.SIM_N ?? 2000), ONLY = process.env.SIM_ONLY ?? ''
  * The leaders' aims went down when they began parrying (players asked for more of a challenge).
  */
 // Byron (steel, sturdy and with a wide team) is left a little harder than the other gyms: 55% (Alex, 2026-12-15).
-export const AIMS = { 'ALEX 1': 0.9, BYRON: 0.55, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.75, 'ALEX HOENN 3': 0.65, 'ALEX HOENN 4': 0.65, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65 }
+export const AIMS = { 'ALEX 1': 0.9, 'ALEX 2': 0.5, 'ALEX 3': 0.5, 'ALEX 4': 0.5, 'ALEX 5': 0.5, 'ALEX 6': 0.5, BYRON: 0.55, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.75, 'ALEX HOENN 3': 0.65, 'ALEX HOENN 4': 0.65, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65 }
 /** Double battles are meant to be hard: about 1 win in 3 for an average player, the Champions' pairs (`top`) 1 in 4. */
 export const PAIR_AIM = { pair: 0.33, top: 0.25 }
 
