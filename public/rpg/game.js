@@ -684,16 +684,32 @@ const MAGIKARP = [{ name: 'SPLASH', splash: true }, S_('TACKLE', 'normal', 40, '
    drums. The lead gets a second, slightly detuned voice and a short echo. */
 const MIDI = (n) => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) }
 const HZ = (m) => 440 * Math.pow(2, (m - 69) / 12)
-/** 'Am', 'G7', 'F#m', 'B', 'F#mmaj7', 'D#dim' -> pitch classes, root first. */
+/**
+ * A chord's name: its root, then a quality (m, dim, aug), a seventh or more
+ * (maj7, maj9, 7, 9, 13, 6), a suspension (sus4, sus2) and an alteration (b5,
+ * #9, b9). 'Am', 'G7', 'F#mmaj7', 'D#dim', and the colours funk and jazz use:
+ * 'Dm9', 'G13', 'A7#9', 'A7sus4', 'Em7b5'.
+ */
+const CHORD_RE = /^([A-G][#b]?)(m|dim|aug)?(maj7|maj9|7|9|13|6)?(sus4|sus2)?(b5|#9|b9)?$/
+/** A chord's pitch classes: root, third, fifth, then the seventh and any notes above it (so slice(0, 3) is the triad). */
 function chordPcs(name) {
-  const m = /^([A-G][#b]?)(m|dim|aug)?(maj7|7)?$/.exec(name), root = MIDI(m[1] + '4') % 12
-  const triad = { m: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8] }[m[2]] ?? [0, 4, 7]
-  const seventh = m[3] === 'maj7' ? [11] : m[3] ? [m[2] === 'dim' ? 9 : 10] : []
-  return [...triad, ...seventh].map((i) => (root + i) % 12)
+  const m = CHORD_RE.exec(name), root = MIDI(m[1] + '4') % 12
+  let triad = { m: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8] }[m[2]] ?? [0, 4, 7]
+  if (m[4]) triad = [0, m[4] === 'sus4' ? 5 : 2, 7]
+  if (m[5] === 'b5') triad = [triad[0], triad[1], 6]
+  const upper = { maj7: [11], maj9: [11, 14], 7: [m[2] === 'dim' ? 9 : 10], 9: [10, 14], 13: [10, 14, 21], 6: [9] }[m[3]] ?? []
+  const alt = { '#9': [15], b9: [13] }[m[5]] ?? []
+  return [...triad, ...upper, ...alt].map((i) => (root + i) % 12)
 }
+/**
+ * Four notes of a chord for a hand or a horn section to play: a seventh chord
+ * as it is; a richer one without its fifth (root, third, seventh, ninth), and
+ * a thirteenth without its root as well (the bass has it): 3, 7, 9, 13.
+ */
+const voicing = (pcs) => pcs.length <= 4 ? pcs : [pcs[0], pcs[1], ...pcs.slice(3)].slice(-4)
 const PC_NAME = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 /** A whole passage moved by some semitones (notes keep their articulation marks; chords keep their quality). */
-const transpose = (track, k) => track.map((n) => { if (n === '.' || n === '-') return n; const [, b, art] = /^(.+?)([~^v!]?)$/.exec(n), m = MIDI(b) + k; return PC_NAME[m % 12] + (Math.floor(m / 12) - 1) + art })
+const transpose = (track, k) => track.map((n) => { if (n === '.' || n === '-') return n; const [, b, art] = /^(.+?)([~^v!/x]?)$/.exec(n), m = MIDI(b) + k; return PC_NAME[m % 12] + (Math.floor(m / 12) - 1) + art })
 const transposeChords = (cs, k) => cs.map((c) => { const [, r, q] = /^([A-G][#b]?)(.*)$/.exec(c); return PC_NAME[(MIDI(r + '4') + k) % 12] + q })
 Object.assign(SONGS.vs, { chordLen: 8, chords: 'Em Em Em'.split(' ') })
 Object.assign(SONGS.battle, { chordLen: 8, chords: 'Am F G E Am F G E'.split(' '), arp: true })
@@ -852,8 +868,25 @@ const CHANNELS = {   // gain, stereo position, reverb send
   cym:   { g: 0.22, pan: -0.15, rev: 0.25 },
   tom:   { g: 0.45, pan: -0.2,  rev: 0.15 },
   gtr:   { g: 0.30, pan: 0.38,  rev: 0.10 },
+  horn:  { g: 0.5,  pan: -0.4,  rev: 0.20 },   // a second line answering the melody
+  perc:  { g: 0.22, pan: -0.45, rev: 0.12 },   // tambourine and the like
+  fx:    { g: 0.30, pan: 0,     rev: 0.50 },   // risers
+  hand:  { g: 0.25, pan: 0.38,  rev: 0.12 },   // hand drums: congas
 }
-function mixer(ac, out, vol = 1) {
+/**
+ * A song may ask for an echo on some channels (`echo: { lead: 0.2, horn:
+ * 0.15 }`): a ping-pong delay a dotted eighth long, bouncing left and right,
+ * darker on each repeat. Built once per song, only for songs that ask.
+ */
+function echoBus(ac, comp, beat) {
+  const inp = ac.createGain(), dl = ac.createDelay(2), dr = ac.createDelay(2), fb = ac.createGain(), tone = ac.createBiquadFilter(), ret = ac.createGain()
+  dl.delayTime.value = dr.delayTime.value = beat * 0.75; fb.gain.value = 0.38; tone.type = 'lowpass'; tone.frequency.value = 3200; ret.gain.value = 0.5
+  const pl = ac.createStereoPanner(), pr = ac.createStereoPanner(); pl.pan.value = -0.8; pr.pan.value = 0.8
+  inp.connect(tone).connect(dl); dl.connect(pl).connect(ret); dl.connect(dr); dr.connect(pr).connect(ret); dr.connect(fb).connect(tone)
+  ret.connect(comp)
+  return inp
+}
+function mixer(ac, out, vol = 1, echo = null, beat = 0.375) {
   if (out.__mix) return out.__mix
   const comp = ac.createDynamicsCompressor()
   comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.16
@@ -864,12 +897,13 @@ function mixer(ac, out, vol = 1) {
   const conv = ac.createConvolver(); conv.buffer = (ac.__roomIR ??= roomIR(ac))
   const ret = ac.createGain(); ret.gain.value = 0.32
   conv.connect(ret).connect(comp)
-  const ch = {}
+  const ch = {}, echoIn = echo && echoBus(ac, comp, beat)
   for (const [name, c] of Object.entries(CHANNELS)) {
     const g = ac.createGain(); g.gain.value = c.g
     const p = ac.createStereoPanner(); p.pan.value = c.pan
     const s = ac.createGain(); s.gain.value = c.rev
     g.connect(p).connect(comp); g.connect(s).connect(conv)
+    if (echo?.[name]) { const e = ac.createGain(); e.gain.value = echo[name]; g.connect(e).connect(echoIn) }
     ch[name] = g
   }
   return (out.__mix = ch)
@@ -905,13 +939,17 @@ function adsr(param, t, dur, peak, a, d, s, r) {
 /**
  * Lead articulations, on an oscillator playing `f`: a scoop '^' (it starts a
  * whole step flat and slides up, as brass players do into a big note), a
- * trill '~' (it alternates with the whole step above, then settles) or a
- * fall 'v' (it drops away at the end).
+ * trill '~' (it alternates with the whole step above, then settles), a fall
+ * 'v' (it drops away at the end) or a doit '/' (it flicks up at the end).
+ * Two more are handled where the note is scheduled: '!' staccato (short and
+ * accented) and 'x' a ghost note (barely there; on the slap bass, a dead note).
  */
 function articulate(o, f, t, dur, art) {
   if (art === '^') { o.frequency.setValueAtTime(f * 0.89, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.085) }
   // A fall: the note drops off at its end, as a sax or a trumpet does.
   if (art === 'v') { const from = t + Math.max(0.06, dur * 0.6); o.frequency.setValueAtTime(f, from); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + dur + 0.04) }
+  // A doit '/': the opposite, a horn section's flick up off the end of the note.
+  if (art === '/') { const from = t + Math.max(0.05, dur * 0.55); o.frequency.setValueAtTime(f, from); o.frequency.exponentialRampToValueAtTime(f * 1.26, t + dur + 0.03) }
   if (art === '~') {
     const up = f * 1.1225, end = t + dur - 0.05
     for (let k = 0, x = t + 0.07; x < end; k++, x += 0.058) o.frequency.setValueAtTime(k % 2 ? f : up, x)
@@ -1095,6 +1133,114 @@ const INST = {
     const sub = oscAt(ac, 'sine', f / 2, t, end), sg = ac.createGain(); sg.gain.value = 0.6; sub.connect(sg).connect(g)
     flt.connect(g).connect(ch)
   },
+  /**
+   * A horn section (trumpets and a trombone in one voice): bright saws with a
+   * brassy blat as the filter jumps open, a lip up into each plain note, and
+   * vibrato on held ones. Punchier than the brass, for stabs and for lines
+   * that answer the melody.
+   */
+  horns(ac, ch, t, f, dur, v, art) {
+    const g = ac.createGain(), flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 2.2
+    const end = adsr(g.gain, t, dur, 0.2 * v, 0.012, 0.09, 0.62, 0.07)
+    flt.frequency.setValueAtTime(f * 1.5, t); flt.frequency.linearRampToValueAtTime(Math.min(11000, f * 12), t + 0.025)
+    flt.frequency.setTargetAtTime(Math.min(7000, f * 5), t + 0.03, 0.06)
+    const lg = vibrato(ac, t, end, dur, 5.8, f * 0.008, 'sine', 0.12)
+    for (const [mul, det, gain] of [[1, -9, 1], [1, 9, 0.9], [0.5, 0, 0.3]]) {
+      const o = oscAt(ac, 'sawtooth', f * mul, t, end, det), og = ac.createGain(); og.gain.value = gain
+      if (!art) { o.frequency.setValueAtTime(f * mul * 0.985, t); o.frequency.exponentialRampToValueAtTime(f * mul, t + 0.03) }
+      articulate(o, f * mul, t, dur, art); lg?.connect(o.frequency); o.connect(og).connect(flt)
+    }
+    flt.connect(g).connect(ch)
+  },
+  /**
+   * Clean funk guitar, muted: one string's bright pluck that dies almost at
+   * once. The chank pattern strums a chord a string at a time; its first
+   * string ('!') carries the pick's scratch.
+   */
+  chank(ac, ch, t, f, dur, v, art) {
+    const len = Math.max(0.05, Math.min(0.14, dur)), end = t + len + 0.02
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.7 * v, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.001, t + len)
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(4500, f * 4); bp.Q.value = 1.1
+    oscAt(ac, 'sawtooth', f, t, end, 3).connect(bp)
+    if (art === '!') noiseHit(ac, g, t, { type: 'highpass', f: 2500, len: 0.02, vol: 0.5 * v })
+    bp.connect(g).connect(ch)
+  },
+  /**
+   * Tonewheel organ: drawbars (the fundamental, the fifth above and the
+   * octave), a key click and a quick third-harmonic "percussion" ping at the
+   * start, and a rotary speaker's shimmer, a fast wobble in level and pitch.
+   * For pads and comping.
+   */
+  b3(ac, ch, t, f, dur, v) {
+    const g = ac.createGain(), end = adsr(g.gain, t, dur, 0.072 * v, 0.006, 0.05, 1, 0.07)
+    const rot = ac.createGain(); rot.gain.value = 0.85
+    const lfo = oscAt(ac, 'sine', 6.4, t, end), lg = ac.createGain(); lg.gain.value = 0.15; lfo.connect(lg).connect(rot.gain)
+    const dg = ac.createGain(); dg.gain.value = 7; lfo.connect(dg)   // the horn's Doppler, in cents
+    for (const [mul, amp] of [[1, 1], [1.5, 0.5], [2, 0.6]]) {
+      const o = oscAt(ac, 'sine', f * mul, t, end), og = ac.createGain(); og.gain.value = amp
+      dg.connect(o.detune); o.connect(og).connect(rot)
+    }
+    const p = oscAt(ac, 'sine', f * 3, t, t + 0.4), pg = ac.createGain(); pg.gain.setValueAtTime(0.5, t); pg.gain.exponentialRampToValueAtTime(0.002, t + 0.35); p.connect(pg).connect(rot)
+    noiseHit(ac, rot, t, { type: 'bandpass', f: 2400, q: 0.8, len: 0.012, vol: 0.3 })
+    rot.connect(g).connect(ch)
+  },
+  /**
+   * Slap bass: the thumb's thud and a bright string snap on a saw through a
+   * resonant filter that shuts fast, a sine sub under it. Marks: '!' a popped
+   * note (pulled and snapped: brighter, shorter, no sub), 'x' a dead note (a
+   * muted, all-but-pitchless thump), '^' a slide up into the note, 'v' a fall.
+   */
+  slap(ac, ch, t, f, dur, v, art) {
+    const g = ac.createGain(), flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 5
+    if (art === 'x') {
+      g.gain.setValueAtTime(0.45 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07)
+      flt.frequency.setValueAtTime(f * 6, t); flt.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.07)
+      oscAt(ac, 'square', f, t, t + 0.08).connect(flt)
+      noiseHit(ac, g, t, { type: 'bandpass', f: 1500, q: 1, len: 0.03, vol: 0.35 * v })
+      flt.connect(g).connect(ch); return
+    }
+    const pop = art === '!'
+    const end = adsr(g.gain, t, pop ? Math.min(dur, 0.2) : dur * 0.92, (pop ? 0.36 : 0.44) * v, 0.003, pop ? 0.08 : 0.16, pop ? 0.35 : 0.55, 0.05)
+    flt.frequency.setValueAtTime(Math.min(8000, f * (pop ? 24 : 14)), t); flt.frequency.setTargetAtTime(f * (pop ? 4 : 2.4), t + 0.004, pop ? 0.06 : 0.045)
+    const o = oscAt(ac, 'sawtooth', f, t, end); articulate(o, f, t, dur, art); o.connect(flt)
+    if (!pop) { const sub = oscAt(ac, 'sine', f, t, end), sg = ac.createGain(); sg.gain.value = 0.85; articulate(sub, f, t, dur, art); sub.connect(sg).connect(g) }
+    // The thumb striking the string, or the snap of a popped one against the frets.
+    noiseHit(ac, g, t, pop ? { type: 'highpass', f: 3500, len: 0.025, vol: 0.3 * v } : { type: 'bandpass', f: 900, q: 0.9, len: 0.035, vol: 0.4 * v })
+    flt.connect(g).connect(ch)
+  },
+  /** A digital pluck, as the handheld era's arpeggios were: two squares a hair apart through a resonant filter that snaps shut, gone in a blink. */
+  pluck(ac, ch, t, f, dur, v) {
+    const len = Math.max(0.08, Math.min(0.22, dur * 1.2)), end = t + len + 0.02
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2 * v, t + 0.002); g.gain.exponentialRampToValueAtTime(0.001, t + len)
+    const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 6
+    flt.frequency.setValueAtTime(Math.min(12000, f * 10), t); flt.frequency.exponentialRampToValueAtTime(Math.max(200, f * 1.5), t + len)
+    oscAt(ac, 'square', f, t, end, -6).connect(flt); oscAt(ac, 'square', f, t, end, 6).connect(flt)
+    flt.connect(g).connect(ch)
+  },
+  /**
+   * Wah-wah guitar: a muted chord (root and fifth, bright saws) through a
+   * resonant band that the pedal sweeps up as each stroke sounds, "wacka".
+   * A scratch ('x') is the strings choked under the pick, mostly noise
+   * through the same pedal, "chicka".
+   */
+  wah(ac, ch, t, f, dur, v, art) {
+    const mute = art === 'x', len = mute ? 0.06 : Math.max(0.08, Math.min(0.2, dur)), end = t + len + 0.02
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9 * v, t + 0.002); g.gain.exponentialRampToValueAtTime(0.001, t + len)
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 4
+    bp.frequency.setValueAtTime(420, t); bp.frequency.exponentialRampToValueAtTime(mute ? 1100 : 2300, t + len * 0.8)
+    if (mute) noiseHit(ac, bp, t, { type: 'highpass', f: 500, len: 0.05, vol: 0.6 })
+    else for (const mul of [1, 1.498]) oscAt(ac, 'sawtooth', f * mul, t, end).connect(bp)
+    bp.connect(g).connect(ch)
+  },
+  /** Flute: nearly a pure tone (a triangle, its edges softened), a breathy chiff as each note starts, and the player's vibrato on long ones. */
+  flute(ac, ch, t, f, dur, v, art) {
+    const g = ac.createGain(), end = adsr(g.gain, t, dur * 0.95, 0.15 * v, 0.012, 0.08, 0.85, 0.05)
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(8000, f * 2.5); lp.Q.value = 0.5
+    const lg = vibrato(ac, t, end, dur, 5.2, f * 0.006, 'sine', Math.min(0.2, dur * 0.5))
+    const o = oscAt(ac, 'triangle', f, t, end); articulate(o, f, t, dur, art); lg?.connect(o.frequency); o.connect(lp)
+    noiseHit(ac, g, t, { type: 'bandpass', f: Math.min(8000, f * 2), q: 1.2, len: 0.05, vol: 0.55 })
+    lp.connect(g).connect(ch)
+  },
   /** Synth bass: saw and sine sub, a resonant filter that snaps shut. */
   bass(ac, ch, t, f, dur, v) {
     const g = ac.createGain(), flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 4
@@ -1131,6 +1277,31 @@ const KIT = {
   /** Timpani, tuned (to the chord's root when the song schedules it): a long, round low boom with a soft mallet. */
   P: (ac, m, t, v = 1, f = 73.4) => { toneHit(ac, m.tom, t, { f: f * 1.06, f1: f, len: 1.1, vol: 0.9 * v }); toneHit(ac, m.tom, t, { f: f * 2.02, f1: f * 2, len: 0.5, vol: 0.18 * v }); noiseHit(ac, m.tom, t, { type: 'lowpass', f: 600, len: 0.06, vol: 0.25 * v }) },
   t: (ac, m, t) => toneHit(ac, m.tom, t, { f: 140, f1: 85, len: 0.34, vol: 0.8 }),
+  /** Tambourine: the jingles, a band of bright metallic noise. */
+  j: (ac, m, t, v = 1) => noiseHit(ac, m.perc, t, { type: 'bandpass', f: 8600, q: 1.2, len: 0.1, vol: 0.6 * v }),
+  /** Ride cymbal: a bright ping over a long, quiet wash. */
+  r: (ac, m, t, v = 1) => { noiseHit(ac, m.cym, t, { type: 'bandpass', f: 5400, q: 2.2, len: 0.45, vol: 0.32 * v }); toneHit(ac, m.cym, t, { f: 3150, f1: 3100, len: 0.22, vol: 0.05 * v }) },
+  /** Side stick: the rim's woody click. */
+  k: (ac, m, t, v = 1) => { noiseHit(ac, m.snare, t, { type: 'bandpass', f: 2600, q: 4, len: 0.03, vol: 0.75 * v }); toneHit(ac, m.snare, t, { type: 'triangle', f: 1700, f1: 1500, len: 0.025, vol: 0.25 * v }) },
+  /** Congas: the high drum open ('n'), the low one open ('m'), and the high one slapped ('u'), sharp and short. */
+  n: (ac, m, t, v = 1) => { toneHit(ac, m.hand, t, { f: 372, f1: 335, len: 0.2, vol: 0.56 * v }); noiseHit(ac, m.hand, t, { type: 'bandpass', f: 2200, q: 1, len: 0.02, vol: 0.25 * v }) },
+  m: (ac, m, t, v = 1) => { toneHit(ac, m.hand, t, { f: 250, f1: 218, len: 0.26, vol: 0.6 * v }); noiseHit(ac, m.hand, t, { type: 'bandpass', f: 1600, q: 1, len: 0.02, vol: 0.22 * v }) },
+  u: (ac, m, t, v = 1) => { noiseHit(ac, m.hand, t, { type: 'bandpass', f: 2800, q: 1.5, len: 0.04, vol: 0.48 * v }); toneHit(ac, m.hand, t, { f: 430, f1: 385, len: 0.05, vol: 0.28 * v }) },
+  /** Cowbell: two square tones a fifth-ish apart through a band, a dry clank. */
+  w: (ac, m, t, v = 1) => {
+    const g = ac.createGain(), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 1.4
+    g.gain.setValueAtTime(0.2 * v, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.22)
+    for (const f of [562, 845]) oscAt(ac, 'square', f, t, t + 0.24).connect(bp)
+    bp.connect(g).connect(m.perc)
+  },
+}
+/** A riser: noise swept up through a filter as it swells, over `len` seconds, into the next section's downbeat. */
+function riser(ac, ch, t, len) {
+  const s = ac.createBufferSource(); s.buffer = noiseBuf(ac); s.loop = true
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5
+  bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(9000, t + len)
+  const g = ac.createGain(); g.gain.setValueAtTime(0.0005, t); g.gain.exponentialRampToValueAtTime(0.3, t + len * 0.97); g.gain.linearRampToValueAtTime(0, t + len + 0.03)
+  s.connect(bp).connect(g).connect(ch); s.start(t); s.stop(t + len + 0.05); voiceEnd = Math.max(voiceEnd, t + len + 0.05)
 }
 
 /* ── lookahead scheduling ──
@@ -1398,8 +1569,10 @@ scheduleSong = function scheduleSong(ac, out, song, t0) {
   for (const sec of list) t += schedulePart(ac, out, { ...song, ...sec }, t)
   return t - t0
 }
+/** A note token: a pitch, then perhaps an articulation mark ('~' trill, '^' scoop, 'v' fall, '/' doit, '!' staccato, 'x' ghost). */
+const TOK_RE = /^(.+?)([~^v!/x]?)$/
 function schedulePart(ac, out, song, t0) {
-  const step = 60 / song.bpm / song.div, M = mixer(ac, out, song.vol), q = jitQueue(ac)
+  const step = 60 / song.bpm / song.div, M = mixer(ac, out, song.vol, song.echo, 60 / song.bpm), q = jitQueue(ac)
   /** Where step i lands: on the grid, or with swing, the off-beats pushed late. */
   const T = (i) => t0 + i * step + (song.swing && i % 2 ? song.swing * step : 0)
   const at = (t, fn, lvl = 0) => q.push({ t, out, fn, lvl })   // every note goes through the lookahead queue; lvl: 0 core, 1 colour, 2 ornament
@@ -1411,24 +1584,38 @@ function schedulePart(ac, out, song, t0) {
     }
   }
   const chordAt = (i) => song.chords ? chordPcs(song.chords[Math.min(song.chords.length - 1, Math.floor(i / song.chordLen))]) : null
-  const play = (name, ch, t, m, d, v, art, lvl = 0) => at(t, () => voice(ac, ch, (vg) => INST[name](ac, vg, t, HZ(m), d, v, art)), lvl)
-  /** A lead token: its pitch, and its articulation mark if it has one ('~' trill, '^' scoop, 'v' fall, '!' staccato: short and accented). */
-  const tok = (n) => { const [, b, art] = /^(.+?)([~^v!]?)$/.exec(n); return [MIDI(b), art] }
-  const hit = (c, t, v, lvl = 0) => at(t, () => kitVoice(ac, M, (m) => KIT[c](ac, m, t, v)), lvl)
+  /**
+   * The part's dynamics: `dyn` scales every note and drum, a number for the
+   * whole part, or [from, to] for a swell (or a fade) across it.
+   */
+  const span = song.lead.length * step
+  const dynAt = (t) => { const d = song.dyn; if (d == null) return 1; if (typeof d === 'number') return d; return d[0] + (d[1] - d[0]) * Math.max(0, Math.min(1, (t - t0) / span)) }
+  const play = (name, ch, t, m, d, v, art, lvl = 0) => at(t, () => voice(ac, ch, (vg) => INST[name](ac, vg, t, HZ(m), d, v * dynAt(t), art)), lvl)
+  const tok = (n) => { const [, b, art] = TOK_RE.exec(n); return [MIDI(b), art] }
+  const hit = (c, t, v, lvl = 0) => at(t, () => kitVoice(ac, M, (m) => KIT[c](ac, m, t, (v ?? 1) * dynAt(t))), lvl)
   const lastLead = song.lead.reduce((k, n, i) => (n !== '.' && n !== '-' ? i : k), 0)
+  /** Timpani, tuned to the chord's root, low (in the drums or the percussion lane). */
+  const timp = (t, i, lvl = 0) => { const f = HZ(31 + ((chordAt(i)[0] - 31) % 12 + 12) % 12); at(t, () => kitVoice(ac, M, (m) => KIT.P(ac, m, t, dynAt(t), f)), lvl) }
+  /** How a mark shapes a written note: staccato is clipped short and pushed; a ghost note is a whisper, shorter still. */
+  const shaped = (art, d, v) => art === '!' ? [Math.min(d, step * 0.85), v * 1.15] : art === 'x' ? [Math.min(d, step * 0.6), v * 0.45] : [d, v]
 
   // Lead melody.
   each(song.lead, (t, n, d0, i) => {
     const [base, art] = tok(n), m = base + (song.leadOct ?? 0) * 12
-    const d = art === '!' ? Math.min(d0, step * 0.85) : d0   // staccato: clipped short
-    play(song.leadInst ?? 'brass', M.lead, t, m, d, i === lastLead && song.hit ? 1 : (song.leadVel ?? 0.85) * (art === '!' ? 1.15 : 1), art)
+    const [d, v0] = shaped(art, d0, song.leadVel ?? 0.85), v = i === lastLead && song.hit ? 1 : v0   // a jingle's last note: full
+    play(song.leadInst ?? 'brass', M.lead, t, m, d, v, art)
     // A second instrument on the melody, an octave up (or wherever leadDoubleOct says), quieter: the unison lines battle themes are built on.
     if (song.leadDouble) play(song.leadDouble, M.lead, t, m + 12 * (song.leadDoubleOct ?? 1), d, song.leadDoubleVel ?? 0.32, art, 2)
     // Or several: [instrument, octaves, velocity] each (violins above and low brass below, say).
     for (const [inst, oct, vel] of song.doubles ?? []) play(inst, M.lead, t, m + 12 * oct, d, vel, art, 2)
   })
-  // Harmony under the melody: the nearest chord tone 3-9 semitones down.
-  if (song.chords) each(song.lead, (t, n, d, i) => {
+  // A counter-line: a second written melody on its own channel, answering the lead in its gaps (call and response) or holding under it.
+  if (song.counter) each(song.counter, (t, n, d0) => {
+    const [base, art] = tok(n), [d, v] = shaped(art, d0, song.counterVel ?? 0.8)
+    play(song.counterInst ?? 'horns', M.horn, t, base + 12 * (song.counterOct ?? 0), d, v, art, 1)
+  })
+  // Harmony under the melody: the nearest chord tone 3-9 semitones down (unless `harm: false`, for a riff played in unison).
+  if (song.chords && song.harm !== false) each(song.lead, (t, n, d, i) => {
     const lead = tok(n)[0], pcs = chordAt(i)
     for (let k = 3; k <= 9; k++) if (pcs.includes(((lead - k) % 12 + 12) % 12)) { play(song.harmInst ?? 'brass', M.harm, t, lead - k, d, 0.55, '', 1); break }
   })
@@ -1437,10 +1624,20 @@ function schedulePart(ac, out, song, t0) {
     const t = t0 + k * song.chordLen * step, dur = Math.min(song.chordLen, song.lead.length - k * song.chordLen) * step
     for (const pc of chordPcs(c).slice(0, 3)) play(song.padInst ?? 'strings', M.pad, t, 55 + ((pc - 55) % 12 + 12) % 12, dur * 0.98, 0.8, '', 1)
   })
-  // Clavinet and horn-section stabs: the chord, short, wherever their one-bar rhythm ('x') says.
-  const chordAround = (i, lo) => chordPcs(song.chords[Math.min(song.chords.length - 1, Math.floor(i / song.chordLen))]).slice(0, 4).map((pc) => lo + ((pc - lo) % 12 + 12) % 12)
-  for (const [pat, inst, ch, lo, len, vel] of [[song.clav, 'clav', M.keys, 58, 0.8, 0.8], [song.stabs, 'brass', M.harm, 55, 1.3, 0.7]]) {
-    if (pat) for (let i = 0; i < song.lead.length; i++) if (pat[i % pat.length] === 'x') for (const m of chordAround(i, lo)) play(inst, ch, T(i), m, step * len, vel, '', 2)
+  // Clavinet, horn-section stabs and the funk guitar's chank: the chord, short, wherever their one-bar rhythm says ('x'; for stabs,
+  // 'v' falls off the chord, '/' flicks up off it and '^' scoops up into it). The guitar strums, a string at a time from the bottom.
+  const chordAround = (i, lo) => voicing(chordPcs(song.chords[Math.min(song.chords.length - 1, Math.floor(i / song.chordLen))])).map((pc) => lo + ((pc - lo) % 12 + 12) % 12)
+  for (const [pat, inst, ch, lo, len, vel, strum] of [[song.clav, 'clav', M.keys, 58, 0.8, 0.8, 0], [song.stabs, song.stabInst ?? 'brass', M.harm, 55, 1.3, 0.7, 0], [song.chank, 'chank', M.gtr, 52, 0.7, 0.75, 0.007]]) {
+    if (pat) for (let i = 0; i < song.lead.length; i++) {
+      const c = pat[i % pat.length]; if (c !== 'x' && c !== 'v' && c !== '/' && c !== '^') continue
+      const notes = chordAround(i, lo); if (strum) notes.sort((a, b) => a - b)
+      notes.forEach((m, k) => play(inst, ch, T(i) + k * strum, m, step * len, vel, strum ? (k ? '' : '!') : c === 'x' ? '' : c, 2))
+    }
+  }
+  // Wah-wah guitar: a one-bar rhythm of strokes ('x', the pedal sweeping open) and choked scratches ('g'), on the chord's root and fifth.
+  if (song.wah) for (let i = 0; i < song.lead.length; i++) {
+    const c = song.wah[i % song.wah.length]; if (c !== 'x' && c !== 'g') continue
+    play('wah', M.gtr, T(i), 52 + ((chordAt(i)[0] - 52) % 12 + 12) % 12, step * (c === 'x' ? 1.3 : 0.5), c === 'x' ? 0.85 : 0.6, c === 'g' ? 'x' : '', 1)
   }
   // String tremolo: the strings shaking between the chord's notes, two to a step, wherever a bar is marked 'x'.
   if (song.trem) for (let b = 0; b * song.chordLen < song.lead.length; b++) {
@@ -1468,12 +1665,14 @@ function schedulePart(ac, out, song, t0) {
       play('piano', M.keys, T(b * song.chordLen + k), m, step * 1.6, 0.45 + 0.4 * (kind === 'd' ? 1 - x : x), '', 2)
     }
   }
-  // Piano ostinato: a repeating figure through the chord (its three notes from middle C up, and the root an octave higher).
+  // Ostinato: a repeating figure through the chord (its three notes from middle C up, and the root an octave higher), on the
+  // piano, or on another instrument (`ostinatoInst`: a synth arpeggio, say), which takes the other side of the stereo picture.
   if (song.ostinato) for (let i = 0; i < song.lead.length; i++) {
     const k = song.ostinato[i % song.ostinato.length]; if (k === '-') continue
     const tones = chordAt(i).slice(0, 3).map((pc) => 60 + ((pc - 60) % 12 + 12) % 12).sort((a, b) => a - b)
     tones.push(tones[0] + 12)
-    play('piano', M.keys, T(i), tones[+k] + 12 * (song.ostinatoOct ?? 0), step * 1.4, i % song.div ? 0.5 : 0.8, '', 2)
+    const inst = song.ostinatoInst ?? 'piano'
+    play(inst, inst === 'piano' ? M.keys : M.glock, T(i), tones[+k] + 12 * (song.ostinatoOct ?? 0), step * 1.4, i % song.div ? 0.5 : 0.8, '', 2)
   }
   // Electric piano comping: chord stabs on the off-beats.
   if (song.comp) for (let i = 1; i < song.lead.length; i += 2) {
@@ -1496,20 +1695,28 @@ function schedulePart(ac, out, song, t0) {
     const r = 40 + ((chordAt(i)[0] - 40) % 12 + 12) % 12   // E2..D#3
     play('power', M.gtr, t, r, Math.min(d, step * 1.6) * 0.85, 1, '', 2)
   })
-  // Bass: the written line; on pulse songs, an extra eighth-note pulse on the root.
+  // Bass: the written line; on pulse songs, an extra eighth-note pulse on the root. Its notes take marks too (the slap bass pops '!' and plays dead notes 'x').
   each(song.bass, (t, n, d, i) => {
-    if (song.pulse && d > step * 1.5) { for (let k = 0; k < d / step - 0.5; k++) play('bass', M.bass, t + k * step, MIDI(n), step * 0.8, k ? 0.6 : 1) }
-    else play(song.bassInst ?? 'bass', M.bass, t, MIDI(n), d, 1)
+    const [m, art] = tok(n)
+    if (song.pulse && d > step * 1.5) { for (let k = 0; k < d / step - 0.5; k++) play('bass', M.bass, t + k * step, m, step * 0.8, k ? 0.6 : 1) }
+    else play(song.bassInst ?? 'bass', M.bass, t, m, d, 1, art)
     // Other instruments on the bass line ([instrument, octaves, velocity]): piano octaves over low strings, say.
-    for (const [inst, oct, vel] of song.bassDoubles ?? []) play(inst, M.keys, t, MIDI(n) + 12 * oct, d, vel, '', 2)
+    for (const [inst, oct, vel] of song.bassDoubles ?? []) play(inst, M.keys, t, m + 12 * oct, d, vel, '', 2)
   })
+  // Percussion lanes, under the kit (a tambourine, a ride; or congas and a cowbell at once): one pattern, or a list of them,
+  // each a bar long (or as long as the part), in the drums' letters. The first lane is colour; any more are ornaments, shed first.
+  for (const [k, lane] of [song.perc ?? []].flat().entries()) if (lane) for (let i = 0; i < song.lead.length; i++) {
+    const c = lane[i % lane.length], lvl = k ? 2 : 1
+    if (c === 'P') timp(T(i), i, lvl); else if (KIT[c]) hit(c, T(i), 1, lvl)
+  }
+  // A riser over the part's last `riser` bars, into the next part's downbeat.
+  if (song.riser) { const t1 = t0 + span, t = t1 - song.riser * song.chordLen * step; at(t, () => kitVoice(ac, M, (m) => riser(ac, m.fx, t, t1 - t)), 2) }
   // Drums, as written; then sixteenth-note hats between the steps, and a tom fill closing the loop.
   const fillFrom = song.fill ? song.drums.length - song.fill.length : Infinity
   ;[...song.drums].forEach((c, i) => {
     const t = T(i)
     if (i >= fillFrom) { hit(song.fill[i - fillFrom], t); return }
-    // Timpani are tuned to the chord's root, low.
-    if (c === 'P') { const f = HZ(31 + ((chordAt(i)[0] - 31) % 12 + 12) % 12); at(t, () => kitVoice(ac, M, (m) => KIT.P(ac, m, t, 1, f))); return }
+    if (c === 'P') { timp(t, i); return }
     if (KIT[c]) hit(c, t)
     if (song.hats16) hit('h', t + step / 2, 0.5, 1)
     if (song.hats16 && c !== 'h' && c !== 'C' && i % 2 === 1) hit('h', t, 0.8, 1)
@@ -1536,7 +1743,7 @@ function schedulePart(ac, out, song, t0) {
 let ENGINE_SIG = null
 function musicSig(name) {
   const h = (str) => { let x = 0x811c9dc5; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0 } return x.toString(16).padStart(8, '0') }
-  ENGINE_SIG ??= h([schedulePart, scheduleSong, mixer, roomIR, voice, kitVoice, adsr, vibrato, oscAt, noiseHit, chordPcs, tone, noise, ...Object.values(INST), ...Object.values(KIT)].map(String).join('\n') + JSON.stringify(CHANNELS))
+  ENGINE_SIG ??= h([schedulePart, scheduleSong, mixer, echoBus, roomIR, voice, kitVoice, adsr, vibrato, articulate, driveCurve, oscAt, noiseHit, toneHit, riser, chordPcs, voicing, tone, noise, ...Object.values(INST), ...Object.values(KIT)].map(String).join('\n') + JSON.stringify(CHANNELS) + CHORD_RE + TOK_RE)
   return h(ENGINE_SIG + JSON.stringify(SONGS[name]))
 }
 /** Every song that gets a pre-rendered file: all but the dev picker's classic versions. */
@@ -1786,6 +1993,81 @@ SONGS.battleB = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
   ] }
 
 /*
+ * The trainer battle for Hoenn and Sinnoh, second version: SONGS.battleHSB,
+ * trainer battle B's younger sibling. The same street funk (a Dorian vamp, clavinet, a sax that
+ * growls and falls, horn stabs, a jazz bridge and a breakdown) with a new tune,
+ * and the newer engine's band around it:
+ *   - D Dorian, a step up from B's C and a little faster, on a Dm9-G13 vamp
+ *     turned around through B-flat 13 and A7#9 (B's flat six to five);
+ *   - the intro is B's three-three-two call, on the turnaround's chords, with
+ *     a riser into the hook;
+ *   - the hook on sax, a horn section answering each phrase (call and
+ *     response); then on trumpets with the sax an octave under, a tambourine,
+ *     a muted funk guitar, and horn stabs that fall off;
+ *   - a bridge of jazz changes, half-time, on a tonewheel organ and the ride
+ *     cymbal, over a walking bass;
+ *   - a breakdown of slap bass (thumb, pops and dead notes), drums and
+ *     clavinet, swelling into a riser; then the hook a whole step higher, in
+ *     E, turning back down to D for the loop.
+ * 168 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 51 s loop.
+ */
+/** A bar of slap bass on a root: thumb, a dead note, the octave popped; the root, the octave again; the seventh popped, the fifth, the octave and a dead note into the next bar. */
+const slapBar = (n) => { const [hi, sev, fifth] = [12, 10, 7].map((k) => transpose([n], k)[0]); return `${n} . ${n}x ${hi}! - ${n} . ${hi}! ${n} . ${sev}! . ${fifth} . ${hi}! ${n}x` }
+const HSB_VAMP = 'Dm9 G13 Dm9 G13 Dm9 G13 Bb13 A7#9'.split(' ')
+const HSB_GROOVE = 'K.hgS.hgK.oKS.hg'
+const REST16 = '- - - - - - - - - - - - - - - -'
+/** The hook, on sax: two calls left open for the horns' answers, then a run of three-three-two figures and the blue note over B-flat. */
+const HSB_HOOK = bars('- - A5 . C6 . D6 . . . F6 . D6 . C6 A5', 'B5 . . . . . G5 . - - - - - - - -',
+  '- - A5 . C6 . D6 . . . A6 . G6 . F6 D6', 'E6v . . . . . . . - - - - - - - -',
+  'F6 . . E6 . . D6 . E6 . D6 . C6 . A5 .', 'B5 . . G5 . . B5 . D6 . E6 . F6 . G6 .',
+  'D6 . F6 . Ab6v . . . . . G6 . F6 . D6 .', 'E6~ . . . . . . . C6 . . . A5 . G5 .')
+/** The horns' answers, in the hook's gaps; under its last bar, the dominant against the sax's sharp ninth. */
+const HSB_ANSWER = bars(REST16, '- - - - - - - - D5 . F5 . G5! . A5v .', REST16, '- - - - - - - - E5 . G5 . B5 . D6/ .',
+  REST16, REST16, REST16, '- - - - C#5 . . E5 . . G5 . . . - -')
+/** The hook again, its gaps filled in by the lead itself, the last bar rising into the bridge. */
+const HSB_HOOK2 = [...HSB_HOOK.slice(0, 16), ...bars('B5 . . . . . G5 . - - D6 . E6 . F6 .'), ...HSB_HOOK.slice(32, 48), ...bars('E6v . . . . . . . - - G6 . F6 . E6 .'),
+  ...HSB_HOOK.slice(64, 112), ...bars('E6~ . . . . . . . - - C#6 . E6 . G6 .')]
+const HSB_A = { chords: HSB_VAMP, lead: HSB_HOOK, counter: HSB_ANSWER,
+  bass: bars(...['D2', 'G1', 'D2', 'G1', 'D2', 'G1', 'Bb1', 'A1'].map(slapBar)),
+  drums: HSB_GROOVE.repeat(7) + 'K.hgS.hgSgSgTTtt' }
+/** The hook on trumpets: a horn section in two parts, the sax an octave under, stabs, tambourine and the funk guitar. */
+const HSB_A2 = { ...HSB_A, lead: HSB_HOOK2, counter: null, leadInst: 'horns', harmInst: 'horns', leadDouble: 'sax', leadDoubleOct: -1, leadDoubleVel: 0.5,
+  stabs: '..........x..v..', stabInst: 'horns', chank: '....x..x....x..x', perc: '..j...j...j...jj' }
+SONGS.battleHSB = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
+  leadInst: 'sax', harmInst: 'strings', bassInst: 'slap', comp: false, glock: false, hats16: false, crash: true, fill: '',
+  clav: '.x.x..x..x.x.xx.', echo: { lead: 0.16, horn: 0.2 }, vol: 1.15,
+  intro: { chords: ['Bb13', 'A7#9'], leadInst: 'horns', harmInst: 'horns', clav: '', riser: 1,
+    lead: bars('D6 . . D6 . . D6 . C6 . . C6 . . D6 .', 'E6v . . . . . . . - - - - - - - -'),
+    bass: bars('Bb1 . . Bb1 . . Bb1 . Bb1 . . Bb2! . . Bb1 .', 'A1 . . . . . . . - - - - A1 C2 E2 G2'),
+    drums: 'K..K..K.S..S..S.' + 'K.......SSSSTTtt' },
+  sections: [
+    HSB_A,
+    HSB_A2,
+    { // The bridge: jazz changes in half-time, a tonewheel organ under the sax, the ride cymbal and a walking bass
+      chords: 'Gm9 C13 Fmaj9 Bbmaj7 Em7b5 A7#9 Dm9 A7sus4'.split(' '), padInst: 'b3', bassInst: 'bass', clav: '', perc: 'r.r.r.r.r.r.r.r.',
+      lead: bars('D6 . . . . . Bb5 . A5 . Bb5 . D6 . F6 .', 'E6 . . . . . . . D6 . C6 . Bb5 . A5 .',
+        'A5 . . . C6 . . . E6^ . . . . . G6 .', 'F6 . . . . . . . - - D6 . F6 . A6 .',
+        'G6v . . . . . . . - - E6 . D6 . Bb5 .', 'C6 . . . C#6 . E6 . G6 . . . A6 . . .',
+        'F6^ . . . . . . . E6 . D6 . C6 . A5 .', 'D6~ . . . . . . . . . . . - - - -'),
+      bass: bars('G1 . . . A1 . . . Bb1 . . . B1 . . .', 'C2 . . . E2 . . . G2 . . . E2 . . .',
+        'F1 . . . A1 . . . C2 . . . A1 . . .', 'Bb1 . . . D2 . . . F2 . . . F1 . . .',
+        'E1 . . . G1 . . . Bb1 . . . Bb1 . . .', 'A1 . . . C#2 . . . E2 . . . G2 . . .',
+        'D2 . . . F2 . . . A2 . . . C3 . . .', 'A1 . . . . . . . E2 . . . A1 . A1x .'),
+      drums: 'K.....kgS.K...kg'.repeat(7) + 'K.....kgS.SSTTtt' },
+    { // Breakdown: slap bass, drums and clav over the organ, swelling into a riser; the sax climbs to the new key
+      chords: 'Dm9 G13 Dm9 B7'.split(' '), padInst: 'b3', dyn: [0.7, 1], riser: 1,
+      lead: bars(REST16, REST16, REST16, 'F#5 . A5 . B5 . D#6 . F#6 . A6 . - - - -'),
+      bass: bars(slapBar('D2'), slapBar('G1'), slapBar('D2'), 'B1 . B1x B2! B1 . B1x B2! B1 B2! B1 B2! B1 B2! A2! F#2!'),
+      drums: 'K..gS..gK.KgS..g'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
+    { // The hook on trumpets a whole step up, in E; its last bar turns back to D
+      ...HSB_A2,
+      chords: [...transposeChords(HSB_VAMP.slice(0, 7), 2), 'A7#9'],
+      lead: [...transpose(HSB_HOOK2.slice(0, 112), 2), ...HSB_HOOK.slice(112)],
+      bass: bars(...['E2', 'A1', 'E2', 'A1', 'E2', 'A1', 'C2', 'A1'].map(slapBar)),
+      drums: HSB_GROOVE.repeat(7) + 'K.hgS.hgSSSSTTtt' },
+  ] }
+
+/*
  * The trainer battle, first version, rearranged for the newer sound engine
  * (the original 8-bar loop is SONGS.battleClassic, in the music picker). The
  * melody is the same, note for note; around it, B's (SONGS.battleB) kind of
@@ -1843,6 +2125,62 @@ SONGS.battle = { file: null, loop: true, bpm: 156, div: 4, chordLen: 16,
   ] }
 
 /*
+ * The trainer battle for Hoenn and Sinnoh, first version: SONGS.battleHSA,
+ * trainer battle A refreshed as B was (SONGS.battleHSB). A's shape, so it's
+ * familiar: a fanfare on the five, the theme on brass over a driving
+ * three-three-two bass and power guitar, the theme again higher on violins,
+ * a bridge in the relative major with a choir, and a build back to the top.
+ * New in it:
+ *   - B minor, a step up from A's A minor and a little faster, on A's chords
+ *     (one, flat six, flat seven, five), the second time through the four;
+ *   - a new theme in A's rhythm: a long note, then running eighths that leap
+ *     and turn;
+ *   - the fanfare on the flat six and the five, over timpani, with a riser;
+ *   - the fuller pass adds a handheld-era synth arpeggio in sixteenths;
+ *   - the bridge turns through C major (the Neapolitan) to the five, over
+ *     timpani and the ride;
+ *   - the build swells and rises into the top.
+ * 164 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 41 s loop.
+ */
+const HSA_THEME = x2(bars('B4 . F#5 E5 D5 E5 F#5 A5', 'B5 . . A5 G5 F#5 G5 .', 'E5 . A5 E5 C#5 E5 A5 C#6', 'C#6~ . . B5 A#5 . F#5 .',
+  'D6 . C#6 B5 F#5 . D5 F#5', 'G5 . F#5 G5 B5 . A5 G5', 'E5 . G5 B5 E6 . D6 B5', 'C#6 B5 A#5 . F#5 . C#5v .'))
+const HSA_CHORDS = 'Bm G A F# Bm G Em F#'.split(' ')
+SONGS.battleHSA = { file: null, loop: true, bpm: 164, div: 4, chordLen: 16,
+  leadInst: 'brass', leadDouble: 'synth', leadDoubleVel: 0.26, harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: '',
+  intro: { chords: ['G', 'F#7'], power: false, leadDouble: null, riser: 1,
+    lead: bars('G5 . . G5 . . G5 . A5 . . A5 . . B5 .', 'C#6~ . . . . . . . - - - - - - - -'),
+    bass: bars('G1 . . G1 . . G1 . G1 . . G1 . . G1 .', 'F#1 . . . . . . . - - - - - - - -'),
+    drums: 'P..P..P.S..S..S.' + 'P...S...TTttSSSS' },
+  sections: [
+    { // The theme, on brass with a synth over it
+      chords: HSA_CHORDS, lead: HSA_THEME,
+      bass: bars(drive('B1'), drive('G1'), drive('A1'), drive('F#1'), drive('B1'), drive('G1'), drive('E1'), 'F#1 . . F#2 . . F#1 . A#1 . . A#2 . . C#2 .'),
+      drums: 'K.h.S.hKK.hKS.h.'.repeat(7) + 'K.h.S.hKSSSSTTtt' },
+    { // Higher and fuller: violins an octave up, the brass under them, octave bass, sixteenth hats, flourishes and a synth arpeggio
+      chords: HSA_CHORDS, leadInst: 'violins', leadOct: 1, leadDouble: null, doubles: [['brass', -1, 0.5]], hats16: true, runs: '...f...f',
+      ostinato: '0 1 2 3 2 1 2 3'.split(' '), ostinatoInst: 'pluck', ostinatoOct: 1,
+      lead: [...HSA_THEME.slice(0, 112), ...bars('C#5 . B4 . A#4 . F#4 . A#4 . B4 . C#5 . D5 .')],
+      bass: bars(pump('B1'), pump('G1'), pump('A1'), pump('F#1'), pump('B1'), pump('G1'), pump('E1'), 'F#1 . F#2 . F#1 . F#2 . A#1 . A#2 . C#2 . D2 .'),
+      drums: 'K.hKS.hgK.hKS.hK'.repeat(7) + 'K.hKS.hgTTttSSSS' },
+    { // The bridge: the relative major, half-time, a choir under the synth, through C major to the five; timpani and the ride
+      chords: 'G A D Bm G A C F#7'.split(' '), leadInst: 'synth', leadDouble: 'brass', leadDoubleOct: -1, leadDoubleVel: 0.4, padInst: 'choir', power: false,
+      perc: 'r.r.r.r.r.r.r.r.',
+      lead: bars('G5 . . . . . A5 . B5 . . . D6 . . .', 'C#6 . . . . . . . B5 . A5 . E5 . . .',
+        'F#5 . . . A5 . . . D6 . . . F#6 . E6 .', 'D6 . . . . . . . C#6 . B5 . F#5 . . .',
+        'G5 . . . . . A5 . B5 . . . E6 . . .', 'E6^ . . . . . . . D6 . C#6 . A5 . . .',
+        'E6 . . . G6 . . . E6 . . . C6 . . .', 'A#5~ . . . . . . . C#6 . E6 . F#6 . . .'),
+      bass: bars(walk('G1', 'B1', 'D2', 'G#1'), walk('A1', 'C#2', 'E2', 'C#2'), walk('D2', 'F#2', 'A2', 'A#1'), walk('B1', 'D2', 'F#2', 'F#1'),
+        walk('G1', 'B1', 'D2', 'G#1'), walk('A1', 'C#2', 'E2', 'B1'), walk('C2', 'E2', 'G2', 'G1'), walk('F#1', 'A#1', 'C#2', 'E2')),
+      drums: ('P.....hgS.....hg' + 'K.....hgS.K...hg').repeat(3) + 'P.....hgS.....hg' + 'P.....hgS.SSTTtt' },
+    { // The build: piano ostinato, timpani and toms, swelling into a riser and back to the top
+      chords: 'Bm Bm F#7 F#7'.split(' '), leadInst: 'synth', leadDouble: null, power: false, ostinato: '0 1 2 3 2 1 0 1'.split(' '), dyn: [0.65, 1], riser: 1,
+      lead: bars(REST16, '- - - - - - - - B4 . D5 . F#5 . B5 .', 'A#5 . . . . . . . C#6 . . . E6 . . .', 'C#6 . . . E6 . . . F#6 . . . . . . .'),
+      bass: bars('B1 . . . . . . . B1 . . B1 . . B1 .', 'B1 . . . . . . . B1 . . B1 . . B1 .', drive('F#1'), 'F#1 . F#2 . F#1 . F#2 . F#1 F#2 F#1 F#2 F#1 F#2 F#1 F#2'),
+      drums: 'P...h...S...h...' + 'P...h...S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSSSSS' },
+  ] }
+
+/*
  * The wild battle, rearranged for the newer engine like trainer battle A (the
  * original 8-bar loop is SONGS.wildClassic, in the music picker). The melody
  * is the same, note for note, on a sixteenth grid at the same 160 bpm, in
@@ -1892,6 +2230,416 @@ SONGS.wild = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
         'C#5 . . . . . . . E5 . . . . . . .', 'G5 . . . A5 . . . C#6 . . . E6 . . .'),
       bass: bars('D2 . . . . . . . D2 . . D2 . . D2 .', 'D2 . . . . . . . D2 . . D2 . . D2 .', drive('A1'), 'A1 . A2 . A1 . A2 . A1 A2 A1 A2 A1 A2 A1 A2'),
       drums: 'K...h...S...h...' + 'K...h...S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSXXXX' },
+  ] }
+
+/*
+ * The wild battle for Hoenn and Sinnoh: SONGS.wildHS, the wild battle
+ * (SONGS.wild, and the original 8-bar loop, SONGS.wildClassic) refreshed as
+ * trainer battle A was (SONGS.battleHSA). The original's shape, so it's
+ * familiar: a call on the five, the theme twice, a bridge that lifts into the
+ * relative major, and a build back to the top. New in it:
+ *   - E minor, a step up from the original's D minor and a little faster, on
+ *     its chords (one, flat six, flat seven, five; then the four for the
+ *     seven);
+ *   - a new theme in the original's rhythm, opening on the original's call
+ *     (up the chord, then down by step) before it goes its own way, and
+ *     keeping its turn into the five;
+ *   - the theme on a horn section, with a ping-pong echo and a handheld-era
+ *     synth pluck an octave over it, and a tambourine on the backbeat;
+ *   - again on violins with the horns under them, flute runs in its long
+ *     notes, an octave bass and sixteenth hats, climbing into the bridge;
+ *   - the bridge in G major: a new tune on the synth, echoing, a flute under
+ *     it, over a tonewheel organ, congas and the ride, half-time, with a
+ *     walking bass;
+ *   - the build: the synth pluck's arpeggio, timpani and the call hammered
+ *     on the horns, swelling into a riser and back to the top.
+ * 168 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 40 s loop.
+ */
+const WILDHS_THEME = x2(bars('E5 . G5 B5 . A5 G5 F#5', 'G5 . C6 . B5 . G5 E5', 'F#5 . A5 . D6 . C6 B5', 'B5 . . . F#5 . D#5 F#5',
+  'G5 . B5 E6 . D6 B5 G5', 'E6 . D6 C6 . G5 A5 B5', 'C6 . A5 . E6 . D6 C6', 'D#6 . B5 . F#5 . . -'))
+const WILDHS_CHORDS = 'Em C D B Em C Am B'.split(' ')
+/** Flute runs in the theme's long notes, the second time through. */
+const WILDHS_RUNS = bars(REST16, '- - - - - - - - - - G6 F#6 E6 D6 C6 B5', REST16, '- - B5 C6 D#6 E6 F#6 . . . - - - - - -',
+  REST16, '- - - - - - - - - - E6 D6 C6 B5 A5 G5', REST16, REST16)
+SONGS.wildHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
+  leadInst: 'horns', leadDouble: 'pluck', leadDoubleOct: 1, leadDoubleVel: 0.22, harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: '', echo: { lead: 0.12 }, leadVel: 1.05,
+  intro: { chords: ['B7', 'B7'], power: false, leadDouble: null, riser: 1,
+    lead: bars('B4 . . B4 . . B4 . D#5 . . D#5 . . F#5 .', 'A5~ . . . . . . . - - - - - - - -'),
+    bass: bars('B1 . . B1 . . B1 . B1 . . B1 . . B1 .', 'B1 . . . . . . . - - - - - - - -'),
+    drums: 'P..P..P.S..S..S.' + 'P...S...TTttSSSS' },
+  sections: [
+    { // The theme, on horns, a synth pluck over them, the tambourine on the backbeat
+      chords: WILDHS_CHORDS, lead: WILDHS_THEME, perc: '....j.......j...',
+      bass: bars(drive('E2'), drive('C2'), drive('D2'), drive('B1'), drive('E2'), drive('C2'), drive('A1'), 'B1 . . B2 . . B1 . D#2 . . F#2 . . A2 .'),
+      drums: 'K.h.S.hKK.h.S.hK'.repeat(7) + 'K.h.S.hKTTttSSSS' },
+    { // Again: violins, the horns under them, flute runs, octave bass, sixteenth hats; the last bar climbs into the bridge
+      chords: WILDHS_CHORDS, leadInst: 'violins', leadDouble: null, doubles: [['horns', -1, 0.45]], hats16: true,
+      counter: WILDHS_RUNS, counterInst: 'flute', counterVel: 0.7, perc: 'j.j.j.j.j.j.j.j.',
+      lead: [...WILDHS_THEME.slice(0, 112), ...bars('D#6 . B5 . F#5 . A5 . B5 . D#6 . F#6 . A6 .')],
+      bass: bars(pump('E2'), pump('C2'), pump('D2'), pump('B1'), pump('E2'), pump('C2'), pump('A1'), 'B1 . B2 . B1 . B2 . D#2 . F#2 . A2 . B2 .'),
+      drums: 'K.hKS.hgK.hKS.hg'.repeat(7) + 'K.hKS.hgSSSSTTtt' },
+    { // The bridge: G major, half-time, the synth echoing over an organ, a flute under it, congas and the ride
+      chords: 'Cmaj7 D Bm7 Em7 Am7 D G B7'.split(' '), leadInst: 'synth', leadDouble: 'flute', leadDoubleOct: -1, leadDoubleVel: 0.5,
+      padInst: 'b3', power: false, echo: { lead: 0.2 }, perc: ['n.m..nm.n.m..um.', 'r.r.r.r.r.r.r.r.'],
+      lead: bars('G6 . . . . . E6 . B5 . . . C6 . D6 .', 'E6 . . . . . D6 . A5 . . . F#5 . A5 .',
+        'B5 . . . . . D6 . F#6 . . . A6 . . .', 'G6 . . . . . . . F#6 . E6 . D6 . B5 .',
+        'C6 . . . . . E6 . A6 . . . G6 . E6 .', 'F#6 . . . . . E6 . D6 . . . A5 . C6 .',
+        'B5 . . . D6 . G6 . . . . . F#6 . E6 .', 'D#6~ . . . . . . . F#6 . . . A6 . . .'),
+      bass: bars(walk('C2', 'E2', 'G2', 'E2'), walk('D2', 'F#2', 'A2', 'A#1'), walk('B1', 'D2', 'F#2', 'D#2'), walk('E2', 'G2', 'B2', 'G#1'),
+        walk('A1', 'C2', 'E2', 'C#2'), walk('D2', 'F#2', 'A2', 'F#2'), walk('G1', 'B1', 'D2', 'A#1'), walk('B1', 'D#2', 'F#2', 'A2')),
+      drums: ('K.....h.S.....h.' + 'K.....h.S.K...h.').repeat(3) + 'K.....h.S.....h.' + 'K.....h.S.SSTTtt' },
+    { // The build: the pluck's arpeggio, timpani and the call hammered on the horns, swelling into a riser and back to the top
+      chords: 'Em Em B7 B7'.split(' '), leadDouble: null, power: false, ostinato: '0 1 2 3 2 1 0 1'.split(' '), ostinatoInst: 'pluck', ostinatoOct: 1,
+      dyn: [0.65, 1], riser: 1,
+      lead: bars(REST16, 'E5 . . E5 . . G5 . B5 . . . - - - -', 'D#5 . . D#5 . . F#5 . A5 . . . - - - -', 'B5 . . B5 . . D#6 . F#6 . . . . . . .'),
+      bass: bars('E2 . . . . . . . E2 . . E2 . . E2 .', 'E2 . . . . . . . E2 . . E2 . . E2 .', drive('B1'), 'B1 . B2 . B1 . B2 . B1 B2 B1 B2 B1 B2 B1 B2'),
+      drums: 'P..P..P.S...h...' + 'P..P..P.S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSSSSS' },
+  ] }
+
+/*
+ * The gym leader's intro for Hoenn and Sinnoh: SONGS.gymIntroHS, under the VS
+ * splash and the leader's words, before their battle (SONGS.gymHS). A brass
+ * fanfare on the flat six and the five, over a timpani roll, then a stately
+ * eight-bar loop that holds for as long as they talk: the battle's theme as
+ * a chorale, slow and broad, on brass with bells over it and a tonewheel
+ * organ under it, the brass answering as they will in the battle. Its second
+ * half is new: up to C minor, then down by step to D7, which leads into the
+ * battle. Quieter than the battle, so it stays under the words.
+ * 108 bpm, sixteenth-note grid, 16 steps a bar: a 4.4 s fanfare, then an 18 s loop.
+ */
+SONGS.gymIntroHS = { file: null, loop: true, bpm: 108, div: 4, chordLen: 16, vol: 0.9,
+  leadInst: 'brass', leadDouble: 'bells', leadDoubleOct: 1, leadDoubleVel: 0.2, harmInst: 'brass', padInst: 'b3',
+  counter: bars(REST16, REST16, REST16, '- - - - - - - - D5 . F#5 . A5 . C6 .', REST16, REST16, REST16, REST16), counterInst: 'horns', counterVel: 0.7,
+  comp: false, glock: false, hats16: false, crash: false, fill: '',
+  intro: { chords: ['Eb', 'D'], leadDouble: null, counter: null, padInst: 'brass', crash: true, riser: 1,
+    lead: bars('Eb5 . . . G5 . . . Bb5 . . . Eb6 . . .', 'D6~ . . . . . . . - - - - - - - -'),
+    bass: bars('Eb1 . . . . . . . . . . . . . . .', 'D1 . . . . . . . D1 . . . D1 . . .'),
+    drums: 'P...............' + 'P.......PPPPPPPP' },
+  sections: [{
+    chords: 'Gm F Eb D Cm Gm Eb D7'.split(' '),
+    lead: bars('G5 . . . D5 . G5 . Bb5 . . . A5 . G5 .', 'A5 . . . F5 . A5 . C6 . . . Bb5 . A5 .',
+      'Bb5 . . . G5 . Bb5 . Eb6 . . . D6 . C6 .', 'D6~ . . . . . . . - - - - - - - -',
+      'C6 . . . . . . . Eb6 . . . D6 . C6 .', 'Bb5 . . . . . . . D6 . . . C6 . Bb5 .',
+      'Eb6 . . . D6 . . . C6 . . . Bb5 . . .', 'A5 . . . . . . . F#5 . . . . . . .'),
+    bass: bars('G1 . . . . . . . D2 . . . . . . .', 'F1 . . . . . . . C2 . . . . . . .', 'Eb1 . . . . . . . Bb1 . . . . . . .', 'D1 . . . . . . . A1 . . . D2 . . .',
+      'C2 . . . . . . . G1 . . . . . . .', 'G1 . . . . . . . D2 . . . . . . .', 'Eb1 . . . . . . . Bb1 . . . . . . .', 'D1 . . . . . . . A1 . . . C2 . . .'),
+    drums: 'P...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.P.......'
+      + 'K...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.S...h...' + 'K...h.h.S...TTtt' }] }
+
+/*
+ * The gym battle for Hoenn and Sinnoh: SONGS.gymHS, the region's gym leaders.
+ * A new piece, not a refresh. Where the gym battle (SONGS.gym) drives a
+ * three-three-two rhythm over a falling chromatic bass, this one is an arena
+ * march, straight and stamping:
+ *   - G minor at 160 bpm, over the Andalusian cadence (one, flat seven, flat
+ *     six, five): the bass steps down while the theme climbs against it, a
+ *     step higher each bar, in a march rhythm (a long note, then two short);
+ *   - the theme on a horn section with a synth over it and a tonewheel organ
+ *     under it, power guitar and octave bass, the brass answering each half
+ *     of it;
+ *   - again a minor third higher, in B-flat minor: violins with the horns
+ *     under them, a choir, horn stabs that fall off, sixteenth hats;
+ *   - a broad bridge in E-flat major, half-time, on the brass over the choir,
+ *     the strings in tremolo and timpani, turning on D7 for home;
+ *   - a build: strings in sixteenths, a galloping bass, timpani, and the
+ *     horns climbing by semitones, swelling into a riser and back to the top.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
+ */
+const GYMHS_CHORDS = 'Gm F Eb D Gm F Eb D7'.split(' ')
+const GYMHS_THEME = bars('G5 . . . D5 . G5 . Bb5 . . . A5 . G5 .', 'A5 . . . F5 . A5 . C6 . . . Bb5 . A5 .',
+  'Bb5 . . . G5 . Bb5 . Eb6 . . . D6 . C6 .', 'D6~ . . . . . . . - - - - - - - -',
+  'D6 . . . Bb5 . G5 . D5 . . . G5 . Bb5 .', 'C6 . . . A5 . F5 . C6 . . . F6 . Eb6 .',
+  'Eb6 . . . Bb5 . G5 . Eb5 . . . G5 . Bb5 .', 'C6~ . . . . . . . - - - - - - - -')
+/** The brass answering each half of the theme, in its rests. */
+const GYMHS_ANSWER = bars(REST16, REST16, REST16, '- - - - - - - - D5 . F#5 . A5 . C6 .', REST16, REST16, REST16, '- - - - - - - - D5 . F#5 . A5 . . .')
+const GYMHS_STOMP = 'K.h.S.h.KKh.S.h.'
+SONGS.gymHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'horns', leadDouble: 'synth', leadDoubleOct: 1, leadDoubleVel: 0.24, harmInst: 'strings', padInst: 'b3', power: true,
+  counter: GYMHS_ANSWER, counterInst: 'brass', counterVel: 0.8, echo: { horn: 0.15 }, leadVel: 1.1,
+  comp: false, glock: false, hats16: false, crash: true, fill: '',
+  intro: { chords: ['Eb', 'D'], power: false, leadDouble: null, counter: null, padInst: 'brass', riser: 1,
+    lead: bars('Eb5 . . . Bb5 . . . Eb6 . . . D6 . C6 .', 'D6~ . . . . . . . - - - - - - - -'),
+    bass: bars('Eb1 . . . . . . . Eb1 . . . . . . .', 'D1 . . . . . . . D1 . D1 . D1 . D1 .'),
+    drums: 'P.......P...P.P.' + 'PPPPPPPPSSSSSSSS' },
+  sections: [
+    { // The theme, on horns over the organ, the brass answering
+      chords: GYMHS_CHORDS, lead: GYMHS_THEME,
+      bass: bars(pump('G1'), pump('F1'), pump('Eb1'), pump('D1'), pump('G1'), pump('F1'), pump('Eb1'), 'D1 . D2 . D1 . D2 . F#1 . A1 . C2 . D2 .'),
+      drums: GYMHS_STOMP.repeat(7) + 'K.h.S.h.TTttSSSS' },
+    { // A minor third higher: violins, the horns under them, a choir, stabs; the last bar turns to B-flat 7, for the bridge
+      chords: [...transposeChords(GYMHS_CHORDS.slice(0, 7), 3), 'Bb7'], leadInst: 'violins', leadDouble: null, doubles: [['horns', -1, 0.45]],
+      padInst: 'choir', hats16: true, stabs: '....x.......x..v', stabInst: 'horns',
+      lead: [...transpose(GYMHS_THEME.slice(0, 112), 3), ...bars('D6~ . . . . . . . - - - - - - - -')],
+      counter: [...transpose(GYMHS_ANSWER.slice(0, 112), 3), ...bars('- - - - - - - - F5 . Ab5 . Bb5 . C6 .')],
+      bass: bars(pump('Bb1'), pump('Ab1'), pump('F#1'), pump('F1'), pump('Bb1'), pump('Ab1'), pump('F#1'), 'Bb1 . Bb2 . Bb1 . Bb2 . D2 . F2 . Ab2 . Bb2 .'),
+      drums: 'K.hKS.hgK.hKS.hg'.repeat(7) + 'K.hKS.hgSSSSTTtt' },
+    { // The bridge: E-flat major, half-time, broad brass over a choir, the strings in tremolo, timpani; D7 for home
+      chords: 'Eb Bb Cm Gm Ab Eb Cm D7'.split(' '), leadInst: 'brass', leadDouble: 'synth', leadDoubleOct: 1, leadDoubleVel: 0.22,
+      padInst: 'choir', counter: null, power: false, trem: '. . x x . . x x'.split(' '), perc: 'r.r.r.r.r.r.r.r.',
+      lead: bars('Eb6 . . . . . . . Bb5 . . . G5 . Bb5 .', 'D6 . . . . . . . F5 . . . Bb5 . D6 .',
+        'Eb6 . . . . . G6 . . . F6 . Eb6 . D6 .', 'D6 . . . . . . . Bb5 . . . . . . .',
+        'C6 . . . . . Eb6 . Ab6 . . . G6 . F6 .', 'G6 . . . . . . . Eb6 . . . Bb5 . . .',
+        'C6 . . . Eb6 . . . G6 . . . F6 . Eb6 .', 'D6~ . . . . . . . - - - - - - - -'),
+      bass: bars('Eb2 . . . . . . . Bb1 . . . . . . .', 'Bb1 . . . . . . . F2 . . . . . . .', 'C2 . . . . . . . G1 . . . . . . .', 'G1 . . . . . . . D2 . . . . . . .',
+        'Ab1 . . . . . . . Eb2 . . . . . . .', 'Eb2 . . . . . . . Bb1 . . . . . . .', 'C2 . . . . . . . G1 . . . . . . .', 'D2 . . . . . . . A1 . . . C2 . D2 .'),
+      drums: ('K...h...S...h...' + 'K...h...S...h.K.').repeat(3) + 'K...h...S...h...' + 'P.P.P.P.PPPPSSSS' },
+    { // The build: strings in sixteenths, a galloping bass, timpani, the horns climbing by semitones into a riser
+      chords: 'Gm Gm D7 D7'.split(' '), leadInst: 'horns', leadDouble: null, counter: null, padInst: 'strings', power: false,
+      ostinato: '0 1 2 3 2 1 0 1'.split(' '), ostinatoInst: 'violins', trem: 'x x x x'.split(' '), dyn: [0.6, 1], riser: 1,
+      lead: bars(REST16, 'G4 . . . A4 . . . Bb4 . . . B4 . . .', 'C5 . . . C#5 . . . D5 . . . Eb5 . . .', 'D5 . F#5 . A5 . C6 . D6 . . . . . . .'),
+      bass: bars('G1 . G1 G1 G1 . G1 G1 G1 . G1 G1 G1 . G1 G1', 'G1 . G1 G1 G1 . G1 G1 G1 . G1 G1 G1 . G1 G1',
+        'D2 . D2 D2 D2 . D2 D2 D2 . D2 D2 D2 . D2 D2', 'D2 . D2 D2 D2 . D2 D2 D2 . D2 D2 D2 . D2 D2'),
+      drums: 'P.......P.......' + 'P.......P...P.P.' + 'K.K.S.K.K.K.S.SS' + 'TTttTTttSSSSSSSS' },
+  ] }
+
+/*
+ * The Elite Four battle for Hoenn and Sinnoh: SONGS.eliteHS, both regions'
+ * Elite Fours. A new piece, unlike the others: the gym drives three-three-
+ * two, Johto's Elite Four gallops in 12/8, Kanto's pushes three-three-three-
+ * three-two-two; this one's verse is in 7/8, a riff that never settles,
+ * until its chorus breaks into a broad 4/4.
+ *   - C minor at 168 bpm. The verse is a 2+2+3 riff (fourteen sixteenths a
+ *     bar), the bass and power guitar on it together, two bars on each
+ *     chord, turning down and then up;
+ *   - over it, violins with the horns an octave under, in unison, no harmony,
+ *     over a tonewheel organ;
+ *   - the verse again, darker, through the Neapolitan (D-flat), a choir under
+ *     it, the brass in harmony and horn stabs on the long group;
+ *   - the chorus: 4/4 at last, half-time, a broad tune on the violins and
+ *     brass over a choir and trembling strings, through A-flat, B-flat and
+ *     G minor (six, seven, five);
+ *   - the duel: 7/8 again, in F minor, the violins and the brass trading
+ *     phrases over the riff and the ride;
+ *   - the hush: half-time, bells over a choir and the piano, the strings
+ *     trembling, swelling from almost nothing into a riser, turning on A7;
+ *   - the chorus once more, a whole step higher, in D minor, with the whole
+ *     band and bells on the tune, turning on G7 back to C minor;
+ *   - a build in 7/8 again: a piano ostinato, timpani and the verse's opening
+ *     on the horns, swelling into a riser and back to the top.
+ * 168 bpm, sixteenth-note grid: a 2.5 s intro, then a 69 s loop.
+ */
+/** A 7/8 bar of the riff on one bass note: low, octave, low, octave, low, then a turn (semitones from the note). */
+const riff7 = (n, a, b) => { const [hi, x, y] = [12, a, b].map((k) => transpose([n], k)[0]); return `${n} . ${hi} . ${n} . ${hi} . ${n} . ${x} . ${y} .` }
+const REST14 = '- - - - - - - - - - - - - -'
+const E4HS_GROOVE = 'K.h.S.h.K.KhS.'
+const E4HS_THEME = bars('G5 . . . Ab5 . . . G5 . . . Eb5 .', 'C6 . . . B5 . . . C6 . D6 . Eb6 .',
+  'Eb6 . . . . . . . C6 . . . Ab5 .', 'G5 . . . Ab5 . . . C6 . . . Eb6 .',
+  'F6 . . . Eb6 . . . C6 . . . Ab5 .', 'G5 . . . Ab5 . . . F5 . Ab5 . C6 .',
+  'B5 . . . . . . . D6 . . . F6 .', 'G6~ . . . . . . . . . . . - -')
+const E4HS_CHORUS_CHORDS = 'Ab Bb Gm Cm Ab Bb Fm G'.split(' ')
+const E4HS_CHORUS = bars('C6 . . . . . . . Eb6 . . . Ab6 . . .', 'G6 . . . . . . . F6 . . . D6 . . .',
+  'D6 . . . . . Eb6 . F6 . . . G6 . . .', 'G6~ . . . . . . . Eb6 . . . C6 . . .',
+  'C6 . . . . . . . Eb6 . . . Ab6 . . .', 'F6 . . . . . . . D6 . . . Bb5 . . .',
+  'C6 . . . . . . . F6 . . . Ab6 . G6 .', 'G6~ . . . . . . . F6 . D6 . B5 . G5 .')
+SONGS.eliteHS = { file: null, loop: true, bpm: 168, div: 4, chordLen: 14,
+  leadInst: 'violins', leadVel: 1.05, doubles: [['horns', -1, 0.5]], harm: false, harmInst: 'brass', padInst: 'b3', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: '',
+  intro: { chords: ['Cm', 'Cm'], crash: false, riser: 1,
+    lead: bars(REST14, '- - - - - - - - G4 . C5 . Eb5 .'),
+    bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7)),
+    drums: 'P...P...P.P.P.' + 'P...P...PPPPPP' },
+  sections: [
+    { // The verse, in 7/8: the riff, and the violins and horns in unison over the organ
+      chords: 'Cm Cm Ab Ab Fm Fm G G'.split(' '), lead: E4HS_THEME,
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('F1', 7, 3), riff7('F1', 3, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: E4HS_GROOVE.repeat(7) + 'K.h.S.h.TTttSS' },
+    { // Again, darker: through D-flat, a choir, the brass in harmony, horn stabs on the long group
+      chords: 'Cm Cm Ab Ab Db Db G7 G7'.split(' '), harm: true, padInst: 'choir', hats16: true, stabs: '........x...v.', stabInst: 'horns',
+      lead: [...E4HS_THEME.slice(0, 56), ...bars('F6 . . . Eb6 . . . Db6 . . . Ab5 .', 'F5 . . . Ab5 . . . Db6 . F6 . Ab6 .',
+        'G6 . . . . . . . F6 . . . D6 .', 'B5~ . . . . . . . . . . . - -')],
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: E4HS_GROOVE.repeat(7) + 'K.h.S.h.SSSSSS' },
+    { // The chorus: 4/4 at last, half-time and broad, over a choir and trembling strings
+      chordLen: 16, chords: E4HS_CHORUS_CHORDS, doubles: [['brass', -1, 0.5]], harm: true, harmInst: 'strings', padInst: 'choir',
+      trem: '. . . . x x x x'.split(' '), lead: E4HS_CHORUS,
+      bass: bars(pump('Ab1'), pump('Bb1'), pump('G1'), pump('C2'), pump('Ab1'), pump('Bb1'), pump('F1'), 'G1 . G2 . G1 . G2 . B1 . D2 . F2 . G2 .'),
+      drums: 'K.h.h.h.S.h.h.hK'.repeat(7) + 'K.h.h.h.S.S.TTtt' },
+    { // The duel: 7/8 again, F minor, the violins and the brass trading phrases over the riff and the ride
+      chords: 'Fm Fm Db Db Bbm Bbm C C'.split(' '), doubles: [], harm: true, harmInst: 'strings',
+      lead: bars('F5 . Ab5 . C6 . . . Db6 . C6 . Ab5 .', 'G5 . . . E5 . . . F5 . . . - -', REST14, REST14,
+        'Bb5 . Db6 . F6 . . . Gb6 . F6 . Db6 .', 'C6 . . . A5 . . . Bb5 . . . - -', REST14, REST14),
+      counter: bars(REST14, REST14, 'F4 . Ab4 . Db5 . . . Eb5 . Db5 . Ab4 .', 'C5 . . . Ab4 . . . F4 . . . - -',
+        REST14, REST14, 'E5 . G5 . C6 . . . Db6 . C6 . G5 .', 'Bb5 . . . G5 . . . E5 . C5 . E5 .'), counterInst: 'brass', counterVel: 0.85,
+      bass: bars(riff7('F2', -2, -5), riff7('F2', 3, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('Bb1', -2, -5), riff7('Bb1', 3, 7), riff7('C2', 4, 7), riff7('C2', 7, 10)),
+      drums: 'K.r.S.r.K.KrS.'.repeat(7) + 'K.r.S.r.TTttSS' },
+    { // The hush: half-time, bells over a choir and the piano, the strings trembling, swelling into a riser; A7 for D minor
+      chordLen: 16, chords: 'Ab Eb Fm Db Ab Eb Bbm A7'.split(' '), leadInst: 'bells', doubles: [['violins', 0, 0.3]], harm: true, harmInst: 'strings',
+      padInst: 'choir', power: false, ostinato: '0 1 2 1 3 1 2 1'.split(' '), trem: '. . . . x x x x'.split(' '), dyn: [0.55, 1], riser: 1, crash: false,
+      lead: bars('C6 . . . . . . . . . . . Eb6 . . .', 'Bb5 . . . . . . . G5 . . . . . . .', 'Ab5 . . . . . . . C6 . . . . . . .', 'F6 . . . . . . . . . . . . . . .',
+        'Eb6 . . . . . . . C6 . . . Ab5 . . .', 'G5 . . . . . . . Bb5 . . . Eb6 . . .', 'Db6 . . . . . . . F6 . . . . . . .', 'E6 . . . . . . . C#6 . . . A5 . . .'),
+      bass: bars('Ab1 . . . . . . . . . . . . . . .', 'Eb2 . . . . . . . . . . . . . . .', 'F1 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . . . . . . . . .',
+        'Ab1 . . . . . . . . . . . . . . .', 'Eb2 . . . . . . . . . . . . . . .', 'Bb1 . . . . . . . . . . . . . . .', 'A1 . . . . . . . A1 . . . A1 . A1 .'),
+      drums: ('P.......h.......' + '........h.......').repeat(3) + 'P.......h.......' + 'P...P...PPPPSSSS' },
+    { // The chorus once more, a whole step higher, in D minor, the whole band and bells on the tune; G7 back to C minor
+      chordLen: 16, chords: [...transposeChords(E4HS_CHORUS_CHORDS.slice(0, 7), 2), 'G7'], doubles: [['brass', -1, 0.5], ['bells', 0, 0.2]],
+      harm: true, harmInst: 'strings', padInst: 'choir', hats16: true, trem: 'x x x x x x x x'.split(' '),
+      lead: [...transpose(E4HS_CHORUS.slice(0, 112), 2), ...E4HS_CHORUS.slice(112)],
+      bass: bars(pump('Bb1'), pump('C2'), pump('A1'), pump('D2'), pump('Bb1'), pump('C2'), pump('G1'), 'G1 . G2 . G1 . G2 . B1 . D2 . F2 . G2 .'),
+      drums: 'K.h.h.h.S.h.h.hK'.repeat(7) + 'K.h.h.h.S.S.TTtt' },
+    { // The build, in 7/8 again: a piano ostinato, timpani, the verse's opening on the horns, into a riser
+      chords: 'Cm Cm G7 G7'.split(' '), leadInst: 'horns', doubles: [], power: false, ostinato: '0 2 1 2 0 2 1 2 0 2 1 3 2 1'.split(' '),
+      dyn: [0.6, 1], riser: 1,
+      lead: bars(REST14, 'G5 . . . Ab5 . . . G5 . . . Eb5 .', 'B4 . . . C5 . . . D5 . . . F5 .', 'G5 . . . Ab5 . . . B5 . D6 . F6 .'),
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: 'P...P...P.P.P.' + 'P...P...P.P.P.' + E4HS_GROOVE + 'TTttTTttSSSSSS' },
+  ] }
+
+/*
+ * The Elite Four's intro for Hoenn and Sinnoh: SONGS.e4IntroHS, under the VS
+ * splash and each member's words, before their battle (SONGS.eliteHS). A
+ * fanfare on the flat six and the five, brass over a timpani roll, then the
+ * battle's 7/8 verse slowed right down and held for as long as they talk:
+ *   - the riff underneath on low strings, its two-two-three marked by
+ *     timpani and a side stick;
+ *   - the tune an octave down on horns, bells an octave over them, over a
+ *     tonewheel organ;
+ *   - again, darker, through D-flat as in the battle: a choir, the brass in
+ *     harmony and answering on the long notes, and a last bar that climbs the
+ *     diminished seventh over G into C minor.
+ * Quieter than the battle, so it stays under the words.
+ * 104 bpm, sixteenth-note grid, 14 steps a bar: a 4.6 s fanfare, then a 32 s loop.
+ */
+SONGS.e4IntroHS = { file: null, loop: true, bpm: 104, div: 4, chordLen: 14, vol: 0.8,
+  leadInst: 'horns', leadVel: 1.2, leadDouble: 'bells', leadDoubleOct: 1, leadDoubleVel: 0.2, harm: false, harmInst: 'brass', padInst: 'b3', bassInst: 'lowstrings',
+  comp: false, glock: false, hats16: false, crash: false, fill: '',
+  intro: { chordLen: 16, chords: ['Ab', 'G'], leadInst: 'brass', leadDouble: null, padInst: 'brass', crash: true, riser: 1,
+    lead: bars('Ab4 . . . C5 . . . Eb5 . . . Ab5 . . .', 'G5~ . . . . . . . - - - - - - - -'),
+    bass: bars('Ab1 . . . . . . . . . . . . . . .', 'G1 . . . . . . . G1 . . . G1 . . .'),
+    drums: 'P...............' + 'P.......PPPPPPPP' },
+  sections: [
+    { // The verse, slowed: the riff on low strings, the tune on horns and bells over the organ
+      chords: 'Cm Cm Ab Ab Fm Fm G G'.split(' '), lead: transpose(E4HS_THEME, -12),
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('F1', 7, 3), riff7('F1', 3, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: ('P...k...K.h.k.' + 'K...k...K.h.k.').repeat(3) + 'P...k...K.h.k.' + 'K...k...P.PPPP' },
+    { // Again, darker, through D-flat: a choir, the brass in harmony and answering, the diminished seventh over G
+      chords: 'Cm Cm Ab Ab Db Db G7 G7'.split(' '), harm: true, padInst: 'choir',
+      lead: transpose([...E4HS_THEME.slice(0, 56), ...bars('F6 . . . Eb6 . . . Db6 . . . Ab5 .', 'F5 . . . Ab5 . . . Db6 . F6 . Ab6 .',
+        'G6 . . . . . . . F6 . . . D6 .', 'B5~ . . . . . . . . . . . - -')], -12),
+      counter: bars(REST14, REST14, '- - Ab3 . C4 . Eb4 . - - - - - -', REST14,
+        REST14, REST14, '- - G3 . B3 . D4 . - - - - - -', 'G3 . . . . . B3 . D4 . F4 . Ab4 .'), counterInst: 'brass', counterVel: 0.7,
+      bass: bars(riff7('C2', -2, -5), riff7('C2', 3, 7), riff7('Ab1', -1, -5), riff7('Ab1', 4, 7), riff7('Db2', -1, -5), riff7('Db2', 4, 7), riff7('G1', 4, 7), riff7('G1', 7, 10)),
+      drums: ('P...k.h.K.h.k.' + 'K...k.h.K.h.k.').repeat(3) + 'P...k.h.K.h.k.' + 'K...k.h.P.PPPP' },
+  ] }
+
+/*
+ * The Champion's intro for Hoenn and Sinnoh: SONGS.championIntroHS, under the
+ * VS splash and Wallace's or Cynthia's words, before the Champion's battle
+ * (SONGS.champion). Where the Elite Four's intro is the battle slowed down,
+ * this one foreshadows the Champion's: F minor, the strings and the piano,
+ * and the semitone it hammers on (C leaning on D-flat), here held and sung.
+ *   - A fanfare: brass climbing the F minor chord to the D-flat, which falls
+ *     a semitone to C, the piano ripping up into the loop.
+ *   - The hush: violins alone over a choir, a piano figure and a low-string
+ *     pedal, leaning on the semitone again and again (C on D-flat, F on
+ *     G-flat, C on D-flat over C7).
+ *   - The rise: the Neapolitan's warmth (D-flat, E-flat, G-flat), the
+ *     violins an octave up with the brass under them and in harmony, the
+ *     strings trembling, piano flourishes, through a diminished seventh on E
+ *     to C7, and the semitone once more.
+ * Quieter than the battle, so it stays under the words.
+ * 92 bpm, sixteenth-note grid, 16 steps a bar: a 5.2 s fanfare, then a 42 s loop.
+ */
+/** The Champion's two tunes for Hoenn and Sinnoh: sung slowly in its intro, and at speed in its battle (SONGS.championHS). */
+const CHAMPHS_HUSH_CHORDS = 'Fm Fm Db Db Bbm Bbm C C7'.split(' ')
+const CHAMPHS_HUSH = bars('C5 . . . . . . . Db5 . . . C5 . . .', 'Ab4 . . . . . . . F4 . . . . . . .',
+  'F5 . . . . . . . Gb5 . . . F5 . . .', 'Db5 . . . . . . . Ab4 . . . . . . .',
+  'Bb4 . . . Db5 . . . F5 . . . Bb5 . . .', 'Ab5 . . . . . . . Gb5 . . . F5 . . .',
+  'E5 . . . . . . . G5 . . . . . . .', 'Bb5 . . . . . . . Db6 . . . C6 . . .')
+const CHAMPHS_RISE_CHORDS = 'Db Eb Fm Fm Gb Db Edim7 C7'.split(' ')
+const CHAMPHS_RISE = bars('Ab5 . . . . . . . F5 . . . Ab5 . . .', 'Bb5 . . . . . . . G5 . . . Bb5 . . .',
+  'C6 . . . . . . . . . . . Ab5 . C6 .', 'F6 . . . . . . . Eb6 . . . C6 . . .',
+  'Db6 . . . . . . . Bb5 . . . Gb5 . . .', 'Ab5 . . . . . . . F5 . . . Db6 . . .',
+  'Db6 . . . . . . . Bb5 . . . G5 . . .', 'C6 . . . . . . . Db6 . . . C6 . . .')
+SONGS.championIntroHS = { file: null, loop: true, bpm: 92, div: 4, chordLen: 16, vol: 0.95,
+  leadInst: 'violins', harm: false, harmInst: 'brass', padInst: 'choir', bassInst: 'lowstrings',
+  comp: false, glock: false, hats16: false, power: false, crash: false, fill: '',
+  intro: { chordLen: 8, chords: 'Fm Fm Db C'.split(' '), leadInst: 'brass', doubles: [['brass', -1, 0.4]], padInst: 'brass', crash: true, riser: 1, runs: '. . . f'.split(' '),
+    lead: bars('F4 . . . C5 . . . F5 . . . Ab5 . C6 .', 'Db6 . . . . . . . C6~ . . . . . . .'),
+    bass: bars('F1 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . C2 . . . C2 . C2 .'),
+    drums: 'P.......P...P.P.' + 'P.......PPPPPPPP' },
+  sections: [
+    { // The hush: violins alone over a choir, a piano figure and a pedal, leaning on the semitone
+      chords: CHAMPHS_HUSH_CHORDS, ostinato: '0 - 1 - 2 - 3 - 2 - 1 - 2 - 1 -'.split(' '), lead: CHAMPHS_HUSH,
+      bass: bars('F1 . . . . . . . . . . . . . . .', 'F1 . . . . . . . C2 . . . . . . .', 'Db2 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . Ab1 . . . . . . .',
+        'Bb1 . . . . . . . . . . . . . . .', 'Bb1 . . . . . . . F1 . . . . . . .', 'C2 . . . . . . . . . . . . . . .', 'C2 . . . . . . . C2 . . . C2 . C2 .'),
+      drums: 'P.......k.......' + '........k.......'.repeat(3) + 'P.......k.......' + '........k.......'.repeat(2) + '........k...PPPP' },
+    { // The rise: the Neapolitan's warmth, brass under the violins, the strings trembling, through E diminished to C7
+      chords: CHAMPHS_RISE_CHORDS, doubles: [['brass', -1, 0.45]], harm: true, trem: 'x x x x x x x x'.split(' '), runs: '. . . f . . . f'.split(' '), crash: true,
+      lead: CHAMPHS_RISE,
+      bass: bars('Db2 . . . . . . . Db2 . . . Ab1 . . .', 'Eb2 . . . . . . . Eb2 . . . Bb1 . . .', 'F1 . . . . . . . F1 . . . C2 . . .', 'F1 . . . . . . . F1 . . . Eb2 . . .',
+        'Gb1 . . . . . . . Gb1 . . . Db2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'E1 . . . . . . . E1 . . . G1 . . .', 'C2 . . . . . . . C2 . C2 . C2 . C2 .'),
+      drums: 'P.......S.......' + 'K.......S...K...' + ('K.......S.......' + 'K.......S...K...').repeat(2) + 'K.......S.......' + 'P.......P.......' },
+  ] }
+
+/*
+ * The Champion's battle for Hoenn and Sinnoh: SONGS.championHS, Wallace and
+ * Cynthia. Grown from its intro (SONGS.championIntroHS): the intro's two
+ * tunes, its hush and its rise, are the battle's verse and chorus, and the
+ * semitone it leans on (C on D-flat) runs through all of it.
+ *   - F minor at 176 bpm, the fastest of the battles. Violins saw a
+ *     sixteenth-note figure through every chord; the bass and power guitar
+ *     pound in octaves.
+ *   - The verse: the intro's hush, quickened, on brass over an organ;
+ *   - again, on violins with the brass an octave under and in harmony, horn
+ *     stabs, sixteenth hats, turning through G-flat to C7;
+ *   - the chorus: the intro's rise, broad over the sawing strings, violins
+ *     and brass with bells, a choir and trembling strings, half-time drums;
+ *   - the waltz: the floor drops into 3/4, a dark waltz on the piano over a
+ *     choir, through D-flat, G-flat and E-flat minor, the semitone at its end;
+ *   - the chorus once more, a semitone higher (the semitone again), the whole
+ *     band, turning on F diminished to C7 and back to F minor;
+ *   - a build: timpani, the semitone hammered on the horns, a riser.
+ * 176 bpm, sixteenth-note grid: a 2.7 s intro, then a 57 s loop.
+ */
+const CHAMPHS_VERSE = bars('C5 . . . Db5 . C5 . F5 . . . Ab5 . G5 .', 'F5 . . . C5 . . . Ab4 . . . C5 . . .',
+  'F5 . . . Gb5 . F5 . Ab5 . . . Db6 . C6 .', 'Ab5 . . . F5 . . . Db5 . . . - - - -',
+  'Bb4 . Db5 . F5 . Bb5 . Ab5 . . . Gb5 . F5 .', 'Db5 . . . F5 . . . Bb5 . . . Db6 . . .',
+  'C6 . . . Bb5 . . . G5 . . . E5 . . .', 'Db6 . . . C6 . . . . . . . - - - -')
+const CHAMPHS_TURN = 'C2 . C3 . C2 . C3 . E2 . G2 . Bb2 . C3 .'
+SONGS.championHS = { file: null, loop: true, bpm: 176, div: 4, chordLen: 16, vol: 1.0,
+  leadInst: 'brass', leadVel: 1.05, harm: false, harmInst: 'brass', padInst: 'b3', power: true,
+  ostinato: '0 2 1 2 0 2 1 2 0 2 1 2 3 2 1 2'.split(' '), ostinatoInst: 'violins',
+  comp: false, glock: false, hats16: false, crash: true, fill: '',
+  intro: { chords: ['Fm', 'C7'], crash: false, riser: 1,
+    lead: bars(REST16, '- - - - - - - - C5 . E5 . G5 . Bb5 .'),
+    bass: bars(pump('F1'), pump('C2')),
+    drums: 'P...P...P...P...' + 'P...P...PPPPSSSS' },
+  sections: [
+    { // The verse: the intro's hush quickened, on brass over the organ, the violins sawing, bass and guitar in octaves
+      chords: CHAMPHS_HUSH_CHORDS, lead: CHAMPHS_VERSE,
+      bass: bars(pump('F1'), pump('F1'), pump('Db2'), pump('Db2'), pump('Bb1'), pump('Bb1'), pump('C2'), CHAMPHS_TURN),
+      drums: 'K.h.S.h.K.KhS.h.'.repeat(7) + 'K.h.S.h.S.S.TTtt' },
+    { // Again, on violins over the brass, in harmony, horn stabs, sixteenth hats; through G-flat to C7
+      chords: [...CHAMPHS_HUSH_CHORDS.slice(0, 6), 'Gb', 'C7'], leadInst: 'violins', doubles: [['brass', -1, 0.5]], harm: true, hats16: true,
+      stabs: '........x.....x.', stabInst: 'horns',
+      lead: [...CHAMPHS_VERSE.slice(0, 96), ...bars('Db6 . . . Bb5 . . . Gb5 . . . Bb5 . . .', 'C6 . . . . . . . E5 . G5 . Bb5 . C6 .')],
+      bass: bars(pump('F1'), pump('F1'), pump('Db2'), pump('Db2'), pump('Bb1'), pump('Bb1'), pump('Gb1'), CHAMPHS_TURN),
+      drums: 'K.h.S.h.K.KhS.h.'.repeat(7) + 'K.h.S.h.SSSSSSSS' },
+    { // The chorus: the intro's rise, broad over the sawing strings, with a choir, trembling strings and bells
+      chords: CHAMPHS_RISE_CHORDS, lead: CHAMPHS_RISE, leadInst: 'violins', doubles: [['brass', -1, 0.5], ['bells', 0, 0.15]], harm: true, harmInst: 'strings',
+      padInst: 'choir', trem: '. . . . x x x x'.split(' '),
+      bass: bars(drive('Db2'), drive('Eb2'), drive('F1'), drive('F1'), drive('Gb1'), drive('Db2'), drive('E1'), 'C2 . C3 . C2 . C3 . C2 . C3 . C2 C2 C2 C2'),
+      drums: 'K...h...S...h..K'.repeat(7) + 'K...h...S.S.TTtt' },
+    { // The waltz: 3/4, a dark waltz on the piano over a choir, the semitone at its end
+      chordLen: 12, chords: 'Db Db Gb Gb Ebm Ebm C C7'.split(' '), leadInst: 'piano', doubles: [['violins', 0, 0.3]], harm: false, padInst: 'choir',
+      power: false, ostinato: null, stabs: '....x...x...', stabInst: 'strings', crash: false,
+      lead: bars('F5 . . . . . Ab5 . Db6 . C6 .', 'Db6 . . . . . Ab5 . . . - -', 'Bb5 . . . . . Db6 . Gb6 . F6 .', 'Gb6 . . . . . Db6 . . . - -',
+        'Eb6 . . . . . Db6 . Bb5 . Gb5 .', 'Bb5 . . . . . Gb5 . Eb5 . Gb5 .', 'E5 . . . . . G5 . C6 . E6 .', 'Db6 . . . . . C6 . . . . .'),
+      bass: bars('Db2 . . . . . . . . . . .', 'Ab1 . . . . . . . . . . .', 'Gb1 . . . . . . . . . . .', 'Db2 . . . . . . . . . . .',
+        'Eb2 . . . . . . . . . . .', 'Bb1 . . . . . . . . . . .', 'C2 . . . . . . . . . . .', 'C2 . . . . . . . C2 . C2 .'),
+      drums: 'K...h...h...'.repeat(7) + 'K...P...PPPP' },
+    { // The chorus once more, a semitone higher, the whole band; F diminished turns it to C7, back to F minor
+      chords: [...transposeChords(CHAMPHS_RISE_CHORDS.slice(0, 6), 1), 'Fdim7', 'C7'], lead: [...transpose(CHAMPHS_RISE.slice(0, 112), 1), ...CHAMPHS_RISE.slice(112)],
+      leadInst: 'violins', doubles: [['brass', -1, 0.5], ['bells', 0, 0.2]], harm: true, harmInst: 'strings', padInst: 'choir', hats16: true, trem: 'x x x x x x x x'.split(' '),
+      bass: bars(drive('D2'), drive('E2'), drive('F#1'), drive('F#1'), drive('G1'), drive('D2'), drive('F1'), 'C2 . C3 . C2 . C3 . C2 . C3 . C2 C2 C2 C2'),
+      drums: 'K...h...S...h..K'.repeat(7) + 'K...h...S.S.TTtt' },
+    { // The build: timpani, the semitone hammered on the horns, a riser, back to the top
+      chords: 'Fm Fm C7 C7'.split(' '), leadInst: 'horns', power: false, dyn: [0.6, 1], riser: 1,
+      lead: bars('C5 . Db5 . C5 . Db5 . C5 . Db5 . C5 . . .', 'C5 . Db5 . C5 . Db5 . F5 . Gb5 . F5 . . .',
+        'E5 . F5 . E5 . F5 . G5 . Ab5 . G5 . . .', 'Bb5 . B5 . C6 . Db6 . C6 . . . - - - -'),
+      bass: bars('F1 . . . F1 . . . F1 . . . F1 . . .', 'F1 . . . F1 . . . F1 . . . F1 . . .', pump('C2'), 'C2 . C3 . C2 . C3 . C2 C3 C2 C3 C2 C3 C2 C3'),
+      drums: 'P...P...P...P...' + 'P...P...P.P.P.P.' + 'K.h.S.h.K.KhS.h.' + 'TTttTTttSSSSSSSS' },
   ] }
 
 /*
@@ -2439,6 +3187,75 @@ SONGS.rival3 = { file: null, loop: true, bpm: 172, div: 4, chordLen: 16, vol: 0.
         'F#5 . . . A5 . . . B5 . . . D#6 . . .', 'F#6~ . . . . . . . . . . . - - - -'),
       bass: bars(chug('B1'), chug('C2'), chug('C#2'), chug('D2'), chug('D#2'), chug('E2'), chug('B1'), 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
       drums: RIVAL_CHUG.repeat(5) + 'KhKKShKKP.P.P.P.' + RIVAL_CHUG + 'PPPPPPPPSSSSSSSS' },
+  ] }
+
+/*
+ * The Hoenn & Sinnoh rival's first battle: SONGS.rivalHS, the region's
+ * answer to SONGS.rival. Trainer battle B's funk as a 70s action theme, a car
+ * chase rather than a street corner. It's in E minor, like Alex's three, so
+ * the rival's encounter music (SONGS.rivalTalk, which ends each loop on B7)
+ * hands over to it as cleanly, and its intro is E minor to B7 again. Kept
+ * from B: a minor groove at B's tempo, the horn section, the
+ * flat-six-seven-to-five turnaround (C7 to B7 here, B's A-flat 7 to G7) with
+ * B's funk bass bar under it, and a breakdown. New:
+ *   - the hook a unison riff (horns and bass together, up the blues scale and
+ *     back down, no harmony under it), two bars on each chord, as a blues
+ *     moves;
+ *   - a wah-wah guitar in sixteenths, "wacka-chicka", and congas;
+ *   - a chase: strings soaring over jazz changes with the brass under them,
+ *     flute runs in their long notes, a Rhodes on the off-beats, a disco
+ *     octave bass, claps and a tambourine;
+ *   - a breakdown of wah, congas, cowbell and the bass riff, swelling into a
+ *     riser; then the riff again, a flute on it and the strings scooping in.
+ * Until the region has a rival of their own, it plays only from the music
+ * picker.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
+ */
+const RIVAL_HS_CHORDS = 'Em7 Em7 A7 A7 Em7 Em7 C7 B7#9'.split(' ')
+/** The riff, on horns: up the blues scale and back, then up a fourth on A7, then a turnaround falling through C7 to B7's sharp nine. */
+const RIVAL_HS_RIFF = bars('E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'D6 . . B5 . . A5 . G5 . E5 . - - G5 G#5',
+  'A5 . . A5 . . C6 . D6 . Eb6 . E6 . . .', 'G6 . . E6 . . D6 . C#6 . A5 . - - D5 D#5',
+  'E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'D6 . . B5 . . A5 . G5 . E5 . . . . .',
+  'G6 . . E6 . . C6 . Bb5 . . . G5 . E5 .', 'D#6^ . . . . . . . D6 . . . B5 . A5 .')
+/** The bass on the riff with the horns, then B's funk bar under the turnaround. */
+const RIVAL_HS_RIFF_BASS = bars('E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'D3 . . B2 . . A2 . G2 . E2 . - - G1 G#1',
+  'A1 . . A1 . . C2 . D2 . Eb2 . E2 . . .', 'G2 . . E2 . . D2 . C#2 . A1 . - - D2 D#2',
+  'E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'D3 . . B2 . . A2 . G2 . E2 . . . E1 .', funk('C2'), funk('B1'))
+const RIVAL_HS_GROOVE = 'K.hhS.hgKhhKS.oh'
+const RIVAL_HS_CONGAS = '..n.m..n..u.m.n.'
+const RIVAL_HS_TAMB = 'j.j.j.j.j.j.j.j.'
+/** The chase, on strings: long notes rising through the changes, a scoop into the major seventh, a trill on the last. */
+const RIVAL_HS_CHASE = bars('C6 . . . . . . . E6 . . . D6 . C6 .', 'B5 . . . A5 . . . F#5 . . . A5 . C6 .',
+  'B5 . . . . . . . D6 . . . F#6 . . .', 'E6^ . . . . . . . . . . . D6 . E6 .',
+  'A6 . . . . . . . G6 . . . E6 . C6 .', 'D#6 . . . . . . . F#6 . . . A6 . . .',
+  'G6 . . . . . F#6 . E6 . . . B5 . D6 .', 'D#6~ . . . . . . . D6 . B5 . A5 . F#5 .')
+/** Flute runs in the strings' long notes. */
+const RIVAL_HS_FLUTE = bars('- - A5 B5 C6 D6 E6 . - - - - - - - -', REST16, '- - G5 A5 B5 D6 F#6 . - - - - - - - -', '- - - - G6 E6 D6 B5 C6 . . . - - - -',
+  '- - C6 A5 F#5 A5 C6 E6 - - - - - - - -', '- - D#6 B5 A5 F#5 D#5 F#5 - - - - - - - -', '- - B5 D6 E6 G6 - - - - - - - - - -', REST16)
+const RIVAL_HS_A = { chords: RIVAL_HS_CHORDS, lead: RIVAL_HS_RIFF, bass: RIVAL_HS_RIFF_BASS, drums: RIVAL_HS_GROOVE.repeat(7) + 'K.hhS.hgK.XXSSSS' }
+SONGS.rivalHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'horns', harm: false, bassInst: 'bass', comp: false, glock: false, hats16: false, crash: true, fill: '',
+  wah: 'x.gx.gx.x.gx.gxg', perc: RIVAL_HS_CONGAS, echo: { lead: 0.1, horn: 0.18 }, leadVel: 1.05, vol: 0.95,
+  intro: { chords: ['Em7', 'B7#9'], perc: '',
+    lead: bars(REST16, 'B5 . . . D6 . . . D#6 . . . - - D5 D#5'),
+    bass: bars(REST16, 'B1 . . . D2 . . . D#2 . . . - - D2 D#2'),
+    drums: 'h.h.h.hhh.h.h.hh' + 'K...K...K...TTtt' },
+  sections: [
+    RIVAL_HS_A,
+    { // The chase: strings over jazz changes, the brass under them and flute runs between; a Rhodes, octave bass, claps and a tambourine
+      chords: 'Am7 D7 Gmaj7 Cmaj7 F#m7b5 B7 Em7 B7#9'.split(' '), leadInst: 'violins', leadDouble: 'brass', leadDoubleOct: -1, leadDoubleVel: 0.4, harm: true, harmInst: 'strings',
+      counter: RIVAL_HS_FLUTE, counterInst: 'flute', counterVel: 0.7, comp: true, wah: '..x...x...x...x.', perc: [RIVAL_HS_TAMB, RIVAL_HS_CONGAS],
+      lead: RIVAL_HS_CHASE,
+      bass: bars(pump('A1'), pump('D2'), pump('G1'), pump('C2'), pump('F#1'), pump('B1'), pump('E2'), 'B1 . B2 . B1 . B2 . D#2 . F#2 . A2 . B2 .'),
+      drums: 'K.ohX.ohK.ohX.oh'.repeat(7) + 'K.ohX.ohSSSSTTtt' },
+    { // Breakdown: wah, congas, cowbell and the bass riff alone, swelling into a riser; the horns climb back in
+      chords: 'Em7 Em7 Em7 B7#9'.split(' '), wah: 'xgxgxgxgxgxgxgxg', perc: ['n.nmu.nmn.nmu.mm', 'w...w...w...w...'], dyn: [0.7, 1], riser: 1,
+      lead: bars(REST16, REST16, REST16, 'B4 . . B4 . . D5 . E5 . F#5 . A5 . B5 .'),
+      bass: [...RIVAL_HS_RIFF_BASS.slice(0, 16), ...bars('D3 . . B2 . . A2 . G2 . E2 . . . E2 .'), ...RIVAL_HS_RIFF_BASS.slice(0, 16), ...bars('B1 . . B1 . . D2 . E2 . F#2 . A2 . B2 .')],
+      drums: 'K.hhS.hgK.hhS.hg'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
+    { // The riff again: a flute on it, the brass an octave under, the strings scooping in on two and four
+      ...RIVAL_HS_A, leadDouble: 'flute', leadDoubleOct: 0, leadDoubleVel: 0.5, doubles: [['brass', -1, 0.4]], stabs: '....^.......^..v', stabInst: 'violins', perc: [RIVAL_HS_CONGAS, RIVAL_HS_TAMB],
+      drums: RIVAL_HS_GROOVE.repeat(7) + 'K.hhS.hgSSSSTTtt' },
   ] }
 
 /*
