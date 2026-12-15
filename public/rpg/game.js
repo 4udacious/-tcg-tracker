@@ -5545,51 +5545,71 @@ Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex
 /*
  * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
  * region once you have `after` of its badges, he's waiting at the machine in
- * the battle's own look (ALEX_HS to ALEX_HS4), with a fresh team of his
+ * the battle's own look (ALEX_HS to ALEX_HS5), with a fresh team of his
  * own. The first after Roxanne's badge, friendly like his first in Johto
  * (about 9 wins in 10); the second after Flannery's, his team grown up (about
  * 3 in 4); the third after Juan's, just before the League (about 2 in 3);
- * the fourth once you're Hoenn's Champion (`champ`), as Sinnoh opens (about
- * 2 in 3). Lose and he's back a few taps later for the same battle. A win
+ * the fourth once you're Hoenn's Champion (`champ`), as Sinnoh opens; the
+ * fifth after four Sinnoh badges (`sinnoh`, Crasher Wake's). Both about 2 in 3. Lose and he's back a few taps later for the same battle. A win
  * pays `tokens` once (hsrival:n, v139), outside the daily battle limit.
  */
 const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
 /** His fourth look (pointing), for the fourth battle, after Wallace. */
 const ALEX_HS4 = { vs: 'alexHs4Vs', face: 'alexHs4Face', body: 'alexHs4Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs4Vs: '/rpg/a/alex-hs4-vs.jpg', alexHs4Face: '/rpg/a/alex-hs4-face.jpg', alexHs4Body: '/rpg/a/alex-hs4-body.png' })
+/** His fifth look (leaping), for the fifth battle, after four Sinnoh badges. */
+const ALEX_HS5 = { vs: 'alexHs5Vs', face: 'alexHs5Face', body: 'alexHs5Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs5Vs: '/rpg/a/alex-hs5-vs.jpg', alexHs5Face: '/rpg/a/alex-hs5-face.jpg', alexHs5Body: '/rpg/a/alex-hs5-body.png' })
 /** His third look (arms wide), for the third battle. */
 const ALEX_HS3 = { vs: 'alexHs3Vs', face: 'alexHs3Face', body: 'alexHs3Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs3Vs: '/rpg/a/alex-hs3-vs.jpg', alexHs3Face: '/rpg/a/alex-hs3-face.jpg', alexHs3Body: '/rpg/a/alex-hs3-body.png' })
 Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
 const HS_RIVALS = [
-  { after: 1, look: ALEX_HS, low: 15, min: 19, restores: 1, tellRate: 0.23, tokens: '4.00', team: ['ELECTRIKE', 'RALTS', 'PORYGON'],
-    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: new team, same Porygon. Let's see who's settling in faster."],
+  { after: 1, look: ALEX_HS, low: 18, min: 19, restores: 1, tellRate: 0.4, ivs: 31, tokens: '4.00', team: ['RALTS', 'MUDKIP', 'GASTLY'],
+    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: Porygon's resting, and Gastly's my new partner. Let's see who's settling in faster."],
     outro: ["Ha! You're a natural here too.", "Hoenn's got plenty more. I'll catch you down the road."],
     gloat: ['Got you this time! Hoenn suits me.', "Heal up. I'll be around for a rematch."],
     again: ['Back for another go? Good.', "Same team. Let's see what you changed."] },
-  { after: 4, look: ALEX_HS2, low: 29, min: 33, restores: 1, tellRate: 0.3, tokens: '6.00', team: ['MANECTRIC', 'KIRLIA', 'METANG', 'PORYGON2'],
+  { after: 4, look: ALEX_HS2, low: 31, min: 33, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '6.00', team: ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'],
     intro: ['Four badges! Flannery had me sweating too.', "My team's grown up since Rustboro. Friendly match, but I'm not holding back."],
-    outro: ['Okay, you win this round. Again.', "Porygon2 and I are heading for Mossdeep. See you out there."],
+    outro: ['Okay, you win this round. Again.', "Haunter and I are heading for Mossdeep. See you out there."],
     gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
     again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
-  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '8.00', team: ['MANECTRIC', 'ROTOM', 'GARDEVOIR', 'METAGROSS', 'PORYGON2'],
+  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.65, ivs: 28, ringFast: 0.78, tokens: '8.00', team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
     intro: ['Eight badges. The Hoenn League is right there.', "One last friendly match before we both take it on. Everything I've got."],
     outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
     gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
     again: ['Back already? Good.', "Let's see if you're ready for the League this time."] },
-  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 54, min: 58, restores: 1, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '10.00',
-    team: ['ROTOM', 'LUXRAY', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'PORYGON-Z'],
-    intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Porygon-Z's been dying to meet you."],
+  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 54, min: 58, restores: 2, tellRate: 0.65, ivs: 31, ringFast: 0.78, tokens: '10.00',
+    team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Gengar's been dying to meet you."],
     outro: ["Champion of Hoenn, and still beating me. Fair's fair.", "Go on, Sinnoh's waiting. I'll be right behind you."],
     gloat: ['Ha! Even a Champion has an off day.', "Heal up. I'll be here when you want it back."],
     again: ['The Champion returns!', "Same team. Let's settle it."] },
+  { after: 8, champ: 'hoenn', sinnoh: 4, where: 'SINNOH 2', look: ALEX_HS5, low: 64, min: 69, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.8, tokens: '12.00',
+    team: ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ["Four Sinnoh badges already? I'm only one behind!", "Magnezone evolved at Mt. Coronet. Let's see who's really ahead."],
+    outro: ['Okay, okay. Still ahead of me.', "Pastoria's swamp was worth it, though. I'll catch up. Watch me."],
+    gloat: ["Ha! Caught up and passed you.", "Go heal up. I'll be around for a rematch."],
+    again: ['Back for more? Me too.', "Same team. Let's see who's ahead now."] },
 ]
+/*
+ * His Hoenn & Sinnoh ace: Gastly, then Haunter, then Gengar, with sets of its
+ * own (the rest of the team: a balanced spread, Swampert, Gardevoir,
+ * Metagross, Manectric or Magnezone, and Salamence, with the stronger moves).
+ */
+const HS_RIVAL_MOVES = {
+  GASTLY: [S_('LICK', 'ghost', 40, 'phys', 'shadow'), S_('NIGHT SHADE', 'ghost', 40, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('SMOG', 'poison', 35, 'spec', 'wave', 'whoosh')],
+  HAUNTER: [S_('SHADOW BALL', 'ghost', 60, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 55, 'spec', 'whoosh', { ranged: true }), L_('HEX', 'ghost', 45, 'spec', 'wave', 'shadow')],
+  GENGAR: [S_('SHADOW BALL', 'ghost', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 70, 'spec', 'whoosh', { ranged: true }),
+    S_('THUNDERBOLT', 'electric', 65, 'spec', 'zap', { ranged: true }), S_('FOCUS BLAST', 'fighting', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' })],
+}
 /** Alex for his friendly Hoenn battle n (HS_RIVALS): his first phase's difficulty, in that battle's look. */
 function hsRivalTrainer(n = 0) {
   const B = HS_RIVALS[n], L = RIVAL_LOOKS[1], A = B.look
   return { ...B, phase: 1, short: 'ALEX', full: 'RIVAL ALEX', title: `FRIENDLY RIVAL · ${B.where ?? `HOENN ${n + 1}`}`, role: 'RIVAL', rival: true, hard: true, parry: PARRY.alex + n * 0.025,
     vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, color: A.color, scene: L.scene,
-    tellRate: B.tellRate, ringFast: B.ringFast ?? L.ringFast, ivs: B.ivs ?? L.ivs, movesFor: (f) => RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
+    tellRate: B.tellRate, ringFast: B.ringFast ?? L.ringFast, ivs: B.ivs ?? L.ivs, movesFor: (f) => HS_RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
 }
 /*
  * ══════════ Herb and Paul, the glitchers ══════════
@@ -7171,7 +7191,7 @@ async function run(id) {
   const gapClear = (who) => storyGap.taps <= 0 || storyGap.who === who
   /** Alex's next friendly Hoenn battle (HS_RIVALS) is due: in Hoenn & Sinnoh, with its number of Hoenn badges. */
   const hsRivalDue = () => inHS() && hsStarted && hs.rival.step < HS_RIVALS.length && hs.rival.wait <= 0 && gapClear('ALEX')
-    && hsBadges.filter((b) => b < 24).length >= HS_RIVALS[hs.rival.step].after && (!HS_RIVALS[hs.rival.step].champ || !!hs[HS_RIVALS[hs.rival.step].champ])
+    && hsBadges.filter((b) => b < 24).length >= HS_RIVALS[hs.rival.step].after && (!HS_RIVALS[hs.rival.step].champ || !!hs[HS_RIVALS[hs.rival.step].champ]) && hsBadges.filter((b) => b >= 24).length >= (HS_RIVALS[hs.rival.step].sinnoh ?? 0)
   // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
   let lessonDone = false
   const lessonDue = () => !demo && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
