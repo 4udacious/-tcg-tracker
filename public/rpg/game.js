@@ -9093,16 +9093,17 @@ async function run(id) {
   }
   /* The Bag's pockets: each item is in one, by what it is. Other holds evolution items, key items and summons. */
   const BAG_TABS = [['medicine', 'MEDICINE'], ['balls', 'BALLS'], ['held', 'HELD'], ['discs', 'DISCS'], ['other', 'OTHER']]
+  const BAG_TAB_IC = { medicine: 'potion', balls: 'ball', held: 'leftovers', discs: 'disc', other: 'thunderstone' }   // each pocket's icon: an item from it
   const pocketOf = (k, it) => (it.disc ? 'discs' : it.hold ? 'held' : isBall(k) ? 'balls' : HEALS.includes(k) || it.cure || it.candy ? 'medicine' : 'other')
   const POCKET_EMPTY = { medicine: 'No medicine. Potions, Revives and status cures go here.', balls: 'No Poké Balls.', discs: 'No Move Discs. Gym Leaders give them, and the VVM sells them now and then.', held: 'No held items. Each Gym Leader hands over one of their type with the badge, beaten trainers now and then drop one, and wild Pokémon sometimes carry one.', other: 'Nothing here. Evolution stones, key items and summons go here.' }
   let bagTab = 'medicine'   // the pocket you last looked at, for as long as the game is open
   function bagList() {
+    if (!HS_LIVE && bagTab === 'held') bagTab = 'medicine'   // no HELD pocket while the update is off
     // Only what you actually have: an item at 0 drops out of the list.
     const all = Object.entries(ITEMS).filter(([k]) => k !== 'summon' && k !== 'elite' && k !== 'disc' && bag[k] > 0)
     const held = all.filter(([k, it]) => pocketOf(k, it) === bagTab)
-    if (!HS_LIVE && bagTab === 'held') bagTab = 'medicine'
     const tabs = `<div class="bagtabs" role="tablist">${BAG_TABS.filter(([t]) => HS_LIVE || t !== 'held').map(([t, label]) => { const n = all.filter(([k, it]) => pocketOf(k, it) === t).reduce((a, [k]) => a + bag[k], 0)
-      return `<button role="tab" aria-selected="${t === bagTab}" class="${t === bagTab ? 'on' : ''}" data-tab="${t}">${label}${n ? `<i>${n}</i>` : ''}</button>` }).join('')}</div>`
+      return `<button role="tab" aria-selected="${t === bagTab}" aria-label="${label[0] + label.slice(1).toLowerCase()}${n ? `, ${n}` : ''}" title="${label[0] + label.slice(1).toLowerCase()}" class="${t === bagTab ? 'on' : ''}" data-tab="${t}"><span class="ic ${BAG_TAB_IC[t]}" aria-hidden="true"></span>${n ? `<i>${n}</i>` : ''}</button>` }).join('')}</div>`
     return tabs + (held.length ? '' : `<p class="note">${all.length ? POCKET_EMPTY[bagTab] : 'Your Bag is empty.'}</p>`) + held.map(([k, it]) => {
       if (it.lesson) { const ok = modeOn('trainers')
         return `<button class="irow" data-lesson="1"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[ALEX.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${ok ? 'spar with Alex again: guard, heavy blows, stun · tap' : 'trainer battles are off'}</span></span></button>` }
