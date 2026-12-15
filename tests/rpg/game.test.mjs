@@ -316,7 +316,7 @@ test('battle rules', async () => {
             timing: [PARRY_TIMING, PERFECT_PARRY],
             asleep: leaderParries(L, { status: 'slp' }, 'GOOD', false, yes), paralyzed: leaderParries(L, { status: 'par' }, 'GOOD', false, yes), wild: leaderParries(null, mon, 'GOOD', false, yes),
             confused: [!!leaderParries(L, mon, 'GOOD', true, () => L.parry * 0.9), !!leaderParries(L, mon, 'GOOD', false, () => L.parry * 0.9)],
-            rates: { gyms: [...GYMS, ...HS_GYMS].every((x) => x.parry === PARRY.gym), elite: [...ELITE, ...HOENN_ELITE, ...SINNOH_ELITE.filter((x) => x.role !== 'CHAMPION')].every((x) => x.parry === PARRY.elite),
+            rates: { gyms: [...GYMS, ...HS_GYMS].every((x) => x.parry === PARRY.gym), elite: [...ELITE, ...HOENN_ELITE, ...SINNOH_ELITE.filter((x) => x.role !== 'CHAMPION' && !x.post)].every((x) => x.parry === PARRY.elite),
               top: [KANTO_ELITE.find((x) => x.red).parry, SINNOH_ELITE.find((x) => x.role === 'CHAMPION').parry], alex: [rivalTrainer(0).parry, rivalTrainer(6).parry], herb: storyTrainer('HERB', 3).parry ?? 0,
               most: Math.max(...[...GYMS, ...HS_GYMS, ...ELITE, ...KANTO_ELITE, ...HOENN_ELITE, ...SINNOH_ELITE, ...RIVAL_BATTLES.map((B, n) => rivalTrainer(n))].map((x) => x.parry)), PARRY } } })(),
         // A confused Pokémon's windows: a parry 80 ms off lands (the window is 90), not once confused.
@@ -526,16 +526,19 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
       for (let n = 24; n < 32; n++) v.hsBadges.push(n)
       const at16 = { league: v.leagueNow(), key: v.leagueKey(), cap: v.hsCap() }
       v.hs.sinnoh = true
+      const crowned = { league: v.leagueNow(), cap: v.hsCap(), step: v.leagueStep('sinnoh'), next: S[v.leagueStep('sinnoh')].short }
+      v.hs.ethan = true
       const done = { league: v.leagueNow(), cap: v.hsCap() }
+      Object.assign(v.hs, { sinnoh: false, ethan: false })
       v.setRegion('kj')
       const back = { league: v.leagueNow(), badges: v.badges.length }
-      return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-1).min], roles: [H.at(-1).role, S.at(-1).role],
+      return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-2).min], roles: [H.at(-1).role, S.at(-2).role], ethan: { short: S.at(-1).short, post: S.at(-1).post, role: S.at(-1).role, above: S.at(-1).min > S.at(-2).min }, crowned,
         regions: [...new Set(HS_GYMS.map((L) => L.region))], numbers: HS_GYMS.map((L) => L.gym).join(), badges: HS_GYMS.map((L) => L.badge).join(), at0, at8, champ, at16, done, back, kj,
         music: [0, 15, 16, 31].flatMap((n) => [gymTheme(n, true), gymTheme(n)]), gymHS: !!SONGS.gymHS && !!SONGS.gymIntroHS,
         e4: [H[0], S[0], H.at(-1), S.at(-1)].map((L, k) => LEAGUES[k % 2 ? 'sinnoh' : 'hoenn'].battle(L)), eliteHS: !!SONGS.eliteHS, championHS: !!SONGS.championHS,
         intro: [H[0], S[0], H.at(-1), S.at(-1), ELITE[0], KANTO_ELITE[0]].map(leagueIntro), e4IntroHS: !!SONGS.e4IntroHS, championIntroHS: !!SONGS.championIntroHS }
     })
-    assert.deepEqual(r.n, [16, 5, 5]); assert.deepEqual(r.bad, [], 'every leader: art, team (with sprites and cries), signature moves and badge')
+    assert.deepEqual(r.n, [16, 5, 6]); assert.deepEqual(r.bad, [], 'every leader: art, team (with sprites and cries), signature moves and badge')
     assert.deepEqual(r.e4, [...(r.eliteHS ? ['eliteHS', 'eliteHS'] : ['elite', 'kantoElite']), ...(r.championHS ? ['championHS', 'championHS'] : ['champion', 'champion'])],
       "the region's Elite Fours and Champions play its own themes, once the music change is in")
     assert.deepEqual(r.intro, [...(r.e4IntroHS ? ['e4IntroHS', 'e4IntroHS'] : ['gymIntro', 'gymIntro']), ...(r.championIntroHS ? ['championIntroHS', 'championIntroHS'] : ['gymIntro', 'gymIntro']), 'e4Will', 'e4Lorelei'],
@@ -550,7 +553,9 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
     assert.deepEqual(r.at8, { league: 'hoenn', key: 'summon:hoenn', cap: 59, ticket: 'HOENN LEAGUE TICKET' }, 'eight badges: the Hoenn League, and its Champion\'s level is the cap')
     assert.deepEqual(r.champ, { league: null, cap: 62, next: 'COAL SUMMON' }, "Hoenn's Champion: Sinnoh's gyms, from Roark")
     assert.deepEqual(r.at16, { league: 'sinnoh', key: 'summon:sinnoh', cap: 89 })
-    assert.deepEqual(r.done, { league: null, cap: 100 }, "Sinnoh's Champion: no cap but Lv 100")
+    assert.deepEqual(r.ethan, { short: 'ETHAN', post: true, role: 'LEGEND', above: true }, 'Ethan waits after Cynthia, stronger than her')
+    assert.deepEqual(r.crowned, { league: 'sinnoh', cap: 100, step: 5, next: 'ETHAN' }, "Sinnoh's Champion: no cap but Lv 100, and the ticket goes straight to Ethan")
+    assert.deepEqual(r.done, { league: null, cap: 100 }, 'Ethan beaten: the Sinnoh League is done')
     assert.deepEqual(r.back, { league: null, badges: 0 }, "Kanto and Johto's own progress, untouched")
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
