@@ -7645,10 +7645,10 @@ const SINNOH_ELITE = [
   // After Cynthia, on the same ticket: Ethan, from Johto, as Red closes the Kanto League. You're Champion already;
   // lose to him and the next ticket brings you straight back to him (leagueStep).
   { short: 'ETHAN', full: 'POKéMON TRAINER ETHAN', role: 'LEGEND', post: true, type: 'fire', color: '#f59e0b', scene: 'hall', low: 90, min: 93, tokens: '30.00', switches: 2, restores: 3,
-    team: ['AMPHAROS', 'HERACROSS', 'TOGEKISS', 'CROBAT', 'TYRANITAR', 'TYPHLOSION'],
-    sig: [S_('ERUPTION', 'fire', 90, 'spec', 'whoosh', { ranged: true }), S_('FLAMETHROWER', 'fire', 75, 'spec', 'whoosh', { ranged: true }), S_('FOCUS BLAST', 'fighting', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('QUICK ATTACK', 'normal', 40, 'phys', 'whoosh', { fast: true })],
+    team: ['AMPHAROS', 'HERACROSS', 'TOGEKISS', 'CROBAT', 'TYRANITAR', 'MOLTRES'],
+    sig: [S_('SKY ATTACK', 'flying', 90, 'phys', 'whoosh'), S_('HEAT WAVE', 'fire', 80, 'spec', 'whoosh', { ranged: true }), S_('FLAMETHROWER', 'fire', 75, 'spec', 'whoosh', { ranged: true }), S_('AIR SLASH', 'flying', 60, 'spec', 'whoosh', { ranged: true, fast: true })],
     intro: ["So you're Sinnoh's new Champion. I'm Ethan. I came all the way from New Bark Town to see this.", "Red's still up on Mt. Silver. Beat me, and I'll tell him all about you."],
-    outro: ["Ha! Now that's a Champion. Typhlosion and I haven't lost like that in ages.", "Next time you're in Johto, come find me. I'll be ready."],
+    outro: ["Ha! Now that's a Champion. Moltres and I haven't lost like that in ages.", "Next time you're in Johto, come find me. I'll be ready."],
     gloat: ["Good battle! But Johto isn't done with you yet.", "Come back with another ticket. I'll wait right here."] },
 ]
 HOENN_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'hoenn', city: L.city ?? 'EVER GRANDE CITY', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: PARRY.elite, strong: true,
@@ -7657,12 +7657,15 @@ SINNOH_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 's
   title: L.post ? 'POKéMON LEAGUE · THE JOHTO LEGEND' : `${L.role === 'CHAMPION' ? 'SINNOH CHAMPION' : 'SINNOH ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
 /** Where Ethan is on Sinnoh's ladder: once you're Champion, the ticket starts there. */
 const SINNOH_POST = SINNOH_ELITE.findIndex((L) => L.post)
+// Ethan is a surprise: no ticket, ladder or message names him until he's in front of you (the VS splash). Beaten, he shows.
+ART['gymFace:mystery'] = '/rpg/a/gym-mystery-face.jpg'
+const MYSTERY = { short: '???', full: 'A MYSTERY CHALLENGER', face: 'gymFace:mystery', color: '#facc15', role: '???' }
 const HOENN_CARD = { short: 'THE HOENN LEAGUE', city: 'EVER GRANDE CITY', summonName: 'HOENN LEAGUE TICKET', face: 'gymFace:wallace', color: '#22d3ee', tag: 'LEAGUE' }
 const SINNOH_CARD = { short: 'THE SINNOH LEAGUE', city: 'POKéMON LEAGUE', summonName: 'SINNOH LEAGUE TICKET', face: 'gymFace:cynthia', color: '#fde68a', tag: 'LEAGUE' }
 Object.assign(LEAGUES, {
   // Both regions' Elite Fours have their own theme (SONGS.eliteHS, with the music change); until then, Johto's and Kanto's.
   hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'elite') },
-  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four, Champion Cynthia, then Ethan, one at a time', battle: (L) => (L.role === 'CHAMPION' || L.post ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
+  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' || L.post ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
 })
 // The aces fight with their signature moves.
 ;[...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE].forEach((L) => { if (L.sig) TRAINER_MOVES[L.team.at(-1)] ??= L.sig })
@@ -8208,6 +8211,8 @@ async function run(id) {
     : !champion ? (badges.length >= 8 ? 'elite' : null) : badges.length >= GYMS.length && !redBeaten ? 'kanto' : null)
   /** Where you are on a League's ladder. */
   // Sinnoh's Champion already: the ticket starts at Ethan (the one after Cynthia), not back at Aaron.
+  /** A League's ladder as the ticket shows it: Ethan left off until you're Champion, then '???' until he's beaten. */
+  const ladderOf = (id) => LEAGUES[id].members.filter((L) => !L.post || hs.sinnoh).map((L) => (L.post && !hs.ethan ? { ...L, ...MYSTERY } : L))
   const leagueStep = (id) => (id === 'kanto' ? kantoStep : id === 'hoenn' ? hs.hoennStep : id === 'sinnoh' ? (hs.sinnoh ? Math.max(hs.sinnohStep, SINNOH_POST) : hs.sinnohStep) : eliteStep)
   /** A League ticket's Bag key for the League that's open now (Johto's until you're Champion). */
   const leagueKey = () => { const id = leagueNow() ?? leagueAhead(); summonItem(id); return summonKey(id) }
@@ -9120,12 +9125,12 @@ async function run(id) {
         return `<button class="irow" data-lesson="1"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[ALEX.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${ok ? 'spar with Alex again: guard, heavy blows, stun · tap' : 'trainer battles are off'}</span></span></button>` }
       if (it.key) return `<button class="irow key" data-share="1" aria-pressed="${shareOn}"><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${shareOn ? 'Pokémon that sit out a battle get half its EXP' : 'off: only the Pokémon that battle get EXP'} · tap to switch</span></span><span class="onoff ${shareOn ? 'on' : ''}">${shareOn ? 'ON' : 'OFF'}</span></button>`
       if (LEAGUES[it.summon]) {
-        const id = it.summon, st = leagueStep(id), L = LEAGUES[id].members[st], ok = leagueNow() === id
+        const id = it.summon, st = leagueStep(id), lad = ladderOf(id), L = lad[st] ?? lad[0], ok = leagueNow() === id
         const away = (id === 'hoenn' || id === 'sinnoh') !== inHS()
         const why = away ? `a ${inHS() ? 'Kanto & Johto' : 'Hoenn & Sinnoh'} ticket: travel there to use it` : id === 'elite' ? (champion ? "you're already Champion" : 'needs all 8 Johto badges')
           : id === 'kanto' ? (redBeaten ? "you've beaten Red" : 'needs all 16 badges') : id === 'hoenn' ? (hs.hoenn ? "you're already Hoenn's Champion" : 'needs all 8 Hoenn badges')
           : hs.ethan ? "you've beaten Ethan" : 'needs all 8 Sinnoh badges'
-        return `<button class="irow" data-item="${k}"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[L.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">${!ok ? why : `next: ${L.short} (${st + 1} of 5) · tap`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
+        return `<button class="irow" data-item="${k}"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[L.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">${!ok ? why : `next: ${L.short} (${st + 1} of ${lad.length}) · tap`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
       }
       if (it.rematch) {
         const r = rematchOf(it.rematch), ok = !!r && modeOn('trainers')
@@ -9194,13 +9199,13 @@ async function run(id) {
   }
   /** A League ticket's page: the ladder, where you are on it, and the button for the next battle. */
   function elitePage(k) {
-    const id = ITEMS[k].summon, st = leagueStep(id), list = LEAGUES[id].members, L = list[st], first = list[0].short, last = list.at(-1)
+    const id = ITEMS[k].summon, st = leagueStep(id), list = ladderOf(id), L = list[st] ?? list[0], first = list[0].short, last = list.at(-1)
     return `<button class="back" data-back>◀ Bag</button>
       <div class="ladder${list.length > 5 ? ' six' : ''}">${list.map((E, i) => `<span class="${i < st ? 'done' : i === st ? 'next' : ''}"><img src="${ART[E.face]}" alt=""><b>${E.short}</b><i>${i < st ? 'BEATEN' : i === st ? 'NEXT' : E.role === 'CHAMPION' || E.red || E.post ? E.role : `#${i + 1}`}</i></span>`).join('')}</div>
       <div class="gymcard" style="--c:${L.color}"><img src="${ART[L.face]}" alt=""><div>
-        <b>${L.full}</b><span>${L.red ? 'MT. SILVER' : L.post ? 'THE JOHTO LEGEND' : `${L.type.toUpperCase()} TYPE`} · battle ${st + 1} of ${list.length}</span>
-        <span>${L.team.length} Pokémon · their ace is Lv ${leaderLevels(L).at(-1)} · pays ${L.tokens} tokens</span></div></div>
-      <p class="note">One ticket covers all ${['', 'one', 'two', 'three', 'four', 'five', 'six'][list.length] ?? list.length} battles. Take as long as you like between them: heal up, buy supplies, then come back here. Win and the ticket stays for the next battle; lose and it's gone, and the next ticket starts again from ${id === 'sinnoh' && hs.sinnoh ? last.short : first}. ${last.red ? `Beat ${last.short}, if you can.` : last.post ? (id === 'sinnoh' && hs.sinnoh ? `You're Champion already. Beat ${last.short} to finish the League.` : `Beat ${list.at(-2).short} and you're Champion; then ${last.short} is waiting.`) : `Beat ${last.short} and you're Champion.`}</p>
+        <b>${L.full}</b><span>${L.red ? 'MT. SILVER' : L.post ? (L.short === '???' ? 'SOMEONE IS WAITING' : 'THE JOHTO LEGEND') : `${L.type.toUpperCase()} TYPE`} · battle ${st + 1} of ${list.length}</span>
+        <span>${L.short === '???' ? `Who? You'll see. · pays ${L.tokens} tokens` : `${L.team.length} Pokémon · their ace is Lv ${leaderLevels(L).at(-1)} · pays ${L.tokens} tokens`}</span></div></div>
+      <p class="note">One ticket covers all ${['', 'one', 'two', 'three', 'four', 'five', 'six'][list.length] ?? list.length} battles. Take as long as you like between them: heal up, buy supplies, then come back here. Win and the ticket stays for the next battle; lose and it's gone, and ${id === 'sinnoh' && hs.sinnoh ? 'the next ticket brings you straight back to them' : `the next ticket starts again from ${first}`}. ${last.red ? `Beat ${last.short}, if you can.` : last.post ? `You're Champion already. Someone is waiting, and only they can finish the League.` : `Beat ${last.short} and you're Champion.`}</p>
       <div class="lbl">Your party</div>
       <div class="mvchips" style="margin-bottom:10px">${party.map((m) => `<i style="background:${TYPE_COL[m.types[0]]}">${m.name} Lv ${m.level} · ${m.hp}/${m.stats.hp}</i>`).join('')}</div>
       <button class="challenge" data-elite="${id}" style="--c:${L.color}">CHALLENGE ${L.short}</button>`
@@ -12047,7 +12052,7 @@ async function run(id) {
     await wipeTrainer(async () => {
       setScene([L.scene]); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', L.color)
-      $('vsImg').src = ART[L.vs]; $('vsName').textContent = L.full; vs.querySelector('.name span').textContent = `${L.title} · ${st + 1} OF ${list.length}`; vs.style.display = 'block'
+      $('vsImg').src = ART[L.vs]; $('vsName').textContent = L.full; vs.querySelector('.name span').textContent = `${L.title} · ${st + 1} OF ${ladderOf(id).length}`; vs.style.display = 'block'
       vsIn(vs)
     })
     await W(1400)
@@ -12072,7 +12077,7 @@ async function run(id) {
       } else if (id === 'sinnoh' && L.role === 'CHAMPION') {
         hs.sinnoh = true; sfx('levelup')
         await say("You're SINNOH's new CHAMPION!", "There's no level cap now.", 1600)
-        await say(`But someone is waiting: ${list[st + 1].full}.`, `Your ${name} still works. Use it whenever you're ready.`, 1200)
+        await say('...But someone is still waiting for you.', `Your ${name} still works. Use it whenever you're ready.`, 1400)
       } else await say(`Next up: ${list[st + 1].full}.`, `Use your ${name} whenever you're ready.`, 900)
     } else {
       await trainerOn(L, 'win'); await talk(L, L.gloat); await trainerOff()
@@ -15107,7 +15112,7 @@ async function run(id) {
     get heals() { return heals }, get findChance() { return findChance },
     /** A strike ring as it's drawn with your accuracy `b` stages down and the target's evasion `v` up (left on screen; clear() removes it). */
     ringLook: (b, v, x = 160, y = 110) => { blind = b; veil = v; try { return ring(x, y, 60000, 'STRIKE') } finally { blind = 0; veil = 0 } }, setHeals: (h) => { heals = h }, FREE_HEALS, get healPrice() { return healPrice },
-    leagueNow, leagueKey, leagueStep, get league() { return { elite: eliteStep, kanto: kantoStep, champion, red: redBeaten } }, get fame() { return fame }, hallOfFame, get shareOn() { return shareOn }, setLeague: (o) => { champion = o.champion ?? champion; redBeaten = o.red ?? redBeaten; kantoStep = o.kanto ?? kantoStep } }   // for tests: the shared machine, the other trainers, and your party, Bag and tokens
+    leagueNow, leagueKey, leagueStep, ladderOf, get league() { return { elite: eliteStep, kanto: kantoStep, champion, red: redBeaten } }, get fame() { return fame }, hallOfFame, get shareOn() { return shareOn }, setLeague: (o) => { champion = o.champion ?? champion; redBeaten = o.red ?? redBeaten; kantoStep = o.kanto ?? kantoStep } }   // for tests: the shared machine, the other trainers, and your party, Bag and tokens
   // Hoenn and Sinnoh, for the tests: the region, its progress and cap, and travelling.
   // (getOwnPropertyDescriptors, so the getters stay live: Object.assign would copy their values once.)
   Object.defineProperties(window.__vvm, Object.getOwnPropertyDescriptors({ get region() { return region }, setRegion: (v) => { region = v; paintRegion(); renderPool() }, get hsStarted() { return hsStarted }, setHsStarted: (v) => { hsStarted = v },

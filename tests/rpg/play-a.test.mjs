@@ -289,7 +289,7 @@ test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, 
       v.setFame({ at: Date.now(), team: [] }); v.setRegion('hs'); v.setHsStarted(true); v.setRival(7)
       for (let n = 16; n < 32; n++) if (!v.hsBadges.includes(n)) v.hsBadges.push(n)
       Object.assign(v.hs, { hoenn: true, sinnoh: true, sinnohStep: 0 }); v.hs.rival.step = 99
-      SINNOH_ELITE.at(-1).team = ['TYPHLOSION']; delete SINNOH_ELITE.at(-1).alts   // a short battle: this is about the ladder
+      SINNOH_ELITE.at(-1).team = ['MOLTRES']; delete SINNOH_ELITE.at(-1).alts   // a short battle: this is about the ladder
       const m = individual(speciesByName('GARCHOMP'), 100, Math.random); Object.assign(m.stats, { hp: 3000, atk: 900, spa: 900, def: 900, spd: 900, spe: 900 }); m.hp = 3000
       v.party.splice(0, 9, m)
       v.bag[v.leagueKey()] = 1; v.renderTools()
@@ -304,8 +304,9 @@ test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, 
     await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
     await page.dispatchEvent('#sheetBody [data-item="summon:sinnoh"]', 'click'); await page.waitForTimeout(300)
     const ladder = await page.textContent('#sheetBody')
-    assert.match(ladder, /AARON.*BERTHA.*FLINT.*LUCIAN.*CYNTHIA.*ETHAN/s, 'the ladder shows all six')
-    assert.match(ladder, /CHALLENGE ETHAN/, 'already Champion: Ethan is next')
+    assert.match(ladder, /AARON.*BERTHA.*FLINT.*LUCIAN.*CYNTHIA.*\?\?\?/s, 'the ladder shows all six, the last a mystery')
+    assert.doesNotMatch(ladder, /ETHAN/, 'nothing names him before he turns up')
+    assert.match(ladder, /CHALLENGE \?\?\?/, 'already Champion: the mystery challenger is next')
     assert.match(ladder, /battle 6 of 6/)
     if (process.env.RPG_SHOTS) await page.screenshot({ path: `${process.env.RPG_SHOTS}/ethan-ladder.png` })
     await page.dispatchEvent('#sheetBody [data-elite="sinnoh"]', 'click')

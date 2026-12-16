@@ -525,14 +525,15 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
       const champ = { league: v.leagueNow(), cap: v.hsCap(), next: summonItem(24).name }
       for (let n = 24; n < 32; n++) v.hsBadges.push(n)
       const at16 = { league: v.leagueNow(), key: v.leagueKey(), cap: v.hsCap() }
+      const secret = v.ladderOf('sinnoh').map((L) => L.short).join()
       v.hs.sinnoh = true
-      const crowned = { league: v.leagueNow(), cap: v.hsCap(), step: v.leagueStep('sinnoh'), next: S[v.leagueStep('sinnoh')].short }
+      const crowned = { ladder: v.ladderOf('sinnoh').map((L) => L.short).join(),  league: v.leagueNow(), cap: v.hsCap(), step: v.leagueStep('sinnoh'), next: S[v.leagueStep('sinnoh')].short }
       v.hs.ethan = true
       const done = { league: v.leagueNow(), cap: v.hsCap() }
       Object.assign(v.hs, { sinnoh: false, ethan: false })
       v.setRegion('kj')
       const back = { league: v.leagueNow(), badges: v.badges.length }
-      return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-2).min], roles: [H.at(-1).role, S.at(-2).role], ethan: { short: S.at(-1).short, post: S.at(-1).post, role: S.at(-1).role, above: S.at(-1).min > S.at(-2).min }, crowned,
+      return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-2).min], roles: [H.at(-1).role, S.at(-2).role], secret, ethan: { short: S.at(-1).short, post: S.at(-1).post, role: S.at(-1).role, above: S.at(-1).min > S.at(-2).min }, crowned,
         regions: [...new Set(HS_GYMS.map((L) => L.region))], numbers: HS_GYMS.map((L) => L.gym).join(), badges: HS_GYMS.map((L) => L.badge).join(), at0, at8, champ, at16, done, back, kj,
         music: [0, 15, 16, 31].flatMap((n) => [gymTheme(n, true), gymTheme(n)]), gymHS: !!SONGS.gymHS && !!SONGS.gymIntroHS,
         e4: [H[0], S[0], H.at(-1), S.at(-1)].map((L, k) => LEAGUES[k % 2 ? 'sinnoh' : 'hoenn'].battle(L)), eliteHS: !!SONGS.eliteHS, championHS: !!SONGS.championHS,
@@ -554,7 +555,8 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
     assert.deepEqual(r.champ, { league: null, cap: 62, next: 'COAL SUMMON' }, "Hoenn's Champion: Sinnoh's gyms, from Roark")
     assert.deepEqual(r.at16, { league: 'sinnoh', key: 'summon:sinnoh', cap: 89 })
     assert.deepEqual(r.ethan, { short: 'ETHAN', post: true, role: 'LEGEND', above: true }, 'Ethan waits after Cynthia, stronger than her')
-    assert.deepEqual(r.crowned, { league: 'sinnoh', cap: 100, step: 5, next: 'ETHAN' }, "Sinnoh's Champion: no cap but Lv 100, and the ticket goes straight to Ethan")
+    assert.equal(r.secret, 'AARON,BERTHA,FLINT,LUCIAN,CYNTHIA', 'before Cynthia falls, the ticket keeps Ethan a secret')
+    assert.deepEqual(r.crowned, { ladder: 'AARON,BERTHA,FLINT,LUCIAN,CYNTHIA,???', league: 'sinnoh', cap: 100, step: 5, next: 'ETHAN' }, "Sinnoh's Champion: no cap but Lv 100, and the ticket goes straight to Ethan")
     assert.deepEqual(r.done, { league: null, cap: 100 }, 'Ethan beaten: the Sinnoh League is done')
     assert.deepEqual(r.back, { league: null, badges: 0 }, "Kanto and Johto's own progress, untouched")
     assert.deepEqual(g.errors, [])
