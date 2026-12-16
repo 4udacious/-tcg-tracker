@@ -4709,13 +4709,14 @@ Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex
 /*
  * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
  * region once you have `after` of its badges, he's waiting at the machine in
- * the battle's own look (ALEX_HS to ALEX_HS6), with a fresh team of his
+ * the battle's own look (ALEX_HS to ALEX_HS7), with a fresh team of his
  * own. The first after Roxanne's badge, friendly like his first in Johto
  * (about 9 wins in 10); the second after Flannery's, his team grown up (about
  * 3 in 4); the third after Juan's, just before the League (about 2 in 3);
  * the fourth once you're Hoenn's Champion (`champ`), as Sinnoh opens; the
  * fifth after four Sinnoh badges (`sinnoh`, Crasher Wake's); the sixth after
- * all eight, just before Sinnoh's League. Battles 2-6 about 1 in 2. Lose and he's back a few taps later for the same battle. A win
+ * all eight, just before Sinnoh's League; the seventh once you're Sinnoh's
+ * Champion (champ: 'sinnoh'). Battles 2-7 about 1 in 2. Lose and he's back a few taps later for the same battle. A win
  * pays `tokens` once (hsrival:n, v139), outside the daily battle limit.
  */
 const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
@@ -4728,6 +4729,9 @@ Object.assign(ART, { alexHs5Vs: '/rpg/a/alex-hs5-vs.jpg', alexHs5Face: '/rpg/a/a
 /** His sixth look (cap salute), for the sixth battle, after all eight Sinnoh badges. */
 const ALEX_HS6 = { vs: 'alexHs6Vs', face: 'alexHs6Face', body: 'alexHs6Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs6Vs: '/rpg/a/alex-hs6-vs.jpg', alexHs6Face: '/rpg/a/alex-hs6-face.jpg', alexHs6Body: '/rpg/a/alex-hs6-body.png' })
+/** His seventh look (from behind, looking back), for the seventh battle, once you're Sinnoh's Champion. */
+const ALEX_HS7 = { vs: 'alexHs7Vs', face: 'alexHs7Face', body: 'alexHs7Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs7Vs: '/rpg/a/alex-hs7-vs.jpg', alexHs7Face: '/rpg/a/alex-hs7-face.jpg', alexHs7Body: '/rpg/a/alex-hs7-body.png' })
 /** His third look (arms wide), for the third battle. */
 const ALEX_HS3 = { vs: 'alexHs3Vs', face: 'alexHs3Face', body: 'alexHs3Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs3Vs: '/rpg/a/alex-hs3-vs.jpg', alexHs3Face: '/rpg/a/alex-hs3-face.jpg', alexHs3Body: '/rpg/a/alex-hs3-body.png' })
@@ -4766,6 +4770,12 @@ const HS_RIVALS = [
     outro: ["Salute to you. You've earned the League.", "Go show Cynthia. I'll be right behind you, as always."],
     gloat: ['Ha! The League will have to wait.', "Heal up. I'll be right here for the rematch."],
     again: ['One more before the League?', "Same team. Let's finish it."] },
+  { after: 8, champ: 'sinnoh', sinnoh: 8, where: 'SINNOH CHAMPION', look: ALEX_HS7, low: 79, min: 82, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.78, tokens: '16.00',
+    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ["Champion of Hoenn and Sinnoh. I watched the whole thing.", "No League left to get ready for. This one's just for us. Full power."],
+    outro: ["Two regions, and you're still ahead of me.", "I'll keep training. One day I'll be the one waiting at the top."],
+    gloat: ['Ha! Even a double Champion can lose to me.', "Heal up. I'm not going anywhere."],
+    again: ['Back for the rematch, Champ?', "Same team. Let's go all out again."] },
 ]
 /*
  * His Hoenn & Sinnoh ace: Gastly, then Haunter, then Gengar, with sets of its
