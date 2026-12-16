@@ -7645,7 +7645,8 @@ const SINNOH_ELITE = [
   // After Cynthia, on the same ticket: Ethan, from Johto, as Red closes the Kanto League. You're Champion already;
   // lose to him and the next ticket brings you straight back to him (leagueStep).
   { short: 'ETHAN', full: 'POKéMON TRAINER ETHAN', role: 'LEGEND', post: true, type: 'fire', color: '#f59e0b', scene: 'hall', low: 90, min: 93, tokens: '30.00', switches: 2, restores: 3,
-    team: ['AMPHAROS', 'HERACROSS', 'TOGEKISS', 'CROBAT', 'TYRANITAR', 'MOLTRES'],
+    team: ['AMPHAROS', 'HERACROSS', 'TOGEKISS', 'GYARADOS', 'TYRANITAR', 'MOLTRES'], shiny: ['GYARADOS'],   // his red Gyarados, from the Lake of Rage
+   
     sig: [S_('SKY ATTACK', 'flying', 90, 'phys', 'whoosh'), S_('HEAT WAVE', 'fire', 80, 'spec', 'whoosh', { ranged: true }), S_('FLAMETHROWER', 'fire', 75, 'spec', 'whoosh', { ranged: true }), S_('AIR SLASH', 'flying', 60, 'spec', 'whoosh', { ranged: true, fast: true })],
     intro: ["So you're Sinnoh's new Champion. I'm Ethan. I came all the way from New Bark Town to see this.", "Red's still up on Mt. Silver. Beat me, and I'll tell him all about you."],
     outro: ["Ha! Now that's a Champion. Moltres and I haven't lost like that in ages.", "Next time you're in Johto, come find me. I'll be ready."],
@@ -12034,6 +12035,7 @@ async function run(id) {
       const m = individual(DATA.trainer.find((t) => t.name === name) ?? speciesByName(name), lv[i], rand)
       for (const k of STAT_KEYS) m.ivs[k] = Math.max(L.ivs ?? 20, m.ivs[k])
       m.stats = statsAt(m, m.level); m.hp = m.stats.hp
+      if (L.shiny?.includes(name) && SHINY_IDS.has(m.id)) m.shiny = true   // a leader's shiny (Ethan's red Gyarados)
       return m
     })
   }
@@ -13762,6 +13764,7 @@ async function run(id) {
       C.e = { x: er.x, y: er.y }
       $('enemy').style.visibility = 'visible'; sfx('ball'); flash('#fff', .5, 180)
       cry(foe); await anim($('enemy'), [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 }).finished
+      if (foe.shiny) shinySparkle(C.e)
       $('ehud').style.visibility = 'visible'; anim($('ehud'), [{ transform: 'translateX(-180px)' }, { transform: 'none' }], { duration: 280 })
     }
 
