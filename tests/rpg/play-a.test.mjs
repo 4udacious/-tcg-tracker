@@ -278,3 +278,46 @@ test('with the Hoenn & Sinnoh update off (as for members until it goes live): th
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test("Unc, Hoenn and Sinnoh's glitcher, played: at the machine after two Hoenn badges, the screen glitching, then the battle; saved", { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    const before = await page.evaluate(() => {
+      const v = window.__vvm
+      v.setFame({ at: Date.now(), team: [] }); v.setRegion('hs'); v.setHsStarted(true); v.setRival(7); v.setHsRival(4)
+      // A partner under the cap, strong enough to win: this is about who turns up and the glitching.
+      const m = individual(speciesByName('TREECKO'), 24, Math.random); learnAtLevel(m); Object.assign(m.stats, { hp: 3000, atk: 900, spa: 900, def: 900, spd: 900, spe: 900 }); m.hp = 3000
+      v.party.splice(0, 9, m)
+      v.hsBadges.push(16); const one = v.storyDue()
+      v.hsBadges.push(17)
+      return { one, two: v.storyDue() }
+    })
+    assert.deepEqual(before, { one: null, two: 'UNC' }, 'Unc is due with the second Hoenn badge, not before')
+    // Every VS picture as it shows, and every glitch of the screen (its colours slipping).
+    await page.evaluate(() => {
+      window.__seen = []; window.__glitches = 0
+      new MutationObserver(() => window.__seen.push(document.getElementById('vsImg').getAttribute('src'))).observe(document.getElementById('vsImg'), { attributes: true, attributeFilter: ['src'] })
+      for (const id of ['home', 'screen']) {
+        const el = document.getElementById(id), animate = el.animate.bind(el)
+        el.animate = (k, o) => { if (JSON.stringify(k).includes('hue-rotate')) window.__glitches++; return animate(k, o) }
+      }
+    })
+    for (let i = 0; i < 30 && !(await bot.atHome()); i++) await bot.step()
+    let fought = false
+    for (let tries = 0; tries < 5 && !fought; tries++) {
+      await page.evaluate(() => document.getElementById('home').click())
+      for (let i = 0; i < 25 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
+    }
+    assert.ok(fought, 'the tap brought Unc\'s battle')
+    for (let i = 0; i < 700; i++) { await bot.step(); if (!(await bot.inBattle()) && (await bot.atHome())) break }
+    const r = await page.evaluate(() => ({ seen: [...new Set(window.__seen)], glitches: window.__glitches, unc: { ...window.__vvm.story.UNC },
+      music: window.__audioLog.filter((e) => e.kind === 'music').map((e) => e.name), save: window.__vvm.saveData()?.story?.UNC?.step }))
+    assert.ok(r.seen.includes('/rpg/a/crew-unc-vs.jpg'), `his VS splash (${r.seen.join(' ')})`)
+    assert.ok(r.glitches >= 1, 'the screen glitched')
+    assert.ok(r.music.includes('vs') && r.music.includes('gymHS'), `the encounter music, then his battle theme: ${r.music.join(', ')}`)
+    assert.deepEqual([r.unc.step, r.save], [1, 1], 'won: on to his second battle, and saved')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
