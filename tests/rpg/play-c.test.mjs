@@ -279,6 +279,9 @@ test("Alex's friendly battle in Hoenn, played: due after the region's first badg
     // The fifth: with four Sinnoh badges.
     const fifth = await page.evaluate(() => { const v = window.__vvm; v.setHsRival(4); v.hsBadges.push(24, 25, 26); const at3 = v.hsRivalDue(); v.hsBadges.push(27); return [at3, v.hsRivalDue()] })
     assert.deepEqual(fifth, [false, true], 'the fifth friendly battle: due with the fourth Sinnoh badge, not before')
+    // The sixth: with all eight Sinnoh badges.
+    const sixth = await page.evaluate(() => { const v = window.__vvm; v.setHsRival(5); v.hsBadges.push(28, 29, 30); const at7 = v.hsRivalDue(); v.hsBadges.push(31); return [at7, v.hsRivalDue()] })
+    assert.deepEqual(sixth, [false, true], 'the sixth friendly battle: due with the eighth Sinnoh badge, not before')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
