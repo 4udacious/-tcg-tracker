@@ -3253,8 +3253,9 @@ SONGS.rival3 = { file: null, loop: true, bpm: 172, div: 4, chordLen: 16, vol: 0.
  *     octave bass, claps and a tambourine;
  *   - a breakdown of wah, congas, cowbell and the bass riff, swelling into a
  *     riser; then the riff again, a flute on it and the strings scooping in.
- * It plays in Alex's first two friendly Hoenn battles (HS_RIVALS); his
- * later ones have its darker second, SONGS.rivalHS2.
+ * It plays in Alex's first two friendly Hoenn battles (HS_RIVALS); the
+ * third to fifth have its darker second, SONGS.rivalHS2, and the sixth and
+ * seventh, in Sinnoh, the darkest, SONGS.rivalHS3.
  * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
  */
 const RIVAL_HS_CHORDS = 'Em7 Em7 A7 A7 Em7 Em7 C7 B7#9'.split(' ')
@@ -3305,8 +3306,8 @@ SONGS.rivalHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
   ] }
 
 /*
- * The Hoenn & Sinnoh rival's later battles (the third on, once Gastly is a
- * Gengar): SONGS.rivalHS2, the first one's car chase after dark. As
+ * The Hoenn & Sinnoh rival's middle battles (the third to the fifth, once
+ * Gastly is a Gengar): SONGS.rivalHS2, the first one's car chase after dark. As
  * SONGS.rival2 is to SONGS.rival: the same key (E minor), the same tempo,
  * the same riff and the same four parts, but something has crept into it.
  *   - The riff still climbs the blues scale, but what comes back down slides
@@ -3372,6 +3373,70 @@ SONGS.rivalHS2 = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
       ...RIVAL_HS2_A, doubles: [['violins', 1, 0.25], ['brass', -1, 0.4], ['lowstrings', -1, 0.35]], trem: 'x x x x x x x x'.split(' '),
       stabs: '....^.......^..v', stabInst: 'violins',
       drums: RIVAL_HS2_GROOVE.repeat(7) + 'K.hhS.hKSSSSTTtt' },
+  ] }
+
+/*
+ * The Hoenn & Sinnoh rival's last battles in Sinnoh (the sixth, after all
+ * eight Sinnoh badges, and the seventh, once you're its Champion):
+ * SONGS.rivalHS3, darker again. The first theme was a car chase, the second
+ * the same chase after dark; this is where it ends up. Still E minor, still
+ * the riff, but slower and heavier, and nothing bright is left.
+ *   - The riff on low brass and an overdriven guitar, the bass with it, the
+ *     drums driving underneath. Its first half is the second theme's (up the
+ *     blues scale, the chromatic slide back down); where the second went up
+ *     to A minor, this one sinks a major third to C minor and slides there
+ *     too, and the turnaround's F reaches up to B, the tritone, before B7
+ *     flat nine.
+ *   - Intro: an organ and a choir hold E minor while the bells toll the riff's
+ *     first notes at a quarter of their speed, timpani under them, then the
+ *     hammered tritone.
+ *   - The descent: half time, the bass falling by semitones from E to C (as
+ *     the Kanto rival's darker theme did), an organ and the choir singing the
+ *     second theme's stalking line, sighing from C down to B, the strings
+ *     shaking under its second half.
+ *   - The heartbeat: the second theme's breakdown slowed to a pulse, the bass
+ *     riff and the choir alone, the bells answering, swelling into a riser.
+ *   - The riff once more an octave up, brass, violins, choir and guitar
+ *     together, tremolo throughout.
+ * 152 bpm, sixteenth-note grid, 16 steps a bar: a 6 s intro, then a 44 s loop.
+ */
+const RIVAL_HS3_CHORDS = 'Em Em Cm Cm Em Em F B7b9'.split(' ')
+/** The riff in the end: the second theme's first half, then down a third to C minor and the same slide there; F up to B, then B7's flat nine. */
+const RIVAL_HS3_RIFF = [...RIVAL_HS2_RIFF.slice(0, 32), ...bars('C5 . . C5 . . Eb5 . F5 . Gb5 . G5 . . .', 'Ab5 . . G5 . . Gb5 . F5 . Eb5 . Db5 . C5 .',
+  'E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'C6 . . B5 . . Bb5 . A5 . G5 . F5 . . .',
+  'F5 . . F5 . . Ab5 . B5 . . . C6 . B5 .', 'D#5^ . . . . . . . C6 . . . B5 . A5 .')]
+/** The bass with the riff, then a hammered tritone and B under the turnaround. */
+const RIVAL_HS3_RIFF_BASS = [...transpose(RIVAL_HS3_RIFF.slice(0, 96), -36), ...bars('F1 . . F1 . . Ab1 . B1 . . . C2 . B1 .', 'B1 . . B1 . . B1 . B1 . B1 . B1 . B1 .')]
+const RIVAL_HS3_DRIVE = 'K.hKS.hKK.hKS.KK'
+const RIVAL_HS3_A = { chords: RIVAL_HS3_CHORDS, lead: RIVAL_HS3_RIFF, bass: RIVAL_HS3_RIFF_BASS, drums: RIVAL_HS3_DRIVE.repeat(7) + 'K.hKS.hKPPPPSSSS' }
+SONGS.rivalHS3 = { file: null, loop: true, bpm: 152, div: 4, chordLen: 16,
+  leadInst: 'brass', harm: false, bassInst: 'bass', power: true, comp: false, glock: false, hats16: false, crash: true, fill: '',
+  doubles: [['brass', -1, 0.5], ['lowstrings', -1, 0.4]], padInst: 'organ', echo: { lead: 0.12, horn: 0.2 }, vol: 0.95,
+  intro: { chords: 'Em Em Em B7b9'.split(' '), leadInst: 'bells', leadVel: 1.1, doubles: [['choir', -1, 0.5]], padInst: 'choir', power: false,
+    lead: bars('E5 . . . . . . . . . . . E5 . . .', '. . . . . . . . G5 . . . . . . .', 'A5 . . . . . . . Bb5 . . . . . . .',
+      'B4! - B4! - F5! - B4! - D#5 . F#5 . A5 . C6 .'),
+    bass: bars('E1 . . . . . . . . . . . . . . .', 'E1 . . . . . . . . . . . . . . .', 'E1 . . . . . . . . . . . . . . .', 'B1! - B1! - F1! - B1! - B1 . B1 . B1 . B1 .'),
+    drums: 'P...............' + 'P.......P.......' + 'P...P...P...P...' + 'K.K.K.K.PPPPSSSS' },
+  sections: [
+    RIVAL_HS3_A,
+    { // The descent: half time, the bass falling by semitones, organ and choir on the second theme's stalking line, tremolo under its second half
+      chords: 'Em D#dim Em7 C#m7b5 Cmaj7 Am F#m7b5 B7b9'.split(' '), leadInst: 'organ', leadVel: 1.1, doubles: [['choir', 0, 0.55], ['lowstrings', -1, 0.35]],
+      padInst: 'strings', bassInst: 'lowstrings', power: false, trem: '. . . . x x x x'.split(' '), perc: 'P...............',
+      lead: bars('C6 . . . . . . B5 . . . . . . . .', 'A5 . . . . . . . F#5 . . . . . . .',
+        'G5 . . . . . . . B5 . . . D6 . . .', 'E6 . . . . . . . G5 . . . . . . .',
+        'B5 . . . . . . . G5 . . . E5 . . .', 'C6 . . . . . . . E6 . . . A6 . . .',
+        'A6 . . . . . . . F#6 . . . E6 . C6 .', 'D#6~ . . . . . . . C6 . B5 . A5 . F#5 .'),
+      bass: bars(stalk('E2'), stalk('D#2'), stalk('D2'), stalk('C#2'), stalk('C2'), stalk('A1'), stalk('F#1'), 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
+      drums: 'K.......S.......'.repeat(7) + 'K.......TTttSSSS' },
+    { // The heartbeat: the bass riff and the choir alone, the bells answering, swelling into a riser
+      chords: 'Em Em Em B7b9'.split(' '), leadInst: 'bells', leadVel: 0.9, doubles: [], padInst: 'choir', power: false, dyn: [0.6, 1], riser: 1,
+      lead: bars('- - - - - - - - - - - - E6 . . .', '- - - - - - - - - - - - Bb5 . . .', '- - - - - - - - - - - - E6 . . .', 'B4 . . B4 . . D5 . E5 . F5 . A5 . B5 .'),
+      bass: [...RIVAL_HS3_RIFF_BASS.slice(0, 32), ...RIVAL_HS3_RIFF_BASS.slice(0, 16), ...bars('B1 . . B1 . . D2 . E2 . F2 . A2 . B2 .')],
+      drums: 'K..K............'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
+    { // The riff once more, an octave up: brass, violins, choir and guitar together, tremolo throughout
+      ...RIVAL_HS3_A, lead: transpose(RIVAL_HS3_RIFF, 12), leadVel: 0.95, doubles: [['violins', 0, 0.3], ['brass', -1, 0.5], ['choir', -1, 0.35], ['lowstrings', -2, 0.35]],
+      trem: 'x x x x x x x x'.split(' '),
+      drums: RIVAL_HS3_DRIVE.repeat(7) + 'K.hKSSSSTTttPPPP' },
   ] }
 
 /*
@@ -14668,7 +14733,7 @@ async function run(id) {
     await W(1300)
     await talk(R, hs.rival.lost ? R.again : R.intro)
     vsHide()
-    Sound.music(n >= 2 ? 'rivalHS2' : 'rivalHS')   // the region's rival theme; from the third battle on (Gengar's), its darker second
+    Sound.music(n >= 5 ? 'rivalHS3' : n >= 2 ? 'rivalHS2' : 'rivalHS')   // the region's rival theme; from the third battle (Gengar's) its darker second, and from the sixth (all of Sinnoh's badges) its darkest
     const team = rivalTeam(R)
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: R })
     if (out.result === 'won') {
