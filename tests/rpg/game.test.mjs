@@ -423,7 +423,7 @@ test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the regio
     const teams = [r.team, r.team2, r.team3, r.team4, r.team5, r.team6]
     assert.deepEqual(teams.map((t) => t.at(-1)), [['GASTLY', 19], ['HAUNTER', 33], ['GENGAR', 53], ['GENGAR', 58], ['GENGAR', 69], ['GENGAR', 76]], 'the ace evolves battle by battle')
     assert.deepEqual(teams.map((t) => t.map(([n]) => n)), [['RALTS', 'MUDKIP', 'GASTLY'], ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'], ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
-      ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR']], 'a balanced team that grows with it')
+      ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR']], 'a balanced team that grows with it')
     assert.ok(r.aceMoves, 'Gastly, Haunter and Gengar fight with their own sets')
     assert.deepEqual(r.R2, ['alexHs2Vs', 'alexHs2Face', 'alexHs2Body'], 'his second Hoenn battle: its own look')
     assert.deepEqual(r.R4, ['alexHs4Vs', 'alexHs4Face', 'alexHs4Body', 'FRIENDLY RIVAL · SINNOH'], 'the fourth: pointing, as Sinnoh opens')

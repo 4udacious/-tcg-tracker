@@ -5596,8 +5596,8 @@ const HS_RIVALS = [
     outro: ['Okay, okay. Still ahead of me.', "Pastoria's swamp was worth it, though. I'll catch up. Watch me."],
     gloat: ["Ha! Caught up and passed you.", "Go heal up. I'll be around for a rematch."],
     again: ['Back for more? Me too.', "Same team. Let's see who's ahead now."] },
-  { after: 8, champ: 'hoenn', sinnoh: 8, where: 'SINNOH 3', look: ALEX_HS6, low: 73, min: 76, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.8, tokens: '14.00',
-    team: ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+  { after: 8, champ: 'hoenn', sinnoh: 8, where: 'SINNOH 3', look: ALEX_HS6, low: 73, min: 76, restores: 2, tellRate: 0.6, ivs: 31, ringFast: 0.8, tokens: '14.00',
+    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
     intro: ['All eight Sinnoh badges. Same as me, for once!', "Before the League, one more. Gengar's been training for this since Gastly."],
     outro: ["Salute to you. You've earned the League.", "Go show Cynthia. I'll be right behind you, as always."],
     gloat: ['Ha! The League will have to wait.', "Heal up. I'll be right here for the rematch."],
@@ -5606,7 +5606,7 @@ const HS_RIVALS = [
 /*
  * His Hoenn & Sinnoh ace: Gastly, then Haunter, then Gengar, with sets of its
  * own (the rest of the team: a balanced spread, Swampert, Gardevoir,
- * Metagross, Manectric or Magnezone, and Salamence, with the stronger moves).
+ * Metagross, Manectric or Magnezone (Lucario in the sixth), and Salamence, with the stronger moves).
  */
 const HS_RIVAL_MOVES = {
   GASTLY: [S_('LICK', 'ghost', 40, 'phys', 'shadow'), S_('NIGHT SHADE', 'ghost', 40, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('SMOG', 'poison', 35, 'spec', 'wave', 'whoosh')],
