@@ -1851,55 +1851,65 @@ SONGS.battleC = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
   ] }
 
 /*
- * The trainer battle, fourth version: SONGS.battleD. A dark dance in D
- * harmonic minor and a rolling 12/8, for a trainer with a trick or two:
- *   - a fiddle tune on violins over an oom-pah bass with the piano in octaves
- *     on it, and piano flourishes into each fourth bar;
- *   - a broader middle in F major (Bb F C Dm), the piano on the tune and a
- *     choir under it, the drums half-time;
- *   - a chase: timpani and a string tremolo, the tune held long, then
- *     arpeggios tumbling through Dm Bb Gm A7;
- *   - the tune again on brass, the violins an octave over it.
- * 132 bpm, triplet-eighth grid, 12 steps a bar: a 3.6 s intro, then a 58 s loop.
+ * The trainer battle, fourth version: SONGS.battleD. The darkest of the
+ * four, for a trainer you'd rather not have met: the same driving rock as A,
+ * B and C, but in C minor, with the flat second (D-flat) and diminished
+ * chords pulling it lower:
+ *   - an intro of brass alone on the low C, climbing a G7 with its flat ninth;
+ *   - the theme on brass, low brass doubling it an octave down, over palm-muted
+ *     guitar and an eighth-note drive (Cm Ab G, then Cm Db G7);
+ *   - an answer on violins through F minor and a diminished chord;
+ *   - a half-time bridge on organ and choir, rocking between A-flat and D-flat
+ *     under a string tremolo;
+ *   - a breakdown of timpani and piano, the violins climbing back up;
+ *   - the theme once more over a galloping bass, with the choir under it.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 60 s loop.
  */
-/** A bar of oom-pah bass: the root and the fifth below, on each beat in turn. */
-const oomPah = (n) => { const [lo] = transpose([n], -5); return `${n} . . ${lo} . . ${n} . . ${lo} . .` }
-const D_TUNE = {
-  chords: 'Dm Dm Gm Gm A7 A7 Dm A7'.split(' '),
-  lead: bars('D5 . E5 F5 . G5 A5 . . D6 . .', 'C#6 . D6 A5 . F5 D5 . . - - -',
-    'G5 . A5 Bb5 . C6 D6 . . G6 . .', 'F6 . G6 D6 . Bb5 G5 . . - - -',
-    'A5 . Bb5 C#6 . E6 G6 . . F6 . E6', 'F6 . E6 D6 . C#6 E6 . . A5 . .',
-    'D6 . F6 A6 . F6 D6 . A5 F5 . D5', 'E5~ . . C#5 . . A4 . . - - -'),
-  bass: bars(oomPah('D2'), oomPah('D2'), oomPah('G2'), oomPah('G2'), oomPah('A2'), oomPah('A2'), oomPah('D2'), oomPah('A2')),
-  drums: 'K.hS.hK.hS.h'.repeat(7) + 'K.hS.hSSSTTt' }
-SONGS.battleD = { file: null, loop: true, bpm: 132, div: 3, chordLen: 12,
-  leadInst: 'violins', harmInst: 'strings', bassDoubles: [['piano', 1, 0.35]], runs: '...f',
-  comp: false, glock: false, hats16: false, crash: true, fill: '',
-  intro: { chords: ['Dm', 'A7'], runs: '', crash: false,
-    lead: bars('D5 . . D5 . . D5 . . F5 . .', 'C#5 . . . . . E5 . . A5 G5 E5'),
-    bass: bars('D2 . . D2 . . D2 . . D2 . .', 'A1 . . . . . A1 . . A1 . .'),
-    drums: 'K..K..K..S..' + 'K.....SSSTTt' },
+const D_THEME = {
+  chords: 'Cm Cm Ab G Cm Cm Db G7'.split(' '),
+  lead: bars('C5 . . . G4 . C5 . Eb5 . . . D5 . C5 .', 'G5 . . . . . Ab5 . G5 . F5 . Eb5 . D5 .',
+    'Eb5 . . . C5 . Eb5 . Ab5 . . . G5 . Eb5 .', 'D5 . . . . . . . B4 . D5 . F5 . Ab5 .',
+    'G5 . . . Eb5 . G5 . C6 . . . B5 . G5 .', 'Ab5 . . . G5 . F5 . Eb5 . . . D5 . Eb5 .',
+    'F5 . . . Db5 . F5 . Ab5 . . . G5 . F5 .', 'G5~ . . . . . . . - - B4 . D5 . F5 .'),
+  bass: bars(rockDrive('C2'), rockDrive('C2'), rockDrive('Ab1'), rockDrive('G1'), rockDrive('C2'), rockDrive('C2'), rockDrive('Db2'), rockDrive('G1')),
+  drums: 'K.hhS.hhK.KhS.hh'.repeat(8) }
+SONGS.battleD = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'brass', doubles: [['brass', -1, 0.4]], harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: 'SSSSTTtt',
+  intro: { chords: ['Cm', 'G7'], doubles: [], crash: false, fill: '', power: false,
+    lead: bars('C4 . . C4 . . C4 . Db4 . . Db4 . . C4 .', 'B3 . . . . . . . D4 . F4 . Ab4 . B4 .'),
+    bass: bars('C2 . . C2 . . C2 . Db2 . . Db2 . . C2 .', 'G1 . . . . . . . G1 . G1 . G1 . G1 .'),
+    drums: 'P..P..P.P..P..P.' + 'P.......SSSSTTtt' },
   sections: [
-    { ...D_TUNE },
-    { // The middle, in F major: piano on the tune, a choir, half-time
-      chords: 'Bb F C Dm Bb F Gm A7'.split(' '), leadInst: 'piano', doubles: [['violins', 1, 0.25]], padInst: 'choir', bassDoubles: [], runs: '',
-      lead: bars('D6 . . . . . F6 . . D6 . .', 'C6 . . . . . A5 . . F5 . .',
-        'E5 . G5 C6 . . E6 . . G6 . .', 'F6 . . . . . . . . A5 . .',
-        'Bb5 . . D6 . . F6 . . D6 . .', 'C6 . . A5 . . F5 . . C6 . .',
-        'D6 . . Bb5 . . G5 . . Bb5 . D6', 'C#6~ . . . . . . . . E6 . .'),
-      bass: bars('Bb1 . . . . . F2 . . . . .', 'F1 . . . . . C2 . . . . .', 'C2 . . . . . G2 . . . . .', 'D2 . . . . . A1 . . . . .',
-        'Bb1 . . . . . F2 . . . . .', 'F1 . . . . . C2 . . . . .', 'G1 . . . . . D2 . . . . .', 'A1 . . . . . A1 . . A1 . .'),
-      drums: 'K..h..S..h..'.repeat(7) + 'K..h..S.SSSS' },
-    { // The chase: timpani and tremolo, then arpeggios tumbling down
-      chords: 'Dm Bb Gm A7 Dm Bb Gm A7'.split(' '), trem: 'xxxx....', runs: '',
-      lead: bars('A5 . . . . . . . . - - -', 'Bb5 . . . . . . . . - - -',
-        'D6 . . . . . C6 . . Bb5 . .', 'C#6 . . . . . . . . - - -',
-        'D6 F6 A6 D6 F6 A6 D6 F6 A6 F6 D6 A5', 'D6 F6 Bb6 D6 F6 Bb6 F6 D6 Bb5 F5 Bb5 D6',
-        'G6 D6 Bb5 G5 Bb5 D6 G6 . . F6 . .', 'E6 . . C#6 . . A5 . . G5 . E5'),
-      bass: bars('D2 . . . . . . . . . . .', 'Bb1 . . . . . . . . . . .', 'G1 . . . . . . . . . . .', 'A1 . . . . . . . . . . .',
-        oomPah('D2'), oomPah('Bb1'), oomPah('G2'), oomPah('A2')),
-      drums: 'P.....P.....'.repeat(4) + 'K.hS.hK.hS.h'.repeat(3) + 'SSSSSSTTTttt' },
-    { ...D_TUNE, leadInst: 'brass', doubles: [['violins', 1, 0.35]] },   // the tune on brass, violins over it
+    { ...D_THEME },
+    { // The answer, on violins, low brass under them, down through a diminished chord
+      chords: 'Fm Fm Cm Cm Ab Fm Ddim G7'.split(' '), leadInst: 'violins', doubles: [['brass', -1, 0.45]], runs: '...f...f',
+      lead: bars('Ab5 . . . . . G5 . F5 . . . C5 . F5 .', 'Ab5 . C6 . . . B5 . C6 . . . Ab5 . F5 .',
+        'G5 . . . . . F5 . Eb5 . . . C5 . Eb5 .', 'G5 . C6 . Eb6 . . . D6 . . . C6 . G5 .',
+        'Ab5 . . . C6 . Eb6 . . . D6 . C6 . Ab5 .', 'F5 . . . Ab5 . C6 . . . B5 . Ab5 . F5 .',
+        'D5 . F5 . Ab5 . B5 . D6 . F6 . Ab6 . . .', 'G6~ . . . . . . . F6 . Eb6 . D6 . B5 .'),
+      bass: bars(rockDrive('F1'), rockDrive('F1'), rockDrive('C2'), rockDrive('C2'), rockDrive('Ab1'), rockDrive('F1'), rockDrive('D2'), rockDrive('G1')),
+      drums: 'K.hhS.hhK.KhS.hh'.repeat(8) },
+    { // Bridge: organ and choir, half-time, a string tremolo under them
+      chords: 'Ab Db Ab Db Fm Db G G'.split(' '), leadInst: 'organ', doubles: [['brass', -1, 0.35]], padInst: 'choir', power: false, trem: 'xxxxxxxx',
+      lead: bars('C6 . . . . . . . Eb6 . . . . . . .', 'F6 . . . . . . . Db6 . . . . . . .',
+        'C6 . . . . . Bb5 . Ab5 . . . . . . .', 'Ab5 . . . F5 . . . Db5 . . . F5 . . .',
+        'Ab5 . . . . . . . C6 . . . . . . .', 'Db6 . . . . . C6 . Bb5 . . . Ab5 . . .',
+        'B5 . . . . . . . D6 . . . . . . .', 'G5 . Ab5 . B5 . D6 . F6 . . . - - - -'),
+      bass: bars('Ab1 . . . . . . . Ab1 . . . Eb2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'Ab1 . . . . . . . Ab1 . . . Eb2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .',
+        'F1 . . . . . . . F1 . . . C2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'G1 . . . . . . . G1 . . . D2 . . .', 'G1 . . . G1 . . . G1 . G1 . G1 . G1 .'),
+      drums: 'K...h...S...h...'.repeat(7) + 'K...h...S.S.SSSS', fill: '' },
+    { // Breakdown: timpani and a piano ostinato, then the violins climb back
+      chords: 'Cm Cm Ab Ab Fm Fm G G'.split(' '), leadInst: 'violins', doubles: [], power: false, ostinato: '0 - 1 - 2 - 3 - 2 - 1 - 0 - 1 -'.split(' '), trem: '....xxxx',
+      lead: bars('- - - - - - - - G4 . . . C5 . . .', 'Eb5 . . . D5 . . . C5 . . . G4 . . .',
+        'Ab4 . . . . . . . C5 . . . Eb5 . . .', 'G5 . . . . . . . - - - - - - - -',
+        'F5 . Ab5 . C6 . Ab5 . F5 . Ab5 . C6 . F6 .', 'Ab6 . F6 . C6 . F6 . Ab6 . F6 . C6 . Ab5 .',
+        'G5 . B5 . D6 . B5 . G5 . B5 . D6 . F6 .', 'G6~ . . . . . . . B5 . D6 . F6 . Ab6 .'),
+      bass: bars('C2 . . . . . . . . . . . . . . .', 'C2 . . . . . . . . . . . . . . .', 'Ab1 . . . . . . . . . . . . . . .', 'Ab1 . . . . . . . . . . . . . . .',
+        rockDrive('F1'), rockDrive('F1'), rockDrive('G1'), rockDrive('G1')),
+      drums: 'P.......h.h.h.h.'.repeat(4) + 'K.h.S.h.K.h.S.h.' + 'K.hhS.hhK.KhS.hh'.repeat(2) + 'K.KhS.KhK.KhS.SS', fill: 'SSSSSSSSTTTTtttt' },
+    { ...D_THEME, padInst: 'choir', bass: bars(rockGallop('C2'), rockGallop('C2'), rockGallop('Ab1'), rockGallop('G1'), rockGallop('C2'), rockGallop('C2'), rockGallop('Db2'), rockGallop('G1')),
+      drums: 'K.KhS.KhK.KhS.Kh'.repeat(8) },   // the theme once more, galloping, the choir under it
   ] }
 
 /*

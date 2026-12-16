@@ -34,14 +34,14 @@
    "gain": 1
   },
   "battleD": {
-   "file": "battleD.120cb6bb.m4a",
-   "mp3": "battleD.0d5cb76a.mp3",
-   "sig": "9e4e2466",
+   "file": "battleD.d2c66844.m4a",
+   "mp3": "battleD.b49dc5e1.mp3",
+   "sig": "5f943a41",
    "rate": 44100,
-   "samples": 2858482,
+   "samples": 2910600,
    "loop": true,
-   "loopStart": 3.636372,
-   "loopEnd": 61.818186,
+   "loopStart": 3,
+   "loopEnd": 63,
    "gain": 1
   },
   "caught": {
