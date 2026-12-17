@@ -1069,6 +1069,10 @@ body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gd
 @keyframes evoSpark { from { transform: scale(0) rotate(0); opacity: 1; } 40% { transform: scale(var(--s, 1)) rotate(45deg); opacity: 1; } to { transform: scale(0) rotate(90deg) translateY(-20px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ts .evostage .rays { animation: none; } }
 .shiny { color: #eab308; margin-left: 4px; font-size: .9em; text-shadow: 0 0 4px #fde68a; }
+.prestige { color: #a855f7; margin-left: 4px; font-size: .9em; text-shadow: 0 0 4px #e9d5ff; }
+/* The Prestige Token: a gold coin with a violet star. */
+.irow .ic.prestige, .supic.prestige { background: radial-gradient(circle, #7c3aed 0 30%, transparent 31%), radial-gradient(circle, #fde68a 0 52%, #f59e0b 53% 70%, #92400e 71%); }
+.irow .ic.prestige::after, .supic.prestige::after { content: '✦'; width: auto; height: auto; margin: 0; border: 0; background: none; transform: translate(-50%, -54%); color: #fef3c7; font-size: 11px; line-height: 1; }
 .ts .evostage img.glow { filter: brightness(0) invert(1) drop-shadow(0 0 12px #fff); }
 .bEvoStop { left: auto; right: 6px; top: 128px; width: 124px; height: 40px; background: linear-gradient(#94a3b8, #475569); font-size: 13px; text-align: center; padding: 4px 6px; overflow: hidden; --hold: 0; }
 .bEvoStop::before { content: ''; position: absolute; inset: 0; background: rgba(239,68,68,.75); transform: scaleX(var(--hold)); transform-origin: left; pointer-events: none; }
@@ -1403,6 +1407,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=47ab647fc0"></script>
+<script src="/rpg/game.js?v=bd69115738"></script>
 </body>
 </html>
