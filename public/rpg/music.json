@@ -22,6 +22,28 @@
    "loopEnd": 45,
    "gain": 1
   },
+  "battleC": {
+   "file": "battleC.1a68e5c3.m4a",
+   "mp3": "battleC.c3a4ef88.mp3",
+   "sig": "dae1f1ad",
+   "rate": 44100,
+   "samples": 2778300,
+   "loop": true,
+   "loopStart": 2.857143,
+   "loopEnd": 60,
+   "gain": 1
+  },
+  "battleD": {
+   "file": "battleD.d2c66844.m4a",
+   "mp3": "battleD.b49dc5e1.mp3",
+   "sig": "5f943a41",
+   "rate": 44100,
+   "samples": 2910600,
+   "loop": true,
+   "loopStart": 3,
+   "loopEnd": 63,
+   "gain": 1
+  },
   "caught": {
    "file": "caught.77e76ecf.m4a",
    "mp3": "caught.3f1703b8.mp3",
