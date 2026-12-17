@@ -332,6 +332,7 @@ body.hs .tool .n { background: #2563eb; }
 .sum .types .ivt { margin-left: auto; background: none; padding: 0; font-size: 10px; color: #cbd5e1; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .sum .types span { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .05em; }
 .sum .nat { margin-top: 5px; font-size: 10px; color: #e2e8f0; line-height: 1.3; }
+.sum .nat.ab { color: #bfdbfe; } .sum .nat.ab b { color: #fff; }
 .sum .nat em { font-style: normal; color: #fca5a5; } .sum .nat i { font-style: normal; color: #93c5fd; }
 .sum .evo { position: absolute; left: 10px; right: 10px; bottom: 5px; font-size: 9.5px; color: #94a3b8; line-height: 11px; max-height: 23px; overflow: hidden; }
 .sum table { position: absolute; left: 8px; width: 304px; top: 100px; border-collapse: collapse; font-size: 11px; }
@@ -537,6 +538,9 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .svt td.bar div { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .svt td.bar i { display: block; height: 100%; border-radius: 4px; }
 .svt td.iv { width: 44px; text-align: right; font: 600 11px ui-monospace, monospace; color: var(--muted); }
+.svab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, #3b82f6 9%, transparent); font-size: 13px; }
+.svab .lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.svab small { flex-basis: 100%; font-size: 12px; color: var(--muted); }
 .svheld { margin-top: 10px; }
 .svheld .lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
 .heldrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
@@ -1409,6 +1413,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=04bbc809b1"></script>
+<script src="/rpg/game.js?v=3b7bda38cd"></script>
 </body>
 </html>

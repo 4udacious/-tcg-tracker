@@ -2807,6 +2807,46 @@ test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tacti
   } finally { await g.close() }
 })
 
+test('abilities (the Hoenn & Sinnoh update): each species has one, with what it does, they change hits and statuses as they should, and the switch hides them', async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      const mk = (n, hpShare = 1) => { const m = individual(speciesByName(n), 50, () => 0.5); m.hp = Math.ceil(m.stats.hp * hpShare); return m }
+      const first = (a) => ABILITY_SPECIES[a].split(', ')[0]
+      const eq = { name: 'EARTHQUAKE', ...MOVEDEX.EARTHQUAKE }, fire = { name: 'EMBER', ...MOVEDEX.EMBER }
+      const out = {
+        unknown: Object.keys(ABILITY_OF).filter((n) => !speciesByName(n)),
+        noText: [...new Set(Object.values(ABILITY_OF))].filter((a) => !ABILITY_TEXT[a]),
+        covered: giftable().filter((s) => ABILITY_OF[s.name]).length / giftable().length,
+        gyarados: abilityOf(mk('GYARADOS')), gengar: abilityOf(mk('GENGAR')),
+        levitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff,
+        moldBreaker: abilityHit(mk('RAMPARDOS'), mk('BRONZOR'), eq).eff,
+        thickFat: abilityHit(mk('CHARIZARD'), mk(first('THICK FAT')), fire).mult,
+        blazeFull: abilityHit(mk('CHARIZARD'), mk('SNORLAX'), fire).mult, blazeLow: abilityHit(mk('CHARIZARD', 0.3), mk('SNORLAX'), fire).mult,
+        limber: canTake(mk(first('LIMBER')), 'par'),
+        sandVeil: weatherChip('sand', mk(first('SAND VEIL'))) === 0 || WEATHER_SAFE.sand.some((t) => mk(first('SAND VEIL')).types.includes(t)),
+        row: abilityRow(mk('GYARADOS')),
+      }
+      window.__vvm.setHsLive(false)
+      Object.assign(out, { offAbility: abilityOf(mk('GYARADOS')), offLevitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff, offRow: abilityRow(mk('GYARADOS')) })
+      window.__vvm.setHsLive(true)
+      return out
+    })
+    assert.deepEqual(r.unknown, [], 'every species with an ability is in the game')
+    assert.deepEqual(r.noText, [], 'every ability says what it does')
+    assert.ok(r.covered > 0.85, `most species have one (${Math.round(r.covered * 100)}%)`)
+    assert.equal(r.gyarados, 'INTIMIDATE'); assert.equal(r.gengar, 'LEVITATE', "Gengar's Gen 3/4 ability")
+    assert.equal(r.levitate, 0, 'Levitate takes Ground in (the game softens that to half)')
+    assert.ok(r.moldBreaker > 0, 'Mold Breaker hits through it')
+    assert.equal(r.thickFat, 0.5); assert.equal(r.blazeFull, 1); assert.equal(r.blazeLow, 1.5)
+    assert.equal(r.limber, false, "Limber can't be paralyzed"); assert.ok(r.sandVeil, "Sand Veil isn't hurt by a sandstorm")
+    assert.match(r.row, /INTIMIDATE/, 'the stats page shows it')
+    assert.equal(r.offAbility, null, 'off: no abilities'); assert.ok(r.offLevitate > 0, 'off: Levitate does nothing'); assert.equal(r.offRow, '')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped moves, and comes back as the same Pokémon', async () => {
   const g = await openGame()
   try {

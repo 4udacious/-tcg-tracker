@@ -73,7 +73,11 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
    * from habit (`heavyParry`); and a normal one too once your guard's down to `rest`, to win some back.
    */
   let hurt = 0   // what your side lost to their attacks this battle, in your Pokémon's full HP bars
-  const hit = (m, dmg) => { const from = m.hp; m.hp = Math.max(0, m.hp - dmg); hurt += (from - m.hp) / m.stats.hp }
+  const hit = (m, dmg) => { const from = m.hp; m.hp = Math.max(0, m.hp - dmg); if (sturdy(m, from)) m.hp = 1; hurt += (from - m.hp) / m.stats.hp }
+  // Abilities (abilityHit, the game's own; Sturdy; Intimidate as a third off the physical hits of whoever it cut, until it goes; Truant).
+  const sturdy = (m, from) => m.hp <= 0 && from >= m.stats.hp && abilityOf(m) === 'STURDY'
+  const cut = new Set(), intimidate = (by, on) => { if (abilityOf(by) === 'INTIMIDATE' && !abilityKeeps(on, 'atk')) cut.add(on) }
+  const loafs = (m, turn) => abilityOf(m) === 'TRUANT' && turn % 2 === 1
   const guardOf = (map, m) => map.get(m) ?? (map.set(m, { guard: GUARD.max, broken: false }), map.get(m))
   const defend = (g, { low, heavy, approach, fooled }, skill) => {
     const dt = fooled ? 400 : Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach))
@@ -99,13 +103,15 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const damage = (att, def, mv, mult) => {
     const spec = mv.cat === 'spec', A = spec ? att.stats.spa : att.stats.atk, D = spec ? def.stats.spd : def.stats.def
     const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * (mv.power ?? 60) * A / D) / 50) + 2
-    return Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(gameMult(mv.type, def.types)) * mult * heldPower(att, mv)))
+    const ab = abilityHit(att, def, mv, null)
+    return Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(ab.eff) * mult * heldPower(att, mv) * ab.mult * (!spec && cut.has(att) ? 2 / 3 : 1)))
   }
   // Held items (giveFoeItems: their ace's type item, a League's Sitrus Berry): HP lost, with a Focus Sash and a Sitrus Berry
   // working as in the game, once a battle (`spent`); Leftovers at the end of a turn. Yours hold nothing here.
   const hurtFoe = (m, d, spent) => {
     const from = m.hp; let to = Math.max(0, from - d)
-    if (sashHolds(m, from, to, m.stats.hp, spent)) { to = 1; spent.add(m) }
+    if (to <= 0 && from >= m.stats.hp && abilityOf(m) === 'STURDY') to = 1
+    else if (sashHolds(m, from, to, m.stats.hp, spent)) { to = 1; spent.add(m) }
     m.hp = to
     const s = sitrusHeal(m, m.stats.hp, spent); if (s) { spent.add(m); m.hp = Math.min(m.stats.hp, m.hp + s) }
   }
@@ -141,13 +147,16 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     const roster = foes.slice(1)
     let me = party[0], foe = foes[0], fm = movesFor(foe, !roster.length), charged = null, conf = 0
     const guards = new Map(), stuns = new Map()
-    const next = (m) => { foe = m; fm = movesFor(foe, !roster.length); charged = null; conf = 0 }
-    const switchIn = () => { me = party.filter((m) => m.hp > 0).sort((a, b) => bestHit(b, foe) - bestHit(a, foe))[0] }
+    const next = (m) => { cut.delete(foe); foe = m; fm = movesFor(foe, !roster.length); charged = null; conf = 0; foeIn = 0; intimidate(foe, me) }
+    const switchIn = () => { cut.delete(me); me = party.filter((m) => m.hp > 0).sort((a, b) => bestHit(b, foe) - bestHit(a, foe))[0]; meIn = 0; intimidate(me, foe) }
+    let foeIn = 0, meIn = 0   // turns each has been out (Truant)
+    cut.clear(); intimidate(foe, me); intimidate(me, foe)
     const bestHit = (m, f) => Math.max(...m.sim.map((mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(gameMult(mv.type, f.types)) * (m.types.includes(mv.type) ? 1.5 : 1)))
     for (let turn = 0; turn < 300; turn++) {
       if (turn) tick(guards, stuns)
       // You: a Potion when low, otherwise the hardest-hitting move you have the PP for.
       if (me.hp < me.stats.hp * 0.35 && potions > 0) { potions--; me.hp = Math.min(me.stats.hp, me.hp + Math.ceil(me.stats.hp * ITEMS.potion.heal)) }
+      else if (loafs(me, meIn++)) { /* Truant: loafing around */ }
       else {
         const score = (mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(gameMult(mv.type, foe.types)) * (me.types.includes(mv.type) ? 1.5 : 1)
         const mv = me.sim.filter((x) => (x.cost ?? 0) <= pp).sort((a, b) => score(b) - score(a))[0] ?? me.sim[0]
@@ -176,6 +185,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       // Stunned: its turn lost (stunned by your strike), or the stun just ends (stunned during its last attack).
       const st = stunOf(stuns, foe)
       if (st.stunned) { const { skip } = st.stunned; st.stunned = null; st.stun = 0; if (skip) continue }
+      if (loafs(foe, foeIn++)) continue   // Truant
       // Confused (after a rampage): a third of the time it hurts itself instead.
       if (conf && --conf && R() < 1 / 3) { foe.hp = Math.max(0, foe.hp - confusionDmg(foe)); if (foe.hp <= 0) { if (!roster.length) return true; next(roster.shift()) } continue }
       // The toughest leaders pull a Pokémon out of a bad matchup: the game's own rule (switchPick).
@@ -220,6 +230,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   // Your own Earthquake rolling into your partner, who can jump it (no guard or stun in it).
   const jumpTaken = (approach, skill) => takenOf(defendResult({ btn: 'up' }, Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach)), true, 1))
   function duoBattle(skill, crew, party) {
+    cut.clear()   // (Intimidate is left out of double battles)
     const lv = Math.max(...party.map((m) => m.level))
     const teams = crew.map((T) => { const t = giveFoeItems(T, pairTeam(T, lv, R), R); t.at(-1).pairAce = true; return t }), spent = new Set()
     const field = teams.map((t, i) => ({ m: t[0], T: crew[i], bench: t.slice(1), charged: null, statused: false }))
