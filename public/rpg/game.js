@@ -6801,6 +6801,7 @@ const ITEMS = {
   revive: { name: 'REVIVE', sub: 'revives at 50% HP', cls: 't-revive', revive: 0.5 },
   maxrevive: { name: 'MAX REVIVE', sub: 'revives at full HP', cls: 't-maxrevive', revive: 1 },
   rarecandy: { name: 'RARE CANDY', sub: 'raises a Pokémon one level', cls: 't-candy', candy: true },
+  prestige: { name: 'PRESTIGE TOKEN', sub: 'a strong Pokémon starts again for Hoenn & Sinnoh: lower level, higher IVs', cls: 't-key', prestige: true },
   disc: { name: 'MOVE DISC', sub: 'a random move each restock', cls: 't-disc' },   // the shelf slot; what's bought is a 'disc:NAME'
 }
 /*
@@ -7463,6 +7464,15 @@ const LEVEL_CAP = 100
  * After Sinnoh's Champion there's no cap but Lv 100.
  */
 const HS_GYM_CAP = [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 76]
+/*
+ * The Prestige Token (part of the Hoenn & Sinnoh update): a Pokémon above the
+ * bottom of your current Hoenn & Sinnoh level range (prestigeLevel(): the cap
+ * before the one you're working towards now) drops to it, and every IV goes up
+ * by PRESTIGE_IV (31 at most). It keeps its form, its moves and its held item,
+ * so your Kanto and Johto team can come along. Once per Pokémon (m.prestige).
+ * One comes with your first trip to Hoenn and Sinnoh, and one with each of its badges.
+ */
+const PRESTIGE_IV = 10, PRESTIGE_FLOOR = 10
 const HS_LEAGUE_CAP = { hoenn: 55, sinnoh: 80 }
 /** The Hoenn and Sinnoh gym leaders (the League part fills them in); the region stays closed until they're here. */
 const HS_GYMS = []
@@ -8187,6 +8197,37 @@ async function run(id) {
   }
   /** The highest level that battles (and gains EXP) where you are. */
   const levelCap = () => (inHS() ? hsCap() : LEVEL_CAP)
+  /** The level a Prestige Token brings a Pokémon down to: the bottom of your current Hoenn & Sinnoh range (the cap before this one). */
+  function prestigeLevel() {
+    const steps = [PRESTIGE_FLOOR, ...HS_GYM_CAP.slice(0, 8), HS_LEAGUE_CAP.hoenn, ...HS_GYM_CAP.slice(8), HS_LEAGUE_CAP.sinnoh, LEVEL_CAP]
+    const n = hsBadges.length, at = n < 8 ? n + 1 : !hs.hoenn ? 9 : n < 16 ? n + 2 : !hs.sinnoh ? 18 : 19
+    return steps[at - 1]
+  }
+  /** Why a Prestige Token won't work on `m` ('' if it will). */
+  const prestigeWhy = (m) => (m.prestige ? 'already prestiged' : m.level <= prestigeLevel() ? `Lv ${m.level}: not above Lv ${prestigeLevel()}` : '')
+  /** Spend a Prestige Token on `m`: down to prestigeLevel(), every IV up by PRESTIGE_IV. Its HP keeps its share; EXP starts again. */
+  function prestige(m) {
+    const lv = prestigeLevel(), share = m.stats.hp ? m.hp / m.stats.hp : 1, from = m.level
+    for (const k of STAT_KEYS) m.ivs[k] = Math.min(31, (m.ivs[k] ?? 0) + PRESTIGE_IV)
+    m.level = lv; m.exp = 0; m.stats = statsAt(m, lv); m.hp = m.hp <= 0 ? 0 : Math.max(1, Math.round(m.stats.hp * share)); m.prestige = 1
+    return from
+  }
+  /** Prestige Tokens had so far: one for your first trip to Hoenn and Sinnoh, one with each of its badges. */
+  let prestigeGot = 0
+  /** Hand over any Prestige Tokens owed (a badge won before they came, or while the update was off). Returns how many. */
+  function catchUpPrestige() {
+    if (demo || !HS_LIVE) return 0
+    const owed = (hsStarted ? 1 : 0) + hsBadges.length - prestigeGot
+    if (owed <= 0) return 0
+    bag.prestige = (bag.prestige ?? 0) + owed; prestigeGot += owed; renderTools()
+    return owed
+  }
+  /** catchUpPrestige() for a save that's owed some (loaded, or the update just went live), with word of it. */
+  function prestigeOwed() {
+    if (!tutorialDone) return
+    const n = catchUpPrestige(); if (!n) return
+    feed(`<b>Prestige Tokens are here!</b> ${n === 1 ? 'One is' : `${n} are`} in your Bag (OTHER): one for reaching Hoenn and Sinnoh, and one with each of its badges.`); saveGame()
+  }
   /** Above the cap where you are: it sits out until badges raise it. */
   const overCap = (m) => !!m && m.level > levelCap()
   /** Can fight here: not fainted, and not above the cap. */
@@ -8268,7 +8309,7 @@ async function run(id) {
     document.body.classList.toggle('notactics', !HS_LIVE)   // the guard and stun bars (no tactics without it)
     if (!HS_LIVE && region === 'hs') { region = 'kj'; paintRegion(); renderPool() }
     paintTravel()
-    catchUpHolds()
+    catchUpHolds(); prestigeOwed()
   }
   /** Can this kind of battle happen to you now? The demos always have both. */
   const modeOn = (k) => demo || (playerOn[k] && modeLive[k])
@@ -8503,9 +8544,10 @@ async function run(id) {
   const BAG_OF = { potion: 'potion', super_potion: 'super', hyper_potion: 'hyper', revive: 'revive', max_revive: 'maxrevive', poke_ball: 'ball', great_ball: 'great', ultra_ball: 'ultra', rare_candy: 'rarecandy', full_heal: 'fullheal',
     // Evolution items (v88).
     thunder_stone: 'thunderstone', water_stone: 'waterstone', fire_stone: 'firestone', leaf_stone: 'leafstone', ice_stone: 'icestone', moon_stone: 'moonstone',
-    sun_stone: 'sunstone', dusk_stone: 'duskstone', shiny_stone: 'shinystone', dawn_stone: 'dawnstone', linking_cord: 'linkcable', dragon_scale: 'dragonscale' }   // Dawn Stone: v107
+    sun_stone: 'sunstone', dusk_stone: 'duskstone', shiny_stone: 'shinystone', dawn_stone: 'dawnstone', linking_cord: 'linkcable', dragon_scale: 'dragonscale',   // Dawn Stone: v107
+    prestige_token: 'prestige' }   // v145: very rare, one a day
   /** Can this Bag item be sold back to the VVM (v103)? Anything but Gym Summons, League, rematch and double battle tickets and key items. */
-  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && !ITEMS[k].lesson && !ITEMS[k].hold && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
+  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && !ITEMS[k].prestige && !ITEMS[k].lesson && !ITEMS[k].hold && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
   async function syncMachine() {
     const api = vvm(); if (!api) return
     const m = await api.machine().catch(() => null); if (!m || !live()) return
@@ -8562,6 +8604,7 @@ async function run(id) {
    */
   function supLocked(key) {
     if (key === 'dawn_stone') return !HS_LIVE   // it evolves only Hoenn & Sinnoh's Pokémon: with the update (HS_LIVE)
+    if (key === 'prestige_token') return !HS_LIVE || !hsStarted   // for Hoenn & Sinnoh: once you've been there, with the update on
     if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r || !r.beaten() }
     if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p || !p.beaten() }
     if (key === 'gym_summon') return !gymOpen()
@@ -8765,6 +8808,7 @@ async function run(id) {
     const it = ITEMS[bk]; if (!it) return ''
     if (it.evo || it.held) { const n = party.filter((m) => evoByItem(m, bk, bag).rule).length; return `<p>${esc(it.sub)}.</p><p>${n ? `${n === 1 ? '1 of your party' : `${n} of your party`} can evolve with it now.` : 'Nobody in your party can use it right now.'}</p>` }
     if (it.candy) return `<p>${esc(it.sub)}: up to Lv ${levelCap()}${inHS() && levelCap() < LEVEL_CAP ? ', the cap here' : ''}.</p>`
+    if (it.prestige) return `<p>A Pokémon above Lv ${prestigeLevel()} (party or Box) drops to Lv ${prestigeLevel()}, the bottom of your Hoenn &amp; Sinnoh range, and every IV goes up ${PRESTIGE_IV}. It keeps its form and moves. Once per Pokémon.</p><p>Very rare in the VVM, and one a day.</p>`
     if (isBall(bk)) return `<p>A ball for wild Pokémon: ${esc(it.sub)}. A better throw, a lower HP and a status all help.</p>`
     return `<p>${esc(it.sub)}${it.cure ? '' : '. Use it from the Bag, in battle or out'}.</p>`
   }
@@ -9036,7 +9080,7 @@ async function run(id) {
     return caseRow + capRow + `<button class="heal" data-heal ${hurt && (free || canPay) ? '' : 'disabled'}><span class="cross"></span><span>POKéMON CENTER<small>${healSub}</small></span></button>` +
       party.map((m, i) => `<div class="prow${m.hp <= 0 || overCap(m) ? ' fainted' : ''}">
         <button class="pmain" data-stat="${i}" aria-label="${m.name}'s stats"><img src="${spr(m)}" alt=""><span class="mid">
-          <span class="nm"><b>${i + 1}. ${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${heldOf(m) ? `<img class="heldic" src="${ART['item:' + m.item]}" alt="${heldOf(m).name}" title="Holding ${heldOf(m).name}">` : ''}${i === 0 ? '<span class="lead">LEAD</span>' : ''}${m.status ? `<span class="tags">${statusChip(m)}</span>` : ''}</b><span>Lv ${m.level}${overCap(m) ? ' · over the cap' : ''}</span></span>
+          <span class="nm"><b>${i + 1}. ${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${m.prestige ? '<span class="prestige" title="Prestiged">✦</span>' : ''}${heldOf(m) ? `<img class="heldic" src="${ART['item:' + m.item]}" alt="${heldOf(m).name}" title="Holding ${heldOf(m).name}">` : ''}${i === 0 ? '<span class="lead">LEAD</span>' : ''}${m.status ? `<span class="tags">${statusChip(m)}</span>` : ''}</b><span>Lv ${m.level}${overCap(m) ? ' · over the cap' : ''}</span></span>
           ${hpBar(m)}<span class="sub">${m.nature[0]} · IV ${ivTotal(m)}/186 · tap for stats</span></span></button>
         <span class="ord">
           <button data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${m.name} up">▲</button>
@@ -9079,7 +9123,7 @@ async function run(id) {
     const rows = statRows(m)
     return `<button class="back" data-back>◀ Party</button>
       <div class="svhead"><img src="${spr(m)}" alt=""><div>
-        <div class="nm"><b>${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}</b> <span>Lv ${m.level}${i === 0 ? ' · LEAD' : ` · #${i + 1} in order`}</span></div>
+        <div class="nm"><b>${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${m.prestige ? '<span class="prestige" title="Prestiged">✦</span>' : ''}</b> <span>Lv ${m.level}${i === 0 ? ' · LEAD' : ` · #${i + 1} in order`}</span></div>
         <div class="types">${m.types.map((t) => `<span style="background:${TYPE_COL[t]}">${t}</span>`).join('')}</div>
         ${hpBar(m)}</div></div>
       <div class="svnat"><b>${nat}</b> nature${up ? `: <em class="up">${STAT_LABEL[up]} +10%</em>, <em class="dn">${STAT_LABEL[dn]} −10%</em>` : ': no stat changes'} · IV total <b>${ivTotal(m)}</b>/186 · starts battles with <b>${startPP(m)} PP</b>${startPP(m) > 1 ? ' (quick nature)' : ''}</div>
@@ -9100,7 +9144,7 @@ async function run(id) {
   function bagList() {
     if (!HS_LIVE && bagTab === 'held') bagTab = 'medicine'   // no HELD pocket while the update is off
     // Only what you actually have: an item at 0 drops out of the list.
-    const all = Object.entries(ITEMS).filter(([k]) => k !== 'summon' && k !== 'elite' && k !== 'disc' && bag[k] > 0)
+    const all = Object.entries(ITEMS).filter(([k]) => k !== 'summon' && k !== 'elite' && k !== 'disc' && bag[k] > 0 && (HS_LIVE || k !== 'prestige'))   // (no Prestige Tokens while the update is off)
     const held = all.filter(([k, it]) => pocketOf(k, it) === bagTab)
     const tabs = `<div class="bagtabs" role="tablist">${BAG_TABS.filter(([t]) => HS_LIVE || t !== 'held').map(([t, label]) => { const n = all.filter(([k, it]) => pocketOf(k, it) === t).reduce((a, [k]) => a + bag[k], 0)
       return `<button role="tab" aria-selected="${t === bagTab}" aria-label="${label[0] + label.slice(1).toLowerCase()}${n ? `, ${n}` : ''}" title="${label[0] + label.slice(1).toLowerCase()}" class="${t === bagTab ? 'on' : ''}" data-tab="${t}"><span class="ic ${BAG_TAB_IC[t]}" aria-hidden="true"></span>${n ? `<i>${n}</i>` : ''}</button>` }).join('')}</div>`
@@ -9138,11 +9182,13 @@ async function run(id) {
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${it.held ? it.sub : n ? `${n === 1 ? '1 Pokémon' : `${n} Pokémon`} can evolve with it · tap to use` : `${it.sub} · nobody in your party can use it`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       if (it.cure) { const n = party.filter((m) => m.status && it.cure.includes(m.status)).length
         return `<button class="irow" data-item="${k}"${n && bag[k] ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${it.sub} · ${n ? `${n === 1 ? '1 Pokémon needs' : `${n} Pokémon need`} it · tap to use` : 'nobody needs it right now'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
+      if (it.prestige) { const n = everyone().filter((m) => !prestigeWhy(m)).length
+        return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${n ? `down to Lv ${prestigeLevel()}, every IV +${PRESTIGE_IV} · ${n === 1 ? '1 Pokémon' : `${n} Pokémon`} can use it · tap` : `nobody above Lv ${prestigeLevel()} to use it on`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       if (it.candy) { const n = party.filter((m) => m.level < levelCap()).length
         return `<button class="irow" data-item="${k}"${n ? '' : ' disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${n ? `${it.sub} · tap to use` : `your whole party is at Lv ${levelCap()}`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>` }
       const usable = HEALS.includes(k)
       return `<button class="irow" data-item="${k}" ${usable && bag[k] ? '' : 'disabled'}><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">${usable ? it.sub + ' · tap to use' : 'throw these in wild battles'}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
-    }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection.${HS_LIVE ? ' Held items come from Gym Leaders (one of their type with each badge), beaten trainers and wild Pokémon that carry one.' : ''}</p>`
+    }).join('') + `<p class="note">Balls, potions, revives and bundles are bought from the VVM, alongside the packs; a bundle's items land here separately. Move Discs come from Gym Leaders and, now and then, the VVM. Beaten trainers sometimes leave a booster pack: it goes to your collection.${HS_LIVE ? ' Held items come from Gym Leaders (one of their type with each badge), beaten trainers and wild Pokémon that carry one. A Prestige Token comes with your first trip to Hoenn and Sinnoh, and another with each of its badges.' : ''}</p>`
       + (vvm()?.sellable && all.some(([k]) => sellsBack(k)) ? `<button class="challenge sellgo" data-sellpage style="--c:#facc15">SELL ITEMS BACK TO THE VVM</button>` : '')
   }
   /**
@@ -9199,6 +9245,12 @@ async function run(id) {
       party.map((m, i) => { const has = heldOf(m), same = m.item === k
         return `<button class="prow tgt${same ? ' cant' : ''}" data-target="${i}" ${same ? 'disabled' : ''}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${same ? 'already holds one' : has ? `holds ${has.name} · swap` : 'holds nothing'}</span></span>${hpBar(m)}</span></button>` }).join('') +
       `<p class="note">A Pokémon holds one item. Give it another and the one it had goes back in your Bag. Take one off on its stats page (Party).</p>`
+    if (ITEMS[k].prestige) {
+      const all = everyone(), ok = all.filter((m) => !prestigeWhy(m)).sort((a, b) => b.level - a.level), lv = prestigeLevel()
+      return `<button class="back" data-back>◀ Bag</button><p class="note" style="margin:0 2px 8px"><b>${ITEMS[k].name}</b> ×${bag[k]} — a Pokémon above Lv ${lv} starts again at <b>Lv ${lv}</b>, the bottom of your Hoenn &amp; Sinnoh range, with every IV <b>+${PRESTIGE_IV}</b> (31 at most). It keeps its form, moves and held item. Once per Pokémon. Which one?</p>` +
+        (ok.length ? ok.map((m) => `<button class="prow tgt" data-prestige="${all.indexOf(m)}"><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}</b><span>${party.includes(m) ? 'Party' : `Box ${boxOf(m) + 1}`} · Lv ${m.level} → ${lv} · IV ${ivTotal(m)} → ${STAT_KEYS.reduce((t, s) => t + Math.min(31, m.ivs[s] + PRESTIGE_IV), 0)}</span></span>${hpBar(m)}</span></button>`).join('')
+          : `<p class="note">None of your Pokémon is above Lv ${lv} without a prestige already.</p>`)
+    }
     if (ITEMS[k].candy) return `<button class="back" data-back>◀ Bag</button><p class="note" style="margin:0 2px 8px"><b>${ITEMS[k].name}</b> ×${bag[k]} — give it to which Pokémon?</p>` +
       party.map((m, i) => { const max = m.level >= levelCap()
         return `<button class="prow tgt${max ? ' cant' : ''}" data-target="${i}" ${max ? 'disabled' : ''}><img src="${spr(m)}" alt=""><span class="mid"><span class="nm"><b>${m.name}</b><span>${max ? (inHS() && m.level < LEVEL_CAP ? `at the Lv ${levelCap()} cap here` : 'already Lv 100') : `Lv ${m.level} → ${m.level + 1}`}</span></span>${hpBar(m)}</span></button>` }).join('')
@@ -9296,7 +9348,7 @@ async function run(id) {
     learn(m)
     const spare = m.learned.filter((n) => !m.moves.includes(n))
     return `<button class="back" data-back>◀ ${backTo}</button>
-      <div class="svhead"><img src="${spr(m)}" alt=""><div><div class="nm"><b>${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}</b> <span>Lv ${m.level}</span></div>
+      <div class="svhead"><img src="${spr(m)}" alt=""><div><div class="nm"><b>${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${m.prestige ? '<span class="prestige" title="Prestiged">✦</span>' : ''}</b> <span>Lv ${m.level}</span></div>
         <div class="types">${m.types.map((t) => `<span style="background:${TYPE_COL[t]}">${t}</span>`).join('')}</div>${hpBar(m)}</div></div>
       <div class="svnat"><b>${m.nature[0]}</b> nature${m.nature[1] ? `: <em class="up">${STAT_LABEL[m.nature[1]]} +10%</em>, <em class="dn">${STAT_LABEL[m.nature[2]]} −10%</em>` : ': no stat changes'} · IV total <b>${ivTotal(m)}</b>/186</div>
       <table class="svt"><tr><th></th><th>Stat</th><th>IV</th><th></th></tr>${statRows(m)}</table>
@@ -9434,6 +9486,14 @@ async function run(id) {
         bag[view.item]--; sfx('levelup')
         toast = r.equipped ? `${m.name} learned ${n}! It's equipped.` : `${m.name} learned ${n}! Tap an equipped move to swap it in, or leave it in Learned.`
         view = { page: 'moves', mon: m, slot: null }
+      } else if (a.prestige != null && ITEMS[view.item]?.prestige) {
+        // A Prestige Token: down to the bottom of your Hoenn & Sinnoh range, every IV up.
+        const m = everyone()[a.prestige], why = m ? prestigeWhy(m) : 'gone'
+        if (!(bag[view.item] > 0) || why) { toast = `It won't work: ${why || 'no tokens left'}.`; toastBad = true; draw(); return }
+        bag[view.item]--; const from = prestige(m); sfx('levelup'); renderTools(); saveGame()
+        toast = `${m.name} took the PRESTIGE TOKEN: Lv ${from} → ${m.level}, IV total ${ivTotal(m)}.${party.includes(m) ? '' : ' Withdraw it from the Box to use it.'}`
+        feed(`<b>You</b> gave ${m.name} a PRESTIGE TOKEN: Lv ${from} → ${m.level}, every IV +${PRESTIGE_IV}.`)
+        if (!bag[view.item]) view = { page: 'list' }
       } else if (a.target != null && ITEMS[view.item].candy) {
         // A Rare Candy: one level, as if from EXP. New moves are learned here; an evolution it brings plays once the sheet closes.
         const m = party[a.target]
@@ -9550,7 +9610,7 @@ async function run(id) {
     }
     toast = ''; draw(); fitSheet(); $('sheet').classList.add('open')
     anim($('sheet').firstElementChild, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 })
-    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'lesson', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall', 'take']
+    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'lesson', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall', 'take', 'prestige']
     const read = (el) => { for (const k of KEYS_) if (el.hasAttribute('data-' + k)) { const v = el.getAttribute('data-' + k); return { [k]: v === '' ? true : isNaN(+v) ? v : +v } } return null }
     $('sheetBody').onclick = (e) => {
       if (MODE !== 'play') return
@@ -11608,6 +11668,7 @@ async function run(id) {
     await trainerOn(A); await talk(A, ALEX.hoennPicked(me.name)); await trainerOff()
     hsStarted = true
     feed(`<b>You</b> picked ${me.name} for Hoenn and Sinnoh.`)
+    if (catchUpPrestige()) { sfx('click'); await say('Alex gave you a PRESTIGE TOKEN!', `Use it in the Bag: a strong Pokémon from home drops to Lv ${prestigeLevel()} with higher IVs.`, 1400); feed(`<b>You</b> got a PRESTIGE TOKEN. One comes with every Hoenn and Sinnoh badge too.`) }
     Sound.stopMusic(); await backToMachine('idle')
   }
   $('travelBar') && ($('travelBar').onclick = (e) => { e.stopPropagation(); if (MODE !== 'play' || busy || !live()) return; guard(regionTrip)() })
@@ -12015,6 +12076,7 @@ async function run(id) {
       sfx('click'); await say(`${L.short} gave you a MOVE DISC:`, `${disc}!`, 900)
       await giveCandy(L)
       await giveGymHold(L, n)
+      if (n >= 16 && catchUpPrestige()) { sfx('click'); await say(`${L.short} also gave you`, 'a PRESTIGE TOKEN!', 800) }   // Hoenn & Sinnoh badges
       if (flavor() < 0.5) { const p = await givePack('gym'); if (p) await say(`${L.short} also gave you`, `${p}!`, 700) }
       renderTools()
     } else {
@@ -14937,7 +14999,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat }
+    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -15032,6 +15094,8 @@ async function run(id) {
     // (heldGift: a save from the held items branch, which had them for every badge it had then.)
     heldFor = Array.isArray(s.heldFor) ? s.heldFor.filter(Number.isInteger) : s.heldGift ? [...badges, ...hsBadges] : []
     setTimeout(catchUpHolds, 0)
+    prestigeGot = Number.isInteger(s.prestigeGot) ? s.prestigeGot : 0
+    setTimeout(prestigeOwed, 0)
     $('wallet').textContent = `${wallet.toFixed(2)} tk`; renderRoamers?.(); renderPool?.(); renderTools()
     return new Date(s.at)
   }
@@ -15108,7 +15172,7 @@ async function run(id) {
   // Hoenn and Sinnoh, for the tests: the region, its progress and cap, and travelling.
   // (getOwnPropertyDescriptors, so the getters stay live: Object.assign would copy their values once.)
   Object.defineProperties(window.__vvm, Object.getOwnPropertyDescriptors({ get region() { return region }, setRegion: (v) => { region = v; paintRegion(); renderPool() }, get hsStarted() { return hsStarted }, setHsStarted: (v) => { hsStarted = v },
-    hsBadges, hs, hsCap, levelCap, canFight, overCap, trainerCap, trainerLevel, regionTrip: guard(regionTrip), setFame: (v) => { fame = v }, paintTravel, saveData: () => readLocal() }))
+    hsBadges, hs, hsCap, levelCap, canFight, overCap, trainerCap, trainerLevel, prestigeLevel, catchUpPrestige, get prestigeGot() { return prestigeGot }, regionTrip: guard(regionTrip), setFame: (v) => { fame = v }, paintTravel, saveData: () => readLocal() }))
   $('machineState').onchange = () => { setMachine($('machineState').value); feed(`The machine is now <b>${{ in: 'stocked', out: 'sold out', maint: 'under maintenance' }[machine.state]}</b>, for everyone.`) }
   // Three trainers tap in the same instant: three independent rolls. Yours then plays out.
   $('bTogether').onclick = guard(async () => {
