@@ -67,6 +67,10 @@ export default function SettingsPage() {
           <Segmented value={s.advance} onChange={(v) => set({ advance: v })}
             options={[['tap', 'Tap to continue'], ['auto', 'Automatic']]} />
         </Row>
+        <Row label="Difficulty" hint={DIFFICULTY_HINT[s.difficulty]}>
+          <Segmented value={s.difficulty} onChange={(v) => set({ difficulty: v })}
+            options={[['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]} />
+        </Row>
         <BattleResetRow />
       </Group>
 
@@ -98,6 +102,13 @@ export default function SettingsPage() {
       </Button>
     </div>
   )
+}
+
+/** What each battle game difficulty does (public/rpg/game.js DIFFICULTY). */
+const DIFFICULTY_HINT: Record<Settings['difficulty'], string> = {
+  easy: 'Trainers come a level lower and parry, feint and pick their best moves less often.',
+  normal: 'The game as it\'s balanced. Trainers ease off if you keep losing to them, and step up if you keep sweeping them.',
+  hard: 'Trainers come a level higher, parry and feint more and hit harder with their picks. Shiny Pokémon turn up twice as often.',
 }
 
 /**
