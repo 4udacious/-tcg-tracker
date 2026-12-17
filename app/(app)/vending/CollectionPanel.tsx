@@ -423,6 +423,8 @@ const BINDERS: Record<string, Binder> = {
   op06:  { cover: '', label: 'OP-06', spine: '#0a0a0a', body: '#262626', foil: '#ef4444', fit: 'contain' },   // Wings of the Captain: black, with its title's red
   op07:  { cover: '', label: 'OP-07', spine: '#991b1b', body: '#facc15', foil: '#b91c1c', fit: 'contain' },   // 500 Years in the Future: the map's yellow, Luffy's red suit
   op08:  { cover: '', label: 'OP-08', spine: '#134e4a', body: '#0f766e', foil: '#bae6fd', fit: 'contain' },   // Two Legends: sea green, Whitebeard's lightning
+  op09:  { cover: '', label: 'OP-09', spine: '#7f1d1d', body: '#1c1917', foil: '#fbbf24', fit: 'contain' },   // Emperors in the New World: the Emperors' black, Shanks's red hair, gold
+  op10:  { cover: '', label: 'OP-10', spine: '#1e1b4b', body: '#4338ca', foil: '#facc15', fit: 'contain' },   // Royal Blood: the wrapper's royal indigo and its gold lettering
   eb01:  { cover: '', label: 'EB-01', spine: '#9d174d', body: '#f9a8d4', foil: '#38bdf8', fit: 'contain' },   // Memorial Collection: cherry-blossom pink, Chopper's blue hat
   eb02:  { cover: '', label: 'EB-02', spine: '#1e3a8a', body: '#e7dcc4', foil: '#1d4ed8', fit: 'contain' },   // Anime 25th Collection: sketch-paper cream, its navy edge
   eb03:  { cover: '', label: 'EB-03', spine: '#7f1d1d', body: '#b91c1c', foil: '#fcd34d', fit: 'contain' },   // Heroines Edition: the stage's red curtain, its gold title
