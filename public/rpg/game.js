@@ -15329,6 +15329,12 @@ async function run(id) {
   })
   $('bAdmin').onclick = guard(() => openAdmin())
   // Listen to any song, including ones for battles that aren't in the game yet (rivals).
+  // Every rendered song the picker's list doesn't name yet goes on its end, so no song is left out of it.
+  {
+    const names = { vs: 'VS sting', victory: 'Victory fanfare', caught: 'Caught!', evolution: 'Evolution', evolved: 'Evolved', gameCorner: 'Game Corner', rematchIntro: 'Rematch intro', rematch: 'Rematch battle' }
+    const have = new Set([...$('musicPick').options].map((o) => o.value))
+    for (const n of RENDERED_SONGS()) if (!have.has(n)) $('musicPick').add(new Option(names[n] ?? n, n))
+  }
   $('musicPick').onchange = () => { const v = $('musicPick').value; if (!v) return Sound.stopMusic(); Sound.setOn(true); syncSnd(); Sound.music(v) }
   for (const [b, k] of [['tParty', 'party'], ['tBag', 'bag'], ['tBox', 'box']]) {
     $(b).onclick = guard(async () => {
