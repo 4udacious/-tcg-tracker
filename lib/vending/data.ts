@@ -46,6 +46,8 @@ const SET_NAMES: Record<string, string> = {
   eb01: 'Memorial Collection',
   eb02: 'Anime 25th Collection',
   eb03: 'Heroines Edition',
+  // My Little Pony Trading Card Game (v147).
+  mlp01: 'Fantasy Wonderland',
   si1: 'Southern Islands',
 }
 

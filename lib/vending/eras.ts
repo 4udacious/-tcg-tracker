@@ -9,7 +9,7 @@ import { gameOf, type Game } from './games'
  * so server and client code can both use it.
  *
  * A set that isn't listed (a new one) still lands somewhere: by its code's
- * prefix (ex*, tc*, op*, eb*), or else on its game's "More sets" shelf, at the end.
+ * prefix (ex*, tc*, op*, eb*, mlp*), or else on its game's "More sets" shelf, at the end.
  */
 
 export interface Era {
@@ -32,11 +32,14 @@ export const ERAS: Era[] = [
   { id: 'tc', game: 'pkm', name: 'Topps Chrome', sub: '2000', sets: ['tc1', 'tc2'] },
   { id: 'op', game: 'op', name: 'Booster Packs', sub: 'OP-01 onward', sets: ['op01', 'op02', 'op03', 'op04', 'op05', 'op06', 'op07', 'op08', 'op09', 'op10'] },
   { id: 'eb', game: 'op', name: 'Extra Boosters', sub: 'EB-01 onward', sets: ['eb01', 'eb02', 'eb03'] },
+  // My Little Pony (v147): Kayou's booster packs, Fantasy Wonderland first.
+  { id: 'mlp', game: 'mlp', name: 'Booster Packs', sub: 'Kayou, 2026 onward', sets: ['mlp01'] },
 ]
 
 const MORE: Record<Game, Era> = {
   pkm: { id: 'pkm-more', game: 'pkm', name: 'More sets', sub: 'Pokémon', sets: [] },
   op: { id: 'op-more', game: 'op', name: 'More sets', sub: 'One Piece', sets: [] },
+  mlp: { id: 'mlp-more', game: 'mlp', name: 'More sets', sub: 'My Little Pony', sets: [] },
 }
 
 /** A set's era: the one that lists it, else by its code's prefix, else its game's "More sets". */
@@ -47,11 +50,11 @@ export function eraOf(setCode: string): Era {
   return ERAS.find((e) => e.id === prefix) ?? MORE[gameOf(setCode)]
 }
 
-/** Sorts sets as the shelves hold them: Pokémon before One Piece, era by era, then release order (an unlisted set last, by code). */
+/** Sorts sets as the shelves hold them: Pokémon, then One Piece, then My Little Pony, era by era, then release order (an unlisted set last, by code). */
 export function compareSets(a: string, b: string): number {
   const rank = (code: string) => {
     const era = eraOf(code), i = ERAS.indexOf(era)
-    return { game: era.game === 'pkm' ? 0 : 1, era: i < 0 ? ERAS.length : i, at: era.sets.includes(code) ? era.sets.indexOf(code) : Infinity }
+    return { game: era.game === 'pkm' ? 0 : era.game === 'op' ? 1 : 2, era: i < 0 ? ERAS.length : i, at: era.sets.includes(code) ? era.sets.indexOf(code) : Infinity }
   }
   const x = rank(a), y = rank(b)
   return x.game - y.game || x.era - y.era || x.at - y.at || a.localeCompare(b)

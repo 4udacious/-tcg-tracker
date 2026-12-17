@@ -42,6 +42,7 @@ export const SET_NAMES: Record<string, string> = {
   op07: '500 Years in the Future', op08: 'Two Legends',
   op09: 'Emperors in the New World', op10: 'Royal Blood',
   eb01: 'Memorial Collection', eb02: 'Anime 25th Collection', eb03: 'Heroines Edition',
+  mlp01: 'Fantasy Wonderland',
   si1: 'Southern Islands',
   ecard1: 'Expedition', ecard2: 'Aquapolis', ecard3: 'Skyridge', ex1: 'EX Ruby & Sapphire', ex2: 'EX Sandstorm', ex3: 'EX Dragon',
   tc1: 'Topps Chrome Series 1', tc2: 'Topps Chrome Series 2',
