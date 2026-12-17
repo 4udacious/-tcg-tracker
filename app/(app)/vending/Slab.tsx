@@ -18,6 +18,7 @@ const SET_YEAR: Record<string, string> = {
   tc1: '2000', tc2: '2000',
   cd97: '1997',
   op01: '2022', op02: '2023', op03: '2023', op04: '2023', op05: '2023', op06: '2024', op07: '2024', op08: '2024', op09: '2024', op10: '2025', eb01: '2024', eb02: '2025', eb03: '2026',
+  mlp01: '2026',
 }
 
 export const GRADE_LABEL: Record<number, string> = {
