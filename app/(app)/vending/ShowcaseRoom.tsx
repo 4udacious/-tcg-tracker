@@ -40,6 +40,7 @@ export const SET_NAMES: Record<string, string> = {
   gym1: 'Gym Heroes', gym2: 'Gym Challenge', neo1: 'Neo Genesis', neo2: 'Neo Discovery', neo3: 'Neo Revelation', neo4: 'Neo Destiny',
   op01: 'Romance Dawn', op02: 'Paramount War', op03: 'Pillars of Strength', op04: 'Kingdoms of Intrigue', op05: 'Awakening of the New Era', op06: 'Wings of the Captain',
   op07: '500 Years in the Future', op08: 'Two Legends',
+  op09: 'Emperors in the New World', op10: 'Royal Blood',
   eb01: 'Memorial Collection', eb02: 'Anime 25th Collection', eb03: 'Heroines Edition',
   si1: 'Southern Islands',
   ecard1: 'Expedition', ecard2: 'Aquapolis', ecard3: 'Skyridge', ex1: 'EX Ruby & Sapphire', ex2: 'EX Sandstorm', ex3: 'EX Dragon',
