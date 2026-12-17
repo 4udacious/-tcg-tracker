@@ -9,7 +9,7 @@ import { gameOf, type Game } from './games'
  * so server and client code can both use it.
  *
  * A set that isn't listed (a new one) still lands somewhere: by its code's
- * prefix (ex*, op*, eb*), or else on its game's "More sets" shelf, at the end.
+ * prefix (ex*, tc*, op*, eb*), or else on its game's "More sets" shelf, at the end.
  */
 
 export interface Era {
@@ -28,6 +28,8 @@ export const ERAS: Era[] = [
     sets: ['base1', 'base2', 'base3', 'base4', 'base5', 'gym1', 'gym2', 'neo1', 'neo2', 'si1', 'neo3', 'neo4', 'base6', 'ecard1', 'ecard2', 'ecard3'],
   },
   { id: 'ex', game: 'pkm', name: 'EX', sub: '2003–2007', sets: ['ex1', 'ex2', 'ex3'] },
+  // Topps's chrome cards of the anime (v143): not the card game, so a shelf of their own.
+  { id: 'tc', game: 'pkm', name: 'Topps Chrome', sub: '2000', sets: ['tc1', 'tc2'] },
   // Bandai's Japanese vending-machine cards (v144), not the TCG.
   { id: 'cd', game: 'pkm', name: 'Carddass', sub: 'Bandai, Japan', sets: ['cd97'] },
   { id: 'op', game: 'op', name: 'Booster Packs', sub: 'OP-01 onward', sets: ['op01', 'op02', 'op03', 'op04', 'op05', 'op06', 'op07', 'op08', 'op09', 'op10'] },
