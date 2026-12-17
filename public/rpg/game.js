@@ -640,7 +640,7 @@ const CHART = {
 }
 const gameMult = (type, def) => def.reduce((m, t) => m * (CHART[type]?.[t] ?? 1), 1)
 function soften(m) {
-  if (m === 0) return 0.5
+  if (m === 0) return HS_LIVE ? 0 : 0.5   // an immunity: none at all with the Hoenn & Sinnoh update, half before it
   if (m >= 4) return 2
   if (m >= 2) return 1.5
   if (m <= 0.25) return 0.5
@@ -4812,6 +4812,7 @@ function abilityHit(att, def, mv, w) {
   const a = abilityOf(att), d = abilityVs(att, def), phys = mv.cat !== 'spec'
   let eff = gameMult(mv.type, def.types), mult = 1
   if (takesIn(att, def, mv)) eff = 0
+  else if (eff === 0 && mv.cost === 0) eff = 0.25   // a free (0 PP) move still nicks a type immune to it (half), or a Ghost would take your Tackle and your PP
   if (PINCH_TYPE[a] === mv.type && att.hp <= (att.max ?? att.stats.hp) / 3) mult *= 1.5
   if (a === 'PURE POWER' && phys) mult *= 2
   if (a === 'GUTS' && phys && att.status) mult *= att.status === 'brn' ? 3 : 1.5   // ×1.5, and undoing the burn's half
@@ -8130,7 +8131,7 @@ const PAIRS = [
   // The Elite Fours.
   { id: 'will_karen', a: 'elite_will', b: 'elite_karen', lift: 0.07 },
   { id: 'koga_bruno', a: 'elite_koga', b: 'elite_bruno', lift: 0.09 },
-  { id: 'lorelei_agatha', a: 'kanto_lorelei', b: 'kanto_agatha', lift: 0.02 },
+  { id: 'lorelei_agatha', a: 'kanto_lorelei', b: 'kanto_agatha', lift: -0.02 },
   { id: 'bruno_lance', a: 'kanto_bruno', b: 'kanto_lance', lift: -0.07 },   // -0.04 before held items
   // Family, and the last word.
   { id: 'lance_clair', a: 'elite_lance', b: 'gym_7', top: true, lift: -0.18 },
@@ -8146,7 +8147,7 @@ const PAIRS = [
   { id: 'fantina_byron', a: 'gym_28', b: 'gym_29', lift: 0.04 },
   { id: 'candice_volkner', a: 'gym_30', b: 'gym_31' },
   // Their Elite Fours.
-  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.1 },
+  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.04 },
   { id: 'glacia_drake', a: 'hoenn_glacia', b: 'hoenn_drake', lift: -0.06 },
   { id: 'aaron_bertha', a: 'sinnoh_aaron', b: 'sinnoh_bertha', lift: 0.1 },
   { id: 'flint_lucian', a: 'sinnoh_flint', b: 'sinnoh_lucian', lift: 0.05 },
@@ -10722,7 +10723,7 @@ async function run(id) {
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1, eff = soften(ab.eff)
       const burn = att.status === 'brn' && mv.cat !== 'spec' ? 0.5 : 1
-      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * S(att).boost * burn * wonderGuard(def, mv))), eff }
+      return { dmg: eff === 0 ? 0 : Math.max(1, Math.round(base * stab * eff * mult * S(att).boost * burn * wonderGuard(def, mv))), eff }   // immune: nothing
     }
     const speed = (s) => s.mon.stats.spe * stageMult(S(s.mon).spe + abilitySpeed(s.mon, weather?.kind)) * (sides[s.side].tailwind ? 2 : 1) * (s.mon.status === 'par' && abilityOf(s.mon) !== 'QUICK FEET' ? 0.5 : 1)
     const slotOf = (m) => [...sides.p.slots, ...sides.e.slots].find((x) => x && x.mon === m && !x.gone)
@@ -11016,6 +11017,7 @@ async function run(id) {
       if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
       if (mv.recoil && actor.mon.hp > 1 && !['ROCK HEAD', 'MAGIC GUARD'].includes(abilityOf(actor.mon))) { await hpTo(actor, Math.max(1, actor.mon.hp - Math.max(1, Math.round((from - T.mon.hp) * mv.recoil)))); await say(actor.mon.name, 'is damaged by recoil!', 250) }
       if (parried) return { eff, crit: false, label: acc.label, parried }
+      if (eff === 0) return { eff, crit: false, label: acc.label, target: T.mon.name }   // it can't touch it (an immunity): nothing more
       if (!actor.ally && T.side === 'e' && T.mon.hp > 0) addStunDuo(T, stunFromStrike(acc.label, eff, mv.name), false)
       if (T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
       const shielded = abilityOf(T.mon) === 'SHIELD DUST'   // no extra effects on it
@@ -11087,7 +11089,8 @@ async function run(id) {
       if (!actor.ally && !(mv.cost ?? 0) && landed.some((r) => r.label !== 'MISS')) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small') }
       if (landed.some((r) => r.crit)) await say('A critical hit!')
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
-      if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
+      if (!mv.spread && landed.length && landed.at(-1).eff === 0) await say("It doesn't affect", `${landed.at(-1).target ?? 'it'}...`)
+      else if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
       const dazed = alive('e').find((f) => S(f.mon).stunned)
       if (!actor.ally && alive('e').some((f) => (S(f.mon).stun ?? 0) > 0)) await tip('stunFill')   // the tutorial (TUTORIAL_TIPS)
       if (dazed && !actor.ally) { await tip('stunned'); await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.") }
@@ -11178,8 +11181,9 @@ async function run(id) {
         if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
         if (hit && ownPartner) await say(`${T.mon.name} got caught in it!`, '', 200)
         if (hit && T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
-        if (hit && T.mon.hp > 0 && abilityOf(T.mon) !== 'SHIELD DUST') await afflict(T, statusFromHit(T.mon, mv, rand, actor.mon))
-        if (hit && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name] && abilityOf(T.mon) !== 'INNER FOCUS') S(T.mon).flinch = true
+        if (eff === 0 && h === 0) await say("It doesn't affect", `${T.mon.name}...`)
+        if (hit && eff > 0 && T.mon.hp > 0 && abilityOf(T.mon) !== 'SHIELD DUST') await afflict(T, statusFromHit(T.mon, mv, rand, actor.mon))
+        if (hit && eff > 0 && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name] && abilityOf(T.mon) !== 'INNER FOCUS') S(T.mon).flinch = true
       }
       if (!auto && !ownPartner && !demo) {
         if (broke) { S(T.mon).broken = false; S(T.mon).guard = GUARD.back; paintBar(T) }   // the broken guard took its hit: back, half full
@@ -13455,7 +13459,7 @@ async function run(id) {
         // Your guard (GUARD): a DEF boost of yours wins some back; a foe's DEF drop on you wears some off.
         const def = (mv.stages.def ?? 0) * n
         if (target === me && def > 0) mendGuard(GUARD.mend)
-        else if (target === me && def < 0 && !demo && !ST(me).broken) { pop('GUARD ▼', C.p.x, C.p.y - 96, 'red small'); spendGuard(GUARD.chip * -def) }
+        else if (target === me && def < 0 && !demo && HS_LIVE && !ST(me).broken) { pop('GUARD ▼', C.p.x, C.p.y - 96, 'red small'); spendGuard(GUARD.chip * -def) }
         return true
       }
       if (mv.effect === 'protect') {
@@ -13686,7 +13690,7 @@ async function run(id) {
         if (t[1] === 'heal' && def.hp < maxOf(def)) { sfx('heal'); rise(spotOf(def), '#86efac', 'dot'); await setHPOf(def, def.hp + Math.ceil(maxOf(def) / 4)); await say(`${who(def)}'s ${abilityOf(def)}`, 'restored its HP!', 300) }
         else if (t[1] === 'fire' && !flashFired.has(def)) { flashFired.add(def); await say(`${who(def)}'s FLASH FIRE`, 'powered up its Fire moves!', 300) }
         else if (t[1] === 'spe' || t[1] === 'spa') await stage(def, t[1], 1, def === foe, true)
-        else await say(`${who(def)}'s ${abilityOf(def)}`, t[0] === 'sound' ? 'blocks most of the sound!' : 'lifts it clear of most of it!', 250)
+        else await say(`${who(def)}'s ${abilityOf(def)}`, t[0] === 'sound' ? 'blocks the sound!' : 'lifts it clear of the ground!', 250)
       }
       const back = dealt > 0 && def.hp >= 0 && contactBack(att, def, mv, rand)
       if (back?.hurt && att.hp > 0) { abilityPop(def); sfx('hitWeak'); await setHPOf(att, att.hp - back.hurt); await say(`${who(att)} was hurt by`, `${who(def)}'s ROUGH SKIN!`, 300) }
@@ -13709,7 +13713,7 @@ async function run(id) {
       const stab = att.types.includes(mv.type) ? 1.5 : 1
       const eff = soften(ab.eff)
       const burn = att.status === 'brn' && mv.cat !== 'spec' ? 0.5 : 1
-      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * burn * wonderGuard(def, mv))), eff }
+      return { dmg: eff === 0 ? 0 : Math.max(1, Math.round(base * stab * eff * mult * burn * wonderGuard(def, mv))), eff }   // immune: nothing
     }
 
     /* ── menus: one top level, each with its own page ── */
@@ -13851,7 +13855,7 @@ async function run(id) {
           if (mv.knockOff && restores > 0 && foe.hp > 0) { restores--; sfx('flinch'); await say(`${me.name} knocked away`, `${trainer.short}'s FULL RESTORE!`, 400) }
           if (acc.crit) addBond(me, 2)
           landed++; crit ||= acc.crit; eff = r.eff; if (acc.label !== 'MISS') clean = true
-          if (parried) continue
+          if (parried || r.eff === 0) continue   // parried, or it can't touch it (an immunity): nothing more
           if (foe.hp > 0) addStun(stunFromStrike(acc.label, r.eff, name), false)
           if (foe.hp > 0 && foe.status === 'frz' && mv.type === 'fire') { foe.status = null; showTags(); await say(who(foe), STATUS_TEXT.thaw, 300) }
           const shielded = abilityOf(foe) === 'SHIELD DUST'   // no extra effects on it
@@ -13869,7 +13873,8 @@ async function run(id) {
       if (mv.rampage && !crit && !ST(me).conf && me.hp > 0 && abilityOf(me) !== 'OWN TEMPO') { ST(me).conf = 2 + Math.floor(rand() * 2); showTags(); await say(me.name, 'became confused from fatigue!', 300) }
       if (crit) await say('A critical hit!')
       if (landed && eff > 1) await say("It's super effective!")
-      if (landed && eff < 1) await say("It's not very effective...")
+      if (landed && eff === 0) await say("It doesn't affect", `${who(foe).replace(/^The wild/, 'the wild')}...`)
+      else if (landed && eff < 1) await say("It's not very effective...")
       if (ST(foe).stunned && foe.hp > 0) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "It loses its turn, your hits do ×1.5, and it's easier to catch." : "It loses its turn, can't parry, and your hits do ×1.5.")
       // A hit of it PERFECT parried: the leader's Pokémon counters (LEADER_COUNTER), never for the knockout.
       if (perfectParried && foe.hp > 0 && me.hp > 1) {
@@ -14171,7 +14176,7 @@ async function run(id) {
       // Your guard broken (GUARD): a leader sees the opening and puts its hardest hit through it, no status move this turn.
       const exposed = !demo && !!trainer?.hard && !!ST(me).broken
       const pickHard = () => {
-        const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(gameMult(m.type, me.types)) * (foe.types.includes(m.type) ? 1.5 : 1)
+        const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
         const ranked = foeMoves.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
         return ranked[exposed || rand() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
       }
@@ -14327,7 +14332,8 @@ async function run(id) {
           if (me.hp <= 0) { panel(null); return }
           await heldAfterHurt(me)
           if (hit && me.status === 'frz' && mv.type === 'fire') { me.status = null; showTags(); await say(who(me), STATUS_TEXT.thaw, 300) }
-          if (hit && !lesson && abilityOf(me) !== 'SHIELD DUST') await afflict(me, statusFromHit(me, mv, rand, foe))
+          if (eff === 0 && h === 0) await say("It doesn't affect", `${me.name}...`)
+          if (hit && eff > 0 && !lesson && abilityOf(me) !== 'SHIELD DUST') await afflict(me, statusFromHit(me, mv, rand, foe))
           if (hit) await afterHitAbility(foe, me, mv, from - me.hp)
           if (foe.hp <= 0) { panel(null); return }
         }

@@ -2807,7 +2807,7 @@ test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tacti
   } finally { await g.close() }
 })
 
-test('abilities (the Hoenn & Sinnoh update): each species has one, with what it does, they change hits and statuses as they should, and the switch hides them', async () => {
+test('abilities and type immunities (the Hoenn & Sinnoh update): each species has one, with what it does, they change hits and statuses as they should, and the switch hides them', async () => {
   const g = await openGame()
   try {
     await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
@@ -2826,10 +2826,10 @@ test('abilities (the Hoenn & Sinnoh update): each species has one, with what it 
         blazeFull: abilityHit(mk('CHARIZARD'), mk('SNORLAX'), fire).mult, blazeLow: abilityHit(mk('CHARIZARD', 0.3), mk('SNORLAX'), fire).mult,
         limber: canTake(mk(first('LIMBER')), 'par'),
         sandVeil: weatherChip('sand', mk(first('SAND VEIL'))) === 0 || WEATHER_SAFE.sand.some((t) => mk(first('SAND VEIL')).types.includes(t)),
-        row: abilityRow(mk('GYARADOS')),
+        row: abilityRow(mk('GYARADOS')), immune: soften(gameMult('ground', ['flying'])),
       }
       window.__vvm.setHsLive(false)
-      Object.assign(out, { offAbility: abilityOf(mk('GYARADOS')), offLevitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff, offRow: abilityRow(mk('GYARADOS')) })
+      Object.assign(out, { offImmune: soften(gameMult('ground', ['flying'])), offAbility: abilityOf(mk('GYARADOS')), offLevitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff, offRow: abilityRow(mk('GYARADOS')) })
       window.__vvm.setHsLive(true)
       return out
     })
@@ -2837,7 +2837,8 @@ test('abilities (the Hoenn & Sinnoh update): each species has one, with what it 
     assert.deepEqual(r.noText, [], 'every ability says what it does')
     assert.ok(r.covered > 0.85, `most species have one (${Math.round(r.covered * 100)}%)`)
     assert.equal(r.gyarados, 'INTIMIDATE'); assert.equal(r.gengar, 'LEVITATE', "Gengar's Gen 3/4 ability")
-    assert.equal(r.levitate, 0, 'Levitate takes Ground in (the game softens that to half)')
+    assert.equal(r.levitate, 0, 'Levitate takes Ground in')
+    assert.equal(r.immune, 0, 'an immunity is a real one'); assert.equal(r.offImmune, 0.5, 'off: half, as before')
     assert.ok(r.moldBreaker > 0, 'Mold Breaker hits through it')
     assert.equal(r.thickFat, 0.5); assert.equal(r.blazeFull, 1); assert.equal(r.blazeLow, 1.5)
     assert.equal(r.limber, false, "Limber can't be paralyzed"); assert.ok(r.sandVeil, "Sand Veil isn't hurt by a sandstorm")

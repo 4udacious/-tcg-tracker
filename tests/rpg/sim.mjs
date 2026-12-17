@@ -104,7 +104,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     const spec = mv.cat === 'spec', A = spec ? att.stats.spa : att.stats.atk, D = spec ? def.stats.spd : def.stats.def
     const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * (mv.power ?? 60) * A / D) / 50) + 2
     const ab = abilityHit(att, def, mv, null)
-    return Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(ab.eff) * mult * heldPower(att, mv) * ab.mult * (!spec && cut.has(att) ? 2 / 3 : 1)))
+    return ab.eff === 0 ? 0 : Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(ab.eff) * mult * heldPower(att, mv) * ab.mult * (!spec && cut.has(att) ? 2 / 3 : 1)))
   }
   // Held items (giveFoeItems: their ace's type item, a League's Sitrus Berry): HP lost, with a Focus Sash and a Sitrus Berry
   // working as in the game, once a battle (`spent`); Leftovers at the end of a turn. Yours hold nothing here.
@@ -151,14 +151,14 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     const switchIn = () => { cut.delete(me); me = party.filter((m) => m.hp > 0).sort((a, b) => bestHit(b, foe) - bestHit(a, foe))[0]; meIn = 0; intimidate(me, foe) }
     let foeIn = 0, meIn = 0   // turns each has been out (Truant)
     cut.clear(); intimidate(foe, me); intimidate(me, foe)
-    const bestHit = (m, f) => Math.max(...m.sim.map((mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(gameMult(mv.type, f.types)) * (m.types.includes(mv.type) ? 1.5 : 1)))
+    const bestHit = (m, f) => Math.max(...m.sim.map((mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(abilityHit(m, f, mv).eff) * (m.types.includes(mv.type) ? 1.5 : 1)))
     for (let turn = 0; turn < 300; turn++) {
       if (turn) tick(guards, stuns)
       // You: a Potion when low, otherwise the hardest-hitting move you have the PP for.
       if (me.hp < me.stats.hp * 0.35 && potions > 0) { potions--; me.hp = Math.min(me.stats.hp, me.hp + Math.ceil(me.stats.hp * ITEMS.potion.heal)) }
       else if (loafs(me, meIn++)) { /* Truant: loafing around */ }
       else {
-        const score = (mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(gameMult(mv.type, foe.types)) * (me.types.includes(mv.type) ? 1.5 : 1)
+        const score = (mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(abilityHit(me, foe, mv).eff) * (me.types.includes(mv.type) ? 1.5 : 1)
         const mv = me.sim.filter((x) => (x.cost ?? 0) <= pp).sort((a, b) => score(b) - score(a))[0] ?? me.sim[0]
         pp -= mv.cost ?? 0
         let clean = false, countered = false
@@ -197,7 +197,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       if (restores > 0 && (!roster.length || restores > 1) && foe.hp < foe.stats.hp * 0.35) { restores--; foe.hp = foe.stats.hp; continue }
       const exposed = guardOf(guards, me).broken   // your guard broken: a leader goes for its hardest hit
       if (!charged && !exposed && R() < 0.25 * 0.5) continue   // now and then a stat move instead (left out: its effect)
-      const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(gameMult(m.type, me.types)) * (foe.types.includes(m.type) ? 1.5 : 1)
+      const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
       const ranked = fm.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
       const mv = charged ?? ranked[exposed || R() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
       if (mv.charge && charged !== mv) { charged = mv; continue }
