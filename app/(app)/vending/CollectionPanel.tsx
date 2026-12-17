@@ -435,6 +435,10 @@ const BINDERS: Record<string, Binder> = {
   si1:   { cover: '/binders/southern-islands.webp',     spine: '#164e63', body: '#0e7490', foil: '#fb923c', fit: 'cover', pos: '35% 50%',
            // A 3×6 binder: the 18 cards as two 9-pocket pages (1-9, 10-18), every card in its own pocket.
            pockets: { count: 18, cols: 3, page: 9 } },
+  // Topps Chrome (v143): its wrappers stand in for a cover, with chrome-silver foil. Series 1 on Pikachu's swirl of
+  // gold, Series 2 on Gengar's deep teal.
+  tc1:   { cover: '/packs/topps-chrome-pikachu.webp',        spine: '#713f12', body: '#a16207', foil: '#e5e7eb', fit: 'contain' },
+  tc2:   { cover: '/packs/topps-chrome-series-2-gengar.webp', spine: '#042f2e', body: '#115e59', foil: '#e5e7eb', fit: 'contain' },
 }
 
 const DEFAULT_BINDER: Binder = { cover: '', spine: '#334155', body: '#475569', foil: '#cbd5e1', fit: 'contain' }

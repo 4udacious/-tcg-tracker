@@ -46,8 +46,16 @@ const NAMES: Record<Game, Record<string, string>> = {
   },
 }
 
-/** A rarity's name in its game ("Holo Rare" for Pokémon's H, "Super Rare" for One Piece's). */
+/**
+ * Topps Chrome (v143): Topps's chrome cards of the anime, not the card game. Every card is R, for a rare's shop
+ * price, but they have no rarities, so R reads "Chrome". Sets tc1, tc2; cards /cards/tc1-6.webp.
+ */
+export const isTopps = (setCodeOrImage: string | null | undefined) =>
+  /^tc\d/i.test(setCodeOrImage ?? '') || /\/cards\/tc\d/i.test(setCodeOrImage ?? '')
+
+/** A rarity's name in its game ("Holo Rare" for Pokémon's H, "Super Rare" for One Piece's, "Chrome" for Topps's R). */
 export function rarityName(rarity: string, setCodeOrImage?: string | null): string {
+  if (rarity === 'R' && isTopps(setCodeOrImage)) return 'Chrome'
   return NAMES[gameOf(setCodeOrImage)][rarity] ?? rarity
 }
 
