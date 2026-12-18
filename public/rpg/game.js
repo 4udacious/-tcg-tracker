@@ -10094,9 +10094,9 @@ async function run(id) {
    * names them outright (the demos).
    */
   /*
-   * Opponent levels, set around your lead Pokémon (the first one in your party
-   * that can fight), so your strongest doesn't make every fight hard for the
-   * rest. Herb and Paul: 1 below to 1 above. Everyone else (the everyday
+   * Opponent levels, set around your team's average level (every Pokémon in
+   * your party, fainted or not, rounded), so one strong Pokémon doesn't make
+   * every fight hard for the rest, and a weak lead doesn't make them easy. Herb and Paul: 1 below to 1 above. Everyone else (the everyday
    * trainers, Brian): 2 to 3 below. A trainer's ace, their last Pokémon, is one
    * above the rest. Gym leaders, the Elite Fours, Red, Alex, Herb and Paul's
    * story battles have set levels (leaderLevels). Aim: you win about 3
@@ -10111,8 +10111,19 @@ async function run(id) {
    * the foe's level.
    */
   const leadLevel = () => (party.find(canFight) ?? party.find((m) => !overCap(m)) ?? party[0])?.level ?? 5
+  /**
+   * Your team's level: the average of every Pokémon in your party that can
+   * fight here (fainted ones count; ones over this region's cap don't), rounded.
+   * Part of the Hoenn & Sinnoh update: while it's off (HS_LIVE), your lead's
+   * level, as before.
+   */
+  const teamLevel = () => {
+    if (!HS_LIVE) return leadLevel()
+    const team = party.filter((m) => !overCap(m))
+    return team.length ? Math.round(team.reduce((n, m) => n + m.level, 0) / team.length) : leadLevel()
+  }
   // Balanced from Lv 10 (tests/rpg/sim.mjs): Herb and Paul at your level to 2 above, everyone else 1 below to even; gentler before that.
-  const levelBand = (T, lv = leadLevel()) => (T === HERB || T === PAUL ? (lv < 10 ? [-1, 1] : [0, 2]) : (lv < 10 ? [-3, -2] : [-1, 0]))
+  const levelBand = (T, lv = teamLevel()) => (T === HERB || T === PAUL ? (lv < 10 ? [-1, 1] : [0, 2]) : (lv < 10 ? [-3, -2] : [-1, 0]))
   /**
    * The highest a trainer's ace (or a wild Pokémon) can be: the next
    * challenge's `gap` below its ace, so everyday battles stay below the
@@ -10125,13 +10136,13 @@ async function run(id) {
     return L ? L.min - L.gap : LEVEL_CAP
   }
   /**
-   * A wild Pokémon's level: up to 3 below your lead, and, like a trainer's,
+   * A wild Pokémon's level: up to 3 below your team's average (teamLevel()), and, like a trainer's,
    * never above your next challenge's (trainerCap()). Roaming legendaries keep
    * their own level.
    */
   function wildLevel(species) {
     // Not capped at the species' evolution level any more: one caught above it evolves at its next level-up.
-    return Math.max(2, Math.min(LEVEL_CAP, trainerCap(), leadLevel() - 3 + Math.floor(Math.random() * 4)))
+    return Math.max(2, Math.min(LEVEL_CAP, trainerCap(), teamLevel() - 3 + Math.floor(Math.random() * 4)))
   }
   function deckFor(T, lv, force, poolIx) {
     const tl = trainerLevel()
@@ -10148,7 +10159,7 @@ async function run(id) {
       while (out.length < Math.min(size, avail.length)) { const n = avail[Math.floor(rand() * avail.length)]; if (!out.includes(n)) out.push(n) }
       return out
     })()
-    // Levels from the band for this kind of trainer, around `lv` (your lead); their ace, last, one above the rest,
+    // Levels from the band for this kind of trainer, around `lv` (your team's average); their ace, last, one above the rest,
     // and never above your next challenge's (trainerCap()).
     const [lo, hi] = levelBand(T, lv), base = Math.min(lv + lo + Math.floor(rand() * (hi - lo + 1)), trainerCap() - 1)
     const deck = names.map((n, i) => individual(DATA.trainer.find((t) => t.name === n) ?? speciesByName(n), Math.max(2, Math.min(LEVEL_CAP, base + (i === names.length - 1 && names.length > 1 ? 1 : 0))), rand))
@@ -11487,7 +11498,8 @@ async function run(id) {
     toolsEnabled(false)
     if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party first'); toolsEnabled(true); return }
     const lead = party.filter(canFight).slice(0, 2)
-    const lv = Math.round(lead.reduce((n, m) => n + m.level, 0) / lead.length)   // your first two, on average: deckFor() sets the band around it
+    // Your team's average (teamLevel()); while the Hoenn & Sinnoh update is off, your first two on average, as before. deckFor() sets the band around it.
+    const lv = HS_LIVE ? teamLevel() : Math.round(lead.reduce((n, m) => n + m.level, 0) / lead.length)
     // A tag team is any two trainers; the demo's is Herb and Paul. Solo: one trainer with two out.
     const crew = demoPlan ? (variant === 'tag' ? [HERB, PAUL] : [pickOf(SCALPERS)]) : randomTrainers(variant === 'tag' ? 2 : 1)
     const decks = crew.map((T) => deckFor(T, lv, demoPlan ? [T.mon] : null).map((mon) => ({ mon, owner: T })))
@@ -14740,7 +14752,7 @@ async function run(id) {
     blunder: 0, easy: false, tokens: (+T.tokens * 3).toFixed(2) })
   /** A veteran's team: their deck, one more if they can, a few levels up, every IV at least 20. */
   function veteranDeck(T) {
-    const lv = leadLevel() + VETERAN_LEVELS, deck = deckFor(T, lv)
+    const lv = teamLevel() + VETERAN_LEVELS, deck = deckFor(T, lv)
     if (deck.length < 4) { const more = deckFor(T, lv, null, deck.pool).find((m) => !deck.some((d) => d.name === m.name)); if (more) deck.splice(deck.length - 1, 0, more) }
     // (deckFor still keeps them under your next challenge's cap, like any trainer's: before you're Champion, a veteran's edge is mostly its IVs and smarts.)
     for (const m of deck) { for (const k of STAT_KEYS) m.ivs[k] = Math.max(20, m.ivs[k]); m.stats = statsAt(m, m.level); m.hp = m.stats.hp }
@@ -14776,7 +14788,7 @@ async function run(id) {
     $('vs').style.display = 'none'; $('vs').getAnimations({ subtree: true }).forEach((a) => a.cancel())
     Sound.music(vet ? 'endgame' : trainerTheme())   // a veteran gets the endgame challenges' theme
     // Their Pokémon for this battle, from their pool; the demo always meets Herb's GHOLDENGO.
-    const deck = vet ? veteranDeck(T) : deckFor(T, leadLevel(), demoPlan ? [T.mon] : null)   // around your lead: see levelBand()
+    const deck = vet ? veteranDeck(T) : deckFor(T, teamLevel(), demoPlan ? [T.mon] : null)   // around your team's average: see levelBand()
     demoNoBlunder = !!demoPlan?.noBlunder
     const out = await battle({ kind: 'trainer', foe: deck[0], roster: deck.slice(1), trainer: T, plan: demoPlan?.turns, planD: demoPlan?.defend })
     if (out.result === 'won') {
