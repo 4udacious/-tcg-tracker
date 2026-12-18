@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [{ data: profile }, { count: gradesReady }, { count: cleansReady }, { data: announcement }, { data: balance }, { count: marketUnread }, { data: notices }, { data: interestRows }, { data: tradeRows }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('role, display_name, username, name_color, trainer_icons(file)')
+      .select('role, display_name, username, name_color')
       .eq('id', user.id)
       .single(),
     // Grades back from WAPC and not yet opened, for the bell.
@@ -71,7 +71,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     | { amount: number; period_start: string; period_ends: string; updated: boolean; claimed: boolean } | null
 
   const role = profile?.role ?? 'member'
-  const ti = Array.isArray(profile?.trainer_icons) ? profile.trainer_icons[0] : profile?.trainer_icons
   const tokens = Number(((Array.isArray(balance) ? balance[0] : balance) as { total: number } | null)?.total ?? 0)
 
   return (
@@ -100,9 +99,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 ? { amount: Number(interest.amount), period: interest.period_start, ends: interest.period_ends, updated: interest.updated } : null}
             />
             <UserMenu
+              userId={user.id}
               name={profile?.display_name ?? profile?.username ?? ''}
               nameColor={profile?.name_color ?? null}
-              iconFile={ti?.file ?? null}
               role={role}
             />
           </div>
