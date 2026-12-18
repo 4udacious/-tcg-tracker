@@ -6396,8 +6396,8 @@ const ALEX = {
  *
  * Levels are set, as a Gym Leader's (leaderLevels, `low` to the ace at
  * `min`): battles 1-6 a few levels above the leader just beaten (Falkner
- * 9-13, then Alex 12-16), the last, after Red, in the high 70s with the ace
- * at Lv 80. Alex fights like a leader (`hard`: the best move each turn,
+ * 9-13, then Alex 12-16), the last, after Red, around Lv 80 with the ace
+ * at Lv 83. Alex fights like a leader (`hard`: the best move each turn,
  * tells, quicker rings, a line before the last Pokémon, or the battle's own
  * `last` words) with one Full Restore at most. A battle's own `tellRate`,
  * `ringFast` and `ivs` override its phase's, tuned to its aim (sim.mjs: 3
@@ -6425,27 +6425,27 @@ const RIVAL_BATTLES = [
     intro: ['Hey! Remember me? I handed you your first Potions.', "You've got a badge now. So do I. Let's see which of us is getting better faster."],
     outro: ["Ha! Okay, okay. You're getting good.", 'Porygon and I will be ready next time. Count on it.'],
     gloat: ["Not bad! But Porygon's been studying you.", "Go heal up. I'll be around."] },
-  { due: (p) => p.johto >= 3, low: 22, min: 26, restores: 1, tellRate: 0.66, ivs: 31, ringFast: 0.76, tokens: '4.00', team: ['STARYU', 'GROWLITHE', 'MAGNEMITE', 'PORYGON'],
+  { due: (p) => p.johto >= 3, low: 24, min: 26, restores: 1, tellRate: 0.66, ivs: 31, ringFast: 0.76, tokens: '4.00', team: ['STARYU', 'GROWLITHE', 'MAGNEMITE', 'PORYGON'],
     intro: ["Three badges? Same. I've been keeping count.", 'I rebuilt my whole team around Porygon. Let me show you what it can do now.'],
     outro: ['You read every move. How?', '...I need to rethink the whole setup.'],
     gloat: ['See? The new setup works.', "Don't fall behind now. That'd be boring."] },
-  { due: (p) => p.johto >= 5, low: 27, min: 31, restores: 1, tellRate: 0.7, ivs: 31, ringFast: 0.61, tokens: '5.00', team: ['STARMIE', 'MAGNETON', 'PUPITAR', 'GROWLITHE', 'PORYGON'],
+  { due: (p) => p.johto >= 5, low: 29, min: 31, restores: 1, tellRate: 0.7, ivs: 31, ringFast: 0.61, tokens: '5.00', team: ['STARMIE', 'MAGNETON', 'PUPITAR', 'GROWLITHE', 'PORYGON'],
     intro: ["Five badges. You're keeping up. I hate that.", "Staryu evolved last night. Let's see you handle the full lineup."],
     outro: ['Again?! I ran every matchup. Every single one.', "...Fine. There's an upgrade I've been putting off. Not anymore."],
     gloat: ['Told you. Every matchup.', 'Keep training. I want you at your best when I win.'] },
-  { due: (p) => p.johto >= 7, low: 33, min: 37, hold: null, restores: 1, tellRate: 0.69, ringFast: 0.76, tokens: '6.00', team: ['STARMIE', 'MAGNETON', 'PUPITAR', 'ARCANINE', 'PORYGON2'],
+  { due: (p) => p.johto >= 7, low: 35, min: 37, hold: null, restores: 1, tellRate: 0.69, ringFast: 0.76, tokens: '6.00', team: ['STARMIE', 'MAGNETON', 'PUPITAR', 'ARCANINE', 'PORYGON2'],
     intro: ["You noticed. Porygon's different now. I installed the UPGRADE.", "Friends? We were. Now you're just the number I have to beat."],
     outro: ["...That doesn't make sense. The numbers were on my side.", "I'll find what's missing. Whatever it takes."],
     gloat: ["The upgrade works. You don't.", "Go home. The machine's mine today."] },
-  { due: (p) => p.kanto >= 1, low: 50, min: 54, restores: 1, tellRate: 0.45, tokens: '8.00', team: ['STARMIE', 'ROTOM', 'ARCANINE', 'MAGNEZONE', 'TYRANITAR', 'PORYGON2'],
+  { due: (p) => p.kanto >= 1, low: 52, min: 54, restores: 1, tellRate: 0.45, tokens: '8.00', team: ['STARMIE', 'ROTOM', 'ARCANINE', 'MAGNEZONE', 'TYRANITAR', 'PORYGON2'],
     intro: ['Champion. And? Lance was a pushover for me.', "I won't let you or those Team Unemployed freaks hog all the Kanto machines."],
     outro: ['…Stay out of my way, scalper.', "I won't let you bully the trainers here too."],
     gloat: ['Champion of what, exactly?', 'Go back to your badges.'] },
-  { due: (p) => p.kanto >= 7, low: 62, min: 66, hold: null, restores: 1, tellRate: 0.65, ringFast: 0.88, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
+  { due: (p) => p.kanto >= 7, low: 64, min: 66, hold: null, restores: 1, tellRate: 0.65, ivs: 31, ringFast: 0.88, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
     intro: ["You're better off vending with Paul and Herb. Do you even like Pokémon?", "Porygon-Z and I rewrote everything since last time. Let's see if it was enough."],
     outro: ["I won't let the other trainers down…", "There's one more thing. Something I found in a lab outside Cerulean. Next time, the last time."],
     gloat: ['Go back to Johto.', 'Come back when you can actually beat us.'] },
-  { due: (p) => p.red, low: 77, min: 80, restores: 2, tellRate: 0.41, switches: 3, switchSure: true, ringFast: 0.6, ivs: 15, tokens: '20.00', team: ['STARMIE', 'ARCANINE', 'ZAPDOS', 'TYRANITAR', 'PORYGON-Z', 'MEWTWO'],
+  { due: (p) => p.red, low: 80, min: 83, restores: 2, tellRate: 0.41, switches: 3, switchSure: true, ringFast: 0.6, ivs: 15, tokens: '20.00', team: ['STARMIE', 'ARCANINE', 'ZAPDOS', 'TYRANITAR', 'PORYGON-Z', 'MEWTWO'],
     intro: ['Your story ends here.', "I brought something back from that lab. Get through the rest of my team, and you'll meet it."],
     last: ['Meet Mewtwo. Made in a lab, like Porygon was.', 'This is everything I have.'],
     outro: ["Hmm, maybe I had the wrong idea about you. You're not a scalper.", "Thanks for not letting me win the wrong way. See you around, Champion."],
@@ -6528,7 +6528,7 @@ const HS_RIVALS = [
     outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
     gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
     again: ['Back already? Good.', "Let's see if you're ready for the League this time."] },
-  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 54, min: 58, restores: 1, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '10.00',
+  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 58, min: 62, restores: 1, tellRate: 0.6, ivs: 28, ringFast: 0.8, tokens: '10.00',
     team: ['ROTOM', 'LUXRAY', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'PORYGON-Z'],
     intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Porygon-Z's been dying to meet you."],
     outro: ["Champion of Hoenn, and still beating me. Fair's fair.", "Go on, Sinnoh's waiting. I'll be right behind you."],
@@ -7259,8 +7259,8 @@ $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet') && MOD
    Levels are set, whatever yours are (leaderLevels): each leader's team
    runs from `low` up to their ace at `min`. Johto: Falkner 9-13 to Clair
    33-38; the Elite Four 36-40 to Karen 42-46, Champion Lance 45-50. Kanto:
-   Brock 47-51 to Blaine 59-63, Blue 62-66; the Kanto Elite Four 63-67 to
-   Lance 66-71, then Red 71-75. Everyday trainers and wild Pokémon scale with
+   Brock 47-51 to Blaine 59-63, Blue 62-66; the Kanto Elite Four 64-68 to
+   Lance 69-74, then Red 74-78. Everyday trainers and wild Pokémon scale with
    you but stay 3 below the next challenge's ace (trainerCap). */
 const GYMS = [
   { short: 'FALKNER', full: 'GYM LEADER FALKNER', city: 'VIOLET CITY', type: 'flying', badge: 'ZEPHYR', color: '#7fb2ff', scene: 'tower', low: 9, min: 13, hold: null,
@@ -7283,7 +7283,7 @@ const GYMS = [
     intro: ["I'm Morty. I had a feeling someone would call on me today.", "Let's see whether the future I saw was the right one."],
     outro: ["So that's how it goes. I didn't foresee this.", 'You have earned the FOG BADGE.'],
     gloat: ['I saw this ending before we began.', "Your path isn't clear yet. Keep walking it."] },
-  { short: 'CHUCK', full: 'GYM LEADER CHUCK', city: 'CIANWOOD CITY', type: 'fighting', badge: 'STORM', color: '#fdba74', scene: 'bertha', low: 24, min: 28,
+  { short: 'CHUCK', full: 'GYM LEADER CHUCK', city: 'CIANWOOD CITY', type: 'fighting', badge: 'STORM', color: '#fdba74', scene: 'bertha', low: 23, min: 28,
     team: ['TOXICROAK', 'MACHAMP', 'HITMONLEE', 'HITMONCHAN', 'POLIWRATH'],
     intro: ["HOOAH! I'm Chuck! My Pokémon and I train harder than anyone!", "Let's see what you've got! No holding back!"],
     outro: ["HOOAH... I lost?! What a fight!", 'You deserve this. The STORM BADGE is yours!'],
@@ -7408,31 +7408,31 @@ const ELITE_CARD = { short: 'THE ELITE FOUR', city: 'INDIGO PLATEAU', summonName
  * Their own battle theme (SONGS.kantoElite) and Red's (SONGS.red).
  */
 const KANTO_ELITE = [
-  { short: 'LORELEI', full: 'ELITE FOUR LORELEI', type: 'ice', color: '#7dd3fc', scene: 'castle', low: 63, min: 67, tokens: '10.00',
+  { short: 'LORELEI', full: 'ELITE FOUR LORELEI', type: 'ice', color: '#7dd3fc', scene: 'castle', low: 63, min: 68, tokens: '10.00',
     team: ['DEWGONG', 'CLOYSTER', 'SLOWBRO', 'JYNX', 'GLACEON', 'LAPRAS'],
     sig: [S_('BLIZZARD', 'ice', 80, 'spec', 'whoosh', { ranged: true }), L_('SURF', 'water', 65, 'spec', 'wave', 'whoosh'), S_('ICE SHARD', 'ice', 45, 'phys', 'whoosh', { fast: true, ranged: true })],
     intro: ['Lorelei, of the Kanto Elite Four. You came a long way to freeze.', "My ice doesn't crack. Let's see if you do."],
     outro: ['...You thawed every one of them.', 'Bruno is next. Warm up while you can.'],
     gloat: ['Frozen solid. As I expected.', 'Come back when you can take the cold.'] },
-  { short: 'BRUNO', full: 'ELITE FOUR BRUNO', type: 'fighting', color: '#fda4af', scene: 'bertha', low: 64, min: 68, tokens: '10.00',
+  { short: 'BRUNO', full: 'ELITE FOUR BRUNO', type: 'fighting', color: '#fda4af', scene: 'bertha', low: 66, min: 70, tokens: '10.00',
     team: ['STEELIX', 'HITMONLEE', 'HERACROSS', 'MACHAMP', 'POLIWRATH', 'LUCARIO'],
     sig: [S_('AURA SPHERE', 'fighting', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('CLOSE COMBAT', 'fighting', 85, 'phys', 'thud'), S_('EXTREME SPEED', 'normal', 50, 'phys', 'whoosh', { fast: true })],
     intro: ['Bruno again! A new team, the same fists!', "I trained on Kanto's mountains for this. Show me you've grown too!"],
     outro: ['HAAH! You have! Well fought!', 'Agatha is next. Keep your nerve.'],
     gloat: ['Not yet! Train harder!', 'Come back stronger!'] },
-  { short: 'AGATHA', full: 'ELITE FOUR AGATHA', type: 'ghost', color: '#c4b5fd', scene: 'distortion', low: 65, min: 69, tokens: '10.00',
+  { short: 'AGATHA', full: 'ELITE FOUR AGATHA', type: 'ghost', color: '#c4b5fd', scene: 'distortion', low: 68, min: 72, tokens: '10.00',
     team: ['CROBAT', 'ARBOK', 'MIMIKYU', 'MISMAGIUS', 'HAUNTER', 'GENGAR'],
     sig: [S_('SHADOW BALL', 'ghost', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 75, 'spec', 'whoosh', { ranged: true }), L_('SHADOW SNEAK', 'ghost', 45, 'phys', 'shadow', 'shadow', { fast: true })],
     intro: ['Agatha. I was battling before your parents were born.', "Ghosts don't tire, child. Let's see how long you last."],
     outro: ['Hmph. Not bad for a youngster.', 'Lance is waiting. Go on, then.'],
     gloat: ['Heh heh. Spooked, were you?', 'Run along home and rest.'] },
-  { short: 'LANCE', full: 'ELITE FOUR LANCE', type: 'dragon', color: '#f87171', scene: 'cynthia', low: 66, min: 71, tokens: '10.00',
+  { short: 'LANCE', full: 'ELITE FOUR LANCE', type: 'dragon', color: '#f87171', scene: 'cynthia', low: 69, min: 74, tokens: '10.00',
     team: ['KINGDRA', 'AERODACTYL', 'GYARADOS', 'GARCHOMP', 'DRAGONITE'],
     sig: [S_('DRACO METEOR', 'dragon', 90, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('HURRICANE', 'flying', 80, 'spec', 'whoosh', { ranged: true }), S_('EXTREME SPEED', 'normal', 50, 'phys', 'whoosh', { fast: true })],
     intro: ["We meet again. Here, I'm the last of Kanto's Elite Four.", 'Beat me, and the road to Mt. Silver opens. Someone is waiting up there.'],
     outro: ["You've earned it. Mt. Silver is open to you.", 'Red is at the top. Go. I want to know how it ends.'],
     gloat: ['Dragons still rule here.', 'Start again from Lorelei.'] },
-  { short: 'RED', full: 'POKéMON TRAINER RED', role: 'LEGEND', switches: 2, type: 'electric', color: '#ef4444', scene: 'hall', low: 71, min: 75, tokens: '30.00', restores: 3, red: true, city: 'MT. SILVER',
+  { short: 'RED', full: 'POKéMON TRAINER RED', role: 'LEGEND', switches: 2, type: 'electric', color: '#ef4444', scene: 'hall', low: 74, min: 78, tokens: '30.00', restores: 3, red: true, city: 'MT. SILVER',
     team: ['ESPEON', 'SNORLAX', 'VENUSAUR', 'CHARIZARD', 'BLASTOISE', 'PIKACHU'],
     sig: [S_('VOLT TACKLE', 'electric', 90, 'phys', 'zap'), S_('THUNDERBOLT', 'electric', 75, 'spec', 'zap', { ranged: true }), S_('IRON TAIL', 'steel', 75, 'phys', 'crunch'), S_('QUICK ATTACK', 'normal', 40, 'phys', 'whoosh', { fast: true })],
     intro: ['…', '…!'], outro: ['…Be careful…', 'Another trainer came by… very powerful.'], gloat: ['…'] },
@@ -7476,7 +7476,7 @@ const LEVEL_CAP = 100
  *   HS_LEAGUE_CAP   with all eight of a region's badges, until its Champion falls
  * After Sinnoh's Champion there's no cap but Lv 100.
  */
-const HS_GYM_CAP = [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 76]
+const HS_GYM_CAP = [15, 19, 24, 29, 33, 38, 43, 47, 62, 65, 67, 69, 71, 73, 75, 77]
 /*
  * The Prestige Token (part of the Hoenn & Sinnoh update): a Pokémon above the
  * bottom of your current Hoenn & Sinnoh level range (prestigeLevel(): the cap
@@ -7486,7 +7486,7 @@ const HS_GYM_CAP = [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 
  * One comes with your first trip to Hoenn and Sinnoh, and one with each of its badges.
  */
 const PRESTIGE_IV = 10, PRESTIGE_FLOOR = 10
-const HS_LEAGUE_CAP = { hoenn: 55, sinnoh: 80 }
+const HS_LEAGUE_CAP = { hoenn: 59, sinnoh: 89 }
 /** The Hoenn and Sinnoh gym leaders (the League part fills them in); the region stays closed until they're here. */
 const HS_GYMS = []
 const REGION_NAME = { kj: 'KANTO & JOHTO', hs: 'HOENN & SINNOH' }
@@ -7549,49 +7549,49 @@ const HS_GYM_LIST = [
     intro: ["Ah, so you've come. I am Juan, Sootopolis's Gym Leader, and Wallace's mentor.", 'Behold the elegance of my water Pokémon, and their illusions!'],
     outro: ['Ahahaha, excellent! You are a true artist.', 'Take the RAIN BADGE. The Hoenn League awaits.'],
     gloat: ['A splendid performance, but not yet a winning one.', 'Polish your art and return.'] },
-  { short: 'ROARK', full: 'GYM LEADER ROARK', city: 'OREBURGH CITY', type: 'rock', badge: 'COAL', color: '#a8a29e', scene: 'cave_2', low: 56, min: 58,
+  { short: 'ROARK', full: 'GYM LEADER ROARK', city: 'OREBURGH CITY', type: 'rock', badge: 'COAL', color: '#a8a29e', scene: 'cave_2', low: 60, min: 62,
     team: ['GOLEM', 'PROBOPASS', 'BASTIODON', 'AERODACTYL', 'RHYPERIOR', 'RAMPARDOS'],
     sig: [S_('HEAD SMASH', 'rock', 85, 'phys', 'thud'), S_('ZEN HEADBUTT', 'psychic', 65, 'phys', 'thud'), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
     intro: ["I'm Roark, Oreburgh's Gym Leader. I came straight up from the mine for this!", "Rock types dug out of the deepest seams. Let's see you crack them."],
     outro: ["Well, I'll be. You dug deeper than me.", 'The COAL BADGE. Sinnoh\'s first, and yours.'],
     gloat: ['Solid as bedrock. Told you.', 'Back to the mine with you. Try again.'] },
-  { short: 'GARDENIA', full: 'GYM LEADER GARDENIA', city: 'ETERNA CITY', type: 'grass', badge: 'FOREST', color: '#86efac', scene: 'forest', low: 59, min: 61,
+  { short: 'GARDENIA', full: 'GYM LEADER GARDENIA', city: 'ETERNA CITY', type: 'grass', badge: 'FOREST', color: '#86efac', scene: 'forest', low: 63, min: 65,
     team: ['CHERRIM', 'TANGROWTH', 'LEAFEON', 'ABOMASNOW', 'TORTERRA', 'ROSERADE'],
     sig: [S_('ENERGY BALL', 'grass', 70, 'spec', 'whoosh', { ranged: true }), S_('SLUDGE BOMB', 'poison', 70, 'spec', 'whoosh', { ranged: true }), S_('SHADOW BALL', 'ghost', 60, 'spec', 'shadow', { ranged: true, fx: 'orb' })],
     intro: ["Gardenia, Eterna City! Grass types are my thing. Love 'em!", "My Pokémon are as tough as old trees. Let's go!"],
     outro: ['Wow, you\'re strong! My grass types got trimmed.', 'Take the FOREST BADGE. You earned it!'],
     gloat: ['Ha! Nature always finds a way.', 'Grow a little more and come back.'] },
-  { short: 'MAYLENE', full: 'GYM LEADER MAYLENE', city: 'VEILSTONE CITY', type: 'fighting', badge: 'COBBLE', color: '#fdba74', scene: 'hall', low: 62, min: 64,
+  { short: 'MAYLENE', full: 'GYM LEADER MAYLENE', city: 'VEILSTONE CITY', type: 'fighting', badge: 'COBBLE', color: '#fdba74', scene: 'hall', low: 65, min: 67,
     team: ['MEDICHAM', 'BRELOOM', 'HERACROSS', 'HITMONTOP', 'MACHAMP', 'LUCARIO'],
     sig: [S_('AURA SPHERE', 'fighting', 75, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('CLOSE COMBAT', 'fighting', 85, 'phys', 'thud'), S_('BULLET PUNCH', 'steel', 45, 'phys', 'crunch', { fast: true })],
     intro: ["I'm Maylene. I wasn't sure I was right to lead Veilstone's gym... until I trained harder.", "Now I'm sure. Fight me with everything you have!"],
     outro: ['...I lost. But I learned something.', 'Please, take the COBBLE BADGE.'],
     gloat: ['Training never lies.', 'Toughen up, and come back.'] },
-  { short: 'CRASHER WAKE', full: 'GYM LEADER CRASHER WAKE', key: 'crasherwake', city: 'PASTORIA CITY', type: 'water', badge: 'FEN', color: '#38bdf8', scene: 'marsh', low: 65, min: 67,
+  { short: 'CRASHER WAKE', full: 'GYM LEADER CRASHER WAKE', key: 'crasherwake', city: 'PASTORIA CITY', type: 'water', badge: 'FEN', color: '#38bdf8', scene: 'marsh', low: 67, min: 69,
     team: ['QUAGSIRE', 'GASTRODON', 'HUNTAIL', 'LUDICOLO', 'GYARADOS', 'FLOATZEL'],
     sig: [S_('AQUA JET', 'water', 45, 'phys', 'whoosh', { fast: true }), S_('WATERFALL', 'water', 75, 'phys', 'whoosh'), S_('CRUNCH', 'dark', 65, 'phys', 'crunch')],
     intro: ['Hahahaha! The masked wrestler of the waves, CRASHER WAKE, is here!', "I'll flatten you like a tidal wave!"],
     outro: ['Hah! That was one awesome match!', 'The FEN BADGE is yours! Wear it proudly!'],
     gloat: ['Swept away by the wave! Hahaha!', 'Come back with sturdier legs!'] },
-  { short: 'FANTINA', full: 'GYM LEADER FANTINA', city: 'HEARTHOME CITY', type: 'ghost', badge: 'RELIC', color: '#c4b5fd', scene: 'distortion', low: 65, min: 70,
+  { short: 'FANTINA', full: 'GYM LEADER FANTINA', city: 'HEARTHOME CITY', type: 'ghost', badge: 'RELIC', color: '#c4b5fd', scene: 'distortion', low: 66, min: 71,
     team: ['DRIFBLIM', 'FROSLASS', 'GENGAR', 'DUSKNOIR', 'SPIRITOMB', 'MISMAGIUS'],
     sig: [S_('SHADOW BALL', 'ghost', 75, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('MYSTICAL FIRE', 'fire', 65, 'spec', 'whoosh', { ranged: true }), S_('DAZZLING GLEAM', 'fairy', 65, 'spec', 'whoosh', { ranged: true })],
     intro: ['Bonjour! I am Fantina, of Hearthome. You have summoned me, oui?', 'My ghosts will dance circles around you!'],
     outro: ['Magnifique! You are very strong.', 'This RELIC BADGE, it is yours.'],
     gloat: ['Ah, the ghosts, they win the dance!', 'Come back, and we dance again, oui?'] },
-  { short: 'BYRON', full: 'GYM LEADER BYRON', city: 'CANALAVE CITY', type: 'steel', badge: 'MINE', color: '#cbd5e1', scene: 'factory', low: 67, min: 72, hold: null,
+  { short: 'BYRON', full: 'GYM LEADER BYRON', city: 'CANALAVE CITY', type: 'steel', badge: 'MINE', color: '#cbd5e1', scene: 'factory', low: 66, min: 73, hold: null,
     team: ['SKARMORY', 'STEELIX', 'BRONZONG', 'MAGNEZONE', 'METAGROSS', 'BASTIODON'],
     sig: [S_('FLASH CANNON', 'steel', 75, 'spec', 'zap', { ranged: true }), S_('IRON HEAD', 'steel', 70, 'phys', 'crunch'), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
     intro: ["Bwahahaha! I'm Byron, Roark's father, and Canalave's Gym Leader!", 'My steel types are harder than any rock. Bring it on!'],
     outro: ['Bwahahaha! You beat me fair and square!', 'Here, the MINE BADGE!'],
     gloat: ['Steel always holds! Bwahaha!', 'Forge yourself harder and return.'] },
-  { short: 'CANDICE', full: 'GYM LEADER CANDICE', city: 'SNOWPOINT CITY', type: 'ice', badge: 'ICICLE', color: '#bae6fd', scene: 'snow', low: 72, min: 74,
+  { short: 'CANDICE', full: 'GYM LEADER CANDICE', city: 'SNOWPOINT CITY', type: 'ice', badge: 'ICICLE', color: '#bae6fd', scene: 'snow', low: 73, min: 75,
     team: ['FROSLASS', 'GLACEON', 'WALREIN', 'ABOMASNOW', 'MAMOSWINE', 'WEAVILE'],
     sig: [S_('ICE SHARD', 'ice', 45, 'phys', 'whoosh', { fast: true, ranged: true }), S_('NIGHT SLASH', 'dark', 70, 'phys', 'whoosh'), S_('ICE PUNCH', 'ice', 75, 'phys', 'thud')],
     intro: ["I'm Candice, Snowpoint's Gym Leader! I'm all about diamond dust and focus!", "Let's see if your focus holds up in a blizzard!"],
     outro: ["Wow! You're amazing! Totally focused!", 'The ICICLE BADGE is yours!'],
     gloat: ['Brrr! You lost focus, didn\'t you?', 'Warm up and try again!'] },
-  { short: 'VOLKNER', full: 'GYM LEADER VOLKNER', city: 'SUNYSHORE CITY', type: 'electric', badge: 'BEACON', color: '#facc15', scene: 'city', low: 74, min: 76, tokens: '20.00',
+  { short: 'VOLKNER', full: 'GYM LEADER VOLKNER', city: 'SUNYSHORE CITY', type: 'electric', badge: 'BEACON', color: '#facc15', scene: 'city', low: 75, min: 77, tokens: '20.00',
     team: ['ROTOM', 'JOLTEON', 'RAICHU', 'LUXRAY', 'MAGNEZONE', 'ELECTIVIRE'],
     sig: [S_('THUNDER PUNCH', 'electric', 75, 'phys', 'zap'), S_('FIRE PUNCH', 'fire', 65, 'phys', 'thud'), S_('ICE PUNCH', 'ice', 65, 'phys', 'thud')],
     intro: ["I'm Volkner. I'd almost given up on finding a challenger worth the trouble.", 'Show me a battle that makes my blood run hot.'],
@@ -7603,13 +7603,13 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { gym: 16 + i, region: i < 8 ? 'h
 HS_GYMS.push(...HS_GYM_LIST)
 
 const HOENN_ELITE = [
-  { short: 'SIDNEY', full: 'ELITE FOUR SIDNEY', type: 'dark', color: '#a1a1aa', scene: 'castle', low: 49, min: 51, tokens: '6.00',
+  { short: 'SIDNEY', full: 'ELITE FOUR SIDNEY', type: 'dark', color: '#a1a1aa', scene: 'castle', low: 47, min: 49, tokens: '6.00',
     team: ['MIGHTYENA', 'SKUNTANK', 'HONCHKROW', 'DRAPION', 'SPIRITOMB', 'ABSOL'],
     sig: [S_('NIGHT SLASH', 'dark', 70, 'phys', 'whoosh'), S_('PSYCHO CUT', 'psychic', 65, 'phys', 'shadow'), S_('SUCKER PUNCH', 'dark', 50, 'phys', 'crunch', { fast: true })],
     intro: ["I'm Sidney of the Elite Four. I like that look you're giving me.", "I guess you'll give me a good match. Let's get to it!"],
     outro: ["Well, how do you like that? I lost!", 'Go on. Phoebe is next, and she\'s spooky.'],
     gloat: ['Hah! Better luck next time, kid.', 'Start again from me.'] },
-  { short: 'PHOEBE', full: 'ELITE FOUR PHOEBE', type: 'ghost', color: '#c4b5fd', scene: 'distortion', low: 50, min: 52, tokens: '6.00',
+  { short: 'PHOEBE', full: 'ELITE FOUR PHOEBE', type: 'ghost', color: '#c4b5fd', scene: 'distortion', low: 49, min: 51, tokens: '6.00',
     team: ['BANETTE', 'SABLEYE', 'MISMAGIUS', 'SPIRITOMB', 'DUSCLOPS', 'DUSKNOIR'],
     sig: [S_('SHADOW BALL', 'ghost', 75, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('ICE BEAM', 'ice', 60, 'spec', 'whoosh', { ranged: true }), L_('EARTHQUAKE', 'ground', 60, 'phys', 'quake', 'quake')],
     intro: ['Ahahaha! I\'m Phoebe of the Elite Four. I trained on Mt. Pyre, with the spirits.', "Let's see if your Pokémon can see what mine can!"],
@@ -7621,13 +7621,13 @@ const HOENN_ELITE = [
     intro: ["Welcome. I'm Glacia of the Elite Four. I came all the way to Hoenn for a battle worth having.", 'Let me test you with my ice, cold as it is.'],
     outro: ['You and your Pokémon... how hot your spirits burn.', 'Drake awaits. He will not be so polite.'],
     gloat: ['Frozen solid. As expected.', 'Thaw out and start again.'] },
-  { short: 'DRAKE', full: 'ELITE FOUR DRAKE', type: 'dragon', color: '#a5b4fc', scene: 'mountain', low: 50, min: 54, tokens: '6.00',
+  { short: 'DRAKE', full: 'ELITE FOUR DRAKE', type: 'dragon', color: '#a5b4fc', scene: 'mountain', low: 51, min: 55, tokens: '6.00',
     team: ['ALTARIA', 'SHELGON', 'FLYGON', 'KINGDRA', 'FLYGON', 'SALAMENCE'],
     sig: [S_('DRAGON CLAW', 'dragon', 75, 'phys', 'whoosh'), S_('FLAMETHROWER', 'fire', 65, 'spec', 'whoosh', { ranged: true }), S_('AERIAL ACE', 'flying', 60, 'phys', 'whoosh')],
     intro: ['I am Drake, last of the Elite Four. Do you know what dragons need?', "Then let me show you!"],
     outro: ['Superb. You have what it takes.', 'Go. The Champion is waiting.'],
     gloat: ['Dragons are not tamed so easily.', 'Begin again from Sidney.'] },
-  { short: 'WALLACE', full: 'CHAMPION WALLACE', role: 'CHAMPION', type: 'water', color: '#22d3ee', scene: 'water', low: 53, min: 55, tokens: '20.00', switches: 3, switchSure: true, restores: 2,
+  { short: 'WALLACE', full: 'CHAMPION WALLACE', role: 'CHAMPION', type: 'water', color: '#22d3ee', scene: 'water', low: 57, min: 59, tokens: '20.00', switches: 3, switchSure: true, restores: 2,
     team: ['GYARADOS', 'LUDICOLO', 'WALREIN', 'KINGDRA', 'STARMIE', 'MILOTIC'],
     sig: [S_('SURF', 'water', 80, 'spec', 'whoosh', { ranged: true }), S_('ICE BEAM', 'ice', 65, 'spec', 'whoosh', { ranged: true }), S_('DRAGON PULSE', 'dragon', 65, 'spec', 'shadow', { ranged: true })],
     intro: ["Welcome. I'm Wallace, the Champion of the Hoenn League.", 'Let me show you the beauty of water Pokémon, and of a real battle.'],
@@ -7635,31 +7635,31 @@ const HOENN_ELITE = [
     gloat: ['A beautiful battle, but mine is the victory.', 'Start again from Sidney.'] },
 ]
 const SINNOH_ELITE = [
-  { short: 'AARON', full: 'ELITE FOUR AARON', type: 'bug', color: '#bef264', scene: 'aaron', low: 74, min: 76, tokens: '10.00',
+  { short: 'AARON', full: 'ELITE FOUR AARON', type: 'bug', color: '#bef264', scene: 'aaron', low: 77, min: 79, tokens: '10.00',
     team: ['YANMEGA', 'HERACROSS', 'VESPIQUEN', 'ARMALDO', 'SCIZOR', 'DRAPION'],
     sig: [S_('X-SCISSOR', 'bug', 75, 'phys', 'whoosh'), S_('CROSS POISON', 'poison', 70, 'phys', 'whoosh'), S_('CRUNCH', 'dark', 65, 'phys', 'crunch')],
     intro: ["I'm Aaron of the Elite Four. I love bug Pokémon. They're as strong as any.", "Let's see if you can handle them!"],
     outro: ['I lost with the most beautiful and toughest of the bug Pokémon...', 'Bertha is next.'],
     gloat: ['Bugs win again!', 'Start again from me.'] },
-  { short: 'BERTHA', full: 'ELITE FOUR BERTHA', type: 'ground', color: '#d6b98c', scene: 'bertha', low: 73, min: 77, tokens: '10.00',
+  { short: 'BERTHA', full: 'ELITE FOUR BERTHA', type: 'ground', color: '#d6b98c', scene: 'bertha', low: 77, min: 81, tokens: '10.00',
     team: ['WHISCASH', 'GLISCOR', 'GOLEM', 'MAMOSWINE', 'RHYPERIOR', 'HIPPOWDON'],
     sig: [L_('EARTHQUAKE', 'ground', 75, 'phys', 'quake', 'quake'), S_('CRUNCH', 'dark', 65, 'phys', 'crunch'), S_('STONE EDGE', 'rock', 70, 'phys', 'thud')],
     intro: ["Well, would you look at that. I'm Bertha, of the Elite Four.", 'Ground types for you, dearie. They\'re sturdier than they look.'],
     outro: ["You're quite something, youngster.", 'Flint is next. He runs hot.'],
     gloat: ['Hohoho. Back to the start, dearie.', 'Come see me again.'] },
-  { short: 'FLINT', full: 'ELITE FOUR FLINT', type: 'fire', color: '#fb923c', scene: 'flint', low: 76, min: 78, tokens: '10.00',
+  { short: 'FLINT', full: 'ELITE FOUR FLINT', type: 'fire', color: '#fb923c', scene: 'flint', low: 81, min: 83, tokens: '10.00',
     team: ['HOUNDOOM', 'RAPIDASH', 'ARCANINE', 'CAMERUPT', 'MAGMORTAR', 'INFERNAPE'],
     sig: [S_('FLARE BLITZ', 'fire', 85, 'phys', 'whoosh'), S_('CLOSE COMBAT', 'fighting', 80, 'phys', 'thud'), S_('MACH PUNCH', 'fighting', 45, 'phys', 'thud', { fast: true })],
     intro: ["I'm Flint of the Elite Four! My fire burns hotter than anything you've seen!", "Let's light it up!"],
     outro: ["You've got a fire of your own, I'll give you that.", '...Keep going. Lucian is next.'],
     gloat: ['Burned out already?', 'Rekindle that fire and try again.'] },
-  { short: 'LUCIAN', full: 'ELITE FOUR LUCIAN', type: 'psychic', color: '#f0abfc', scene: 'lucian', low: 77, min: 79, tokens: '10.00',
+  { short: 'LUCIAN', full: 'ELITE FOUR LUCIAN', type: 'psychic', color: '#f0abfc', scene: 'lucian', low: 83, min: 85, tokens: '10.00',
     team: ['MR. MIME', 'GIRAFARIG', 'MEDICHAM', 'GALLADE', 'METAGROSS', 'BRONZONG'],
     sig: [S_('PSYCHIC', 'psychic', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('FLASH CANNON', 'steel', 75, 'spec', 'zap', { ranged: true }), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
     intro: ['Just a moment, please. I\'m at a good part of my book.', "...I'm Lucian of the Elite Four. Shall we?"],
     outro: ['...The Champion awaits beyond this door.', 'Cynthia is stronger than anyone. Be ready.'],
     gloat: ['Psychic power, in the end, prevails.', 'Return to the start, please.'] },
-  { short: 'CYNTHIA', full: 'CHAMPION CYNTHIA', role: 'CHAMPION', type: 'dragon', color: '#fde68a', scene: 'cynthia', low: 78, min: 80, tokens: '30.00', switches: 2, restores: 3,
+  { short: 'CYNTHIA', full: 'CHAMPION CYNTHIA', role: 'CHAMPION', type: 'dragon', color: '#fde68a', scene: 'cynthia', low: 87, min: 89, tokens: '30.00', switches: 2, restores: 3,
     team: ['SPIRITOMB', 'ROSERADE', 'GASTRODON', 'LUCARIO', 'MILOTIC', 'GARCHOMP'],
     sig: [S_('DRAGON RUSH', 'dragon', 85, 'phys', 'whoosh'), L_('EARTHQUAKE', 'ground', 75, 'phys', 'quake', 'quake'), S_('STONE EDGE', 'rock', 70, 'phys', 'thud'), S_('FLAMETHROWER', 'fire', 65, 'spec', 'whoosh', { ranged: true })],
     intro: ["I'm Cynthia, Champion of the Sinnoh League. I've heard so much about you.", 'Pokémon battles bring out the best in us. Shall we find out who\'s better?'],
