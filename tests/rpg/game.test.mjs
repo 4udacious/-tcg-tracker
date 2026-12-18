@@ -2069,6 +2069,56 @@ test('rival: Alex\'s seven battles, their phases, teams, Full Restores and miles
   } finally { await g.close() }
 })
 
+test('glitchers: Unc, Hoenn and Sinnoh\'s glitcher: six battles, three in each region, only there and only with the update on', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(() => {
+      const S = STORY.UNC
+      const b = S.battles.map((B, n) => {
+        const T = storyTrainer('UNC', n), sp = B.team.map(speciesByName)
+        return { team: B.team, min: B.min, after: B.after, size: B.team.length, types: new Set(sp.flatMap((s) => s?.types ?? [])).size, hard: T.hard, glitch: T.glitch, theme: T.theme, scene: T.scene,
+          missing: B.team.filter((x, i) => !sp[i] || !ART[sp[i].id] || !ART[sp[i].id + 'b'] || !ART['cry:' + sp[i].id]), lines: !!(B.intro?.length === 2 && B.outro?.length === 2 && B.gloat?.length === 2),
+          art: ['vs', 'face', 'body', 'down', 'faceDown'].every((k) => ART[T[k]]), aceMoves: T.movesFor(speciesByName(B.team.at(-1)))?.map((m) => m.name) ?? null }
+      })
+      const v = window.__vvm
+      v.setRival(7); v.setStory('HERB', 4); v.setStory('PAUL', 4); Object.assign(v.storyGap, { taps: 0, who: null })
+      const at = (n) => Array.from({ length: n }, (_, i) => 16 + i)
+      const due = (n) => { v.hsBadges.splice(0, 99, ...at(n)); return v.storyDue() }
+      v.setFame({ at: Date.now(), team: [] }); v.setHsStarted(true)
+      const kanto = (v.setRegion('kj'), due(2))   // not in Kanto & Johto
+      v.setRegion('hs')
+      const dueAt = [due(1), due(2)]
+      v.setStory('UNC', 1); dueAt.push(due(4), due(5))
+      v.setStory('UNC', 3); dueAt.push(due(9), due(10))
+      v.setStory('UNC', 5); dueAt.push(due(14), due(15))
+      v.setStory('UNC', 6); dueAt.push(due(16))   // all six beaten
+      v.setStory('UNC', 0); due(2); v.setHsLive(false); const off = v.storyDue(); v.setHsLive(true)
+      v.setStory('UNC', 0); v.setRegion('kj'); v.hsBadges.splice(0, 99)
+      return { b, kanto, dueAt, off, songs: b.every((x) => SONGS[x.theme]), scenes: b.every((x) => ART[`bg:${x.scene}_day`]), caps: S.battles.map((B) => HS_GYM_CAP[B.after]) }
+    })
+    const b = r.b
+    assert.equal(b.length, 6, 'six battles')
+    assert.deepEqual(b.map((x) => x.after), [2, 5, 7, 10, 13, 15], 'after 2, 5 and 7 Hoenn badges, then 2, 5 and 7 Sinnoh badges')
+    assert.deepEqual(b.flatMap((x) => x.missing), [], 'every Pokémon has its sprites and cry')
+    assert.ok(b.every((x) => x.art && x.hard && x.lines), 'his own art, his own words each battle, and he fights like a leader')
+    assert.ok(b.every((x, i) => !i || (x.size >= b[i - 1].size && x.min > b[i - 1].min)), 'the team only grows, and each battle is tougher')
+    assert.ok(b.every((x) => x.types >= x.size - 1), `balanced types (${b.map((x) => `${x.types}/${x.size}`).join(' ')})`)
+    assert.ok(b.every((x, i) => x.min >= r.caps[i]), 'each at or over the cap the badge before left')
+    assert.deepEqual(b.map((x) => x.team.at(-1)), ['MURKROW', 'HONCHKROW', 'HONCHKROW', 'HONCHKROW', 'HONCHKROW', 'HONCHKROW'], 'Murkrow grows into Honchkrow, his ace')
+    assert.ok(b[0].team.includes('MAGNEMITE') && b[1].team.includes('MAGNETON') && b[3].team.includes('MAGNEZONE'), 'Magnemite does the glitching, and evolves in Sinnoh')
+    assert.equal(b[0].aceMoves, null, 'the first ace has no special set yet')
+    assert.ok(b.slice(1).every((x) => x.aceMoves?.length === 3), 'from the second battle, Honchkrow fights with its stronger set')
+    assert.ok(b.every((x, i) => !i || x.glitch > b[i - 1].glitch), 'the glitching gets worse each battle')
+    assert.equal(r.kanto, null, 'never in Kanto & Johto')
+    assert.deepEqual(r.dueAt, [null, 'UNC', null, 'UNC', null, 'UNC', null, 'UNC', null], 'each due with its badge, not before; none after the sixth')
+    assert.equal(r.off, null, 'not with the Hoenn & Sinnoh update off')
+    assert.ok(r.songs && r.scenes, 'his battle themes and scenes exist')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('glitchers: Herb\'s and Paul\'s four battles each, their evolving teams and milestones', async () => {
   const g = await openGame()
   try {
