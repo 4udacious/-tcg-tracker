@@ -60,6 +60,8 @@ const SFX = {
   thud:     { file: null, synth: (ac, o, t) => { tone(ac, o, t, { type: 'sine', f: 150, f1: 50, dur: .22, vol: .5 }); noise(ac, o, t, { dur: .15, vol: .35, f: 600 }) } },
   parry:    { file: null, synth: (ac, o, t) => { tone(ac, o, t, { type: 'triangle', f: 1760, dur: .38, vol: .3 }); tone(ac, o, t, { type: 'triangle', f: 2637, dur: .26, vol: .16 }); noise(ac, o, t, { dur: .04, vol: .2, filter: 'highpass', f: 6000 }) } },
   dodge:    { file: null, synth: (ac, o, t) => noise(ac, o, t, { dur: .2, vol: .22, filter: 'bandpass', f: 1200, f1: 4200, q: 1.2 }) },
+  // A heavy blow winding up (HEAVY): two warning beeps over a rising rumble, so you hear it's not one to parry.
+  heavy:    { file: null, synth: (ac, o, t) => { tone(ac, o, t, { type: 'square', f: 494, dur: .07, vol: .09 }); tone(ac, o, t + .12, { type: 'square', f: 494, dur: .07, vol: .09 }); tone(ac, o, t, { type: 'sawtooth', f: 70, f1: 190, dur: .45, vol: .2 }); noise(ac, o, t, { dur: .45, vol: .18, filter: 'lowpass', f: 250, f1: 1400 }) } },
   jump:     { file: null, synth: (ac, o, t) => tone(ac, o, t, { f: 300, f1: 900, dur: .17, vol: .14 }) },
   pp:       { file: null, synth: (ac, o, t) => tone(ac, o, t, { f: 1046, f1: 1568, dur: .1, vol: .08 }) },
   perfect:  { file: null, synth: (ac, o, t) => { tone(ac, o, t, { f: 1319, dur: .08, vol: .12 }); tone(ac, o, t + .07, { f: 1976, dur: .16, vol: .12 }) } },
@@ -1918,9 +1920,9 @@ SONGS.wild = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
   ] }
 
 /*
- * The endgame challenge battle: veterans, rematch tickets and the daily
- * challenge. Its own piece, in B-flat minor (no other theme's key) at 166 bpm,
- * on the sixteenth grid:
+ * The endgame challenge battle: veterans and the daily challenge (rematch
+ * tickets and double battles have SONGS.rematch). Its own piece, in B-flat
+ * minor (no other theme's key) at 166 bpm, on the sixteenth grid:
  *   - Intro, once: a two-bar brass call on F7, the dominant.
  *   - The theme on brass with a synth over it: a syncopated hook (three short
  *     hits, then a rising answer), driving bass, power guitar.
@@ -1969,6 +1971,177 @@ SONGS.endgame = { file: null, loop: true, bpm: 166, div: 4, chordLen: 16, vol: 1
         'A#5 . . . . . . . C#6 . . . . . . .', 'E6 . . . C#6 . . . A#5 . . . F#5 . . .'),
       bass: bars('F#1 . . . . . . . F#1 . . F#1 . . F#1 .', 'F#1 . . . . . . . F#1 . . F#1 . . F#1 .', drive('F#1'), 'F#1 . F#2 . F#1 . F#2 . F#1 F#2 F#1 F#2 F#1 F#2 F#1 F#2'),
       drums: 'K...h...S...h...' + 'K...h...S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSXXXX' }),
+  ] }
+
+/*
+ * The rematch battle: rematch tickets (Gym Leaders, the Elite Fours, the
+ * Champions) and double battles. Heavier than the endgame theme, and long,
+ * for long battles: F-sharp minor (no other theme's key) at 160 bpm, on the
+ * sixteenth grid, with power guitar nearly throughout:
+ *   - Intro, once: a two-bar brass call on C#7 over timpani.
+ *   - The hook on brass, low strings an octave under it and a synth faintly
+ *     over it, horn stabs, driving bass.
+ *   - The riff: guitar and bass chugging 3-3-2 under short, low brass hits,
+ *     turning on E7 into...
+ *   - The hook a minor third up, in A minor: violins over brass and low
+ *     strings, string tremolo, sixteenth hats, a run into the bridge.
+ *   - A half-time bridge back in F-sharp minor: a new tune on the synth over
+ *     a choir, timpani on every bar, walking bass, landing on C#7.
+ *   - A solo: synth and violins in runs over the hook's chords.
+ *   - The riff again, an octave up on violins with the brass under them.
+ *   - A build: piano ostinato and toms, round to the top.
+ * A 3 s intro, then a 78 s loop.
+ */
+const REMATCH_HOOK = bars(
+  'C#5 . F#5 . . . G#5 . A5 . . . G#5 . F#5 .', 'E5 . F#5 . . . A5 . D6 . . . C#6 . A5 .',
+  'B5 . . . G#5 . E5 . B5 . . . C#6 . B5 .', 'G#5~ . . . . . . . F5 . . . G#5 . C#6 .',
+  'C#5 . F#5 . . . G#5 . A5 . . . C#6 . A5 .', 'D6 . . . C#6 . A5 . F#5 . . . A5 . D6 .',
+  'C#6 . B5 . A5 . F#5 . D6 . C#6 . B5 . A5 .', 'G#5 . . . F5 . G#5 . B5 . . . C#6 . . .')
+const REMATCH_CHORDS = 'F#m D E C# F#m D Bm C#7'.split(' ')
+const REMATCH_RIFF = bars(
+  'F#4! . . F#4! . . A4 . . . G#4 . F#4 . . .', 'C#5 . . . . . . . - - - - B4 . A4 .',
+  'A4! . . A4! . . D5 . . . C#5 . A4 . . .', 'B4 . . . . . . . G#4 . . . E4 . . .',
+  'F#4! . . F#4! . . A4 . . . C#5 . E5 . . .', 'F#5 . . . E5 . C#5 . . . A4 . C#5 . . .',
+  'D5 . . . F#5 . . . A5 . . . F#5 . D5 .', 'E5~ . . . . . . . D5 . . . B4 . G#4 .')
+/** The riff's chug, 3-3-2 twice a bar; its last bar turns to whichever chord comes next. */
+const rematchChug = (last) => bars('F#1 . . F#1 . . F#2 . F#1 . . F#1 . . E2 .', 'F#1 . . F#1 . . F#2 . F#1 . . A1 . . C#2 .',
+  'D2 . . D2 . . D3 . D2 . . D2 . . A1 .', 'E1 . . E1 . . E2 . E1 . . E1 . . G#1 .',
+  'F#1 . . F#1 . . F#2 . F#1 . . F#1 . . E2 .', 'F#1 . . F#1 . . F#2 . F#1 . . A1 . . C#2 .',
+  'D2 . . D2 . . D3 . D2 . . D2 . . A1 .', last)
+const RIFF_DRUMS = 'K.hKShKhK.hKShKh'.repeat(7) + 'K.hKShKhTTttSSSS'
+SONGS.rematch = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16, vol: 1.0,
+  leadInst: 'brass', doubles: [['lowstrings', -1, 0.5], ['synth', 1, 0.18]], harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: '', stabs: 'x.....x.....x...',
+  intro: { chords: ['C#7', 'C#7'], power: false, stabs: null, doubles: [['lowstrings', -1, 0.6]],
+    lead: bars('C#5 . . C#5 . . C#5 . E5 . . E5 . . G#5 .', 'B5~ . . . . . . . - - - - - - - -'),
+    bass: bars('C#2 . . C#2 . . C#2 . C#2 . . C#2 . . C#2 .', 'C#2 . . . . . . . - - - - - - - -'),
+    drums: 'P..P..P.S..S..S.' + 'P...P...TTttSSSS' },
+  sections: [
+    { // The hook, on brass
+      chords: REMATCH_CHORDS, lead: REMATCH_HOOK,
+      bass: bars(drive('F#1'), drive('D2'), drive('E1'), drive('C#2'), drive('F#1'), drive('D2'), drive('B1'), 'C#2 . . C#3 . . C#2 . B1 . . G#1 . . F1 .'),
+      drums: 'K.h.S.hKK.hKS.h.'.repeat(7) + 'K.h.S.hKTTttSSSS' },
+    { // The riff: low brass hits over the chug, turning on E7
+      chords: 'F#m F#m D E F#m F#m D E7'.split(' '), lead: REMATCH_RIFF, doubles: [['lowstrings', -1, 0.45], ['synth', 1, 0.18]], stabs: null,
+      bass: rematchChug('E1 . . E2 . . E1 . E1 . G#1 . B1 . D2 .'), drums: RIFF_DRUMS },
+    { // A minor third up: violins on top, brass and low strings under, tremolo strings
+      chords: transposeChords(REMATCH_CHORDS, 3), leadInst: 'violins', doubles: [['brass', -1, 0.55], ['lowstrings', -2, 0.35]], trem: 'x', hats16: true, runs: '.......f',
+      lead: [...transpose(REMATCH_HOOK, 3).slice(0, 112), ...bars('E5 . G#5 . B5 . D6 . E6 . G#6 . B6 . D7 .')],
+      bass: bars(drive('A1'), drive('F1'), drive('G1'), drive('E1'), drive('A1'), drive('F1'), drive('D2'), 'E1 . E2 . E1 . E2 . G#1 . B1 . D2 . E2 .'),
+      drums: 'K.hKS.hgK.hKS.hg'.repeat(7) + 'K.hKS.hgSSSSXXXX' },
+    { // The bridge: half-time, a choir, timpani on each bar, the guitar out
+      chords: 'Bm C#m D E Bm C#m D C#7'.split(' '), leadInst: 'synth', doubles: [['brass', -1, 0.45]], padInst: 'choir', power: false, stabs: null,
+      lead: bars('F#5 . . . . . . . D5 . F#5 . B5 . . .', 'G#5 . . . . . . . E5 . G#5 . C#6 . . .',
+        'A5 . . . F#5 . D6 . . . C#6 . A5 . F#5 .', 'B5~ . . . . . . . G#5 . . . E5 . . .',
+        'D6 . . . . . . . B5 . D6 . F#6 . . .', 'E6 . . . . . . . C#6 . E6 . G#6 . . .',
+        'F#6 . . . E6 . D6 . A5 . . . D6 . F#6 .', 'F6~ . . . . . . . . . . . - - - -'),
+      bass: bars(walk('B1', 'D2', 'F#2', 'D2'), walk('C#2', 'E2', 'G#2', 'E2'), walk('D2', 'F#2', 'A2', 'F#2'), walk('E2', 'G#2', 'B2', 'G#2'),
+        walk('B1', 'D2', 'F#2', 'D2'), walk('C#2', 'E2', 'G#2', 'E2'), walk('D2', 'F#2', 'A2', 'F#2'), 'C#2 . . . . . . . C#2 . . . F2 . G#2 .'),
+      drums: 'P.h.h.h.S.h.h.h.'.repeat(7) + 'K.h.S.h.TTttSSSS' },
+    { // The solo: synth and violins in runs over the hook's chords
+      chords: REMATCH_CHORDS, leadInst: 'synth', doubles: [['violins', 0, 0.3], ['brass', -1, 0.3]], hats16: true, runs: '...f...f',
+      lead: bars('F#5 G#5 A5 C#6 F#6 . . . E6 . C#6 . A5 . C#6 .', 'D6 . . . A5 . F#5 . A5 D6 F#6 . E6 . D6 .',
+        'E6 . . . B5 . G#5 . E5 . G#5 B5 E6 . G#6 .', 'F6~ . . . . . . . C#6 F6 G#6 . F6 . C#6 .',
+        'A6 . G#6 . F#6 . C#6 . A5 . C#6 . F#6 . A6 .', 'F#6 . . . D6 . A5 . F#5 A5 D6 F#6 A6 . . .',
+        'B6 . A6 . F#6 . D6 . B5 . D6 . F#6 . D6 .', 'G#6~ . . . . . . . F6 . . . C#6 . . .'),
+      bass: bars(drive('F#1'), drive('D2'), drive('E1'), drive('C#2'), drive('F#1'), drive('D2'), drive('B1'), 'C#2 . . C#3 . . C#2 . B1 . . G#1 . . F1 .'),
+      drums: 'K.h.S.hKK.hKS.h.'.repeat(7) + 'K.h.S.hgSSSSXXXX' },
+    { // The riff again, an octave up on violins, turning on C#7 for the build
+      chords: 'F#m F#m D E F#m F#m D C#7'.split(' '), leadInst: 'violins', doubles: [['brass', -1, 0.55], ['lowstrings', -2, 0.3]], stabs: null, hats16: true, trem: '....x.x.',
+      lead: [...transpose(REMATCH_RIFF, 12).slice(0, 112), ...bars('F5~ . . . . . . . G#5 . . . B5 . C#6 .')],
+      bass: rematchChug('C#2 . . C#3 . . C#2 . B1 . . G#1 . . F1 .'), drums: RIFF_DRUMS },
+    { // The build: piano ostinato and toms, round to the top
+      chords: 'F#m F#m C#7 C#7'.split(' '), leadInst: 'synth', doubles: [['brass', -1, 0.35]], power: false, stabs: null, ostinato: '0 1 2 3 2 1 0 1'.split(' '), trem: '..xx',
+      lead: bars('- - - - - - - - - - - - - - - -', '- - - - - - - - - - - - C#5 . F#5 .', 'F5 . . . . . . . G#5 . . . . . . .', 'B5 . . . C#6 . . . F6 . . . G#6 . . .'),
+      bass: bars('F#1 . . . . . . . F#1 . . F#1 . . F#1 .', 'F#1 . . . . . . . F#1 . . F#1 . . F#1 .', drive('C#2'), 'C#2 . C#3 . C#2 . C#3 . C#2 C#3 C#2 C#3 C#2 C#3 C#2 C#3'),
+      drums: 'K...h...S...h...' + 'K...h...S...h.K.' + 'K.hgS.hgK.hgS.hg' + 'TTttTTttSSSSXXXX' },
+  ] }
+
+/*
+ * The rematch intro: under the VS splash and the trainers' words before a
+ * rematch or a double battle, built from SONGS.rematch. A two-bar fanfare as
+ * they step up (brass hits in the theme's 3-3-2 over timpani), then a
+ * sixteen-second loop for as long as they talk: the hook in long notes on
+ * brass over low strings, a choir behind, the 3-3-2 pulse on bass and hats,
+ * string tremolo rising in its second half, and toms into the next pass. F-sharp
+ * minor at 120 bpm (three quarters of the battle's 160), quieter than the
+ * battle so it stays under the text, ending each loop on C#7 to hand over to
+ * the battle theme.
+ */
+SONGS.rematchIntro = { file: null, loop: true, bpm: 120, div: 4, chordLen: 16, vol: 0.8,
+  leadInst: 'brass', leadVel: 0.75, doubles: [['lowstrings', -1, 0.45]], harmInst: 'strings', padInst: 'choir', power: false,
+  comp: false, glock: false, hats16: false, crash: false, fill: '', trem: '....xxxx',
+  intro: { chords: ['F#m', 'F#m'], leadVel: 0.95, padInst: 'strings', trem: null, crash: true,
+    lead: bars('F#4 . . F#4 . . F#4 . A4 . . A4 . . C#5 .', 'F#5~ . . . . . . . - - - - - - - -'),
+    bass: bars('F#1 . . F#1 . . F#1 . F#1 . . F#1 . . F#1 .', 'F#1 . . . . . . . - - - - - - - -'),
+    drums: 'P..P..P.P..P..P.' + 'P.......TTttSSSS' },
+  sections: [{
+    chords: 'F#m F#m D E Bm D C# C#7'.split(' '),
+    lead: bars('C#5 . . . F#5 . . . G#5 . . . A5 . . .', 'G#5 . . . . . . . F#5 . . . . . . .',
+      'E5 . . . F#5 . . . A5 . . . D6 . . .', 'C#6 . . . . . . . B5 . . . . . . .',
+      'B5 . . . . . . . F#5 . . . D5 . . .', 'A5 . . . . . . . F#5 . . . A5 . . .',
+      'G#5~ . . . . . . . . . . . F5 . . .', 'G#5 . . . B5 . . . C#6 . . . . . . .'),
+    bass: bars(drive('F#1'), drive('F#1'), drive('D2'), drive('E1'), drive('B1'), drive('D2'), drive('C#2'), 'C#2 . . C#3 . . C#2 . B1 . . G#1 . . F1 .'),
+    drums: 'P..h..h.S..h..h.'.repeat(6) + 'P..h..h.S..h..hh' + 'P..T..T.TTttSSSS' }] }
+
+/*
+ * The Game Corner's background music (played on the Game Corner page from its rendered file, not in the battle
+ * game). An original tune in the manner of the old handheld game corners: bright, bouncy and a little cheeky, E-flat
+ * major at 144 bpm with a light shuffle, sixteen steps a bar.
+ *   - A slot-machine flourish to start: a glockenspiel run up E-flat major and a B-flat 7 to land on.
+ *   - The tune, twice: a chirpy square lead with glockenspiel on top, the clavinet ticking chords on the off-beats,
+ *     an organ under it all and a walking bass (I-vi-ii-V, then IV and a secondary dominant). The second time ends
+ *     at home.
+ *   - A moodier middle in C minor: a saxophone in long notes over a rolling piano figure and strings, half-time
+ *     drums, a piano flourish into...
+ *   - ...a shout chorus in A-flat: brass in syncopated hits over the 3-3-2 bass, horn stabs and sixteenth hats,
+ *     turning on B-flat 7 back to the top.
+ * 3 s of flourish, then a 53 s loop.
+ */
+const GC_TUNE = bars(
+  '- - Bb4 . Eb5 . G5 . - - Bb5 . . . G5 .', 'C6 . . . Bb5 . G5 . - - Eb5 . F5 . G5 .',
+  'Ab5 . . . G5 . F5 . - - C5 . Eb5 . F5 .', 'G5 . . . . . . . F5 . D5 . Bb4 . . .',
+  '- - Bb4 . Eb5 . G5 . - Bb5 . . D6 . C6 .', 'Bb5 . Ab5 . . . F5 . Ab5 . . . C6 . Eb6 .')
+const GC_CLAV = '..x...x...x..x..'
+SONGS.gameCorner = { file: null, loop: true, bpm: 144, div: 4, chordLen: 16, swing: 0.16, vol: 0.85,
+  leadInst: 'synth', leadVel: 0.75, doubles: [['glock', 1, 0.22]], harmInst: 'epiano', padInst: 'organ',
+  comp: false, glock: false, hats16: false, crash: false, fill: '', clav: GC_CLAV,
+  intro: { chords: ['Eb', 'Bb7'], leadInst: 'glock', leadVel: 0.9, doubles: [['synth', 0, 0.35]], clav: null, crash: true,
+    lead: bars('Eb5 G5 Bb5 Eb6 G5 Bb5 Eb6 G6 Bb5 Eb6 G6 Bb6 G6 . . .', 'F6 . . . D6 . . . Bb5! - Bb5! - - - - -'),
+    bass: bars('Eb2 . . . . . . . Eb2 . . . . . . .', 'Bb1 . . . . . . . Bb1 - Bb1 - - - - -'),
+    drums: 'K...h.h.S...h.h.' + 'K...K...TTttSSSS' },
+  sections: [
+    { // The tune
+      chords: 'Ebmaj7 Cm7 Fm7 Bb7 Ebmaj7 Ab F7 Bb7'.split(' '),
+      lead: [...GC_TUNE, ...bars('D6 . . . C6 . A5 . . . F5 . A5 . C6 .', 'Bb5 . . . . . - - Ab5 . G5 . F5 . D5 .')],
+      bass: bars(walk('Eb2', 'G2', 'Bb2', 'B2'), walk('C2', 'D2', 'Eb2', 'E2'), walk('F2', 'G2', 'Ab2', 'A2'), walk('Bb1', 'D2', 'F2', 'D2'),
+        walk('Eb2', 'G2', 'Bb2', 'G2'), walk('Ab1', 'C2', 'Eb2', 'E2'), walk('F2', 'A2', 'C3', 'A2'), walk('Bb1', 'C2', 'D2', 'Bb1')),
+      drums: 'K.h.S.hKK.h.S.h.'.repeat(7) + 'K.h.S.h.K.hgSSgg' },
+    { // The tune again, brass under it, coming home to E-flat
+      chords: 'Ebmaj7 Cm7 Fm7 Bb7 Ebmaj7 Ab Bb7 Eb'.split(' '), doubles: [['glock', 1, 0.22], ['brass', -1, 0.28]],
+      lead: [...GC_TUNE, ...bars('D6 . . . Bb5 . F5 . Ab5 . . . G5 . F5 .', 'Eb5 . . . . . . . - - G5! - Bb5! - Eb6! -')],
+      bass: bars(walk('Eb2', 'G2', 'Bb2', 'B2'), walk('C2', 'D2', 'Eb2', 'E2'), walk('F2', 'G2', 'Ab2', 'A2'), walk('Bb1', 'D2', 'F2', 'D2'),
+        walk('Eb2', 'G2', 'Bb2', 'G2'), walk('Ab1', 'C2', 'Eb2', 'E2'), walk('Bb1', 'D2', 'F2', 'Ab2'), 'Eb2 . . . Bb1 . . . G1 . . . G1 . . .'),
+      drums: 'K.h.S.hKK.h.S.h.'.repeat(7) + 'K.h.S.h.TTttSSSS' },
+    { // The middle: C minor, a saxophone over a rolling piano, half time
+      chords: 'Cm Ab Fm G7 Cm Ab D7 G7'.split(' '), leadInst: 'sax', leadVel: 0.8, doubles: [], harmInst: 'strings', padInst: 'strings', clav: null,
+      ostinato: '0 2 1 2 3 2 1 2'.split(' '), ostinatoOct: -1, runs: '.......f',
+      lead: bars('Eb5 . . . . . G5 . . . . . C6 . . .', 'Bb5 . . . . . . . Ab5 . . . Eb5 . . .',
+        'F5 . . . . . Ab5 . . . . . C6 . . .', 'B5 . . . . . . . D6 . . . F6 . . .',
+        'Eb6 . . . . . D6 . . . . . C6 . . .', 'Ab5 . . . C6 . . . Eb6 . . . . . . .',
+        'D6 . . . C6 . . . A5 . . . F#5 . . .', 'G5~ . . . . . . . . . . . - - - -'),
+      bass: bars('C2 . . . . . . . G1 . . . . . . .', 'Ab1 . . . . . . . Eb2 . . . . . . .', 'F1 . . . . . . . C2 . . . . . . .', 'G1 . . . . . . . D2 . . . . . . .',
+        'C2 . . . . . . . G1 . . . . . . .', 'Ab1 . . . . . . . Eb2 . . . . . . .', 'D2 . . . . . . . F#1 . . . . . . .', 'G1 . . . . . . . G1 . . . B1 . D2 .'),
+      drums: 'K.h.h.h.S.h.h.h.'.repeat(7) + 'K.h.h.h.S.h.TTtt' },
+    { // The shout chorus: A-flat, brass hits over the 3-3-2, turning on B-flat 7 for the top
+      chords: 'Abmaj7 Bb7 Gm7 Cm7 Fm7 Bb7 Eb Bb7'.split(' '), leadInst: 'brass', leadVel: 0.85, doubles: [['synth', 1, 0.18]],
+      clav: null, stabs: 'x.....x.....x...', hats16: true, crash: true,
+      lead: bars('C6! - C6! - - Eb6 . . C6 . Ab5 . G5 . Ab5 .', 'Bb5 . . . . . - - D6! - D6! - F6 . . .',
+        'G6 . F6 . D6 . Bb5 . - - G5 . Bb5 . D6 .', 'Eb6~ . . . . . . . D6 . C6 . Bb5 . G5 .',
+        'Ab5! - Ab5! - - C6 . . F6 . Eb6 . C6 . Ab5 .', 'Bb5 . . . D6 . . . F6 . . . Ab6 . . .',
+        'G6 . . . F6 . Eb6 . Bb5 . G5 . Bb5 . Eb6 .', 'D6v . . . . . . . - - - - - - - -'),
+      bass: bars(drive('Ab1'), drive('Bb1'), drive('G1'), drive('C2'), drive('F1'), drive('Bb1'), drive('Eb2'), 'Bb1 . . . . . . . Bb1 . D2 . F2 . Ab2 .'),
+      drums: 'K.hKS.hKK.hKS.h.'.repeat(7) + 'K.hKS.hgTTttSSSS' },
   ] }
 
 /*
@@ -2657,10 +2830,10 @@ const DISC_RULES = {
   'HEAL PULSE':   { types: ['psychic', 'fairy', 'water'] },
 }
 const DISC_NEVER = ['MAGIKARP']
-/** Can this Pokémon learn this disc's move? */
+/** Can this Pokémon learn this disc's move? (`except`: the few an `all` disc leaves out.) */
 function canLearnDisc(m, move) {
   const r = DISC_RULES[move]
-  if (!r || DISC_NEVER.includes(m.name)) return false
+  if (!r || DISC_NEVER.includes(m.name) || r.except?.includes(m.name)) return false
   return !!(r.all || r.types?.some((t) => m.types.includes(t)) || r.species?.includes(m.name))
 }
 /** Registers a disc as a Bag item the first time one turns up. */
@@ -2733,21 +2906,92 @@ const strikeRing = (net) => ({ speed: 1 - 0.15 * -net, tight: 1 - 0.2 * -net }) 
 const defendRing = (net) => ({ speed: 1 + 0.15 * -net, wide: 1 + 0.2 * -net })    // their ring on you: slower, wider windows
 /**
  * Defending, by how close to the hit you press (ms either side, before
- * defendRing's `wide`): a PERFECT parry or jump blocks it all, a good one
- * most of it, a dodge some of it. Parries and jumps earn the PP either way;
- * only PERFECT parries on every hit earn the counter.
+ * defendRing's `wide`): a PERFECT parry or jump blocks all but a tenth of it,
+ * a good one most of it, a dodge some of it. Parries
+ * and jumps earn the PP either way; only PERFECT parries on every hit earn the
+ * counter. A heavy blow (HEAVY) is different: see below.
  */
 const DEFEND_MS = { perfect: 35, parry: 90, dodge: 170, jump: 190 }
-const DEFEND_TAKEN = { miss: 1, dodge: 0.4, parry: 0.2, jump: 0.2, perfect: 0 }
-/** 'parry' / 'jump' / 'dodge' / 'miss' for a press `dt` ms off the hit, and whether it was PERFECT. */
-function defendResult(first, dt, low, wide) {
+const DEFEND_TAKEN = { miss: 1, dodge: 0.4, parry: 0.2, jump: 0.2, perfect: 0.1 }
+/**
+ * 'parry' / 'jump' / 'dodge' / 'miss' for a press `dt` ms off the hit, and whether it was PERFECT. A heavy blow
+ * can't be parried (a parry there is `broke`: it breaks your guard) and a dodge of one can be PERFECT.
+ */
+function defendResult(first, dt, low, wide, heavy = false) {
   const d = Math.abs(dt), perfect = d <= DEFEND_MS.perfect * wide
   if (low) return first?.btn === 'up' && d <= DEFEND_MS.jump * wide ? { r: 'jump', perfect } : { r: 'miss' }
+  if (heavy) {
+    if (first?.btn === 'b' && d <= DEFEND_MS.dodge * wide) return { r: 'dodge', perfect: d <= HEAVY.perfectMs * wide }
+    if (first?.btn === 'a' && d <= DEFEND_MS.parry * wide) return { r: 'parry', perfect: false, broke: true }
+    return { r: 'miss' }
+  }
   if (first?.btn === 'a' && d <= DEFEND_MS.parry * wide) return { r: 'parry', perfect }
   if (first?.btn === 'b' && d <= DEFEND_MS.dodge * wide) return { r: 'dodge' }
   return { r: 'miss' }
 }
-const takenOf = ({ r, perfect }) => (perfect ? DEFEND_TAKEN.perfect : DEFEND_TAKEN[r])
+/** How much of a hit gets through: a heavy blow dodged, none of it; otherwise (parried or not) HEAVY.hit. */
+const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 : HEAVY.hit) : perfect ? DEFEND_TAKEN.perfect : DEFEND_TAKEN[r])
+/*
+ * Guard, heavy blows and stun: so a perfect player still has something to
+ * manage, and a reason to dodge.
+ *
+ * GUARD: each of your Pokémon has a guard bar for the battle (under its HP).
+ * Every parry or jump spends some of it, a PERFECT one less; a dodge spends
+ * none and wins a little back; the end of every turn refills GUARD.regen.
+ * Parrying everything wears it down even when every parry is PERFECT, so a
+ * player who never drops a ring still has to dodge now and then to rest it.
+ * Empty, the guard breaks: the next hit can't be parried, dodged or jumped and
+ * lands at GUARD.broken, and the bar comes back at GUARD.back. Switching out
+ * rests it: like stat changes, guard (and a foe's stun) go with a Pokémon that
+ * leaves the field, so it comes back fresh. Some moves touch it too: one of
+ * yours that raises your DEF (Iron Defense, Bulk Up) wins back GUARD.mend and
+ * mends a break, Rest refills it, and a foe's that lowers your DEF (Tail Whip,
+ * Screech) wears off GUARD.chip a stage.
+ *
+ * HEAVY blows: a red ring. One that lands does HEAVY.hit; a dodge takes none
+ * of it, and a PERFECT dodge (HEAVY.perfectMs) fills the attacker's stun bar.
+ * Parrying one is worse than not pressing at all: it lands in full and breaks
+ * your guard on the spot. Which attacks: a
+ * charged move as it's released (Hyper Beam), a rampage's last hit, and now
+ * and then (HEAVY.chance, a leader's HEAVY.hard) any other strong single blow.
+ *
+ * STUN: every foe has a stun bar (under its HP). Your PERFECT and GREAT
+ * strikes, super-effective hits, PERFECT parries and jumps, and dodged heavy
+ * blows fill it; it drains STUN.decay a turn. Full (STUN.max, a leader's
+ * STUN.hard), it's stunned: it can't parry, your hits do STUN.mult, and it
+ * loses its next turn. Stunned in the middle of its own attack, it loses the
+ * rest of that attack instead, and the stun lasts until its next turn. A
+ * stunned wild Pokémon is easier to catch (STUN.catch, like a status).
+ *
+ * None of it in the Watch demos, which play a set script. The simulator
+ * (sim.mjs) plays by these same rules.
+ */
+const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
+const HEAVY = { power: 80, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
+const STUN = { max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
+/** The first heavy blow, guard break and stun of a visit get a line of explanation; after that, just the pop. */
+const COMBAT_HINTS = new Set()
+/** A foe's stun bar: a leader's (and Alex's, Herb's and Paul's) takes more to fill. */
+const stunMax = (T) => T?.stunMax ?? (T?.hard ? STUN.hard : STUN.max)
+/** Whether a foe's attack comes as a heavy blow (a red ring; see HEAVY). A rampage's last hit is heavy by its own rule. */
+function heavyRoll(mv, T, r, released = false) {
+  if (!mv || mv.kind === 'low' || mv.fast || (mv.hits ?? 1) > 1 || mv.rampage) return false
+  return released || ((mv.power ?? 0) >= HEAVY.power && r() < (T?.hard ? HEAVY.hard : HEAVY.chance))
+}
+/** What a defended hit does to your guard: spent (positive), won back (negative), or broken outright (Infinity). */
+function guardCost({ r, perfect }, heavy = false) {
+  if (heavy) return r === 'parry' ? Infinity : r === 'dodge' ? -GUARD.dodge : 0
+  return r === 'parry' ? (perfect ? GUARD.perfect : GUARD.parry) : r === 'jump' ? (perfect ? GUARD.perfectJump : GUARD.jump) : r === 'dodge' ? -GUARD.dodge : 0
+}
+/** How much a defended hit fills the attacker's stun bar. */
+function stunFromDefend({ r, perfect }, heavy = false) {
+  if (heavy) return r === 'dodge' ? (perfect ? STUN.perfectDodge : STUN.dodge) : 0
+  return r === 'parry' && perfect ? STUN.parry : r === 'jump' && perfect ? STUN.jump : 0
+}
+/** Moves that rattle more than they hurt: each landed hit fills the stun bar this much more (a foe's move list holds copies, so by name). */
+const STUN_MOVES = { 'BRICK BREAK': 20 }
+/** How much one of your strikes that lands fills its target's stun bar. */
+const stunFromStrike = (label, eff, name) => (label === 'PERFECT' ? STUN.perfect : label === 'GREAT' ? STUN.great : 0) + (eff > 1 ? STUN.superEff : 0) + (STUN_MOVES[name] ?? 0)
 /**
  * How a foe paces its attacks, so you have to watch the ring rather than tap
  * from rhythm: each hit's ring closes at a speed picked from `speed`, after a
@@ -2810,9 +3054,12 @@ const CONF_DEFEND = 0.6
 const BALL_CATCH = { ball: 1, great: 1.5, ultra: 2 }
 const isBall = (k) => k in BALL_CATCH
 const STATUS_CATCH = { slp: 2.5, frz: 2.5, par: 1.5, brn: 1.5, psn: 1.5, tox: 1.5 }
-/** The chance each of a ball's four shakes holds (all four is a catch): HP, status, ball, throw, and the balls a roaming legendary has already dodged. */
-function shakeOdds(foe, ball, throwMult) {
-  const a = ((3 * foe.max - 2 * foe.hp) * foe.capture * (BALL_CATCH[ball] ?? 1) * throwMult * (STATUS_CATCH[foe.status] ?? 1) * legendWear(foe)) / (3 * foe.max)
+/**
+ * The chance each of a ball's four shakes holds (all four is a catch): HP, status, ball, throw, the balls a roaming
+ * legendary has already dodged, and whether it's stunned (STUN.catch, on top of any status).
+ */
+function shakeOdds(foe, ball, throwMult, stunned = false) {
+  const a = ((3 * foe.max - 2 * foe.hp) * foe.capture * (BALL_CATCH[ball] ?? 1) * throwMult * (STATUS_CATCH[foe.status] ?? 1) * legendWear(foe) * (stunned ? STUN.catch : 1)) / (3 * foe.max)
   return a >= 255 ? 1 : 1 / Math.pow(255 / a, 0.1875)
 }
 /*
@@ -3436,6 +3683,15 @@ Object.assign(DISC_RULES, {
   'FAIRY WIND':    { types: ['fairy', 'flying'], species: ['EEVEE'] },
 })
 DISC_POOL.push('DOUBLE HIT', 'ROLLOUT', 'ANCIENT POWER', 'FAIRY WIND')
+/*
+ * False Swipe: a light slash that never knocks a Pokémon out, leaving it at 1 HP at the least (the catcher's move:
+ * weaken a wild or roaming Pokémon without fainting it). A 0 PP attack like Tackle, so it's there every turn (and
+ * earns PP like one). A disc nearly everyone can learn, as in the main games; not the cocoons and grubs, Ditto,
+ * Unown, Wobbuffet and Wynaut, Smeargle or Beldum, which learn next to nothing (some of them come with Hoenn and Sinnoh).
+ */
+MOVEDEX['FALSE SWIPE'] = { type: 'normal', power: 40, cat: 'phys', cost: 0, fx: 'slash', snd: 'whoosh', falseSwipe: true, sub: 'never knocks out' }
+DISC_RULES['FALSE SWIPE'] = { all: true, except: ['CATERPIE', 'METAPOD', 'WEEDLE', 'KAKUNA', 'WURMPLE', 'SILCOON', 'CASCOON', 'KRICKETOT', 'BURMY', 'COMBEE', 'DITTO', 'UNOWN', 'WOBBUFFET', 'WYNAUT', 'SMEARGLE', 'BELDUM'] }
+DISC_POOL.push('FALSE SWIPE')
 /*
  * Coverage moves, from the main games: each species learns up to three moves of other types that it can learn
  * there (by TM, tutor or level-up, any generation; PokeAPI's learnsets), by level at 35, 42 and 49. Picked from
@@ -4444,6 +4700,102 @@ function rivalTrainer(n) {
     movesFor: (f) => RIVAL_MOVES[f.name] ?? (phase > 1 ? strongMoves(f) : null) }
 }
 /*
+ * Alex's Hoenn & Sinnoh look (his challenge art, red on the VS stripes): he
+ * wears it once the region is open. His welcome on your first trip there,
+ * his friendly battle in Hoenn, and the sparring lesson (lessonTrainer).
+ */
+const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
+Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
+/*
+ * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
+ * region once you have `after` of its badges, he's waiting at the machine in
+ * the battle's own look (ALEX_HS to ALEX_HS7), with a fresh team of his
+ * own. The first after Roxanne's badge, friendly like his first in Johto
+ * (about 9 wins in 10); the second after Flannery's, his team grown up (about
+ * 3 in 4); the third after Juan's, just before the League (about 2 in 3);
+ * the fourth once you're Hoenn's Champion (`champ`), as Sinnoh opens; the
+ * fifth after four Sinnoh badges (`sinnoh`, Crasher Wake's); the sixth after
+ * all eight, just before Sinnoh's League; the seventh once you're Sinnoh's
+ * Champion (champ: 'sinnoh'). Battles 2-7 about 1 in 2. Lose and he's back a few taps later for the same battle. A win
+ * pays `tokens` once (hsrival:n, v139), outside the daily battle limit.
+ */
+const ALEX_HS2 = { vs: 'alexHs2Vs', face: 'alexHs2Face', body: 'alexHs2Body', color: ALEX_HS.color }
+/** His fourth look (pointing), for the fourth battle, after Wallace. */
+const ALEX_HS4 = { vs: 'alexHs4Vs', face: 'alexHs4Face', body: 'alexHs4Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs4Vs: '/rpg/a/alex-hs4-vs.jpg', alexHs4Face: '/rpg/a/alex-hs4-face.jpg', alexHs4Body: '/rpg/a/alex-hs4-body.png' })
+/** His fifth look (leaping), for the fifth battle, after four Sinnoh badges. */
+const ALEX_HS5 = { vs: 'alexHs5Vs', face: 'alexHs5Face', body: 'alexHs5Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs5Vs: '/rpg/a/alex-hs5-vs.jpg', alexHs5Face: '/rpg/a/alex-hs5-face.jpg', alexHs5Body: '/rpg/a/alex-hs5-body.png' })
+/** His sixth look (cap salute), for the sixth battle, after all eight Sinnoh badges. */
+const ALEX_HS6 = { vs: 'alexHs6Vs', face: 'alexHs6Face', body: 'alexHs6Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs6Vs: '/rpg/a/alex-hs6-vs.jpg', alexHs6Face: '/rpg/a/alex-hs6-face.jpg', alexHs6Body: '/rpg/a/alex-hs6-body.png' })
+/** His seventh look (from behind, looking back), for the seventh battle, once you're Sinnoh's Champion. */
+const ALEX_HS7 = { vs: 'alexHs7Vs', face: 'alexHs7Face', body: 'alexHs7Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs7Vs: '/rpg/a/alex-hs7-vs.jpg', alexHs7Face: '/rpg/a/alex-hs7-face.jpg', alexHs7Body: '/rpg/a/alex-hs7-body.png' })
+/** His third look (arms wide), for the third battle. */
+const ALEX_HS3 = { vs: 'alexHs3Vs', face: 'alexHs3Face', body: 'alexHs3Body', color: ALEX_HS.color }
+Object.assign(ART, { alexHs3Vs: '/rpg/a/alex-hs3-vs.jpg', alexHs3Face: '/rpg/a/alex-hs3-face.jpg', alexHs3Body: '/rpg/a/alex-hs3-body.png' })
+Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
+const HS_RIVALS = [
+  { after: 1, look: ALEX_HS, low: 18, min: 19, restores: 1, tellRate: 0.4, ivs: 31, tokens: '4.00', team: ['RALTS', 'MUDKIP', 'GASTLY'],
+    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: Porygon's resting, and Gastly's my new partner. Let's see who's settling in faster."],
+    outro: ["Ha! You're a natural here too.", "Hoenn's got plenty more. I'll catch you down the road."],
+    gloat: ['Got you this time! Hoenn suits me.', "Heal up. I'll be around for a rematch."],
+    again: ['Back for another go? Good.', "Same team. Let's see what you changed."] },
+  { after: 4, look: ALEX_HS2, low: 31, min: 33, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '6.00', team: ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'],
+    intro: ['Four badges! Flannery had me sweating too.', "My team's grown up since Rustboro. Friendly match, but I'm not holding back."],
+    outro: ['Okay, you win this round. Again.', "Haunter and I are heading for Mossdeep. See you out there."],
+    gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
+    again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
+  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.65, ivs: 28, ringFast: 0.78, tokens: '8.00', team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
+    intro: ['Eight badges. The Hoenn League is right there.', "One last friendly match before we both take it on. Everything I've got."],
+    outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
+    gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
+    again: ['Back already? Good.', "Let's see if you're ready for the League this time."] },
+  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 54, min: 58, restores: 2, tellRate: 0.65, ivs: 31, ringFast: 0.78, tokens: '10.00',
+    team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Gengar's been dying to meet you."],
+    outro: ["Champion of Hoenn, and still beating me. Fair's fair.", "Go on, Sinnoh's waiting. I'll be right behind you."],
+    gloat: ['Ha! Even a Champion has an off day.', "Heal up. I'll be here when you want it back."],
+    again: ['The Champion returns!', "Same team. Let's settle it."] },
+  { after: 8, champ: 'hoenn', sinnoh: 4, where: 'SINNOH 2', look: ALEX_HS5, low: 64, min: 69, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.8, tokens: '12.00',
+    team: ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ["Four Sinnoh badges already? I'm only one behind!", "Magnezone evolved at Mt. Coronet. Let's see who's really ahead."],
+    outro: ['Okay, okay. Still ahead of me.', "Pastoria's swamp was worth it, though. I'll catch up. Watch me."],
+    gloat: ["Ha! Caught up and passed you.", "Go heal up. I'll be around for a rematch."],
+    again: ['Back for more? Me too.', "Same team. Let's see who's ahead now."] },
+  { after: 8, champ: 'hoenn', sinnoh: 8, where: 'SINNOH 3', look: ALEX_HS6, low: 73, min: 76, restores: 2, tellRate: 0.6, ivs: 31, ringFast: 0.8, tokens: '14.00',
+    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ['All eight Sinnoh badges. Same as me, for once!', "Before the League, one more. Gengar's been training for this since Gastly."],
+    outro: ["Salute to you. You've earned the League.", "Go show Cynthia. I'll be right behind you, as always."],
+    gloat: ['Ha! The League will have to wait.', "Heal up. I'll be right here for the rematch."],
+    again: ['One more before the League?', "Same team. Let's finish it."] },
+  { after: 8, champ: 'sinnoh', sinnoh: 8, where: 'SINNOH CHAMPION', look: ALEX_HS7, low: 79, min: 82, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.78, tokens: '16.00',
+    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+    intro: ["Champion of Hoenn and Sinnoh. I watched the whole thing.", "No League left to get ready for. This one's just for us. Full power."],
+    outro: ["Two regions, and you're still ahead of me.", "I'll keep training. One day I'll be the one waiting at the top."],
+    gloat: ['Ha! Even a double Champion can lose to me.', "Heal up. I'm not going anywhere."],
+    again: ['Back for the rematch, Champ?', "Same team. Let's go all out again."] },
+]
+/*
+ * His Hoenn & Sinnoh ace: Gastly, then Haunter, then Gengar, with sets of its
+ * own (the rest of the team: a balanced spread, Swampert, Gardevoir,
+ * Metagross, Manectric or Magnezone (Lucario in the sixth), and Salamence, with the stronger moves).
+ */
+const HS_RIVAL_MOVES = {
+  GASTLY: [S_('LICK', 'ghost', 40, 'phys', 'shadow'), S_('NIGHT SHADE', 'ghost', 40, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('SMOG', 'poison', 35, 'spec', 'wave', 'whoosh')],
+  HAUNTER: [S_('SHADOW BALL', 'ghost', 60, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 55, 'spec', 'whoosh', { ranged: true }), L_('HEX', 'ghost', 45, 'spec', 'wave', 'shadow')],
+  GENGAR: [S_('SHADOW BALL', 'ghost', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 70, 'spec', 'whoosh', { ranged: true }),
+    S_('THUNDERBOLT', 'electric', 65, 'spec', 'zap', { ranged: true }), S_('FOCUS BLAST', 'fighting', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' })],
+}
+/** Alex for his friendly Hoenn battle n (HS_RIVALS): his first phase's difficulty, in that battle's look. */
+function hsRivalTrainer(n = 0) {
+  const B = HS_RIVALS[n], L = RIVAL_LOOKS[1], A = B.look
+  return { ...B, phase: 1, short: 'ALEX', full: 'RIVAL ALEX', title: `FRIENDLY RIVAL · ${B.where ?? `HOENN ${n + 1}`}`, role: 'RIVAL', rival: true, hard: true, parry: PARRY.alex + n * 0.025,
+    vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, color: A.color, scene: L.scene,
+    tellRate: B.tellRate, ringFast: B.ringFast ?? L.ringFast, ivs: B.ivs ?? L.ivs, movesFor: (f) => HS_RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
+}
+/*
  * ══════════ Herb and Paul, the glitchers ══════════
  * Between their everyday camping, the two scalpers have a racket: they glitch
  * the machines into dropping product, and sell it at card shows. Four battles
@@ -4537,6 +4889,43 @@ const TUTORIAL_TIPS = {
   partner: ["Don't worry about Porygon.", "I've got my own rings to hit."],
 }
 /*
+ * Alex's lesson: guard, heavy blows and stun (GUARD, HEAVY, STUN), the
+ * battle mechanics added after the first tutorial. Once you've finished that
+ * tutorial, Alex waits at the machine on your next tap (lessonDue), once, and
+ * spars with his Porygon: a 1v1 nobody can lose, paused at each step for him
+ * to explain (battleCore's `lesson`): your guard; a guard break; a heavy blow
+ * to dodge, again until you do (up to LESSON.heavyTries); his stun bar to fill
+ * (small for the lesson), until Porygon is stunned. The first time you finish,
+ * he gives you an IRON DEFENSE Move Disc and his notes, a key item that starts
+ * the lesson again from the Bag. Your party comes out of it as it went in.
+ */
+const LESSON = { hit: 0.35, hpMult: 8, stunMax: 40, heavyTries: 3, stunWait: 3, disc: 'IRON DEFENSE' }
+const LESSON_LINES = {
+  intro: ['Hey! Got a minute? Battles out there just got a new twist.', "Let's spar, me and Porygon. Nobody loses this one: I'll walk you through it."],
+  replay: ['Back for a refresher? Sure.', "Same drill: guard, heavy blows, stun. Porygon's ready."],
+  guard: ["See the GD bar under your HP? That's your guard.", 'Every parry or jump spends some, PERFECT ones less. It refills a bit each turn, and a DODGE wins some back.'],
+  brk: ["Now, what if it runs out? Say you've parried one too many...", "There: your guard's broken. Watch what that means."],
+  afterBreak: ["A broken guard can't defend the next hit, and that hit lands harder. Leaders go for it!", 'Then it comes back half full. Switching out, IRON DEFENSE or REST bring it back too.'],
+  heavy: ["Next, a heavy blow: a red double ring, and you'll hear it wind up.", "Don't parry it: DODGE with B! A dodge takes none of it, and a PERFECT dodge rattles me."],
+  heavyParried: ['Ouch! Parrying a heavy blow breaks your guard.', "Again: when it's red, DODGE with B."],
+  heavyMissed: ["That one got through. When it's red, DODGE with B.", 'Here it comes again.'],
+  heavyOk: ["That's it! Dodged clean."],
+  heavyGiveUp: ["You'll get the feel for it. Red ring: B. Let's move on."],
+  stun: ["Last one: the ST bar under Porygon's HP. That's its stun.", 'PERFECT and GREAT hits, super-effective ones, PERFECT parries and dodged heavy blows all fill it. Fill it up!'],
+  stunNudge: ["Here, I'll leave Porygon open. One more good hit should do it."],
+  stunnedSkip: ['Stunned! Porygon loses its turn: a free one for you.', "A stunned foe can't parry either, and every hit on it does ×1.5."],
+  stunnedTheirs: ['Stunned mid-attack! The rest of its attack is gone.', "Until its next turn it can't parry, and your hits do ×1.5. Hit it now!"],
+  done: ["That's everything: guard, heavy blows and stun.", 'Leaders use all of it, so you use it too.'],
+  gift: ['Here, take this MOVE DISC: IRON DEFENSE. It wins back guard and mends a break.', "And keep my notes. They're in your Bag whenever you want another round."],
+  bye: ['Good refresher. Go get them.'],
+}
+/** Alex as a sparring partner (in his Hoenn & Sinnoh look once the region is open, `hs`): no parries, Full Restores, Full Heals or tells, slower rings, a small stun bar. */
+function lessonTrainer(hs = false) {
+  const A = hs ? ALEX_HS : ALEX
+  return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, hsLook: hs,
+    hard: true, lesson: true, parry: 0, restores: 0, fullHeals: 0, tellRate: 0, ringFast: 1.15, stunMax: LESSON.stunMax, movesFor: (f) => RIVAL_MOVES[f.name] }
+}
+/*
  * Battle supplies the machine can stock beside the packs, as an admin sets
  * them up: whether each is sold at all, its price in tokens, and its
  * appearance rate, the chance (%) it's on the shelf when the machine is
@@ -4607,6 +4996,7 @@ const ITEMS = {
   summon: { name: 'GYM SUMMON', sub: 'summons your next Gym Leader', cls: 't-summon' },
   elite: { name: 'ELITE FOUR TICKET', sub: 'all five League battles', cls: 't-summon' },
   expshare: { name: 'EXP. SHARE', sub: 'your whole party shares EXP', cls: 't-key', key: true },
+  notes: { name: "ALEX'S NOTES", sub: 'spar with Alex again: guard, heavy blows, stun', cls: 't-key', lesson: true },
   antidote: { name: 'ANTIDOTE', sub: 'cures poison', cls: 't-cure', cure: ['psn', 'tox'] },
   parlyz:   { name: 'PARALYZE HEAL', sub: 'cures paralysis', cls: 't-cure', cure: ['par'] },
   burnheal: { name: 'BURN HEAL', sub: 'cures a burn', cls: 't-cure', cure: ['brn'] },
@@ -4685,6 +5075,16 @@ const APP = (() => {
  * the machine is the game's own simulation.
  */
 const vvm = () => { if (!APP.on) return null; try { return window.parent !== window ? window.parent.__vvmApi ?? null : null } catch { return null } }
+/**
+ * In the app: tells the VVM page the machine is on screen as it really is (your save loaded, the machine's state read).
+ * The page's loading cover stays up until then, over the bare screen the game starts from. Once; the page also looks
+ * for the flag, in case this came before it was listening.
+ */
+function vvmShown() {
+  if (!APP.on || window.__vvmShown) return
+  window.__vvmShown = true
+  try { if (window.parent !== window) window.parent.postMessage({ vvm: 'shown' }, location.origin) } catch {}
+}
 /*
  * In the app, the game is a frame on a page that scrolls, under a sticky
  * header and above a fixed tab bar, so part of the frame can be hidden behind
@@ -4821,20 +5221,37 @@ const CRUMBS = (() => {
  * Move usage, for balancing: during a battle, how often you use each of your moves, how many of its hits land PERFECT
  * or MISS; at the end, one summary goes to the server with the battle's kind and whether you won (battle_record_moves,
  * v99). Yours only, never a partner's or a foe's. App only.
+ *
+ * And your defence (battle_record_defence, v127): every ring thrown at one of yours, and how it went (a heavy blow's
+ * apart: dodged, parried by mistake, or missed), how often your guard broke and how often you stunned a foe. So
+ * rings = parries + jumps + dodges + misses + heavy_dodged + heavy_parried; `perfect` is the PERFECT parries and jumps.
  */
 const MOVE_LOG = (() => {
-  let m = new Map()
+  let m = new Map(), d = null
+  const fresh = () => ({ rings: 0, perfect: 0, parries: 0, jumps: 0, dodges: 0, misses: 0, heavy: 0, heavy_dodged: 0, heavy_parried: 0, guard_breaks: 0, stuns: 0 })
+  d = fresh()
   const e = (n) => { let x = m.get(n); if (!x) m.set(n, (x = { n: 0, h: 0, p: 0, x: 0 })); return x }
   return {
-    reset() { m = new Map() },
+    reset() { m = new Map(); d = fresh() },
     peek: () => Object.fromEntries(m),
+    peekDefence: () => ({ ...d }),
     use(n) { if (n) e(n).n++ },
     hit(n, label) { if (!n) return; const x = e(n); x.h++; if (label === 'PERFECT') x.p++; else if (label === 'MISS') x.x++ },
+    /** One ring on one of yours, as defendResult judged it (`heavy`: a red ring). */
+    ring({ r, perfect }, heavy = false) {
+      d.rings++
+      if (heavy) { d.heavy++; if (r === 'dodge') d.heavy_dodged++; else if (r === 'parry') d.heavy_parried++; else d.misses++; return }
+      if (r === 'parry') d.parries++; else if (r === 'jump') d.jumps++; else if (r === 'dodge') d.dodges++; else d.misses++
+      if (perfect && (r === 'parry' || r === 'jump')) d.perfect++
+    },
+    guardBreak() { d.guard_breaks++ },
+    stun() { d.stuns++ },
     send(kind, result) {
-      const moves = [...m].slice(0, 40).map(([move, v]) => ({ move, uses: v.n, hits: v.h, perfect: v.p, misses: v.x })); m = new Map()
-      if (!APP.on || !moves.length || MODE !== 'play') return
+      const moves = [...m].slice(0, 40).map(([move, v]) => ({ move, uses: v.n, hits: v.h, perfect: v.p, misses: v.x })), def = d; m = new Map(); d = fresh()
+      if (!APP.on || MODE !== 'play') return
       const won = ['won', 'fainted', 'caught'].includes(result)
-      Promise.resolve(vvm()?.recordMoves?.(kind, won, moves)).catch(() => {})
+      if (moves.length) Promise.resolve(vvm()?.recordMoves?.(kind, won, moves)).catch(() => {})
+      if (def.rings) Promise.resolve(vvm()?.recordDefence?.(kind, won, def)).catch(() => {})
     },
   }
 })()
@@ -4913,15 +5330,29 @@ addEventListener('keyup', (e) => { const k = KEYS[e.key]; if (k) release(k) })
 const ATTRACT_PACKS = ['jungle-scyther', 'gym-heroes-brock', 'fossil-lapras', 'team-rocket-giovanni', 'gym-challenge-koga', 'jungle-flareon', 'gym-heroes-misty', 'fossil-zapdos',
   'team-rocket-dark-gyarados', 'gym-challenge-blaine', 'jungle-wigglytuff', 'gym-heroes-lt-surge', 'fossil-aerodactyl', 'team-rocket-jessie-james',
   'gym-challenge-sabrina', 'gym-heroes-erika', 'team-rocket-rocket-gang', 'gym-challenge-giovanni']
+/**
+ * The idle screen's packs. In the app, the VVM page names them in the frame's address (attract=, the wrappers of the
+ * six sets stocked most recently, vending_attract_packs): small copies of public/packs in /rpg/a/attract (made by
+ * scripts/import-pack-art.mjs), or the full-size one if a small copy is missing. On its own, the vintage few above.
+ */
+const ATTRACT_FROM_APP = (new URLSearchParams(location.search).get('attract') ?? '').split(',').filter((n) => /^[a-z0-9-]{1,80}$/.test(n)).slice(0, 40)
 ;(() => {
+  const srcs = ATTRACT_FROM_APP.length ? ATTRACT_FROM_APP.map((n) => `/rpg/a/attract/${n}.webp`) : ATTRACT_PACKS.map((f) => ART['pack:' + f])
+  // Dealt across four rows; fewer than four packs go round again, so every row has one.
   const rows = [[], [], [], []]
-  ATTRACT_PACKS.forEach((f, i) => rows[i % 4].push(f))
+  for (let i = 0; i < Math.max(4, srcs.length); i++) rows[i % 4].push(srcs[i % srcs.length])
   $('attractRows').innerHTML = rows.map((files, i) => {
     // Each strip slides by half its width, so a half must be wider than the screen: repeat, then double.
     const base = Array.from({ length: Math.max(1, Math.ceil(10 / files.length)) }, () => files).flat()
-    const imgs = [...base, ...base].map((f) => `<img src="${ART['pack:' + f]}" alt="">`).join('')
+    const imgs = [...base, ...base].map((f) => `<img src="${f}" alt="">`).join('')
     return `<div class="row"><div class="strip" style="animation:${i % 2 ? 'driftR' : 'driftL'} ${21 + i * 5}s linear infinite">${imgs}</div></div>`
   }).join('')
+  // No small copy: the full-size art. No art at all: left out.
+  for (const img of $('attractRows').querySelectorAll('img')) img.addEventListener('error', () => {
+    const m = /^\/rpg\/a\/attract\/([a-z0-9-]+)\.webp$/.exec(img.getAttribute('src') ?? '')
+    if (m && ATTRACT_FROM_APP.length) img.src = `/packs/${m[1]}.webp`
+    else img.style.display = 'none'
+  })
 })()
 for (const [id, k] of [['maintLogo', 'logo'], ['maintQr', 'qr'], ['maintArt', 'art']]) $(id).src = ART['maint:' + k]
 function fit() { const sc = $('screen'), sw = $('sw'); if (sc && sw) sc.style.setProperty('--z', String(sw.clientWidth / 320)) }
@@ -5214,7 +5645,7 @@ const HS_GYM_LIST = [
     intro: ["I'm Roxanne, Rustboro City's Gym Leader. I'd usually be teaching at the Trainers' School.", 'Lesson one: the basics of rock types. Shall we put what you know to the test?'],
     outro: ['...I see. I still have much to learn.', 'Please take the STONE BADGE. You earned it.'],
     gloat: ['That was a fine lesson in defense.', 'Study your type matchups and try again.'] },
-  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 15, min: 19,
+  { short: 'BRAWLY', full: 'GYM LEADER BRAWLY', city: 'DEWFORD TOWN', type: 'fighting', badge: 'KNUCKLE', color: '#fb923c', scene: 'beach', low: 13, min: 19,
     team: ['BRELOOM', 'MEDICHAM', 'HARIYAMA'],
     sig: [S_('ARM THRUST', 'fighting', 15, 'phys', 'thud', { hits: 4 }), L_('LOW SWEEP', 'fighting', 45, 'phys', 'sweep', 'thud'), S_('KNOCK OFF', 'dark', 45, 'phys', 'crunch')],
     intro: ["Brawly here! I was out riding the big waves. Now I'm riding yours!", "Let's see if you can handle the surge!"],
@@ -5396,7 +5827,7 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast:
 // Each one's tells, ring speed, IV floor and Full Restores, tuned with tests/rpg/sim.mjs to about 2 wins in 3
 // for an average player (each Champion about 1 in 3). [tellRate, ringFast, ivs, restores]
 const HS_TUNE = {
-  ROXANNE: [0.35, 0.82], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
+  ROXANNE: [0.35, 0.82], BRAWLY: [0.6, 1.1, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5],
   ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.5, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
   CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3],
@@ -5722,7 +6153,7 @@ function pairMilestone(ref) {
  * a leader's usual pace). A pair's own `lift` adds to `up` for all three:
  * some teams are stronger than others. Tuned in sim.mjs (PAIR_AIM).
  */
-const PAIR_TUNE = { up: [0.06, 0.06, 0.1], parry: 0.3, restores: 1, ringFast: 0.88 }
+const PAIR_TUNE = { up: [0.06, 0.06, 0.1], parry: 0.25, restores: 1, ringFast: 0.95 }
 /** A member as they battle in pair `P`: a leader's smarts and then some (see PAIR_TUNE). */
 function pairSide(T, P = {}) {
   return { ...T, hard: true, strong: true, smart: true, pair: true, restores: PAIR_TUNE.restores, parry: Math.max(T.parry ?? PARRY.gym, PAIR_TUNE.parry), duoFast: PAIR_TUNE.ringFast, lift: P.lift ?? 0, top: !!P.top }
@@ -5781,10 +6212,12 @@ function estHit(att, def, mv) {
  * (SPREAD: Surf, Discharge...) counts what it does to both of yours, less
  * twice what it does to its own partner: Surf beside a Water type, never
  * beside a Fire type.
- * A Hyper Beam's charging turn halves its worth. Usually the best; now and
- * then the next best. Returns { mv, target } (one of `foes`), or null.
+ * A Hyper Beam's charging turn halves its worth. One of `exposed` (a Set: a
+ * Pokémon of yours whose guard is broken, GUARD) is worth more to aim at.
+ * Usually the best; now and then the next best. Returns { mv, target } (one of
+ * `foes`), or null.
  */
-function duoSmartPick(me, moves, foes, partner, r = Math.random) {
+function duoSmartPick(me, moves, foes, partner, r = Math.random, exposed = null) {
   const opts = []
   const share = (d, m) => Math.min(1, d / Math.max(1, m.hp))
   for (const mv of moves) {
@@ -5794,7 +6227,7 @@ function duoSmartPick(me, moves, foes, partner, r = Math.random) {
       let v = foes.reduce((n, f) => n + share(estHit(me, f, mv) * 0.75, f) + (estHit(me, f, mv) * 0.75 >= f.hp ? 0.5 : 0), 0)
       if (partner && partner.hp > 0) v -= 2 * share(estHit(me, partner, mv) * 0.75, partner)
       opts.push({ mv, target: foes[0], v: v * slow })
-    } else for (const f of foes) { const d = estHit(me, f, mv); opts.push({ mv, target: f, v: (share(d, f) + (d >= f.hp ? 0.5 : 0)) * slow }) }
+    } else for (const f of foes) { const d = estHit(me, f, mv); opts.push({ mv, target: f, v: (share(d, f) + (d >= f.hp ? 0.5 : 0) + (exposed?.has(f) ? 0.4 : 0)) * slow }) }
   }
   opts.sort((a, b) => b.v - a.v)
   return opts[r() < 0.8 || opts.length < 2 ? 0 : 1] ?? null
@@ -5900,7 +6333,7 @@ async function run(id) {
   const nextGymCard = () => gymAt(nextGym()) && (inHS() ? nextGym() < 32 : nextGym() < 16) ? gymAt(nextGym()) : (inHS() ? HS_GYMS.at(-1) : GYMS.at(-1))
   /** The League ticket's League where you are, once there's none open now: the one ahead of you. */
   const leagueAhead = () => (inHS() ? (hs.hoenn ? 'sinnoh' : 'hoenn') : champion ? 'kanto' : 'elite')
-  const hs = { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }   // each League's Champion beaten, and who's next on its ladder
+  const hs = { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0, rival: { step: 0, wait: 0, lost: false } }   // each League's Champion beaten, and who's next on its ladder; Alex's next friendly Hoenn battle (HS_RIVALS)
   const inHS = () => region === 'hs'
   /** Hoenn and Sinnoh are open to you: Alex beaten for the last time (and the region's gyms are in the game). */
   const hsUnlocked = () => !!fame && (HS_GYMS.length > 0 || !!window.__hsOpen)   // __hsOpen: testing only
@@ -5940,6 +6373,12 @@ async function run(id) {
   const STORY_GAP = 8
   let storyGap = { taps: 0, who: null }   // taps left before another of them, and who battled last
   const gapClear = (who) => storyGap.taps <= 0 || storyGap.who === who
+  /** Alex's next friendly Hoenn battle (HS_RIVALS) is due: in Hoenn & Sinnoh, with its number of Hoenn badges. */
+  const hsRivalDue = () => inHS() && hsStarted && hs.rival.step < HS_RIVALS.length && hs.rival.wait <= 0 && gapClear('ALEX')
+    && hsBadges.filter((b) => b < 24).length >= HS_RIVALS[hs.rival.step].after && (!HS_RIVALS[hs.rival.step].champ || !!hs[HS_RIVALS[hs.rival.step].champ]) && hsBadges.filter((b) => b >= 24).length >= (HS_RIVALS[hs.rival.step].sinnoh ?? 0)
+  // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
+  let lessonDone = false
+  const lessonDue = () => !demo && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
   const rivalDue = () => rivalStep < RIVAL_BATTLES.length && rivalWait <= 0 && gapClear('ALEX') && RIVAL_BATTLES[rivalStep].due(rivalProgress(badges, champion, redBeaten))
   // Herb's and Paul's glitcher battles (STORY), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
   const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false } }
@@ -6014,8 +6453,8 @@ async function run(id) {
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
   function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad']) $(p).style.display = p === name ? 'block' : 'none' }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
-  function lockDefend(mon) {
-    const on = !!mon && cantDefend(mon)
+  function lockDefend(mon, broken = false) {
+    const on = !!mon && (cantDefend(mon) || broken)
     $('pDefend').classList.toggle('locked', on)
     $('pDefend').querySelectorAll('.btn').forEach((b) => { b.setAttribute('aria-disabled', String(on)); if (on) b.classList.remove('armed') })
     return on
@@ -6175,7 +6614,7 @@ async function run(id) {
     thunder_stone: 'thunderstone', water_stone: 'waterstone', fire_stone: 'firestone', leaf_stone: 'leafstone', ice_stone: 'icestone', moon_stone: 'moonstone',
     sun_stone: 'sunstone', dusk_stone: 'duskstone', shiny_stone: 'shinystone', dawn_stone: 'dawnstone', linking_cord: 'linkcable', dragon_scale: 'dragonscale' }   // Dawn Stone: v107
   /** Can this Bag item be sold back to the VVM (v103)? Anything but Gym Summons, League, rematch and double battle tickets and key items. */
-  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
+  const sellsBack = (k) => !!ITEMS[k] && !ITEMS[k].key && !ITEMS[k].lesson && ITEMS[k].summon == null && !ITEMS[k].rematch && !ITEMS[k].pair && !['summon', 'elite', 'disc'].includes(k)
   async function syncMachine() {
     const api = vvm(); if (!api) return
     const m = await api.machine().catch(() => null); if (!m || !live()) return
@@ -6237,8 +6676,9 @@ async function run(id) {
     return false
   }
   function supNot(key) {
-    if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r ? 'not in this game' : !r.beaten() ? 'beat them first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
-    if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p ? 'not in this game' : !p.beaten() ? 'beat them both first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
+    // One of each rematch or double battle ticket at a time (v112): another for the same battle once it's used.
+    if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r ? 'not in this game' : !r.beaten() ? 'beat them first' : bag[rematchKey(r.id)] > 0 ? 'you have one: use it first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
+    if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p ? 'not in this game' : !p.beaten() ? 'beat them both first' : bag[pairKey(p.id)] > 0 ? 'you have one: use it first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
     if ((key === 'gym_summon' || key === 'elite_ticket') && !modeLive.trainers) return "trainer battles aren't live yet"
     if (key === 'gym_summon') return heldSummon() ? 'you have one' : gymOpen() ? '' : 'no gym to summon'
     if (key === 'elite_ticket') { const lg = leagueNow(); return !lg ? (inHS() ? (hs.sinnoh ? "you're Sinnoh's Champion" : hs.hoenn ? 'needs all 8 Sinnoh badges' : 'needs all 8 Hoenn badges') : redBeaten ? "you've beaten Red" : champion ? 'needs all 16 badges' : 'needs all 8 Johto badges') : bag[summonKey(lg)] ? 'you have one' : '' }
@@ -6622,7 +7062,7 @@ async function run(id) {
   const CHECKOUT_FAIL = { not_holder: 'your turn at the machine timed out', insufficient_stock: 'someone got there first: the stock changed', set_sold_out: 'that set has sold out for good',
     insufficient_tokens: 'not enough tokens', ticket_sold_out: 'that raffle ticket just ran out', ticket_limit_reached: 'you hold the most of that ticket you can',
     ticket_unavailable: 'that raffle ticket is gone', supply_not_stocked: "that supply isn't on the shelf anymore", supply_unavailable: "that supply isn't sold anymore", empty_cart: 'the cart is empty',
-    box_unavailable: "that box isn't on the shelf anymore", box_sold_out: 'that box just sold out', box_limit_reached: 'you hold the most of that box you can', gym_summon_limit: 'you already have a Gym Summon: use it first', rematch_not_beaten: 'that rematch is only for those who beat them', double_not_beaten: 'that double battle is only for those who beat them both',
+    box_unavailable: "that box isn't on the shelf anymore", box_sold_out: 'that box just sold out', box_limit_reached: 'you hold the most of that box you can', gym_summon_limit: 'you already have a Gym Summon: use it first', rematch_not_beaten: 'that rematch is only for those who beat them', ticket_limit: 'you already have that ticket: use it first', double_not_beaten: 'that double battle is only for those who beat them both',
     supply_limit_reached: 'that is more of it than one checkout allows', supply_daily_limit: "that's more of it than you can buy today" }
   $('cbGo').onclick = (e) => { e.stopPropagation(); if (MODE !== 'play' || busy || !cartCount()) return; sfx('select'); drawCheckout(); $('checkout').classList.add('open') }
   $('cbBack').onclick = (e) => { e.stopPropagation(); if (MODE !== 'play' || busy) return; sfx('move'); cart.clear(); paintCart(); guard(() => toIdle())() }
@@ -6763,6 +7203,8 @@ async function run(id) {
     const tabs = `<div class="bagtabs" role="tablist">${BAG_TABS.map(([t, label]) => { const n = all.filter(([k, it]) => pocketOf(k, it) === t).reduce((a, [k]) => a + bag[k], 0)
       return `<button role="tab" aria-selected="${t === bagTab}" class="${t === bagTab ? 'on' : ''}" data-tab="${t}">${label}${n ? `<i>${n}</i>` : ''}</button>` }).join('')}</div>`
     return tabs + (held.length ? '' : `<p class="note">${all.length ? POCKET_EMPTY[bagTab] : 'Your Bag is empty.'}</p>`) + held.map(([k, it]) => {
+      if (it.lesson) { const ok = modeOn('trainers')
+        return `<button class="irow" data-lesson="1"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[ALEX.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${ok ? 'spar with Alex again: guard, heavy blows, stun · tap' : 'trainer battles are off'}</span></span></button>` }
       if (it.key) return `<button class="irow key" data-share="1" aria-pressed="${shareOn}"><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${shareOn ? 'Pokémon that sit out a battle get half its EXP' : 'off: only the Pokémon that battle get EXP'} · tap to switch</span></span><span class="onoff ${shareOn ? 'on' : ''}">${shareOn ? 'ON' : 'OFF'}</span></button>`
       if (LEAGUES[it.summon]) {
         const id = it.summon, st = leagueStep(id), L = LEAGUES[id].members[st], ok = leagueNow() === id
@@ -7047,6 +7489,11 @@ async function run(id) {
       if (a.tab != null) { bagTab = a.tab; sfx('move') }
       if (a.sellpage != null) { view = { page: 'sell' }; sellList = null; sfx('select'); draw(); loadSellable(); return }
       if (a.sell != null || a.sellall != null) { const k = a.sell ?? a.sellall; sellItem(k, a.sell != null ? 1 : sellCan(sellList, k)); return }
+      if (a.lesson != null) {
+        if (!party.some((m) => m.hp > 0)) { toast = 'Heal your party first.'; toastBad = true; draw(); return }
+        if (!modeOn('trainers')) { toast = 'Trainer battles are switched off (on the machine screen).'; toastBad = true; draw(); return }
+        pendingLesson = true; sfx('select'); sheetCloser?.(); return
+      }
       if (a.share != null) { shareOn = !shareOn; sfx('select'); toast = `EXP. SHARE switched ${shareOn ? 'on' : 'off'}.`; saveGame() }
       if (a.use != null) toast = useItem(a.use, view.mon)
       if (a.item != null) { const s = ITEMS[a.item].summon; view = { page: LEAGUES[s] ? 'elite' : s != null ? 'summon' : 'target', item: a.item }; sfx('select') }
@@ -7184,7 +7631,7 @@ async function run(id) {
     }
     toast = ''; draw(); fitSheet(); $('sheet').classList.add('open')
     anim($('sheet').firstElementChild, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 })
-    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall']
+    const KEYS_ = ['heal', 'stat', 'back', 'up', 'down', 'use', 'item', 'target', 'mon', 'slot', 'learn', 'challenge', 'elite', 'deposit', 'withdraw', 'swapat', 'tab', 'share', 'lesson', 'rematch', 'pair', 'boxgo', 'boxto', 'boxsort', 'moveto', 'release', 'sellpage', 'sell', 'sellall']
     const read = (el) => { for (const k of KEYS_) if (el.hasAttribute('data-' + k)) { const v = el.getAttribute('data-' + k); return { [k]: v === '' ? true : isNaN(+v) ? v : +v } } return null }
     $('sheetBody').onclick = (e) => {
       if (MODE !== 'play') return
@@ -7858,8 +8305,41 @@ async function run(id) {
       const m = s.mon
       return `<div class="row"><span>${m.name}${s.owner?.ally ? `<em class="own">${s.owner.short}</em>` : ''}</span><span class="lv">Lv${m.level}</span></div>` +
         `<div class="hpl"><b>HP</b><div class="hpb"><i style="width:${m.hp / m.stats.hp * 100}%;background:${hpColor(m.hp / m.stats.hp * 100)}"></i></div></div>` +
-        (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div>` : '') + `<div class="tags"></div>`
+        (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div>` : '') +
+        (s.side === 'p' && !s.owner?.ally ? '<div class="gd2"><i style="width:100%"></i></div>' : s.side === 'e' ? '<div class="sd2"><i></i></div>' : '') + `<div class="tags"></div>`
     }
+    /* Guard (your two) and stun (theirs), as in 1v1: see GUARD and STUN. Never in the demos, nor for a partner's Pokémon. */
+    function paintBar(s) {
+      if (!s?.hud) return
+      const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
+      if (g) { g.firstElementChild.style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
+      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunMax(s.owner) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
+    }
+    /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
+    function spendGuardDuo(T, cost) {
+      if (demo || !cost) return
+      const t = S(T.mon)
+      t.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, (t.guard ?? GUARD.max) - cost))
+      if (t.guard > 0) return paintBar(T)
+      t.broken = true; MOVE_LOG.guardBreak()
+      sfx('flinch'); pop('GUARD BREAK!', T.c.x, T.c.y - 96, 'red'); shake(6, 300); paintBar(T)
+    }
+    /** As 1v1's mendGuard, for one of yours. */
+    function mendGuardDuo(T, n) {
+      if (demo || T.side !== 'p' || T.ally) return
+      const t = S(T.mon); t.guard = Math.min(GUARD.max, (t.broken ? 0 : t.guard ?? GUARD.max) + n); t.broken = false
+      pop('GUARD ▲', T.c.x, T.c.y - 96, 'blue small'); paintBar(T)
+    }
+    /** Fill a foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
+    function addStunDuo(F, n, theirs) {
+      const t = S(F.mon), max = stunMax(F.owner)
+      if (demo || !n || t.stunned || F.mon.hp <= 0) return false
+      t.stun = Math.min(max, (t.stun ?? 0) + n)
+      if (t.stun < max) { paintBar(F); return false }
+      t.stunned = { skip: !theirs }; MOVE_LOG.stun(); sfx('counter'); pop('STUNNED!', F.c.x, F.c.y - 90, 'gold'); sparks(F.c.x, F.c.y - 24, '#fde047', 14)
+      paintBar(F); return true
+    }
+    async function hint(k, l1, l2) { if (demo || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
     function tags(s) {
       const t = S(s.mon), out = [...statTags(t)]
       if (sides[s.side].tailwind) out.push('TAILWIND')
@@ -7870,6 +8350,7 @@ async function run(id) {
       if (t.boost > 1) out.push('HELPED')
       out.push(...stageTags(t), ...volTags(t))
       s.hud.querySelector('.tags').innerHTML = statusChip(s.mon) + out.map((x) => `<span>${x}</span>`).join('')
+      paintBar(s)
     }
     const retag = () => [...sides.p.slots, ...sides.e.slots].forEach((s) => s.mon.hp > 0 && tags(s))
     async function hpTo(s, to) {
@@ -8156,7 +8637,7 @@ async function run(id) {
         // A pair member's Pokémon picks the attack and the target that do the most (duoSmartPick).
         if (!scripted && s.owner?.smart) {
           const up = alive('p'), ms = pairMoves(s.owner, s.mon, !!s.mon.pairAce).filter((m) => S(s.mon).disabled?.name !== m.name)
-          const p = duoSmartPick(s.mon, ms, up.map((x) => x.mon), allyOf(s)?.mon, rand)
+          const p = duoSmartPick(s.mon, ms, up.map((x) => x.mon), allyOf(s)?.mon, rand, s.owner?.hard && !demo ? new Set(up.filter((x) => !x.ally && S(x.mon).broken).map((x) => x.mon)) : null)
           if (p) return { actor: s, move: { ...p.mv, kind: p.mv.kind ?? 'strike', foe: true }, target: up.find((x) => x.mon === p.target) ?? up[0] }
         }
         s.turn = (s.turn ?? 0)
@@ -8199,21 +8680,23 @@ async function run(id) {
       }
       if (whiffOnMiss && acc.label === 'MISS') { pop('MISSED', T.c.x, T.c.y - 70, 'red small'); sfx('dodge'); return null }
       // A leader's Pokémon can parry it (not a PERFECT): a fifth of the damage and nothing else, or, a PERFECT parry, none at all and a counter after (leaderParries).
-      const parried = !demo && T.side !== 'p' && leaderParries(T.owner, T.mon, acc.label, !!S(T.mon).conf, chance)
-      pop(parried === 'perfect' ? `${T.owner.short}'S PERFECT PARRY!` : parried ? `${T.owner.short} PARRIED!` : `${acc.label} ×${acc.mult.toFixed(1)}`, T.c.x - 24, T.c.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
+      const stunned = T.side === 'e' && !!S(T.mon).stunned   // stunned (STUN): it can't parry, and the hit does more
+      const parried = !demo && T.side !== 'p' && !stunned && leaderParries(T.owner, T.mon, acc.label, !!S(T.mon).conf, chance)
+      pop(parried === 'perfect' ? `${T.owner.short}'S PERFECT PARRY!` : parried ? `${T.owner.short} PARRIED!` : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, T.c.x - 24, T.c.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
       sfx(parried ? 'parry' : mv.snd); await strikeFx(mv, actor.c, T.c, actor.el, approach < 820)
       if (parried) { anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(T.c.x - 20, T.c.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
       if (parried === 'perfect') { parriers?.add(T); return null }   // not a scratch on it: the counter comes once the attack's done
-      const { dmg, eff } = dmgOf(actor.mon, T.mon, mv, acc.mult * mult * (parried ? DEFEND_TAKEN.parry : 1))
+      const { dmg, eff } = dmgOf(actor.mon, T.mon, mv, acc.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1))
       const from = T.mon.hp
       sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); if (eff > 1 || acc.crit) shake(5, 280)
       impactFx(T.c, mv.type, eff > 1 || acc.crit); hitReact(T.el, actor.c, T.c, mv.type, eff > 1 || acc.crit)
       if (eff > 1 || acc.crit) await hitStop(mv.type)
-      await Promise.all([blink(T.el, 2), hpTo(T, from - dmg)])
+      await Promise.all([blink(T.el, 2), hpTo(T, mv.falseSwipe ? Math.max(1, from - dmg) : from - dmg)])   // False Swipe never knocks out
       pop(`-${from - T.mon.hp}`, T.c.x + 30, T.c.y - 30, acc.crit ? 'gold' : '')
       if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
       if (mv.recoil && actor.mon.hp > 1) { await hpTo(actor, Math.max(1, actor.mon.hp - Math.max(1, Math.round((from - T.mon.hp) * mv.recoil)))); await say(actor.mon.name, 'is damaged by recoil!', 250) }
       if (parried) return { eff, crit: false, label: acc.label, parried }
+      if (!actor.ally && T.side === 'e' && T.mon.hp > 0) addStunDuo(T, stunFromStrike(acc.label, eff, mv.name), false)
       if (T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
       if (T.mon.hp > 0) await afflict(T, statusFromHit(T.mon, mv, rand))
       if (T.mon.hp > 0 && FLINCH[mv.name] && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < FLINCH[mv.name]) S(T.mon).flinch = true
@@ -8283,6 +8766,8 @@ async function run(id) {
       if (landed.some((r) => r.crit)) await say('A critical hit!')
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
       if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
+      const dazed = alive('e').find((f) => S(f.mon).stunned)
+      if (dazed && !actor.ally) await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.")
       // Each that PERFECT parried a hit of it counters (LEADER_COUNTER), never for the knockout.
       for (const P of parriers) {
         if (P.gone || P.mon.hp <= 0 || actor.mon.hp <= 1) continue
@@ -8302,7 +8787,7 @@ async function run(id) {
      * hit but earns no PP. Returns 'parry', 'dodge', 'jump' or 'miss'.
      */
     let defendShownAt = 0   // when the last attack's announcement was moved on (see DEFEND_SETTLE_MS)
-    async function defendHit(T, actor, mv, h, step, mult, ownPartner = false) {
+    async function defendHit(T, actor, mv, h, step, mult, ownPartner = false, heavy = false) {
       const dr = defendRing(ringNet(S(actor.mon).acc, S(T.mon).eva)); if (S(T.mon).conf) dr.wide *= CONF_DEFEND
       // Every ring closes at its own speed, after a wind-up of its own (see attackPace).
       const pace = attackPace(ownPartner ? null : actor.owner, leadLevel())
@@ -8311,10 +8796,12 @@ async function run(id) {
       const approach = Math.round((mv.fast ? 640 : h === 0 ? 820 : 560) * dr.speed * vary * (ownPartner ? 1 : actor.owner?.duoFast ?? 1))
       let first = null
       const auto = T.ally   // a partner's Pokémon: they defend it, and your presses don't count here
+      const broke = !demo && !auto && !ownPartner && !!S(T.mon).broken   // a broken guard (GUARD): this one can't be defended
       // Armed through the wind-up, so tapping early still counts as your press (and misses), after a moment's grace once the text is gone.
       const armed = Math.max(performance.now(), defendShownAt + DEFEND_SETTLE_MS)
       const off = auto ? () => {} : listen((btn, t) => { if (!first && t >= armed && ['a', 'b', 'up'].includes(btn)) first = { btn, t } })
-      if (auto) panel(null); else { panel('pDefend'); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.add('armed')); if (lockDefend(T.mon) && h === 0) pop(`${STATUS_NAME[T.mon.status]}: CAN'T DEFEND`, T.c.x, T.c.y - 90, 'small') }
+      if (auto) panel(null); else { panel('pDefend'); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.add('armed')); if (lockDefend(T.mon, broke) && (h === 0 || broke)) pop(broke ? "GUARD BROKEN: CAN'T DEFEND" : `${STATUS_NAME[T.mon.status]}: CAN'T DEFEND`, T.c.x, T.c.y - 90, 'small') }
+      if (heavy) { pop('HEAVY! DODGE IT', T.c.x, T.c.y + 44, 'red small'); sfx('heavy') }   // below it: above, it would cover a foe's HP box
       if (windup) await W(windup)
       const t0 = performance.now(), hitAt = t0 + approach
       if (demo && !auto) {
@@ -8323,6 +8810,7 @@ async function run(id) {
         setTimeout(() => { if (!live()) return; const b = { parry: 'a', dodge: 'b', jump: 'up', late: 'a' }[p]; hot($('pDefend').querySelector(`[data-btn="${b}"]`)); press(b) }, at)
       }
       const rg = mv.kind === 'low' ? groundRing(T.c.x, DUO_AT.p[T.i].y - 4, approach) : ring(T.c.x, T.c.y, approach, '')
+      if (heavy) rg.el.classList.add('heavy')
       const dx = T.c.x - actor.c.x, dy = T.c.y - actor.c.y
       if (mv.kind === 'low') {
         const w = document.createElement('div'); w.className = 'groundwave'; w.style.left = (actor.c.x - 30) + 'px'; w.style.top = (actor.c.y + 30) + 'px'; fx.appendChild(w)
@@ -8334,15 +8822,18 @@ async function run(id) {
       await W(approach); rg.clear()
       if (!first) await W(240)
       off(); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.remove('armed')); panel(null)
-      if (cantDefend(T.mon)) first = null   // asleep, frozen or paralyzed: no parry, dodge or jump (the buttons were greyed out)
+      if (window.__autoParry && !demo && !auto && !ownPartner) first = { btn: heavy ? 'b' : mv.kind === 'low' ? 'up' : 'a', t: hitAt }   // testing only, as in 1v1
+      if (cantDefend(T.mon) || broke) first = null   // asleep, frozen, paralyzed or guard broken: no parry, dodge or jump (the buttons were greyed out)
       const dt = first ? first.t - hitAt : Infinity
-      // A partner defends their own: usually good, now and then PERFECT.
-      const res = auto && cantDefend(T.mon) ? { r: 'miss' } : auto ? (flavor() < (mv.kind === 'low' ? 0.8 : 0.65) * (S(T.mon).conf ? CONF_DEFEND : 1) ? { r: mv.kind === 'low' ? 'jump' : 'parry', perfect: flavor() < 0.3 } : { r: 'miss' })
-        : defendResult(first, dt, mv.kind === 'low', dr.wide)
-      const { r, perfect } = res, taken = takenOf(res)
+      // A partner defends their own: usually good, now and then PERFECT (a heavy blow: dodged, usually).
+      const res = auto && cantDefend(T.mon) ? { r: 'miss' } : auto ? (heavy ? (flavor() < 0.65 ? { r: 'dodge' } : { r: 'miss' }) : flavor() < (mv.kind === 'low' ? 0.8 : 0.65) * (S(T.mon).conf ? CONF_DEFEND : 1) ? { r: mv.kind === 'low' ? 'jump' : 'parry', perfect: flavor() < 0.3 } : { r: 'miss' })
+        : defendResult(first, dt, mv.kind === 'low', dr.wide, heavy)
+      const { r, perfect } = res, taken = takenOf(res, heavy) * (broke ? GUARD.broken : 1)
+      if (!demo && !auto && !ownPartner) MOVE_LOG.ring(res, heavy)   // yours, for balancing (v127)
       if (mv.fx === 'quake' && !ownPartner) { sfx('quake'); shake(8, 420) }
-      if (r === 'parry') { sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', T.c.x, T.c.y - 64, perfect ? 'gold' : 'gold small'); if (perfect) sparks(T.c.x + 20, T.c.y - 20) }
-      else if (r === 'dodge') { sfx('dodge'); pop('DODGE', T.c.x, T.c.y - 64, 'blue'); anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-26px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 340 }) }
+      if (r === 'parry' && heavy) spendGuardDuo(T, Infinity)   // a heavy blow parried: the guard breaks on the spot
+      else if (r === 'parry') { sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', T.c.x, T.c.y - 64, perfect ? 'gold' : 'gold small'); if (perfect) sparks(T.c.x + 20, T.c.y - 20) }
+      else if (r === 'dodge') { sfx('dodge'); pop(heavy ? (perfect ? 'PERFECT DODGE!' : 'DODGED!') : 'DODGE', T.c.x, T.c.y - 64, heavy && perfect ? 'gold' : 'blue'); anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-26px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 340 }) }
       else if (r === 'jump') { sfx('jump'); pop(perfect ? 'PERFECT JUMP!' : 'JUMP!', T.c.x, T.c.y - 76, 'green'); anim(T.el, [{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)', offset: .45 }, { transform: 'translateY(0)' }], { duration: 520 }) }
       // A clean hit does it all; a dodge or a good-but-not-PERFECT parry or jump lets some through (DEFEND_TAKEN).
       if (taken > 0) {
@@ -8359,6 +8850,11 @@ async function run(id) {
         if (hit && T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
         if (hit && T.mon.hp > 0) await afflict(T, statusFromHit(T.mon, mv, rand))
         if (hit && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name]) S(T.mon).flinch = true
+      }
+      if (!auto && !ownPartner && !demo) {
+        if (broke) { S(T.mon).broken = false; S(T.mon).guard = GUARD.back; paintBar(T) }   // the broken guard took its hit: back, half full
+        else if (!(r === 'parry' && heavy)) spendGuardDuo(T, guardCost(res, heavy))
+        addStunDuo(actor, stunFromDefend(res, heavy), true)
       }
       await W(mv.hits > 1 ? 70 : 160)
       return res
@@ -8378,6 +8874,8 @@ async function run(id) {
         anim(actor.el, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 10px #fde047)' }, { filter: 'brightness(1)' }], { duration: 700, iterations: 2 }); return
       }
       const released = actor.charged === mv; actor.charged = null
+      // A heavy blow (HEAVY): a red ring to dodge. Not a spread move, nor in the demos or the tutorial.
+      const heavy = !demo && !tips && !spread && heavyRoll(mv, actor.owner, rand, released)
       S(actor.mon).lastMove = mv.name; for (const x of targets) S(x.mon).lastFoe = mv.name
       // A rampage (Outrage): 3 to 5 hits in a fast row on one target, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
@@ -8386,8 +8884,10 @@ async function run(id) {
       panel(null)
       await announce(`${actor.owner ? `${actor.owner.short}'s ` : ''}${actor.mon.name} used`, `${mv.name}!${spread ? ' (hits all around it)' : ''}`, READ_MS)
       defendShownAt = performance.now()
+      if ((heavy || (rampage && !tips)) && targets.some((x) => !x.ally)) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       let rings = 0, evaded = 0
       for (const T of targets) {
+        if (S(actor.mon).stunned) break   // stunned on an earlier target: the rest of the attack is lost
         let allParried = true, countered = 0
         if (S(T.mon).protect) {
           // Yours: hold B through the wind-up and let go as the ring closes. A partner's and the demo's always hold.
@@ -8397,10 +8897,12 @@ async function run(id) {
         for (let h = 0; h < hitsOf; h++) {
           if (T.mon.hp <= 0) break
           if (h === 0) await tip(T.ally ? 'partner' : mv.kind === 'low' ? 'jump' : 'defend')
-          const { r, perfect } = await defendHit(T, actor, mvHit, h, step, spread ? 0.75 : 1)
-          if (!T.ally) { rings++; if (r === 'parry' || r === 'jump') evaded++ }   // PP is yours: only your rings count
+          const hv = heavy || (!demo && !tips && rampage > 0 && h === hitsOf - 1)   // a rampage's last hit comes heavy
+          const { r, perfect } = await defendHit(T, actor, mvHit, h, step, spread ? 0.75 : 1, false, hv)
+          if (!T.ally) { rings++; if ((r === 'parry' && !hv) || r === 'jump' || (hv && r === 'dodge')) evaded++ }   // PP is yours: only your rings count
           if (r !== 'parry' || !perfect) allParried = false
-          if (r === 'parry' && S(T.mon).counter === mv.cat) countered += dmgOf(actor.mon, T.mon, mv, spread ? 0.75 : 1).dmg * 2   // Counter / Mirror Coat
+          if (r === 'parry' && !hv && S(T.mon).counter === mv.cat) countered += dmgOf(actor.mon, T.mon, mv, spread ? 0.75 : 1).dmg * 2   // Counter / Mirror Coat
+          if (S(actor.mon).stunned) { if (h < hitsOf - 1 || targets.length > 1) await say(actor.mon.name, 'is stunned! Its attack stops.', 250); break }
         }
         if (countered && actor.mon.hp > 0) {
           sfx('counter'); pop(`${S(T.mon).counter === 'phys' ? 'COUNTER' : 'MIRROR COAT'} ×2`, T.c.x + 40, T.c.y - 90, 'orange'); await W(120)
@@ -8422,6 +8924,8 @@ async function run(id) {
       // One PP per attack, only when every ring of it was parried or jumped.
       if (rings && evaded === rings) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small'); await tip('pp') }
       else if (evaded) pop(`${evaded}/${rings} — no PP`, 236, 136, 'small')
+      if (alive('p').some((x) => !x.ally && S(x.mon).broken)) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
+      if (S(actor.mon).stunned && actor.mon.hp > 0) await hint('stun', `${actor.mon.name} is stunned!`, "It can't parry, and your hits do ×1.5.")
       // Their spread moves hit their own partner too.
       const partner = spread ? allyOf(actor) : null
       if (partner && actor.mon.hp > 0) {
@@ -8469,6 +8973,7 @@ async function run(id) {
         case 'rest': {
           if (actor.mon.hp >= actor.mon.stats.hp) return false
           sfx('heal'); healFx(actor); await hpTo(actor, actor.mon.stats.hp); actor.mon.status = 'slp'; actor.mon.sleep = 2; actor.mon.restful = true; tags(actor)
+          mendGuardDuo(actor, GUARD.max)   // yours: its guard (GUARD) all back
           await say(`${actor.mon.name} slept`, 'and became healthy!', 300); return true
         }
         case 'wish': {
@@ -8586,6 +9091,10 @@ async function run(id) {
           if (t[k] > from) buffFx(tgt); sfx(t[k] > from ? 'levelup' : 'flinch')
           await say(`${tgt.mon.name}'s ${STAGE_WORD[k]}`, t[k] === from ? `won't go any ${by > 0 ? 'higher' : 'lower'}!` : `${t[k] > from ? 'rose' : 'fell'}${Math.abs(t[k] - from) > 1 ? ' sharply' : ''}!`, 250)
         }
+        // Your guard (GUARD), as in 1v1: a DEF boost of yours wins some back; a foe's DEF drop on yours wears some off.
+        const def = (mv.stages.def ?? 0) * (strong && !mine ? 2 : 1)
+        if (mine && tgt === actor && def > 0) mendGuardDuo(actor, GUARD.mend)
+        else if (!mine && tgt.side === 'p' && !tgt.ally && def < 0 && !demo && !S(tgt.mon).broken) { pop('GUARD ▼', tgt.c.x, tgt.c.y - 96, 'red small'); spendGuardDuo(tgt, GUARD.chip * -def) }
       } else if (mv.effect === 'protect') {
         const t = S(actor.mon)
         if (weak || !protectWorks(t, chance)) { t.protectRun = 0; await say('But it failed!', '', 250); return }
@@ -8745,6 +9254,11 @@ async function run(id) {
       while (queue.length) {
         const act = queue.shift()
         if (act.actor.mon.hp <= 0 || act.actor.gone) continue   // fainted, or switched out (Teleport) before its turn
+        // A stunned foe (STUN) loses this action; or, stunned during its last attack, the stun just ends.
+        if (act.actor.side === 'e' && S(act.actor.mon).stunned) {
+          const { skip } = S(act.actor.mon).stunned; S(act.actor.mon).stunned = null; S(act.actor.mon).stun = 0; paintBar(act.actor)
+          if (skip) { sfx('flinch'); await say(act.actor.mon.name, "is stunned and can't move!", 300); continue }
+        }
         if (step?.capAt?.[act.move.name]) cap(...step.capAt[act.move.name])
         if (act.move.kind === 'blunder') await blunderLine(act.actor.owner, act.actor.mon)
         else if (act.move.kind === 'item') await useItemDuo(act)
@@ -8759,6 +9273,11 @@ async function run(id) {
       }
       for (const s of [...alive('p'), ...alive('e')]) {
         const t = S(s.mon), d = statusTick(s.mon)
+        if (!demo) {   // guard comes back, stun drains (GUARD, STUN)
+          if (s.side === 'p' && !s.ally && !t.broken) t.guard = Math.min(GUARD.max, (t.guard ?? GUARD.max) + GUARD.regen)
+          if (s.side === 'e' && !t.stunned) t.stun = Math.max(0, (t.stun ?? 0) - STUN.decay)
+          paintBar(s)
+        }
         if (d) { sfx('hitWeak'); await hpTo(s, s.mon.hp - d); await say(s.mon.name, `is hurt by ${s.mon.status === 'brn' ? 'its burn' : 'poison'}!`, 250) }
         if (s.mon.hp > 0 && t.seeded) {
           const sap = Math.min(s.mon.hp, Math.max(1, Math.floor(s.mon.stats.hp / 8))), to = t.seeded
@@ -8960,16 +9479,17 @@ async function run(id) {
   }
   /** Your first trip to Hoenn and Sinnoh: Alex explains, and you pick a new partner (Hoenn's three first), who leads your party here. */
   async function hsArrival() {
+    const A = { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body }   // in his Hoenn & Sinnoh look
     Sound.music('vs')
     await wipeTrainer(async () => { setScene(SCALPER_SCENES, sceneRoll); showLayer('battle') })
-    await trainerOn(ALEX); await talk(ALEX, ALEX.hoenn); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoenn); await trainerOff()
     const me = await pickStarter(2)
     party.unshift(me)
     const boxed = boxOverCap(); if (party.length > 6) toBox(party.pop())
     renderTools()
     await summary(me, `A fresh start: Lv ${me.level}, under the Lv ${hsCap()} cap here.`, `${me.name} joined your party!`, 'It leads your party in Hoenn and Sinnoh.')
     if (boxed) { await say(boxedLine(boxed), 'They\'ll be waiting there.', 900); feed(`<b>You</b>: ${boxedLine(boxed)}`) }
-    await trainerOn(ALEX); await talk(ALEX, ALEX.hoennPicked(me.name)); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoennPicked(me.name)); await trainerOff()
     hsStarted = true
     feed(`<b>You</b> picked ${me.name} for Hoenn and Sinnoh.`)
     Sound.stopMusic(); await backToMachine('idle')
@@ -9028,7 +9548,11 @@ async function run(id) {
    * at your level (their ace two above your best), with a leader's smarts and
    * their own words (REMATCH_TALK). A win pays REMATCH_TOKENS and a Move Disc
    * of their type. The ticket was bought, so in the app its tokens come
-   * outside the daily battle cap (payRematch, v93).
+   * outside the daily battle cap (payRematch, v93). One ticket per opponent
+   * at a time (v112): the shelf greys out one you hold, and the server
+   * refuses a second; tickets for different opponents are fine, and so is a
+   * stack bought before the limit. Double battle tickets are the same, one
+   * per pair.
    */
   const REMATCH_TOKENS = '2.00'
   function rematchFoes() {
@@ -9055,6 +9579,7 @@ async function run(id) {
     })
   }
   let pendingRematch = null   // a ticket used in the Bag, to fight once the sheet closes
+  let pendingLesson = false   // Alex's notes, used in the Bag: the lesson once the sheet closes
   /** The rematch itself (`duo`: true for a 2v2, false for a 1v1; random if left out). */
   async function rematchBattle(id, duo = rand() < 0.5) {
     const r = rematchOf(id); if (!r) return
@@ -9063,7 +9588,7 @@ async function run(id) {
     const T = { ...r.T, hard: true, strong: true, rematch: true, restores: 1, outro: [words.outro], gloat: [words.gloat] }
     const team = rematchTeam(T), two = duo && team.length >= 2
     toolsEnabled(false)
-    Sound.music(T.gym != null ? 'gymIntro' : 'vs')
+    Sound.music('rematchIntro')   // the rematch intro under their words, then the rematch theme
     await wipeTrainer(async () => {
       setScene([T.scene ?? RIVAL_LOOKS[T.phase]?.scene ?? 'hall']); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', T.color ?? RIVAL_LOOKS[T.phase]?.color ?? '#f59e0b')
@@ -9073,7 +9598,7 @@ async function run(id) {
     await W(1400)
     await talk(T, words.intro)
     vsHide()
-    Sound.music('endgame')   // the endgame challenges' own theme
+    Sound.music('rematch')   // the rematch theme (SONGS.rematch)
     let won
     if (two) {
       const out = await duoBattle({ foes: team.slice(0, 2).map((mon) => ({ mon, owner: T })), bench: team.slice(2).map((mon) => ({ mon, owner: T })), trainers: [T] })
@@ -9142,7 +9667,7 @@ async function run(id) {
     const words = PAIR_TALK[id], crew = [pairSide(p.A, p), pairSide(p.B, p)]
     const lv = trainerLevel(), teams = crew.map((T) => { const t = pairTeam(T, lv, rand); t.at(-1).pairAce = true; return t })
     toolsEnabled(false)
-    Sound.music('vs')
+    Sound.music('rematchIntro')   // the rematch intro under both their words, then the rematch theme
     await wipeTrainer(async () => {
       setScene([crew.map((T) => T.scene ?? RIVAL_LOOKS[T.phase]?.scene).find(Boolean) ?? 'hall']); showLayer('battle')
       vsSplash(crew, 2, 'DOUBLE BATTLE · 2 VS 2')
@@ -9151,7 +9676,7 @@ async function run(id) {
     await W(1400)
     for (const [i, T] of crew.entries()) await talk(T, [words.intro[i]])
     vsHide()
-    Sound.music('endgame')   // the endgame challenges' own theme
+    Sound.music('rematch')   // the rematch theme (SONGS.rematch)
     const out = await duoBattle({ foes: teams.map((t, i) => ({ mon: t[0], owner: crew[i] })), bench: teams.flatMap((t, i) => t.slice(1).map((mon) => ({ mon, owner: crew[i] }))), trainers: crew })
     if (out.result === 'won') {
       Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
@@ -9635,6 +10160,7 @@ async function run(id) {
     const state = machine.state
     tickRest()   // beaten trainers' rest counts down with your taps
     if (rivalWait > 0) rivalWait--   // so does Alex's, after beating you
+    if (hs.rival.wait > 0) hs.rival.wait--   // (and in Hoenn)
     for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and Herb's and Paul's
     if (storyGap.taps > 0) storyGap.taps--   // and the gap between story battles
     let { enc, pity } = rollTap(YOU, streams[YOU], 'enc' in force ? force.enc : undefined)
@@ -9642,12 +10168,16 @@ async function run(id) {
     if ((enc === 'wild' && !modeOn('wild')) || ((enc === 'scalper' || enc === 'duo') && !modeOn('trainers'))) { enc = null; pity = false }
     // A rival battle that's due takes this tap: Alex is waiting at the machine (with trainer battles on, and a Pokémon that can fight).
     if (force.enc === 'rival' || (!demo && !('enc' in force) && rivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'rival'; pity = false }
+    // In Hoenn, his friendly battle there, once it's due (hsRivalDue).
+    if (force.enc === 'hsrival' || (!demo && !('enc' in force) && enc !== 'rival' && hsRivalDue() && modeOn('trainers') && party.some(canFight))) { enc = 'hsrival'; pity = false }
+    // Before any of it, Alex's lesson, once (lessonDue).
+    if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
     // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
-    if (!glitcher && enc !== 'rival' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
+    if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
     // Either way, the other story characters keep their distance for a while.
-    if (!demo && (enc === 'rival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: enc === 'rival' ? 'ALEX' : glitcher }
+    if (!demo && (enc === 'rival' || enc === 'hsrival' || glitcher)) storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: glitcher || 'ALEX' }
     // An empty tap may still turn up something small ("Your next tap" can ask for one; the demo's pinned taps never do).
     const found = enc ? null : force.find ? rollFind(true) : 'enc' in force ? null : rollFind()
     // Each enabled supply is on a stocked shelf with its appearance rate as the chance.
@@ -9672,6 +10202,8 @@ async function run(id) {
     if (enc === 'wild') return wildEncounter(force.plan, state, force.legend)
     if (enc === 'scalper') return scalperEncounter(force.plan, state)
     if (enc === 'rival') return rivalEncounter(state)
+    if (enc === 'hsrival') return hsRivalEncounter(state)
+    if (enc === 'lesson') return lessonEncounter(state)
     if (enc === 'story') return storyEncounter(glitcher, state)
     if (enc === 'duo') return duoEncounter(force.plan, flavor() < 0.5 ? 'tag' : 'solo', state)
   }
@@ -9815,15 +10347,32 @@ async function run(id) {
   function flash(color = '#fff', o = .8, dur = 160) { const f = $('flash'); f.style.background = color; anim(f, [{ opacity: o }, { opacity: 0 }], { duration: dur }) }
   function shake(px = 6, dur = 360) { $('screen').animate([0, -px, px, -px * .7, px * .7, -px * .3, 0].map((v) => ({ transform: `translate(${v}px, ${v * .3}px)` })), { duration: dur }) }
   async function blink(el, n = 3) { for (let i = 0; i < n; i++) { el.style.opacity = '0'; await W(65); el.style.opacity = '1'; await W(65) } }
+  /**
+   * How your aim is off, on whatever you aim with (a STRIKE ring and its mark, the charge meter, the track, Stone
+   * Edge's stones, Phantom Force's shadow, the arrows to swipe): confused, it wobbles; an evasive target (veil, its
+   * evasion stage), it flickers and fades; your accuracy lowered (blind, how far it fell), it's dazzled, dimmer and
+   * blurrier each stage. Returns a function that takes it all off again (for what stays on screen, like the arrows).
+   */
+  function aimFx(...els) {
+    for (const el of els) {
+      if (wobble) el.classList.add('wobble')
+      if (veil > 0) { el.classList.add('veil'); el.dataset.veil = String(Math.min(3, veil)) }
+      if (blind > 0) { el.classList.add('dazzle'); el.dataset.dazzle = String(Math.min(3, blind)) }
+    }
+    return () => { for (const el of els) { el.classList.remove('wobble', 'veil', 'dazzle'); delete el.dataset.veil; delete el.dataset.dazzle } }
+  }
+  /**
+   * The rest of the strike ring's handicap for the other inputs: `tight` (1, or less when your aim is off: accuracy
+   * down, the target evasive, or confused) narrows their windows as it does a ring's, and `pace` speeds them up as a
+   * ring closes faster (a ring's speed and its tightness move together, 0.15 and 0.2 a stage).
+   */
+  const paceOf = (tight) => 1 - 0.75 * (1 - tight)
   function ring(cx, cy, approach, label) {
     // An evasive target (veil, its evasion stage) is a smaller mark: about a fifth smaller each stage.
     const R = veil > 0 ? Math.round(32 * (1 - 0.18 * Math.min(3, veil))) : 32
     const t = document.createElement('div'); t.className = 'target'; t.style.cssText = `left:${cx - R}px;top:${cy - R}px;width:${R * 2}px;height:${R * 2}px`
     const r = document.createElement('div'); r.className = 'ring'; r.style.cssText = `left:${cx - R}px;top:${cy - R}px;width:${R * 2}px;height:${R * 2}px`
-    if (wobble) { t.classList.add('wobble'); r.classList.add('wobble') }
-    if (veil > 0) for (const el of [t, r]) { el.classList.add('veil'); el.dataset.veil = String(Math.min(3, veil)) }
-    // Your accuracy lowered (blind, how far it fell): the ring and its mark are dazzled, dimmer and blurrier each stage.
-    if (blind > 0) for (const el of [t, r]) { el.classList.add('dazzle'); el.dataset.dazzle = String(Math.min(3, blind)) }
+    aimFx(t, r)
     fx.append(t, r)
     let g = null
     if (label) { g = document.createElement('div'); g.className = 'glyph'; g.textContent = label; g.style.left = cx + 'px'; g.style.top = (cy - R - 20) + 'px'; fx.appendChild(g) }
@@ -9874,11 +10423,18 @@ async function run(id) {
   const grade = (label, mult) => ({ label, crit: false, ...GRADE[label], ...(mult != null ? { mult } : {}) })
   const byShare = (x) => grade(x >= 1 ? 'PERFECT' : x >= 0.75 ? 'GREAT' : x >= 0.5 ? 'GOOD' : x >= 0.25 ? 'OK' : 'MISS')
   function strikeBtn(title, how) { panel('pStrike'); $('bStrike').innerHTML = `${title}<small style="font-size:12px;margin-top:6px">${how}</small><span class="key">A</span>` }
-  async function chargeTap(cx, cy) {
+  /**
+   * The left edge for an input `w` wide that wants to start at `x`, pulled in to stay `pad` inside the screen. A foe on
+   * the right in a 2v2 stands near the edge, where the charge meter, Stone Edge's stones and the track ran off it.
+   */
+  const onScreen = (x, w, pad = 4) => Math.max(pad, Math.min((fx.clientWidth || 320) - w - pad, x))
+  async function chargeTap(cx, cy, tight = 1) {
     strikeBtn('HOLD A', 'let go in the gold zone')
-    const m = document.createElement('div'); m.className = 'meter'; m.style.left = (cx + 46) + 'px'; m.style.top = (cy - 62) + 'px'
-    m.innerHTML = '<div class="zone" style="bottom:82%;height:14%"></div><div class="fill"></div>'; fx.appendChild(m)
-    const fill = m.querySelector('.fill'), FILL = 1100, start = performance.now()
+    const m = document.createElement('div'); m.className = 'meter'; m.style.left = onScreen(cx + 46, 16) + 'px'; m.style.top = (cy - 62) + 'px'   // 16 wide, border and all
+    // The gold zone (PERFECT) is 0.82-0.96 of full, centred on 0.89; your aim off narrows it and every window below it, and the meter fills faster.
+    const C = 0.89, Z = 0.07 * tight
+    m.innerHTML = `<div class="zone" style="bottom:${((C - Z) * 100).toFixed(1)}%;height:${(2 * Z * 100).toFixed(1)}%"></div><div class="fill"></div>`; fx.appendChild(m); aimFx(m)
+    const fill = m.querySelector('.fill'), FILL = 1100 * paceOf(tight), start = performance.now()
     let t0 = null, out = null
     const offD = listen((b, t) => { if (b === 'a' && t0 == null) t0 = t })
     const offU = listenUp((b, t) => { if (b === 'a' && t0 != null && out == null) out = t })
@@ -9892,15 +10448,16 @@ async function run(id) {
     }
     offD(); offU(); panel(null)
     const f = t0 == null ? 0 : ((out ?? performance.now()) - t0) / FILL
-    const g = t0 == null ? grade('MISS') : over ? grade('MISS', 0.5) : f >= 0.82 && f <= 0.96 ? grade('PERFECT') : f >= 0.96 ? grade('GOOD') : f >= 0.65 ? grade('GREAT') : f >= 0.45 ? grade('GOOD') : f >= 0.25 ? grade('OK') : grade('MISS')
+    const g = t0 == null ? grade('MISS') : over ? grade('MISS', 0.5) : f >= C - Z && f <= C + Z ? grade('PERFECT') : f > C + Z ? grade('GOOD') : f >= C - 0.24 * tight ? grade('GREAT') : f >= C - 0.44 * tight ? grade('GOOD') : f >= C - 0.64 * tight ? grade('OK') : grade('MISS')
     if (over) pop('FIZZLED', cx, cy - 70, 'red small')
     await W(200); m.remove(); return g
   }
-  async function mashStrike(goal = 14) { return byShare((await mash('MASH A!', goal, 2000)) / goal) }
-  async function swipeSeq(n = 3, ms = 2400) {
+  async function mashStrike(goal = 14, tight = 1) { return byShare((await mash('MASH A!', goal, Math.round(2000 * paceOf(tight)))) / goal) }
+  async function swipeSeq(n = 3, ms = 2400, tight = 1) {
     const keys = ['left', 'up', 'down', 'right'], glyph = { left: '◀', up: '▲', down: '▼', right: '▶' }
     const want = Array.from({ length: n }, () => keys[Math.floor(Math.random() * 4)])
     const cue = $('padCue'); cue.innerHTML = want.map((k) => `<i>${glyph[k]}</i>`).join(''); panel('pPad')
+    aimFx(...cue.children); ms = Math.round(ms * paceOf(tight))   // each arrow clears as you enter it (its class is set)
     let i = 0, bad = false
     const off = listen((b) => { if (bad || i >= n || !keys.includes(b)) return; const ok = b === want[i]; cue.children[i].className = ok ? 'ok' : 'bad'; sfx(ok ? 'select' : 'flinch'); if (ok) i++; else bad = true })
     const t0 = performance.now(); while (performance.now() - t0 < ms && i < n && !bad) await W(30)
@@ -9910,7 +10467,8 @@ async function run(id) {
   async function twinTap(cx, cy, approach, tight) {
     strikeBtn('HIT 1 · HIT 2', 'two rings: tap each as it closes')
     const gap = 300, t0 = performance.now(), closes = [t0 + approach, t0 + approach + gap]
-    const rgs = [ring(cx - 22, cy + 6, approach, '1'), ring(cx + 22, cy - 6, approach + gap, '2')], taps = []
+    const x = onScreen(cx - 54, 108) + 54   // both rings on screen: 22 either side of the target, 32 in radius
+    const rgs = [ring(x - 22, cy + 6, approach, '1'), ring(x + 22, cy - 6, approach + gap, '2')], taps = []
     const off = listen((b, t) => { if (b !== 'a' || taps.length >= 2) return; const k = taps.length; taps.push(t); rgs[k].el.getAnimations().forEach((a) => a.pause()); rgs[k].el.style.borderColor = accuracy(Math.abs(t - closes[k]) / tight).color })
     await W(approach + gap + 240); off(); await W(120); rgs.forEach((r) => r.clear()); panel(null)
     return closes.map((c, k) => accuracy(taps[k] == null ? Infinity : Math.abs(taps[k] - c) / tight))
@@ -9923,15 +10481,16 @@ async function run(id) {
    * at 75% held: about 60% PERFECT for a typical player, as the other moves.
    */
   const TRACK = { ms: 2500, dot: 130, arc: 20, span: 120, edge: 18, outCost: 0.4, perfect: 0.75 }
-  async function trackHold(cx, cy, ms = TRACK.ms) {
+  async function trackHold(cx, cy, ms = TRACK.ms, tight = 1) {
     strikeBtn('HOLD A', 'only while the dot is in the bright arc')
-    const box = document.createElement('div'); box.className = 'track'; box.style.left = (cx - 56) + 'px'; box.style.top = (cy - 56) + 'px'
-    box.innerHTML = '<div class="arc"></div><div class="dot"></div>'; fx.appendChild(box)
-    const arc = box.querySelector('.arc'), dot = box.querySelector('.dot'), SPAN = TRACK.span
+    const box = document.createElement('div'); box.className = 'track'; box.style.left = onScreen(cx - 56, 112) + 'px'; box.style.top = (cy - 56) + 'px'
+    box.innerHTML = '<div class="arc"></div><div class="dot"></div>'; fx.appendChild(box); aimFx(box)
+    // Your aim off: the bright arc narrower and the dot quicker, as a ring tightens and speeds up.
+    const arc = box.querySelector('.arc'), dot = box.querySelector('.dot'), SPAN = TRACK.span * tight, DOT = TRACK.dot / paceOf(tight)
     let inT = 0, inHeld = 0, outT = 0, outHeld = 0, last = performance.now(); const t0 = last
     while (performance.now() - t0 < ms) {
       const now = performance.now(), dt = now - last, k = (now - t0) / 1000; last = now
-      const a = (k * TRACK.dot) % 360, c = (360 - (k * TRACK.arc) % 360 + 140) % 360   // the dot goes round one way, the arc the other
+      const a = (k * DOT) % 360, c = (360 - (k * TRACK.arc) % 360 + 140) % 360   // the dot goes round one way, the arc the other
       arc.style.background = `conic-gradient(from ${c - SPAN / 2}deg, rgb(250 204 21 / .95) 0 ${SPAN}deg, rgb(15 23 42 / .3) ${SPAN}deg)`   // dark track, bright target: readable on snow as on night scenes
       dot.style.left = (56 + 49 * Math.sin(a * Math.PI / 180)) + 'px'; dot.style.top = (56 - 49 * Math.cos(a * Math.PI / 180)) + 'px'
       const off = Math.abs(((a - c + 540) % 360) - 180), inside = off <= SPAN / 2, on = !!btnDown.a
@@ -9945,7 +10504,7 @@ async function run(id) {
   /** Four beats after two count-in clicks: tap on each. How many of the four you hit. */
   async function rhythmTap(cx, cy, gap = 440) {
     strikeBtn('SING!', 'tap A on the beat · 4 beats')
-    const row = document.createElement('div'); row.className = 'beats'; row.style.left = cx + 'px'; row.style.top = (cy - 92) + 'px'
+    const row = document.createElement('div'); row.className = 'beats'; row.style.left = (onScreen(cx - 48, 96) + 48) + 'px'; row.style.top = (cy - 92) + 'px'   // centred: four 18 px beats, 8 apart
     row.innerHTML = '<i></i>'.repeat(4); fx.appendChild(row)
     const t0 = performance.now() + gap * 2, beats = [0, 1, 2, 3].map((i) => t0 + i * gap), hits = [false, false, false, false]
     const off = listen((b, t) => { if (b !== 'a') return; const i = beats.findIndex((x) => Math.abs(t - x) <= 110); if (i >= 0 && !hits[i]) { hits[i] = true; row.children[i].className = 'hit' } })
@@ -9979,12 +10538,13 @@ async function run(id) {
       if (h === 1 && twinNext?.mv === mv && performance.now() - twinNext.at < 4000) { const a = twinNext.acc; twinNext = null; return a }
       const [a, b] = await twinTap(cx, cy, approach, tight); twinNext = { mv, acc: b, at: performance.now() }; return a
     }
-    if (mv.input === 'charge') return chargeTap(cx, cy)
-    if (mv.input === 'mash') return mashStrike()
-    if (mv.input === 'swipe') return swipeSeq()
-    if (mv.input === 'track') return trackHold(cx, cy)
-    if (mv.input === 'vanish') return vanishTap(cx, cy)
-    if (mv.input === 'pick') return pickStone(cx, cy)
+    // Your aim's handicap (accuracy down, an evasive target, confusion: `tight`, and how it looks) reaches every input, not just rings.
+    if (mv.input === 'charge') return chargeTap(cx, cy, tight)
+    if (mv.input === 'mash') return mashStrike(14, tight)
+    if (mv.input === 'swipe') return swipeSeq(3, 2400, tight)
+    if (mv.input === 'track') return trackHold(cx, cy, TRACK.ms, tight)
+    if (mv.input === 'vanish') return vanishTap(cx, cy, tight)
+    if (mv.input === 'pick') return pickStone(cx, cy, tight)
     return timedTap(planned, cx, cy, label, approach, tight)
   }
   /*
@@ -9992,9 +10552,9 @@ async function run(id) {
    * Tap A the moment it does: the quicker, the better (PERFECT within 0.3 s). Half the time a faint false flicker
    * comes first; a tap before the real one is a MISS.
    */
-  async function vanishTap(cx, cy) {
+  async function vanishTap(cx, cy, tight = 1) {
     strikeBtn('VANISHED…', 'tap A the moment its shadow flickers in')
-    const sh = document.createElement('div'); sh.className = 'vanish'; sh.style.left = (cx - 34) + 'px'; sh.style.top = (cy - 44) + 'px'; fx.appendChild(sh)
+    const sh = document.createElement('div'); sh.className = 'vanish'; sh.style.left = (cx - 34) + 'px'; sh.style.top = (cy - 44) + 'px'; fx.appendChild(sh); aimFx(sh)
     const me = $('player'); me.style.opacity = '0.15'
     const appearAt = performance.now() + 700 + Math.random() * 1100, fakeAt = Math.random() < 0.5 ? appearAt - 300 - Math.random() * 250 : 0
     let first = null
@@ -10009,17 +10569,20 @@ async function run(id) {
     const dt = first == null ? Infinity : first - appearAt
     if (first != null && dt < 0) pop('TOO SOON', cx, cy - 70, 'red small')
     await W(140); sh.remove()
-    return grade(dt < 0 ? 'MISS' : dt <= 300 ? 'PERFECT' : dt <= 420 ? 'GREAT' : dt <= 560 ? 'GOOD' : dt <= 750 ? 'OK' : 'MISS')
+    const w = tight   // your aim off: every window narrower
+    return grade(dt < 0 ? 'MISS' : dt <= 300 * w ? 'PERFECT' : dt <= 420 * w ? 'GREAT' : dt <= 560 * w ? 'GOOD' : dt <= 750 * w ? 'OK' : 'MISS')
   }
   /*
    * Stone Edge: three stones rise round the target and one glows. Press its arrow (◀ ▲ ▶) before they fall: the
    * quicker, the better (PERFECT within 0.45 s of the glow). The wrong stone is a MISS.
    */
-  async function pickStone(cx, cy) {
+  async function pickStone(cx, cy, tight = 1) {
     const keys = ['left', 'up', 'right'], glyph = ['◀', '▲', '▶']
     const cue = $('padCue'); cue.innerHTML = '<span style="font-size:13px">PICK THE GLOWING STONE</span>'; panel('pPad'); $('pPad').classList.add('pick')
-    const stones = keys.map((_, i) => { const st = document.createElement('div'); st.className = 'stone'; st.style.left = (cx - 15 + (i - 1) * 58) + 'px'; st.style.top = (cy + 30) + 'px'; st.innerHTML = `<b>${glyph[i]}</b>`; fx.appendChild(st); return st })
-    const RISE = 1500, t0 = performance.now(), want = Math.floor(Math.random() * 3), glowAt = t0 + 250
+    const mid = onScreen(cx - 73, 146) + 73   // the three on screen: 30 wide, 58 apart
+    const stones = keys.map((_, i) => { const st = document.createElement('div'); st.className = 'stone'; st.style.left = (mid - 15 + (i - 1) * 58) + 'px'; st.style.top = (cy + 30) + 'px'; st.innerHTML = `<b>${glyph[i]}</b>`; fx.appendChild(st); return st })
+    aimFx(...stones)
+    const RISE = 1500 * paceOf(tight), t0 = performance.now(), want = Math.floor(Math.random() * 3), glowAt = t0 + 250   // your aim off: they fall sooner
     let pick = null, pickT = 0
     const off = listen((b, t) => { const i = keys.indexOf(b); if (i >= 0 && pick == null && t >= glowAt) { pick = i; pickT = t; stones[i].classList.add(i === want ? 'hit' : 'wrong'); sfx(i === want ? 'select' : 'flinch') } })
     while (pick == null && performance.now() - t0 < RISE) {
@@ -10030,7 +10593,7 @@ async function run(id) {
     }
     off(); await W(220); panel(null); $('pPad').classList.remove('pick'); for (const st of stones) st.remove()
     const dt = pickT - glowAt
-    return grade(pick !== want ? 'MISS' : dt <= 450 ? 'PERFECT' : dt <= 700 ? 'GREAT' : dt <= 950 ? 'GOOD' : 'OK')
+    return grade(pick !== want ? 'MISS' : dt <= 450 * tight ? 'PERFECT' : dt <= 700 * tight ? 'GREAT' : dt <= 950 * tight ? 'GOOD' : 'OK')
   }
   /** A one-off chance roll that never fires in the scripted demo, so the demo plays out the same each time. */
   const chance = demo ? () => 1 : Math.random
@@ -10176,9 +10739,9 @@ async function run(id) {
     CRUMBS.phase('battle set up')
     Sound.prefetch(['victory', 'win']); Sound.preloadCries([o.foe?.id, ...party.filter(canFight).slice(0, 2).map((m) => m.id), ...(o.roster ?? []).map((m) => m.id)])
     MOVE_LOG.reset(); let res = null
-    try { res = await battleCore(o); return res } finally { restoreForms(); MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
+    try { res = await battleCore(o); return res } finally { restoreForms(); if (o.lesson) MOVE_LOG.reset(); else MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
   }
-  async function battleCore({ kind, foe, trainer, roster = [], plan, planD }) {
+  async function battleCore({ kind, foe, trainer, roster = [], plan, planD, lesson = false }) {
     let me = party.find(canFight)
     const foeTeam = kind === 'trainer' ? [foe, ...roster] : null   // a wild Pokémon has no team to show
     watchBalls($('eBalls'), $('pBalls'), () => ({ enemy: foeTeam, enemyOut: [foe], mine: party, mineOut: [me] }), () => getComputedStyle($('battleL')).display !== 'none')
@@ -10195,8 +10758,90 @@ async function run(id) {
       const field = (m) => { const c = scr[m === me ? 'p' : 'e']; return [c.reflect && 'REFLECT', c.light && 'L.SCREEN', ST(m).protect && 'PROTECT', m === me && weather && WEATHER_TEXT[weather.kind][2]] }
       const line = (m) => { const t = ST(m); return statusChip(m) + [...statTags(t), ...stageTags(t), ...volTags(t), t.taunt && 'TAUNT', ...field(m)].filter(Boolean).map((x) => `<span>${x}</span>`).join('') }
       $('ptags').innerHTML = line(me); $('etags').innerHTML = line(foe)
+      paintBars()
     }
     const who = (m) => `${m === foe && kind === 'wild' ? 'The wild ' : ''}${m.name}`
+    /* Guard (yours) and stun (theirs), for this battle: see GUARD and STUN. Never in the demos. */
+    function paintBars() {
+      const g = ST(me), f = ST(foe)
+      $('pguard').style.width = (g.broken ? 0 : (g.guard ?? GUARD.max) / GUARD.max * 100) + '%'
+      $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry)
+      $('estun').style.width = Math.min(100, (f.stun ?? 0) / stunMax(trainer) * 100) + '%'
+      $('estun').parentElement.classList.toggle('stunned', !!f.stunned)
+    }
+    /** After a defended hit: your guard spent or won back. Empty, it breaks (the next hit can't be defended); Infinity breaks it outright. */
+    function spendGuard(cost) {
+      if (demo || !cost) return
+      const g = ST(me)
+      g.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, (g.guard ?? GUARD.max) - cost))
+      if (g.guard > 0) return paintBars()
+      g.broken = true; MOVE_LOG.guardBreak()
+      sfx('flinch'); pop('GUARD BREAK!', C.p.x, C.p.y - 104, 'red'); shake(7, 320); flash('#ef4444', .2, 140); paintBars()
+    }
+    /** Guard won back by a move (Iron Defense, Bulk Up: GUARD.mend; Rest: all of it), mending a break. */
+    function mendGuard(n) {
+      if (demo) return
+      const g = ST(me); g.guard = Math.min(GUARD.max, (g.broken ? 0 : g.guard ?? GUARD.max) + n); g.broken = false
+      pop('GUARD ▲', C.p.x, C.p.y - 96, 'blue small'); paintBars()
+    }
+    /** Fill the foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
+    function addStun(n, theirs) {
+      const f = ST(foe), max = stunMax(trainer)
+      if (demo || !n || f.stunned || foe.hp <= 0) return false
+      f.stun = Math.min(L && !L.stunOk ? max - 1 : max, (f.stun ?? 0) + n)   // the lesson: no stun before Alex explains it
+      if (f.stun < max) { paintBars(); return false }
+      if (L) L.stunSeen = theirs ? 'theirs' : 'skip'
+      f.stunned = { skip: !theirs }; MOVE_LOG.stun(); sfx('counter'); pop('STUNNED!', C.e.x, C.e.y - 96, 'gold'); sparks(C.e.x, C.e.y - 30, '#fde047', 16); flash('#fde047', .25, 140)
+      anim($('enemy'), [{ filter: 'brightness(1)' }, { filter: 'brightness(1.7) saturate(.4)' }, { filter: 'brightness(1)' }], { duration: 360, iterations: 2 })
+      paintBars(); return true
+    }
+    /** A line of explanation, the first time something happens in a visit (in Alex's lesson, he explains instead). */
+    async function hint(k, l1, l2) { if (demo || lesson || COMBAT_HINTS.has(k)) return; COMBAT_HINTS.add(k); await say(l1, l2, 900) }
+    /*
+     * Alex's lesson (LESSON): at the start of each of your turns, the next step,
+     * from what happened since (L). True once it's over.
+     */
+    const L = lesson ? { step: 'guard', heavyNext: false, heavyTries: 0, lastHeavy: null, stunOk: false, stunSeen: null, stunWait: 0 } : null
+    async function coach(lines) {   // Alex steps in where Porygon stands, as a trainer does before their last Pokémon
+      panel(null); const E = $('enemy')
+      await anim(E, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished
+      await trainerOn(trainer); await talk(trainer, lines); await trainerOff()
+      await anim(E, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }).finished
+      E.getAnimations().forEach((a) => a.cancel())
+    }
+    async function lessonTurn() {
+      const go = async (step, lines) => { L.step = step; if (lines) await coach(lines) }
+      switch (L.step) {
+        case 'guard': await go('break', LESSON_LINES.guard); return false   // this turn, an ordinary attack to parry
+        case 'break': {
+          await coach(LESSON_LINES.brk)
+          const g = ST(me); g.guard = 0; g.broken = true; sfx('flinch'); pop('GUARD BREAK!', C.p.x, C.p.y - 104, 'red'); shake(7, 320); paintBars()
+          L.step = 'afterBreak'; return false   // and Alex makes the most of it
+        }
+        case 'afterBreak': await coach(LESSON_LINES.afterBreak); await go('heavy', LESSON_LINES.heavy); L.heavyNext = true; return false
+        case 'heavy': {
+          const r = L.lastHeavy; L.lastHeavy = null
+          if (r === 'dodge' || ++L.heavyTries >= LESSON.heavyTries) {
+            await coach(r === 'dodge' ? LESSON_LINES.heavyOk : LESSON_LINES.heavyGiveUp)
+            L.heavyNext = false; L.stunOk = true; await go('stun', LESSON_LINES.stun); return false
+          }
+          await coach(r === 'parry' ? LESSON_LINES.heavyParried : LESSON_LINES.heavyMissed); return false
+        }
+        case 'stun': {
+          if (L.stunSeen) { await go('done', L.stunSeen === 'skip' ? LESSON_LINES.stunnedSkip : LESSON_LINES.stunnedTheirs); return false }   // a turn to use it
+          if (++L.stunWait >= LESSON.stunWait) { await coach(LESSON_LINES.stunNudge); ST(foe).stun = stunMax(trainer) - 1; paintBars() }
+          return false
+        }
+        case 'done': await coach(LESSON_LINES.done); return true
+      }
+      return false
+    }
+    /** The lesson can't be lost, or won early: both sides keep at least 1 HP. */
+    function lessonFloor() {
+      if (!lesson) return
+      if (me.hp <= 0) { me.hp = 1; setHP('p', me.hp, me.stats.hp) }
+      if (foe.hp <= 0) { foe.hp = 1; setHP('e', foe.hp, foe.max) }
+    }
     /** Inflict a status (from a hit or a move); false if it can't take it. */
     async function afflict(m, st) {
       if (!st || !canTake(m, st)) return false
@@ -10271,6 +10916,10 @@ async function run(id) {
         if (miss && target !== user) return false
         if (target !== user && ST(target).protect) { await say(who(target), 'protected itself!', 300); return true }
         for (const [k, by] of Object.entries(mv.stages)) await stage(target, k, by * n, target === foe)
+        // Your guard (GUARD): a DEF boost of yours wins some back; a foe's DEF drop on you wears some off.
+        const def = (mv.stages.def ?? 0) * n
+        if (target === me && def > 0) mendGuard(GUARD.mend)
+        else if (target === me && def < 0 && !demo && !ST(me).broken) { pop('GUARD ▼', C.p.x, C.p.y - 96, 'red small'); spendGuard(GUARD.chip * -def) }
         return true
       }
       if (mv.effect === 'protect') {
@@ -10358,6 +11007,7 @@ async function run(id) {
         case 'rest': {
           if (user.hp >= user.stats.hp) return false
           sfx('heal'); await setHPOf(user, user.stats.hp); user.status = 'slp'; user.sleep = 2; user.restful = true; showTags()
+          if (user === me) mendGuard(GUARD.max)   // and its guard (GUARD) all back
           await say(`${who(user)} slept`, 'and became healthy!', 400); return true
         }
         case 'wish': if (wish) return false; wish = { turns: 2, amt: Math.floor(user.stats.hp / 2), mine: user === me }; sfx('perfect'); await say(`${who(user)} made a wish!`, '', 300); return true
@@ -10591,15 +11241,16 @@ async function run(id) {
           // every ring deals the move's full damage.
           if (hits > 1 && acc.label === 'MISS') { pop('MISSED', C.e.x, C.e.y - 70, 'red small'); sfx('dodge'); continue }
           // A leader can parry it (not a PERFECT): a fifth of the damage and nothing else, or, a PERFECT parry, none at all and a counter after (leaderParries).
-          const parried = !demo && leaderParries(trainer, foe, acc.label, !!ST(foe).conf, chance)
-          pop(parried === 'perfect' ? `${trainer.short}'S PERFECT PARRY!` : parried ? `${trainer.short} PARRIED!` : `${acc.label} ×${acc.mult.toFixed(1)}`, C.e.x - 24, C.e.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
+          const stunned = !!ST(foe).stunned   // stunned (STUN): it can't parry, and the hit does more
+          const parried = !demo && !stunned && leaderParries(trainer, foe, acc.label, !!ST(foe).conf, chance)
+          pop(parried === 'perfect' ? `${trainer.short}'S PERFECT PARRY!` : parried ? `${trainer.short} PARRIED!` : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, C.e.x - 24, C.e.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
           sfx(parried ? 'parry' : mv.snd)
           await strikeFx(mv, C.p, C.e, $('player'), h > 0)
           if (parried) { anim($('enemy'), [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(C.e.x - 20, C.e.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
           if (parried === 'perfect') { perfectParried = true; if (mv.furyCutter) t.fury = -1; continue }   // not a scratch on it, and the run starts over
-          const r = damage(me, foe, mv, parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult)
+          const r = damage(me, foe, mv, (parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult) * (stunned ? STUN.mult : 1))
           if (mv.furyCutter && acc.label === 'MISS') t.fury = -1   // a miss starts the run over
-          const from = foe.hp; foe.hp = Math.max(demo && kind === 'wild' ? 1 : 0, foe.hp - r.dmg)
+          const from = foe.hp; foe.hp = Math.max((demo && kind === 'wild') || mv.falseSwipe || lesson ? 1 : 0, foe.hp - r.dmg)   // False Swipe never knocks out, nor does sparring
           sfx(r.eff > 1 ? 'hitSuper' : r.eff < 1 ? 'hitWeak' : 'hit')
           if (r.eff > 1 || acc.crit) shake(6, 320)
           impactFx(C.e, mv.type, r.eff > 1 || acc.crit); hitReact($('enemy'), C.p, C.e, mv.type, r.eff > 1 || acc.crit)
@@ -10612,6 +11263,7 @@ async function run(id) {
           if (acc.crit) addBond(me, 2)
           landed++; crit ||= acc.crit; eff = r.eff; if (acc.label !== 'MISS') clean = true
           if (parried) continue
+          if (foe.hp > 0) addStun(stunFromStrike(acc.label, r.eff, name), false)
           if (foe.hp > 0 && foe.status === 'frz' && mv.type === 'fire') { foe.status = null; showTags(); await say(who(foe), STATUS_TEXT.thaw, 300) }
           if (foe.hp > 0) await afflict(foe, statusFromHit(foe, { ...mv, name }, rand))
           if (foe.hp > 0 && FLINCH[name] && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < FLINCH[name]) ST(foe).flinch = true
@@ -10627,6 +11279,7 @@ async function run(id) {
       if (crit) await say('A critical hit!')
       if (landed && eff > 1) await say("It's super effective!")
       if (landed && eff < 1) await say("It's not very effective...")
+      if (ST(foe).stunned && foe.hp > 0) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "It loses its turn, your hits do ×1.5, and it's easier to catch." : "It loses its turn, can't parry, and your hits do ×1.5.")
       // A hit of it PERFECT parried: the leader's Pokémon counters (LEADER_COUNTER), never for the knockout.
       if (perfectParried && foe.hp > 0 && me.hp > 1) {
         sfx('counter'); pop(`${trainer.short}'S COUNTER!`, C.p.x, C.p.y - 96, 'orange'); await W(120)
@@ -10715,7 +11368,7 @@ async function run(id) {
       await anim(ball, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy + 38}px)`, offset: .6 }, { transform: `translate(${dx}px,${dy + 30}px)`, offset: .8 }, { transform: `translate(${dx}px,${dy + 38}px)` }], { duration: 420, easing: 'ease-in' }).finished
       let shakes = forcedShakes ?? window.__forceShakes   // __forceShakes: testing only
       if (shakes == null) {
-        const b = shakeOdds(foe, k, throwMult)
+        const b = shakeOdds(foe, k, throwMult, !!ST(foe).stunned)
         shakes = 0; while (shakes < 4 && Math.random() < b) shakes++
       }
       if (foe.roamer) foe.balls = (foe.balls ?? 0) + 1   // the next ball at it, anyone's, has better odds
@@ -10867,7 +11520,15 @@ async function run(id) {
     const LEADER_STATUS = { koga: 'POISON POWDER', janine: 'POISON POWDER', erika: 'POISON POWDER', bugsy: 'POISON POWDER',
       karen: 'WILL-O-WISP', morty: 'WILL-O-WISP', blaine: 'WILL-O-WISP', lt_surge: 'THUNDER WAVE', sabrina: 'THUNDER WAVE', will: 'THUNDER WAVE', lance: 'THUNDER WAVE' }
     async function foeTurn() {
-      if (kind === 'trainer' && !demoNoBlunder && (await blunder(trainer, foe))) return
+      // Stunned (STUN): its turn is lost; or, stunned during its last attack (which it lost the rest of), the stun just ends.
+      if (ST(foe).stunned) {
+        const { skip } = ST(foe).stunned; ST(foe).stunned = null; ST(foe).stun = 0; paintBars()
+        if (skip) {
+          sfx('flinch'); anim($('enemy'), [{ transform: 'translateX(0)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(0)' }], { duration: 260, iterations: 2 })
+          await say(who(foe), "is stunned and can't move!", 400); return   // not a turn it took: like sleep, it doesn't count towards a roaming legendary's LEGEND_TURNS
+        }
+      }
+      if (kind === 'trainer' && !demoNoBlunder && !lesson && (await blunder(trainer, foe))) return
       // A Full Heal, used instead of moving (so even asleep or frozen), unless a Full Restore is about to cover it.
       if (fullHeals > 0 && !(restores > 0 && foe.hp < foe.max * 0.35) && foeWantsFullHeal(foe, trainer, rand)) {
         fullHeals--; const was = foe.status
@@ -10913,14 +11574,17 @@ async function run(id) {
         await say(`${foe.name}'s HP was restored!`); return
       }
       // Leaders choose: usually the move that hits you hardest, sometimes the next best.
+      // Your guard broken (GUARD): a leader sees the opening and puts its hardest hit through it, no status move this turn.
+      const exposed = !demo && !!trainer?.hard && !!ST(me).broken
       const pickHard = () => {
         const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(gameMult(m.type, me.types)) * (foe.types.includes(m.type) ? 1.5 : 1)
         const ranked = foeMoves.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
-        return ranked[rand() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
+        return ranked[exposed || rand() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
       }
+      if (exposed && !foe.charged) await say(`${trainer.short} saw an opening!`, '', 250)
       // Leaders with a signature status move use it on purpose, once a battle, early, on a Pokémon that can take it.
       const sig = LEADER_STATUS[trainer?.key]
-      if (sig && !sigUsed && !ST(foe).taunt && foe.turn < 2 && canTake(me, SUPPORT[sig].status) && rand() < 0.6) {
+      if (sig && !exposed && !sigUsed && !ST(foe).taunt && foe.turn < 2 && canTake(me, SUPPORT[sig].status) && rand() < 0.6) {
         sigUsed = true
         await announce(`${trainer.short}'s ${foe.name} used`, `${sig}!`, READ_MS)
         if (ST(me).protect) await say(who(me), 'protected itself!', 300)
@@ -10930,7 +11594,7 @@ async function run(id) {
         return
       }
       // Now and then (more often for leaders), once per Pokémon: its type's accuracy or evasion move.
-      const statusTurn = !foe.roamer && !foe.usedStatus && !ST(foe).taunt && (window.__forceStatusMove || rand() < (trainer?.hard ? 0.25 : 0.1))   // __forceStatusMove: testing only
+      const statusTurn = !foe.roamer && !exposed && !lesson && !foe.usedStatus && !ST(foe).taunt && (window.__forceStatusMove || rand() < (trainer?.hard ? 0.25 : 0.1))   // __forceStatusMove: testing only
       // Only a move that would do something (moveWorks); with none, it attacks instead and may try again later.
       const sn = !statusTurn ? null : demo ? statusOf(foe) : foeStatusMove(foe, rand, !!trainer?.hard, (n) => moveWorks(n, foe, me, ST, { weather: weather?.kind, ...scr.e }))
       if (sn) {
@@ -10948,6 +11612,7 @@ async function run(id) {
       }
       let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, foeMoves[Math.floor(rand() * foeMoves.length)]) : foeMoves[foe.turn++ % foeMoves.length])
       if (ST(foe).disabled?.name === mv.name) mv = foeMoves.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
+      if (L?.heavyNext) mv = foeMoves.find((m) => m.kind !== 'low' && !m.fast && (m.hits ?? 1) === 1 && !m.rampage && !m.charge) ?? mv   // the lesson's heavy blow
       // A charged move (Hyper Beam): a turn spent gathering power, then a fast ring, then a turn to recharge.
       if (mv.charge && !demo && foe.charged !== mv) {
         foe.charged = mv; await announce(`${who(foe)} is gathering`, 'power!', 300); sfx('levelup')
@@ -10977,17 +11642,22 @@ async function run(id) {
       }
       // A tell, on some attacks: a feint, a second ring, or low-then-high. Leaders most, scalpers and veterans now and then.
       const pace = attackPace(kind === 'trainer' ? trainer : null, me.level)
-      const tell = trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell ? leaderTell(foe) : null
+      // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos.
+      const heavy = !demo && (L ? L.heavyNext && mv.kind !== 'low' : heavyRoll(mv, trainer, rand, released))
+      const tell = heavy ? null : trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell ? leaderTell(foe) : null
       // A rampage (Outrage): 3 to 5 hits in a fast row, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
       const hits = rampage || (tell === 'double' ? (mv.hits ?? 1) + 1 : tell === 'lowHigh' ? 2 : mv.hits)
       const kindOf = (h) => (tell === 'lowHigh' ? (h === 0 ? 'low' : 'strike') : mv.kind)
       if (tell) { pop(TELL_LABEL[tell], C.e.x - 10, C.e.y - 86, 'orange'); sfx('blocked'); await W(350) }
+      if (heavy || rampage) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       // Now the buttons. Presses in their first moments (a quick double tap on the text) don't count as an early miss.
       panel('pDefend'); const shownAt = performance.now()
-      let allParried = true, evaded = 0, countered = 0
+      let allParried = true, evaded = 0, countered = 0, ringsFaced = 0
       for (let h = 0; h < hits; h++) {
         const kind_ = kindOf(h), feint = tell === 'feint' && h === 0 ? 450 : 0   // a feint holds the ring still this long
+        const hv = heavy || (!demo && rampage > 0 && h === hits - 1)   // a rampage's last hit comes heavy
+        const broke = !demo && !!ST(me).broken   // your guard is broken: this one can't be defended
         // Leaders' attacks close faster: less time to react.
         const dr = defendRing(ringNet(ST(foe).acc, ST(me).eva)); if (ST(me).conf) dr.wide *= CONF_DEFEND
         // Every ring closes at its own speed, after a wind-up of its own: no two attacks share a rhythm.
@@ -11000,7 +11670,8 @@ async function run(id) {
         let first = null
         const off = listen((btn, t) => { if (!first && t >= armed && ['a', 'b', 'up'].includes(btn)) first = { btn, t } })
         document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.add('armed'))
-        if (lockDefend(me) && h === 0) pop(`${STATUS_NAME[me.status]}: CAN'T DEFEND`, C.p.x, C.p.y - 110, 'small')   // greyed out, and said so before the ring
+        if (lockDefend(me, broke) && (h === 0 || broke)) pop(broke ? "GUARD BROKEN: CAN'T DEFEND" : `${STATUS_NAME[me.status]}: CAN'T DEFEND`, C.p.x, C.p.y - 110, 'small')   // greyed out, and said so before the ring
+        if (hv) { pop('HEAVY! DODGE IT', C.p.x, C.p.y + 52, 'red small'); sfx('heavy') }   // below it: above, it would cover the foe's HP box
         if (windup) await W(windup)
         const t0 = performance.now(), hitAt = t0 + approach + feint
         if (demo) {
@@ -11009,6 +11680,7 @@ async function run(id) {
           setTimeout(() => { if (!live()) return; const b = { parry: 'a', dodge: 'b', jump: 'up', late: 'a' }[p]; hot($('pDefend').querySelector(`[data-btn="${b}"]`)); press(b) }, at)
         }
         const rg = kind_ === 'low' ? groundRing(FOOT.p.x, FOOT.p.y - 4, approach) : ring(C.p.x, C.p.y, approach, '')
+        if (hv) rg.el.classList.add('heavy')
         if (feint) setTimeout(() => {   // the feint: the ring stops halfway and flickers, then carries on
           if (!live()) return
           rg.el.getAnimations().forEach((x) => x.pause()); rg.el.classList.add('feint')
@@ -11025,23 +11697,27 @@ async function run(id) {
         await W(approach + feint); rg.clear()
         if (!first) await W(kind_ === 'low' ? 260 : 230)
         off(); document.querySelectorAll('#pDefend .btn').forEach((b) => b.classList.remove('armed'))
-        if (window.__autoParry && !demo) first = { btn: 'a', t: hitAt }   // testing only: a PERFECT parry on every ring
-        if (cantDefend(me)) first = null   // asleep, frozen or paralyzed: no parry, dodge or jump (the buttons were greyed out)
+        if (window.__autoParry && !demo) first = { btn: hv ? 'b' : kind_ === 'low' ? 'up' : 'a', t: hitAt }   // testing only: a PERFECT defence on every ring (a dodge for a heavy one)
+        if (cantDefend(me) || broke) first = null   // asleep, frozen, paralyzed or guard broken: no parry, dodge or jump (the buttons were greyed out)
         const dt = first ? first.t - hitAt : Infinity
-        const res = defendResult(first, dt, kind_ === 'low', dr.wide), { r, perfect } = res, taken = takenOf(res)
+        const res = defendResult(first, dt, kind_ === 'low', dr.wide, hv), { r, perfect } = res, taken = takenOf(res, hv) * (broke ? GUARD.broken : 1)
+        if (!demo) MOVE_LOG.ring(res, hv)   // for balancing (v127)
+        if (L && hv) L.lastHeavy = r   // the lesson's heavy blow: dodged, parried, or missed
+        ringsFaced++
         if (mv.fx === 'quake') { sfx('quake'); shake(10, 520) }
         if (mv.snd === 'coin') sfx('coin')
         if (r !== 'parry' || !perfect) allParried = false   // the counter takes PERFECT parries
-        if (r === 'parry' && ST(me).counter === mv.cat) countered += damage(foe, me, mv, 1).dmg * 2   // Counter / Mirror Coat
-        if (r === 'parry') { addBond(me, perfect ? 2 : 1); sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', C.p.x + h * 14, C.p.y - 64 - h * 18, perfect ? 'gold' : 'gold small'); if (perfect) { sparks(C.p.x + 30, C.p.y - 26); flash('#fff', .35, 90) } evaded++ }
-        else if (r === 'dodge') { sfx('dodge'); pop('DODGE', C.p.x, C.p.y - 64, 'blue'); anim($('player'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-34px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 360 }) }
+        if (r === 'parry' && !hv && ST(me).counter === mv.cat) countered += damage(foe, me, mv, 1).dmg * 2   // Counter / Mirror Coat
+        if (r === 'parry' && hv) spendGuard(Infinity)   // a heavy blow parried: your guard breaks on the spot
+        else if (r === 'parry') { addBond(me, perfect ? 2 : 1); sfx('parry'); pop(perfect ? 'PERFECT!' : 'PARRY', C.p.x + h * 14, C.p.y - 64 - h * 18, perfect ? 'gold' : 'gold small'); if (perfect) { sparks(C.p.x + 30, C.p.y - 26); flash('#fff', .35, 90) } evaded++ }
+        else if (r === 'dodge') { sfx('dodge'); pop(hv ? (perfect ? 'PERFECT DODGE!' : 'DODGED!') : 'DODGE', C.p.x, C.p.y - 64, hv && perfect ? 'gold' : 'blue'); anim($('player'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-34px)', offset: .4 }, { transform: 'translateX(0)' }], { duration: 360 }); if (hv) evaded++ }
         else if (r === 'jump') { sfx('jump'); pop(perfect ? 'PERFECT JUMP!' : 'JUMP!', C.p.x, C.p.y - 80, 'green'); anim($('player'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)', offset: .45 }, { transform: 'translateY(0)' }], { duration: 540 }); evaded++ }
         // A clean hit does it all; a dodge or a good-but-not-PERFECT parry or jump lets some through (DEFEND_TAKEN).
         if (taken > 0) {
           const hit = r === 'miss'
           if (hit && mv.snd && mv.snd !== 'coin' && mv.snd !== 'shadow') sfx(mv.snd)
-          const { dmg, eff } = damage(foe, me, mv, taken)
-          const from = me.hp; me.hp = Math.max(0, me.hp - dmg)
+          const { dmg, eff } = damage(foe, me, mv, taken * (lesson ? LESSON.hit : 1))
+          const from = me.hp; me.hp = Math.max(lesson ? 1 : 0, me.hp - dmg)   // sparring: it never knocks you out
           sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); flash('#ef4444', hit ? .25 : .12, 160); buzz(hit ? (eff > 1 ? 60 : 30) : 15)
           impactFx(C.p, mv.type, hit && eff > 1); if (hit) hitReact($('player'), C.e, C.p, mv.type, eff > 1)
           pop(`-${dmg}`, C.p.x + 40, C.p.y - 40, hit ? 'red' : 'red small')
@@ -11050,16 +11726,22 @@ async function run(id) {
           renderTools()
           if (me.hp <= 0) { panel(null); return }
           if (hit && me.status === 'frz' && mv.type === 'fire') { me.status = null; showTags(); await say(who(me), STATUS_TEXT.thaw, 300) }
-          if (hit) await afflict(me, statusFromHit(me, mv, rand))
+          if (hit && !lesson) await afflict(me, statusFromHit(me, mv, rand))
         }
+        if (broke) { ST(me).broken = false; ST(me).guard = GUARD.back; paintBars() }   // the broken guard took its hit: it's back, half full
+        else if (!(r === 'parry' && hv)) spendGuard(guardCost(res, hv))
+        const stunned = addStun(stunFromDefend(res, hv), true)
         await W(hits > 1 ? 80 : 220)
+        if (stunned) { if (h < hits - 1) await say(who(foe), 'is stunned! Its attack stops.', 300); break }   // the rest of its attack is lost
       }
       panel(null)
       // One PP per attack, and only for a clean sweep: parry (or jump) 2 of 3 hits and it's nothing.
-      if (evaded === hits) { setPP(pp + 1, true); pop('+1 PP', C.p.x - 30, C.p.y - 96, 'blue small') }
-      else if (evaded) pop(`${evaded}/${hits} — no PP`, C.p.x - 30, C.p.y - 96, 'small')
+      if (evaded === ringsFaced) { setPP(pp + 1, true); pop('+1 PP', C.p.x - 30, C.p.y - 96, 'blue small') }
+      else if (evaded) pop(`${evaded}/${ringsFaced} — no PP`, C.p.x - 30, C.p.y - 96, 'small')
+      if (ST(me).broken) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
+      if (ST(foe).stunned) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "Your hits do ×1.5, and it's easier to catch." : "It can't parry, and your hits do ×1.5.")
       // A foe's Mud-Slap that got through lowers your accuracy too (it only ever lowered theirs).
-      if (accDownOf(mv) && evaded < hits && me.hp > 0) await stage(me, 'acc', -accDownOf(mv), false)
+      if (accDownOf(mv) && evaded < ringsFaced && me.hp > 0) await stage(me, 'acc', -accDownOf(mv), false)
       if (released) ST(foe).recharge = true
       if (rampage && foe.hp > 0 && !ST(foe).conf) { ST(foe).conf = 2 + Math.floor(rand() * 2); showTags(); await say(who(foe), 'became confused from fatigue!', 300) }
       if (countered && foe.hp > 0) {
@@ -11095,6 +11777,7 @@ async function run(id) {
 
     /* the turn loop */
     for (;;) {
+      if (L && (await lessonTurn())) return { result: 'lesson' }
       // If the script runs short (rolls differ), keep attacking rather than stall.
       const affordable = () => movesOf(me).filter((n) => !SUPPORT[n] && moveCost(n) <= pp).sort((a, b) => (MOVEDEX[b].power * (MOVEDEX[b].hits ?? 1)) - (MOVEDEX[a].power * (MOVEDEX[a].hits ?? 1)))[0] ?? movesOf(me)[0]
       const step = demo ? (plan.shift() ?? { menu: 'fight', move: affordable(), planned: 'perfect' }) : null
@@ -11122,6 +11805,7 @@ async function run(id) {
         else if (SUPPORT[name]) await useSupport(name, demo ? step.planned : null); else await useMove(name, demo ? step.planned : null)
         used = true
         if (escaped) return { result: 'ran' }
+        lessonFloor()
         if (foe.hp <= 0) { const r = await foeDown(); if (r) return r; continue }
       }
       if (top === 'bag') {
@@ -11175,6 +11859,8 @@ async function run(id) {
       if (me.hp > 0) await foeTurn()   // (it may have hurt itself in confusion and fainted)
       if (fled) return { result: 'fled' }
       await endTurn(me, foe); await endTurn(foe, me); await endField()
+      if (!demo) { const g = ST(me), f = ST(foe); if (!g.broken) g.guard = Math.min(GUARD.max, (g.guard ?? GUARD.max) + GUARD.regen); if (!f.stunned && !L) f.stun = Math.max(0, (f.stun ?? 0) - STUN.decay); paintBars() }   // the lesson's stun doesn't drain
+      lessonFloor()
       if (foe.hp <= 0) { const r = await foeDown(); if (r) return r }
       if (me.hp <= 0) {
         sfx('faint')
@@ -11388,6 +12074,48 @@ async function run(id) {
     h.remove()
     await say('The machine hums on.', 'Battles and packs are still here.', 900)
   }
+  /**
+   * Alex's lesson (LESSON): his VS splash and words, then the sparring match
+   * (battleCore's `lesson`). Your party comes out of it as it went in. The
+   * first time, his gift: the IRON DEFENSE Move Disc and his notes (the key
+   * item that starts it again, `replay`).
+   */
+  async function lessonEncounter(state = 'in', replay = false) {
+    const T = lessonTrainer(hsUnlocked()), look = T.hsLook ? { ...RIVAL_LOOKS[1], color: ALEX_HS.color } : RIVAL_LOOKS[1]
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => {
+      setScene([look.scene]); showLayer('battle')
+      const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', look.color)
+      $('vsImg').src = ART[T.vs]; $('vsName').textContent = T.full; vs.querySelector('.name span').textContent = 'SPARRING · GUARD, HEAVY BLOWS, STUN'; vs.style.display = 'block'
+      vsIn(vs)
+    })
+    await W(1300)
+    await talk(T, replay || lessonDone ? LESSON_LINES.replay : LESSON_LINES.intro)
+    vsHide()
+    Sound.music(look.theme)
+    // Sparring: everyone back as they were afterwards, and the one you send out fresh for it.
+    const kept = party.map((m) => ({ m, hp: m.hp, status: m.status, sleep: m.sleep, toxN: m.toxN }))
+    const lead = party.find((m) => m.hp > 0) ?? party[0]; lead.hp = lead.stats.hp; lead.status = null   // (even one that had fainted: it's put back after)
+    const P = individual(speciesByName('PORYGON'), Math.max(5, lead.level), rand)
+    P.stats.hp *= LESSON.hpMult; P.hp = P.stats.hp
+    await battle({ kind: 'trainer', foe: P, roster: [], trainer: T, lesson: true })
+    for (const k of kept) Object.assign(k.m, { hp: k.hp, status: k.status, sleep: k.sleep, toxN: k.toxN })
+    // Porygon goes back in its ball (it never faints), so Alex has the stage to himself.
+    await anim($('enemy'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.1)' }], { duration: 320 }).finished
+    $('enemy').style.visibility = 'hidden'; $('ehud').style.visibility = 'hidden'
+    await trainerOn(T)
+    if (!lessonDone) {
+      await talk(T, LESSON_LINES.gift); await trainerOff()
+      discItem(LESSON.disc); bag[discKey(LESSON.disc)] = (bag[discKey(LESSON.disc)] ?? 0) + 1; bag.notes = 1
+      lessonDone = true; renderTools(); sfx('levelup')
+      await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
+      await say("And ALEX'S NOTES,", 'a key item, for another round.', 700)
+    } else { await talk(T, LESSON_LINES.bye); await trainerOff() }
+    // The other story characters keep their distance a while, as after a rival battle.
+    storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: 'ALEX' }
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
   async function rivalEncounter(state = 'in') {
     const n = Math.min(rivalStep, RIVAL_BATTLES.length - 1), R = rivalTrainer(n), look = RIVAL_LOOKS[R.phase]
     toolsEnabled(false)
@@ -11426,6 +12154,44 @@ async function run(id) {
     }
     if (out.result !== 'won') await say('ALEX headed off.', "There'll be a rematch soon.")
     else if (n === RIVAL_BATTLES.length - 1) { await hallOfFame(); claimEmblem() }
+    Sound.stopMusic(); saveGame(); await backToMachine(state)
+  }
+  /**
+   * Alex's next friendly battle in Hoenn (HS_RIVALS), in that battle's look:
+   * the VS splash and his words, then the battle. A win (a Rare Candy, maybe
+   * a pack, and its tokens the first time: hsrival:n) moves on to the next;
+   * a loss brings him back a few taps later.
+   */
+  async function hsRivalEncounter(state = 'in') {
+    const n = Math.min(hs.rival.step, HS_RIVALS.length - 1), R = hsRivalTrainer(n)
+    toolsEnabled(false)
+    Sound.music('rivalTalk')
+    await wipeTrainer(async () => {
+      setScene([R.scene]); showLayer('battle')
+      const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', R.color)
+      $('vsImg').src = ART[R.vs]; $('vsName').textContent = R.full; vs.querySelector('.name span').textContent = R.title; vs.style.display = 'block'
+      vsIn(vs)
+    })
+    await W(1300)
+    await talk(R, hs.rival.lost ? R.again : R.intro)
+    vsHide()
+    Sound.music(SONGS.rivalHS ? 'rivalHS' : RIVAL_LOOKS[1].theme)   // the region's rival theme, once the music change is in
+    const team = rivalTeam(R)
+    const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: R })
+    if (out.result === 'won') {
+      Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
+      await trainerOn(R, 'down'); await talk(R, R.outro, 'faceDown'); await trainerOff()
+      await out.exp?.()
+      await payMilestone(`hsrival:${n}`, R.tokens)
+      await giveCandy(R, 1)
+      if (flavor() < 0.5) { const p = await givePack('rival'); if (p) { sfx('click'); await say('ALEX gave you', `${p}!`, 700) } }
+      Object.assign(hs.rival, { step: n + 1, lost: false, wait: 0 })
+      renderTools()
+    } else {
+      await trainerOn(R); await talk(R, R.gloat); await trainerOff()
+      Object.assign(hs.rival, { lost: true, wait: RIVAL_REMATCH_TAPS })
+      await say('ALEX headed off.', "There'll be a rematch soon.")
+    }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
   /**
@@ -11710,7 +12476,7 @@ async function run(id) {
   /** Other trainers use the same machine every few seconds, once you're past the tutorial. */
   const othersLoop = () => {
     if (vvm()) return   // in the app the other trainers are real (see syncMachine)
-    const tick = () => { if (!live()) return; if (tutorialDone) otherTaps(OTHERS[Math.floor(Math.random() * OTHERS.length)]); setTimeout(tick, 5000 + Math.random() * 5000) }
+    const tick = () => { if (!live()) return; if (tutorialDone && !window.__noOthers) otherTaps(OTHERS[Math.floor(Math.random() * OTHERS.length)]); setTimeout(tick, 5000 + Math.random() * 5000) }   // __noOthers: testing only
     setTimeout(tick, 3000)
   }
   /*
@@ -11736,7 +12502,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs }
+    const data = { v: 1, at: Date.now(), rev: saveRev, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -11811,6 +12577,7 @@ async function run(id) {
     discDue.splice(0, discDue.length, ...(Array.isArray(s.discDue) ? s.discDue.filter((n) => DISC_POOL.includes(n)) : []))
     champion = !!s.champion; eliteStep = s.eliteStep ?? 0; kantoStep = s.kantoStep ?? 0; redBeaten = !!s.redBeaten; fame = s.fame ?? null; emblemSent = !!s.emblemSent; dailyWon = s.dailyWon ?? null; shareOn = s.shareOn ?? true; heals = s.heals ?? (s.healedOn ? { day: s.healedOn, used: 1 } : { day: null, used: 0 }); gifted = s.gifted ?? true; giftIds = s.giftIds ?? []
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
+    lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
     storyGap = { taps: 0, who: null, ...s.storyGap }
     // Only today's roamers: a save from when Raikou, Entei and Suicune roamed starts the birds fresh.
@@ -11818,7 +12585,7 @@ async function run(id) {
     weekShift = s.weekShift ?? 0; Object.assign(reports, s.reports ?? {})
     // Hoenn and Sinnoh: where you were (Kanto and Johto, if the region isn't open to this save), and its progress.
     hsStarted = !!s.hsStarted; hsBadges.splice(0, hsBadges.length, ...(Array.isArray(s.hsBadges) ? s.hsBadges : []))
-    Object.assign(hs, { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {})
+    Object.assign(hs, { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {}); hs.rival = { step: 0, wait: 0, lost: false, ...(s.hs?.rival ?? {}) }
     region = s.region === 'hs' && hsStarted && hsUnlocked() ? 'hs' : 'kj'; paintRegion()
     tutorialDone = true
     { const moved = carrySummons(); if (moved) setTimeout(() => feed(moved), 0) }
@@ -11840,10 +12607,11 @@ async function run(id) {
       cloudReady = true
       if (!live()) return
       if (loaded) resumed(loaded)
-      if (!vvm()) return
+      if (!vvm()) return vvmShown()
       CRUMBS.sendCrash()   // the last session died mid-battle: tell the server where
-      await syncMachine(); if (loaded) await collectItems()
-    })().catch(() => { cloudReady = true })
+      await syncMachine(); vvmShown()
+      if (loaded) await collectItems()   // after the cover's gone, so the drop into the tray is seen
+    })().catch(() => { cloudReady = true; vvmShown() })
     setInterval(() => { if (live() && vvm() && homeState === 'idle' && !busy) syncMachine() }, 8000)
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && live() && vvm() && !busy) { syncMachine(); collectItems() } })
   }
@@ -11881,8 +12649,9 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, trackHold, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, trackHold, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
+    lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },
@@ -11939,6 +12708,7 @@ async function run(id) {
       // A summon chosen in the Bag: the Gym Leader appears once the sheet is closed.
       if (pendingSummon != null) { const n = pendingSummon; pendingSummon = null; await (LEAGUES[n] ? leagueBattle(n) : gymBattle(n)) }
       if (pendingRematch != null) { const id = pendingRematch; pendingRematch = null; await rematchBattle(id) }
+      if (pendingLesson) { pendingLesson = false; await lessonEncounter('in', true) }
       if (pendingPair != null) { const id = pendingPair; pendingPair = null; await pairBattle(id) }
       // An evolution item used in the Bag: the evolution plays on the battle screen, then back to the machine.
       if (pendingEvoItem) {

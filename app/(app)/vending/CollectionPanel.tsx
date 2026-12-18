@@ -271,8 +271,8 @@ const TICKET_RARITY_COLOR: Record<string, string> = {
   legendary: '#F6A609',
 }
 
-/** Rarities from least to most special (the reveal's best pull), across both games. */
-const RANK = 'CURLHPS'
+/** Rarities from least to most special (the reveal's best pull), across both games; a reverse holo (V) above an uncommon. */
+const RANK = 'CUVRLHPS'
 
 /**
  * Binder styling per set.
@@ -301,10 +301,15 @@ const BINDERS: Record<string, Binder> = {
   // Amber, chosen when Base Set took blue, happens to match the kraft-paper
   // artwork exactly.
   base3: { cover: '/binders/fossil.webp',             spine: '#78350f', body: '#92400e', foil: '#fcd34d', fit: 'cover' },
-  // No binder art yet, so a wrapper stands in. Red for the wrappers' own
-  // red, kept clear of Gym Heroes' orange further down the shelf.
-  base4: { cover: '/packs/base-set-2-mewtwo.webp',    spine: '#7f1d1d', body: '#b91c1c', foil: '#fde68a', fit: 'contain' },
+  // The real Base Set 2 binder: Mewtwo on periwinkle, with the set's Poke Ball "2". Its periwinkle body is lighter
+  // than Base Set's royal blue; the foil takes the Poke Ball's red. Held left of centre so the "2" and Mewtwo stay in
+  // the narrow window.
+  base4: { cover: '/binders/base-set-2.webp',         spine: '#2c4a86', body: '#5b86cc', foil: '#f87171', fit: 'cover', pos: '20% 50%' },
   base5: { cover: '/binders/team-rocket.webp',        spine: '#1c1917', body: '#292524', foil: '#f87171', fit: 'cover' },
+  // Legendary Collection: its cover, Pikachu, Charizard and Blastoise against the set's fireworks. Indigo, for the
+  // fireworks' purple-blue, kept clear of Neo Genesis's navy and Gym Challenge's violet; the logo's gold for the foil.
+  // Held a little right so the Pokemon logo stays whole.
+  base6: { cover: '/binders/legendary-collection.webp', spine: '#312e81', body: '#4338ca', foil: '#fcd34d', fit: 'cover', pos: '60% 50%' },
   // Vivid orange rather than Fossil's brown-amber: the two covers are both
   // warm, and the binder bodies are what tells them apart down the shelf.
   gym1:  { cover: '/binders/gym-heroes.webp',         spine: '#c2410c', body: '#ea580c', foil: '#fde68a', fit: 'cover' },
@@ -315,11 +320,12 @@ const BINDERS: Record<string, Binder> = {
   // darker than Base Set's royal blue. Held left of centre so the logo and
   // Lugia's head survive the narrow window.
   neo1:  { cover: '/binders/neo-genesis.webp',        spine: '#141b4d', body: '#1e2a74', foil: '#e2e8f0', fit: 'cover', pos: '20% 50%' },
-  // No binder art yet for the next two Neo sets, so a wrapper stands in.
-  // Neo Discovery: deep teal, for the ruins' night sky, kept clear of Jungle's green.
-  neo2:  { cover: '/packs/neo-discovery-umbreon.webp',  spine: '#134e4a', body: '#0f766e', foil: '#99f6e4', fit: 'contain' },
-  // Neo Revelation: burgundy, for the burned tower's brick, kept clear of Base Set 2's red.
-  neo3:  { cover: '/packs/neo-revelation-suicune.webp', spine: '#4c0519', body: '#881337', foil: '#fecdd3', fit: 'contain' },
+  // Neo Discovery: its cover, Umbreon on the ruins at sunset. The deep teal stays (kept clear of Jungle's green), and
+  // the foil takes the sunset's orange. Centred a little left so Umbreon and the logo fill the narrow window.
+  neo2:  { cover: '/binders/neo-discovery.webp',        spine: '#134e4a', body: '#0f766e', foil: '#fb923c', fit: 'cover', pos: '45% 50%' },
+  // Neo Revelation: its cover, Entei before the burned tower's stone. The burgundy stays (kept clear of Base Set 2),
+  // and the foil takes the neo logo's orange. Held a little right so the Pokemon logo stays whole.
+  neo3:  { cover: '/binders/neo-revelation.webp',       spine: '#4c0519', body: '#881337', foil: '#fdba74', fit: 'cover', pos: '70% 50%' },
   // The real Neo Destiny binder: Celebi bursting out of magenta and gold rays.
   // Fuchsia body, kept clear of Neo Revelation's burgundy, with the rays' gold
   // for the foil. Held a little left of centre so the logo stays in frame.
@@ -330,6 +336,10 @@ const BINDERS: Record<string, Binder> = {
   // under the logo, on the silver-blue of its sea-city tiles.
   ecard1: { cover: '/binders/expedition.webp', spine: '#7c2d12', body: '#dc4a14', foil: '#fde68a', fit: 'cover', pos: '50% 0%' },
   ecard2: { cover: '/binders/aquapolis.webp',  spine: '#1e3a5f', body: '#3b6ea5', foil: '#e0f2fe', fit: 'cover', pos: '50% 50%' },
+  // Skyridge: its cover, Celebi in a night forest above the Skyridge logo. Emerald, kept clear of Jungle's green and
+  // Neo Discovery's teal, with mint for the foil. The cover is wider than the window: held a little right so the
+  // Skyridge logo reads whole and the Pokemon logo nearly so.
+  ecard3: { cover: '/binders/skyridge.webp',     spine: '#022c22', body: '#065f46', foil: '#6ee7b7', fit: 'cover', pos: '65% 50%' },
   // EX Ruby & Sapphire (v106): its binder, Blaziken and Swampert on the
   // cover's split of ruby red and sapphire blue: a ruby spine, a sapphire
   // body, and the EX logo's gold for the foil.
@@ -345,6 +355,9 @@ const BINDERS: Record<string, Binder> = {
   op04:  { cover: '', label: 'OP-04', spine: '#a16207', body: '#ca8a04', foil: '#fef3c7', fit: 'contain' },   // Kingdoms of Intrigue: yellow
   op05:  { cover: '', label: 'OP-05', spine: '#1e3a5f', body: '#5b8fc7', foil: '#f8fafc', fit: 'contain' },   // Awakening of the New Era: Gear 5 white and sky blue
   op06:  { cover: '', label: 'OP-06', spine: '#0a0a0a', body: '#262626', foil: '#ef4444', fit: 'contain' },   // Wings of the Captain: black, with its title's red
+  eb01:  { cover: '', label: 'EB-01', spine: '#9d174d', body: '#f9a8d4', foil: '#38bdf8', fit: 'contain' },   // Memorial Collection: cherry-blossom pink, Chopper's blue hat
+  eb02:  { cover: '', label: 'EB-02', spine: '#1e3a8a', body: '#e7dcc4', foil: '#1d4ed8', fit: 'contain' },   // Anime 25th Collection: sketch-paper cream, its navy edge
+  eb03:  { cover: '', label: 'EB-03', spine: '#7f1d1d', body: '#b91c1c', foil: '#fcd34d', fit: 'contain' },   // Heroines Edition: the stage's red curtain, its gold title
   si1:   { cover: '/binders/southern-islands.webp',     spine: '#164e63', body: '#0e7490', foil: '#fb923c', fit: 'cover', pos: '35% 50%',
            // A 3×6 binder: the 18 cards as two 9-pocket pages (1-9, 10-18), every card in its own pocket.
            pockets: { count: 18, cols: 3, page: 9 } },
@@ -436,6 +449,7 @@ function rarityRing(r: string): string {
     case 'L': return 'ring-1 ring-amber-300'   // a One Piece Leader
     case 'R': return 'ring-1 ring-sky-400'
     case 'U': return 'ring-1 ring-emerald-400'
+    case 'V': return 'ring-1 ring-slate-300 shadow-[0_0_6px_rgba(203,213,225,0.55)]'   // a Pokémon reverse holo
     default: return 'ring-1 ring-black/10'
   }
 }
@@ -1505,7 +1519,7 @@ export default function CollectionPanel({
             <div className="text-center" onClick={(e) => e.stopPropagation()}>
               <p className="text-white font-semibold text-sm">{c.name}</p>
               <p className={`text-xs font-medium ${
-                c.rarity === 'H' ? 'text-amber-300' : c.rarity === 'S' ? 'text-fuchsia-300' : c.rarity === 'P' ? 'text-sky-300' : 'text-white/50'
+                c.rarity === 'H' ? 'text-amber-300' : c.rarity === 'S' ? 'text-fuchsia-300' : c.rarity === 'P' ? 'text-sky-300' : c.rarity === 'V' ? 'text-slate-200' : 'text-white/50'
               }`}>
                 {rarityName(c.rarity, c.set_code)} · #{c.number}
               </p>
@@ -2212,9 +2226,9 @@ export default function CollectionPanel({
                     <div key={`cap${idx}`} className={last ? 'vm-caption-in' : undefined}>
                       <p className={`font-semibold ${special ? 'text-base' : 'text-sm'} text-white`}>{card.name}</p>
                       <p className={`text-xs font-medium ${
-                        card.rarity === 'H' ? 'text-amber-300' : card.rarity === 'S' ? 'text-fuchsia-300' : card.rarity === 'P' ? 'text-sky-300' : 'text-white/50'
+                        card.rarity === 'H' ? 'text-amber-300' : card.rarity === 'S' ? 'text-fuchsia-300' : card.rarity === 'P' ? 'text-sky-300' : card.rarity === 'V' ? 'text-slate-200' : 'text-white/50'
                       }`}>
-                        {card.rarity === 'S' ? '★ SECRET RARE ★' : card.rarity === 'H' ? `✦ ${rarityName('H', card.image_url).toUpperCase()} ✦` : card.rarity === 'P' ? '◆ PARALLEL ◆' : rarityName(card.rarity, card.image_url)}
+                        {card.rarity === 'S' ? '★ SECRET RARE ★' : card.rarity === 'H' ? `✦ ${rarityName('H', card.image_url).toUpperCase()} ✦` : card.rarity === 'P' ? '◆ PARALLEL ◆' : card.rarity === 'V' ? '◇ REVERSE HOLO ◇' : rarityName(card.rarity, card.image_url)}
                       </p>
                     </div>
                   )}

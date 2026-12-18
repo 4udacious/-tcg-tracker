@@ -1,6 +1,7 @@
 /*
  * The card games the machine sells: Pokémon, and the One Piece Card Game (v96).
- * A set's game follows from its code (One Piece sets are op01, op02, ...), so
+ * A set's game follows from its code (One Piece sets are op01, op02, ..., and
+ * the Extra Boosters eb01, eb02, ...), so
  * nothing else needs to carry it. A plain module, not a client one, so server
  * pages and client components can both call it.
  *
@@ -17,14 +18,14 @@ export const GAMES: { id: Game; label: string }[] = [
   { id: 'op', label: 'One Piece' },
 ]
 
-/** A set's game, from its code; a card's from its set code or image path (/cards/op01-001.webp). */
+/** A set's game, from its code; a card's from its set code or image path (/cards/op01-001.webp, /cards/eb01-001.webp). */
 export function gameOf(setCodeOrImage: string | null | undefined): Game {
   const s = setCodeOrImage ?? ''
-  return /^op\d/i.test(s) || /\/cards\/op\d/i.test(s) ? 'op' : 'pkm'
+  return /^(op|eb)\d/i.test(s) || /\/cards\/(op|eb)\d/i.test(s) ? 'op' : 'pkm'
 }
 
 const NAMES: Record<Game, Record<string, string>> = {
-  pkm: { C: 'Common', U: 'Uncommon', R: 'Rare', H: 'Holo Rare', S: 'Secret Rare' },
+  pkm: { C: 'Common', U: 'Uncommon', R: 'Rare', H: 'Holo Rare', S: 'Secret Rare', V: 'Reverse Holo' },
   op: { C: 'Common', U: 'Uncommon', R: 'Rare', H: 'Super Rare', S: 'Secret Rare', L: 'Leader', P: 'Parallel' },
 }
 
@@ -33,8 +34,14 @@ export function rarityName(rarity: string, setCodeOrImage?: string | null): stri
   return NAMES[gameOf(setCodeOrImage)][rarity] ?? rarity
 }
 
-/** The pulls worth a fanfare: a holo or Super Rare, a secret rare, or a One Piece parallel. */
+/**
+ * The pulls worth a fanfare: a holo or Super Rare, a secret rare, or a One Piece parallel. Not a reverse holo (V,
+ * v125): one comes in every pack of the sets that have them.
+ */
 export const isHit = (rarity: string) => rarity === 'H' || rarity === 'S' || rarity === 'P'
+
+/** A Pokémon reverse holo (v125): its own card, '<number>_rh', the card's art with a foil around the picture. */
+export const isReverse = (rarity: string) => rarity === 'V'
 
 /**
  * Card numbers in binder order: 1, 2 ... 10, then a card's parallels after it
