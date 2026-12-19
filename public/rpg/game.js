@@ -519,7 +519,7 @@ for (const n of ['DRATINI', 'GIBLE', 'LARVITAR', 'DREEPY', 'KABUTO', 'OMANYTE', 
 const rarityOf = (w) => RARITY_SET[w.name] ?? (w.capture >= 120 ? 'common' : 'uncommon')
 /*
  * Shiny Pokémon: now and then a wild one is shiny, in its alternate colours,
- * with a sparkle as it appears (1 in SHINY_ODDS). It stays shiny when caught,
+ * with a sparkle as it appears (1 in SHINY_ODDS; 2 in it on Hard, DIFFICULTY_SHINY). It stays shiny when caught,
  * through evolution, and in the save. Shiny sprites (public/rpg/a/shiny/, from
  * the same PokeAPI Showdown set as the rest) exist for every species you can
  * meet wild and everything they evolve into; anything else just shows as usual.
@@ -3937,6 +3937,72 @@ const LEADER_COUNTER = 0.8
  * battle's pair at least PAIR_TUNE.parry. Tuned in sim.mjs.
  */
 const PARRY = { gym: 0.2, elite: 0.27, top: 0.34, alex: 0.16 }
+/*
+ * Difficulty, on top of the levels the game already sets (levelBand,
+ * leaderLevels, trainerCap). Three layers, each a "tune": levels to add (`lv`)
+ * and how sharp the trainer plays: parries (`parry`, ×), tells (`tell`, ×),
+ * ring speed (`ring`, × the time a ring takes: under 1 is faster), how often a
+ * leader picks its hardest-hitting move (`best`, + on its 0.7), a scalper's
+ * blunders (`blunder`, ×) and Full Restores (`restores`, +).
+ *  · The mode (Settings → Battles → Difficulty, `difficulty` in the app's
+ *    tcg-settings): Easy, Normal (no change) or Hard. Hard doubles the shiny
+ *    odds (SHINY_ODDS, DIFFICULTY_SHINY) for wild Pokémon and gifts.
+ *  · A losing streak (ASSIST): lose to the same trainer twice in a row and
+ *    they ease off a little; three times and more. Reset by beating them.
+ *  · A sweeping streak (PRESSURE): win trainer battles in a row without one of
+ *    your Pokémon fainting and the next trainers come a level higher; keep it
+ *    up and they play sharper too. Reset by any battle that isn't a sweep.
+ * Never in the Watch demos, the tutorial or a scripted battle. The simulator
+ * (tests/rpg/sim.mjs) uses these same functions: SIM_MODE=easy|hard.
+ */
+const DIFFICULTY = {
+  easy: { lv: -1, parry: 0.75, tell: 0.8, ring: 1.05, best: -0.15, blunder: 1.5 },
+  normal: {},
+  hard: { lv: 1, parry: 1.15, tell: 1.1, ring: 0.97, best: 0.1, blunder: 0 },
+}
+const DIFFICULTY_SHINY = { easy: 1, normal: 1, hard: 2 }
+/** By losses in a row to one trainer: nothing for the first, then easing off. */
+const ASSIST = [{}, {}, { parry: 0.85, tell: 0.85, ring: 1.02, best: -0.1, blunder: 1.5 }, { lv: -1, parry: 0.6, tell: 0.7, ring: 1.06, best: -0.25, blunder: 2 }]
+/** By clean sweeps in a row (PRESSURE_AT): sharper play, then a level up too. */
+const PRESSURE_AT = [3, 5]
+const PRESSURE = [{}, { parry: 1.1, tell: 1.1, best: 0.1, blunder: 0.5 }, { lv: 1, parry: 1.1, tell: 1.1, best: 0.1, blunder: 0.5 }]
+/** The mode picked in Settings ('easy', 'normal' or 'hard'). Read each time, so a change counts from the next battle. */
+function difficultyMode() {
+  if (globalThis.__difficulty) return globalThis.__difficulty   // testing and the simulator
+  try { const d = JSON.parse(localStorage.getItem('tcg-settings') || '{}').difficulty; return DIFFICULTY[d] ? d : 'normal' } catch { return 'normal' }
+}
+const assistStep = (losses) => ASSIST[Math.min(losses ?? 0, ASSIST.length - 1)]
+const pressureStep = (sweeps) => PRESSURE[PRESSURE_AT.filter((n) => (sweeps ?? 0) >= n).length]
+/** The three layers together: levels, `best` and Full Restores add up, the rest multiply. */
+function foeTune(mode = 'normal', losses = 0, sweeps = 0) {
+  const out = { lv: 0, parry: 1, tell: 1, ring: 1, best: 0, blunder: 1, restores: 0 }
+  for (const t of [DIFFICULTY[mode] ?? {}, assistStep(losses), losses >= 2 ? {} : pressureStep(sweeps)]) {
+    for (const k of ['lv', 'best', 'restores']) out[k] += t[k] ?? 0
+    for (const k of ['parry', 'tell', 'ring', 'blunder']) out[k] *= t[k] ?? 1
+  }
+  return out
+}
+const isPlainTune = (k) => !k.lv && k.parry === 1 && k.tell === 1 && k.ring === 1 && !k.best && k.blunder === 1 && !k.restores
+/** A trainer as a tune plays them: a copy, so the trainer itself (and every later battle) stays as it was. */
+function tunedTrainer(T, k) {
+  if (!T || isPlainTune(k)) return T
+  const out = { ...T, tune: k, ringMul: (T.ringMul ?? 1) * k.ring, tellMul: (T.tellMul ?? 1) * k.tell }
+  if (T.parry) out.parry = Math.min(0.9, T.parry * k.parry)
+  if (T.tellRate != null) out.tellRate = Math.min(0.9, T.tellRate * k.tell)
+  if (T.blunder) out.blunder = Math.min(0.6, T.blunder * k.blunder)
+  if (k.best) out.best = Math.max(0.2, Math.min(0.95, 0.7 + k.best))
+  if (T.hard && k.restores) out.restores = Math.max(0, (T.restores ?? 1) + k.restores)
+  return out
+}
+/** A trainer's team, `lv` levels up or down (stats with them, HP kept as a share), never past LEVEL_CAP or under Lv 2. */
+function tunedTeam(team, lv) {
+  if (!lv) return team
+  for (const m of team) {
+    const share = m.stats.hp ? m.hp / m.stats.hp : 1
+    m.level = Math.max(2, Math.min(LEVEL_CAP, m.level + lv)); m.stats = statsAt(m, m.level); m.hp = Math.max(1, Math.round(m.stats.hp * share))
+  }
+  return team
+}
 /*
  * CPU trainers carry Full Heals: leaders (Gym Leaders, the Elite Fours, Red,
  * Alex, Herb and Paul: trainer.hard) two a battle, regular trainers one. They
@@ -7487,7 +7553,7 @@ const GYMS = [
     intro: ["I'm Bugsy! I study bug Pokémon, and I've got notes on every one of yours.", "Let's see if my research holds up. Ready?"],
     outro: ["Huh! That's going straight in my notebook.", 'You earned it. Here, take the HIVE BADGE.'],
     gloat: ['My research says I win this one!', 'Keep studying. You were close.'] },
-  { short: 'WHITNEY', full: 'GYM LEADER WHITNEY', city: 'GOLDENROD CITY', type: 'normal', badge: 'PLAIN', color: '#f9a8d4', scene: 'hall', low: 17, min: 21,
+  { short: 'WHITNEY', full: 'GYM LEADER WHITNEY', city: 'GOLDENROD CITY', type: 'normal', badge: 'PLAIN', color: '#f9a8d4', scene: 'hall', low: 17, min: 21, restores: 0,   // (no Full Restore: with abilities she sat at about 50%, aim 65%)
     team: ['CLEFABLE', 'AMBIPOM', 'LICKILICKY', 'MILTANK'],
     intro: ["I'm Whitney! Isn't my Miltank the cutest?", "Don't let that fool you, though. We play to win!"],
     outro: ["No fair! You weren't supposed to win!", "...Ugh, fine. Here's the PLAIN BADGE. Don't gloat."],
@@ -8470,6 +8536,22 @@ async function run(id) {
   const leagueKey = () => { const id = leagueNow() ?? leagueAhead(); summonItem(id); return summonKey(id) }
   // Alex: the next rival battle (0-6; 7 when all are won), taps until a rematch, and whether you lost this one already.
   let rivalStep = 0, rivalWait = 0, rivalLost = false
+  // The difficulty's streaks (foeTune): losses in a row to each trainer (by name), and clean sweeps in a row. Saved.
+  let foeLosses = {}, sweeps = 0
+  const foeKey = (Ts) => Ts.map((T) => T.full ?? T.short).join(' + ')
+  /** The tune for a battle against these trainers, and the name their losing streak is kept under. */
+  function difficultyFor(Ts) { const key = foeKey(Ts); return { key, k: foeTune(difficultyMode(), foeLosses[key], sweeps) } }
+  /**
+   * After a tuned battle: a win clears that trainer's losing streak, a loss adds
+   * to it; a win where none of your Pokémon fainted (`fit`: the ones that could
+   * fight at the start) adds to the sweeping streak, anything else ends it.
+   */
+  function difficultyAfter(key, result, fit) {
+    if (result === 'won') delete foeLosses[key]
+    else if (result === 'lost') foeLosses[key] = Math.min(9, (foeLosses[key] ?? 0) + 1)
+    sweeps = result === 'won' && fit.every((m) => m.hp > 0) ? Math.min(99, sweeps + 1) : 0
+  }
+  window.__difficultyState = () => ({ losses: { ...foeLosses }, sweeps })   // testing only
   /*
    * Story battles are spaced out. Alex's milestones and Herb's and Paul's
    * alternate badge by badge, so without this one would turn up on the very
@@ -8924,7 +9006,7 @@ async function run(id) {
       if (giftIds.includes(x.id)) continue
       const sp = speciesByName(x.species); if (!sp) continue
       const m = individual(sp, Math.max(2, Math.min(LEVEL_CAP, x.level ?? wildLevel(sp))), rand); m.hp = m.stats.hp
-      if (SHINY_IDS.has(m.id) && (window.__forceShiny || Math.random() < 1 / SHINY_ODDS)) m.shiny = true   // __forceShiny: testing only
+      if (SHINY_IDS.has(m.id) && (window.__forceShiny || Math.random() < DIFFICULTY_SHINY[difficultyMode()] / SHINY_ODDS)) m.shiny = true   // __forceShiny: testing only
       if (party.length < 6) party.push(m); else toBox(m)
       giftIds = [...giftIds, x.id].slice(-200)
       got.push({ m, note: x.note, boxed: !party.includes(m) })
@@ -10633,8 +10715,16 @@ async function run(id) {
     CRUMBS.phase('2v2 set up'); CRUMBS.set({ kind: 'duo', who: (o.trainers ?? []).map((T) => T.short).join(' + '), party: party.map((m) => `${m.name} ${m.level}`).join(', ') })
     Sound.prefetch(['victory', 'win']); Sound.preloadCries([...(o.foes ?? []), ...(o.bench ?? [])].map((x) => x.mon?.id).concat(party.filter(canFight).slice(0, 2).map((m) => m.id)))
     MOVE_LOG.reset(); let res = null
+    // The difficulty (foeTune): each trainer tuned, their Pokémon with them. Not the tutorial (Alex beside you) or a scripted one.
+    const tune = !demo && !o.plan && !o.allies?.length && !o.tips && o.trainers?.length ? difficultyFor(o.trainers) : null
+    if (tune) {
+      const as = new Map(o.trainers.map((T) => [T, tunedTrainer(T, tune.k)])), re = (x) => ({ ...x, owner: as.get(x.owner) ?? x.owner })
+      tunedTeam([...(o.foes ?? []), ...(o.bench ?? [])].map((x) => x.mon), tune.k.lv)
+      o = { ...o, trainers: o.trainers.map((T) => as.get(T)), foes: o.foes.map(re), bench: o.bench?.map(re) }
+    }
     abilitiesOff = !!(demo || o.tips); flashFired = new Set()   // abilities: not in the Watch demos or the tutorial's double battle
-    try { res = await duoBattleCore(o); return res } finally { restoreForms(); MOVE_LOG.send('duo', res?.result); Sound.musicReport() }
+    const fit = party.filter((m) => m.hp > 0)
+    try { res = await duoBattleCore(o); return res } finally { restoreForms(); MOVE_LOG.send('duo', res?.result); Sound.musicReport(); if (tune && res) difficultyAfter(tune.key, res.result, fit) }
   }
   async function duoBattleCore({ foes, bench: foeBench = [], trainers, allies = [], tips = null, plan }) {
     // Tips: what a partner says the first time each thing happens (TUTORIAL_TIPS).
@@ -11230,7 +11320,7 @@ async function run(id) {
       const pace = attackPace(ownPartner ? null : actor.owner, leadLevel())
       const vary = demo ? 1 : paceRoll(pace.speed), windup = demo || ownPartner ? 0 : Math.round(Math.random() * pace.wait)
       // A pair member's rings close faster still (PAIR_TUNE.ringFast).
-      const approach = Math.round((mv.fast ? 640 : h === 0 ? 820 : 560) * dr.speed * vary * (ownPartner ? 1 : actor.owner?.duoFast ?? 1))
+      const approach = Math.round((mv.fast ? 640 : h === 0 ? 820 : 560) * dr.speed * vary * (ownPartner ? 1 : (actor.owner?.duoFast ?? 1) * (actor.owner?.ringMul ?? 1)))
       let first = null
       const auto = T.ally   // a partner's Pokémon: they defend it, and your presses don't count here
       const broke = !demo && !auto && !ownPartner && !!S(T.mon).broken   // a broken guard (GUARD): this one can't be defended
@@ -13365,8 +13455,12 @@ async function run(id) {
     CRUMBS.phase('battle set up')
     Sound.prefetch(['victory', 'win']); Sound.preloadCries([o.foe?.id, ...party.filter(canFight).slice(0, 2).map((m) => m.id), ...(o.roster ?? []).map((m) => m.id)])
     MOVE_LOG.reset(); let res = null
+    // The difficulty (foeTune): the trainer tuned, their Pokémon with them. Not in the Watch demos, Alex's lesson, a ghost team (a player's own) or a scripted battle.
+    const tune = o.kind === 'trainer' && o.trainer && !o.trainer.ghost && !demo && !o.lesson && !o.plan && !o.planD ? difficultyFor([o.trainer]) : null
+    if (tune) { tunedTeam([o.foe, ...(o.roster ?? [])], tune.k.lv); o = { ...o, trainer: tunedTrainer(o.trainer, tune.k) } }
     abilitiesOff = !!(demo || o.lesson); flashFired = new Set()   // abilities: not in the Watch demos or Alex's lesson
-    try { res = await battleCore(o); return res } finally { restoreForms(); if (o.lesson) MOVE_LOG.reset(); else MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
+    const fit = party.filter((m) => m.hp > 0)
+    try { res = await battleCore(o); return res } finally { if (tune && res) difficultyAfter(tune.key, res.result, fit); restoreForms(); if (o.lesson) MOVE_LOG.reset(); else MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
   }
   async function battleCore({ kind, foe, trainer, roster = [], plan, planD, lesson = false }) {
     let me = party.find(canFight)
@@ -14292,7 +14386,7 @@ async function run(id) {
       const pickHard = () => {
         const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
         const ranked = foeMoves.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
-        return ranked[exposed || rand() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
+        return ranked[exposed || rand() < (trainer?.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]   // `best`: the difficulty's (tunedTrainer)
       }
       if (exposed && !foe.charged) await say(`${trainer.short} saw an opening!`, '', 250)
       // Leaders with a signature status move use it on purpose, once a battle, early, on a Pokémon that can take it.
@@ -14357,7 +14451,7 @@ async function run(id) {
       const pace = attackPace(kind === 'trainer' ? trainer : null, me.level)
       // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos.
       const heavy = !demo && (L ? L.heavyNext && mv.kind !== 'low' : heavyRoll(mv, trainer, rand, released))
-      const tell = heavy ? null : trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell ? leaderTell(foe) : null
+      const tell = heavy ? null : trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell * (trainer?.tellMul ?? 1) ? leaderTell(foe) : null
       // A rampage (Outrage): 3 to 5 hits in a fast row, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
       const hits = rampage || (tell === 'double' ? (mv.hits ?? 1) + 1 : tell === 'lowHigh' ? 2 : mv.hits)
@@ -14377,7 +14471,7 @@ async function run(id) {
         const vary = demo ? 1 : paceRoll(pace.speed), windup = demo ? 0 : Math.round(Math.random() * pace.wait)
         const quick = Math.max(0.7, 1 + 0.08 * ((ST(me).spe ?? 0) + abilitySpeed(me, weather?.kind) - (ST(foe).spe ?? 0) - abilitySpeed(foe, weather?.kind)))   // Speed stages (and Swift Swim...): more (or less) time on its rings
         const base = released ? 560 : rampage && h ? 400 : mv.fast ? 640 : h === 0 ? 860 : 560   // a released charge and a rampage's follow-ups come fast
-        const approach = Math.round(base * (trainer?.hard ? trainer.ringFast ?? 0.8 : 1) * dr.speed * vary * quick)
+        const approach = Math.round(base * (trainer?.hard ? trainer.ringFast ?? 0.8 : 1) * (trainer?.ringMul ?? 1) * dr.speed * vary * quick)   // ringMul: the difficulty's
         // Armed through the wind-up, so tapping early still counts as your press (and misses).
         const armed = Math.max(performance.now(), shownAt + DEFEND_SETTLE_MS)
         let first = null
@@ -14711,7 +14805,7 @@ async function run(id) {
     const roamer = legend || (!demoPlan && !inHS() && flavor() < LEGEND_RATE) ? pickLegend() : null
     const species = demoPlan ? DATA.wild.find((w) => w.name === demoPlan.wild) : window.__forceWild ? speciesByName(window.__forceWild) : wildFrom(YOU)   // from your seed's pool this week (__forceWild: testing only)
     const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
-    if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < 1 / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
+    if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < DIFFICULTY_SHINY[difficultyMode()] / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
     if (!roamer && !demoPlan && HS_LIVE && (window.__forceWildHold || Math.random() < WILD_HOLD_RATE)) foe.item = window.__forceWildHold ?? pickOf(WILD_HOLDS)   // carried, and yours if you catch it; __forceWildHold: testing only
     if (roamer) { sfx('quake'); $('homeSub').textContent = `a powerful presence... ${roamer.name} burst out!` }
     await wipeWild(async () => { setScene(WILD_SCENES, sceneRoll); showLayer('battle') })
@@ -15352,7 +15446,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
+    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, diff: { losses: foeLosses, sweeps }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -15428,6 +15522,7 @@ async function run(id) {
     discDue.splice(0, discDue.length, ...(Array.isArray(s.discDue) ? s.discDue.filter((n) => DISC_POOL.includes(n)) : []))
     champion = !!s.champion; eliteStep = s.eliteStep ?? 0; kantoStep = s.kantoStep ?? 0; redBeaten = !!s.redBeaten; fame = s.fame ?? null; emblemSent = !!s.emblemSent; dailyWon = s.dailyWon ?? null; shareOn = s.shareOn ?? true; heals = s.heals ?? (s.healedOn ? { day: s.healedOn, used: 1 } : { day: null, used: 0 }); gifted = s.gifted ?? true; giftIds = s.giftIds ?? []
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
+    foeLosses = { ...s.diff?.losses }; sweeps = s.diff?.sweeps ?? 0
     lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
     look = lookOf(s.look)   // (in the app, the account's has the say: syncLook)
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
@@ -15511,7 +15606,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
