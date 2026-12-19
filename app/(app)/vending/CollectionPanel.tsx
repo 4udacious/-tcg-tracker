@@ -214,8 +214,10 @@ const TYPE_DOTS: Record<string, string> = {
 }
 const TYPE_ORDER = Object.keys(TYPE_DOTS)
 
-// Rarities in the order a binder runs: common up to secret, with One Piece's Leaders and parallels after.
-const RARITY_ORDER = 'CURHVSLP'
+// Rarities in the order a binder runs: common up to secret, with One Piece's Leaders and parallels after. My Little
+// Pony's own (v147) sit among them: Sapphire (B) and Emerald (E) after the Uncommon, Gold (G) and Colorful (K) after
+// the Silver Rare (its R).
+const RARITY_ORDER = 'CUBERGKHVSLP'
 
 function cardMatches(c: CollectionCard & { raw: CardCopy[] }, f: BinderFilter): boolean {
   if (f.rarity.length > 0 && !f.rarity.includes(c.rarity)) return false
@@ -427,10 +429,16 @@ const BINDERS: Record<string, Binder> = {
   op10:  { cover: '', label: 'OP-10', spine: '#1e1b4b', body: '#4338ca', foil: '#facc15', fit: 'contain' },   // Royal Blood: the wrapper's royal indigo and its gold lettering
   eb01:  { cover: '', label: 'EB-01', spine: '#9d174d', body: '#f9a8d4', foil: '#38bdf8', fit: 'contain' },   // Memorial Collection: cherry-blossom pink, Chopper's blue hat
   eb02:  { cover: '', label: 'EB-02', spine: '#1e3a8a', body: '#e7dcc4', foil: '#1d4ed8', fit: 'contain' },   // Anime 25th Collection: sketch-paper cream, its navy edge
+  // My Little Pony (v147): its wrapper for a cover, on the wrapper's spring green, with Twilight's purple foil.
+  mlp01: { cover: '/packs/my-little-pony-fantasy-wonderland.webp', spine: '#3f6212', body: '#84cc16', foil: '#c084fc', fit: 'contain' },
   eb03:  { cover: '', label: 'EB-03', spine: '#7f1d1d', body: '#b91c1c', foil: '#fcd34d', fit: 'contain' },   // Heroines Edition: the stage's red curtain, its gold title
   si1:   { cover: '/binders/southern-islands.webp',     spine: '#164e63', body: '#0e7490', foil: '#fb923c', fit: 'cover', pos: '35% 50%',
            // A 3×6 binder: the 18 cards as two 9-pocket pages (1-9, 10-18), every card in its own pocket.
            pockets: { count: 18, cols: 3, page: 9 } },
+  // Topps Chrome (v143): its wrappers stand in for a cover, with chrome-silver foil. Series 1 on Pikachu's swirl of
+  // gold, Series 2 on Gengar's deep teal.
+  tc1:   { cover: '/packs/topps-chrome-pikachu.webp',        spine: '#713f12', body: '#a16207', foil: '#e5e7eb', fit: 'contain' },
+  tc2:   { cover: '/packs/topps-chrome-series-2-gengar.webp', spine: '#042f2e', body: '#115e59', foil: '#e5e7eb', fit: 'contain' },
 }
 
 const DEFAULT_BINDER: Binder = { cover: '', spine: '#334155', body: '#475569', foil: '#cbd5e1', fit: 'contain' }
@@ -578,6 +586,10 @@ function rarityRing(r: string): string {
     case 'L': return 'ring-1 ring-amber-300'   // a One Piece Leader
     case 'R': return 'ring-1 ring-sky-400'
     case 'U': return 'ring-1 ring-emerald-400'
+    case 'B': return 'ring-1 ring-blue-500'      // a My Little Pony Sapphire Rare
+    case 'E': return 'ring-1 ring-emerald-500'   // a My Little Pony Emerald Rare (a scene)
+    case 'G': return 'ring-1 ring-yellow-400 shadow-[0_0_6px_rgba(250,204,21,0.5)]'   // a My Little Pony Gold Rare
+    case 'K': return 'ring-1 ring-pink-400 shadow-[0_0_6px_rgba(244,114,182,0.5)]'    // a My Little Pony Colorful Rare
     case 'V': return 'ring-1 ring-slate-300 shadow-[0_0_6px_rgba(203,213,225,0.55)]'   // a Pokémon reverse holo
     default: return 'ring-1 ring-black/10'
   }
@@ -2558,7 +2570,7 @@ export default function CollectionPanel({
                       <p className={`text-xs font-medium ${
                         card.rarity === 'H' ? 'text-amber-300' : card.rarity === 'S' ? 'text-fuchsia-300' : card.rarity === 'P' ? 'text-sky-300' : card.rarity === 'V' ? 'text-slate-200' : 'text-white/50'
                       }`}>
-                        {card.rarity === 'S' ? '★ SECRET RARE ★' : card.rarity === 'H' ? `✦ ${rarityName('H', card.image_url).toUpperCase()} ✦` : card.rarity === 'P' ? '◆ PARALLEL ◆' : card.rarity === 'V' ? '◇ REVERSE HOLO ◇' : rarityName(card.rarity, card.image_url)}
+                        {card.rarity === 'S' ? `★ ${rarityName('S', card.image_url).toUpperCase()} ★` : card.rarity === 'H' ? `✦ ${rarityName('H', card.image_url).toUpperCase()} ✦` : card.rarity === 'P' ? `◆ ${rarityName('P', card.image_url).toUpperCase()} ◆` : card.rarity === 'V' ? '◇ REVERSE HOLO ◇' : rarityName(card.rarity, card.image_url)}
                       </p>
                     </div>
                   )}
