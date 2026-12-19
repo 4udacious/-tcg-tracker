@@ -4007,7 +4007,7 @@ function foeStatusMove(m, r, hard = false, works = () => true) {
   if (STATUS2_BY_TYPE[t]) options.push([STATUS2_BY_TYPE[t], false])
   if (t === 'normal') options.push([r() < 0.5 ? 'GROWL' : 'TAIL WHIP', false])
   options.push([statusOf(m), true])
-  const ok = options.filter(([n]) => works(n))
+  const ok = options.filter(([n]) => works(n) && (HS_LIVE || !HS_NEW_MOVES.has(n)))   // (none of the Hoenn & Sinnoh update's moves while it's off)
   return (ok.find(([, sure], i) => sure || i === ok.length - 1 || r() < 0.5) ?? [null])[0]
 }
 /**
@@ -4034,7 +4034,7 @@ function moveWorks(name, user, target, S, field = {}) {
       const room = Object.entries(mv.stages).some(([k, by]) => (by > 0 ? (who[k] ?? 0) < 4 : (who[k] ?? 0) > -4))
       return room && (mv.target === 'foe' || user.hp > user.stats.hp / 2)   // no setting up when it's about to faint
     }
-    case 'weather': return field.weather !== mv.weather
+    case 'weather': return field.weather !== mv.weather && !weatherChip(mv.weather, user)   // no sandstorm from a foe it would hurt
     case 'screen': return !field[mv.screen]
     default: return true
   }
@@ -4062,6 +4062,9 @@ const volTags = (t) => [t.conf && 'CONF', t.seeded && 'SEED', t.drowsy && 'DROWS
  *    isn't just blocked: twice the damage it would have done goes back.
  *  · RAIN DANCE / SUNNY DAY: 5 turns. Rain: Water ×1.5, Fire ×0.5. Sun: the
  *    other way round.
+ *  · SANDSTORM / HAIL: 5 turns. At the end of each turn every Pokémon out
+ *    loses 1/16 of its HP, unless it's Rock, Ground or Steel (sand) or Ice
+ *    (hail). In a sandstorm Rock types also take special hits at 2/3.
  *  · REFLECT / LIGHT SCREEN: 5 turns of half damage from physical (special)
  *    moves on the user's side.
  *  · TAUNT: for 3 turns the target can only attack.
@@ -4082,6 +4085,8 @@ Object.assign(SUPPORT, {
   'MIRROR COAT':  { type: 'psychic', target: 'self', effect: 'counter', cat: 'spec', prio: 4, cost: 1, sub: 'parried special hits: 2× back', solo: 'parry spec: 2× back' },
   'RAIN DANCE':   { type: 'water', target: 'self', effect: 'weather', weather: 'rain', prio: 0, cost: 1, sub: 'rain 5 turns: Water ▲ Fire ▼', solo: 'rain, 5 turns' },
   'SUNNY DAY':    { type: 'fire', target: 'self', effect: 'weather', weather: 'sun', prio: 0, cost: 1, sub: 'sun 5 turns: Fire ▲ Water ▼', solo: 'sun, 5 turns' },
+  SANDSTORM:      { type: 'rock', target: 'self', effect: 'weather', weather: 'sand', prio: 0, cost: 1, sub: 'sand 5 turns: hurts all but Rock/Ground/Steel', solo: 'sandstorm, 5 turns' },
+  HAIL:           { type: 'ice', target: 'self', effect: 'weather', weather: 'hail', prio: 0, cost: 1, sub: 'hail 5 turns: hurts all but Ice', solo: 'hail, 5 turns' },
   REFLECT:        { type: 'psychic', target: 'side', effect: 'screen', screen: 'reflect', prio: 0, cost: 1, sub: 'physical damage ½ · 5 turns', solo: 'phys ½, 5 turns' },
   'LIGHT SCREEN': { type: 'psychic', target: 'side', effect: 'screen', screen: 'light', prio: 0, cost: 1, sub: 'special damage ½ · 5 turns', solo: 'spec ½, 5 turns' },
   TAUNT:          { type: 'dark', target: 'foe', effect: 'taunt', prio: 0, cost: 1, sub: 'foe can only attack · 3 turns', solo: 'attacks only, 3 turns' },
@@ -4096,10 +4101,11 @@ Object.assign(DISC_RULES, {
   'IRON DEFENSE': { types: ['steel', 'rock', 'ground', 'bug'] }, 'BULK UP': { types: ['fighting', 'normal', 'dragon', 'dark'] }, 'CALM MIND': { types: ['psychic', 'fairy', 'ghost', 'water', 'ice'] },
   AGILITY: { types: ['electric', 'flying', 'psychic', 'dragon', 'water', 'bug'] }, GROWL: { all: true }, 'TAIL WHIP': { all: true }, SCREECH: { all: true }, PROTECT: { all: true },
   DETECT: { types: ['fighting', 'normal', 'flying', 'dark'] }, COUNTER: { types: ['fighting', 'normal'] }, 'MIRROR COAT': { types: ['psychic', 'water', 'fairy'] },
-  'RAIN DANCE': { all: true }, 'SUNNY DAY': { all: true }, REFLECT: { types: ['psychic', 'fairy', 'steel', 'electric', 'normal'] }, 'LIGHT SCREEN': { types: ['psychic', 'fairy', 'steel', 'electric', 'ice'] },
+  'RAIN DANCE': { all: true }, 'SUNNY DAY': { all: true }, SANDSTORM: { types: ['rock', 'ground', 'steel', 'dragon', 'normal'] }, HAIL: { types: ['ice', 'water', 'normal'] }, REFLECT: { types: ['psychic', 'fairy', 'steel', 'electric', 'normal'] }, 'LIGHT SCREEN': { types: ['psychic', 'fairy', 'steel', 'electric', 'ice'] },
   TAUNT: { types: ['dark', 'poison', 'fighting', 'ghost', 'flying'] },
 })
-DISC_POOL.push('SWORDS DANCE', 'NASTY PLOT', 'CALM MIND', 'PROTECT', 'RAIN DANCE', 'SUNNY DAY', 'REFLECT', 'LIGHT SCREEN', 'TAUNT', 'SCREECH')
+DISC_POOL.push('SWORDS DANCE', 'NASTY PLOT', 'CALM MIND', 'PROTECT', 'RAIN DANCE', 'SUNNY DAY', 'SANDSTORM', 'HAIL', 'REFLECT', 'LIGHT SCREEN', 'TAUNT', 'SCREECH')
+HS_NEW_MOVES.add('SANDSTORM').add('HAIL')   // they come with the Hoenn & Sinnoh update (HS_LIVE): no discs, and no foe uses them, while it's off
 /*
  * Signature moves, learned by species (SPECIES_MOVES) rather than by type.
  *  · METRONOME: a random move from the whole game, for free.
@@ -4175,12 +4181,19 @@ DISC_POOL.push('REST', 'KNOCK OFF')
 /** Wild ones that teleport away: a chance each turn they're free to. */
 const TELEPORTERS = new Set(['ABRA', 'KADABRA', 'ALAKAZAM'])
 const TELEPORT_CHANCE = 0.35
-Object.assign(FOE_STATUS_BY_SPECIES, { KADABRA: 'TELEPORT', ALAKAZAM: 'TELEPORT', SABLEYE: 'MEAN LOOK', MURKROW: 'TAUNT', GENGAR: 'CURSE', GYARADOS: 'DRAGON DANCE', SCYTHER: 'SWORDS DANCE', PSYDUCK: 'AMNESIA', GHOLDENGO: 'NASTY PLOT' })
+Object.assign(FOE_STATUS_BY_SPECIES, { KADABRA: 'TELEPORT', ALAKAZAM: 'TELEPORT', SABLEYE: 'MEAN LOOK', MURKROW: 'TAUNT', GENGAR: 'CURSE', GYARADOS: 'DRAGON DANCE', SCYTHER: 'SWORDS DANCE',
+  TYRANITAR: 'SANDSTORM', PUPITAR: 'SANDSTORM', HIPPOWDON: 'SANDSTORM', HIPPOPOTAS: 'SANDSTORM', PILOSWINE: 'HAIL', DEWGONG: 'HAIL', CLOYSTER: 'HAIL', PSYDUCK: 'AMNESIA', GHOLDENGO: 'NASTY PLOT' })
 /** "ATK▲2", "DEF▼" and the rest, for the HUD. */
 const statTags = (t) => [['atk', 'ATK'], ['spa', 'SP.A'], ['def', 'DEF'], ['spd', 'SP.D'], ['spe', 'SPE']].filter(([k]) => t[k]).map(([k, l]) => `${l}${t[k] > 0 ? '▲' : '▼'}${Math.abs(t[k]) > 1 ? Math.abs(t[k]) : ''}`)
-/** Weather on a move's damage. */
-const weatherMult = (w, type) => (w === 'rain' ? (type === 'water' ? 1.5 : type === 'fire' ? 0.5 : 1) : w === 'sun' ? (type === 'fire' ? 1.5 : type === 'water' ? 0.5 : 1) : 1)
-const WEATHER_TEXT = { rain: ['It started to rain!', 'The rain stopped.', 'RAIN'], sun: ['The sunlight turned harsh!', 'The sunlight faded.', 'SUN'] }
+/** Weather on a move's damage (`def` and `cat` for a sandstorm, which guards Rock types from special hits). */
+const weatherMult = (w, type, def, cat) => (w === 'rain' ? (type === 'water' ? 1.5 : type === 'fire' ? 0.5 : 1) : w === 'sun' ? (type === 'fire' ? 1.5 : type === 'water' ? 0.5 : 1)
+  : w === 'sand' && cat === 'spec' && def?.types.includes('rock') ? 2 / 3 : 1)
+const WEATHER_TEXT = { rain: ['It started to rain!', 'The rain stopped.', 'RAIN'], sun: ['The sunlight turned harsh!', 'The sunlight faded.', 'SUN'],
+  sand: ['A sandstorm kicked up!', 'The sandstorm subsided.', 'SAND', 'is buffeted by the sandstorm!'], hail: ['It started to hail!', 'The hail stopped.', 'HAIL', 'is pelted by hail!'] }
+/** The types a sandstorm or hail doesn't hurt. */
+const WEATHER_SAFE = { sand: ['rock', 'ground', 'steel'], hail: ['ice'] }
+/** What this weather takes from `m` at the end of a turn: 1/16 of its max HP, or 0. */
+const weatherChip = (w, m) => (WEATHER_SAFE[w] && m.hp > 0 && !WEATHER_SAFE[w].some((t) => m.types.includes(t)) ? Math.max(1, Math.floor((m.max ?? m.stats.hp) / 16)) : 0)
 const FIELD_EFFECTS = ['stat', 'protect', 'counter', 'weather', 'screen', 'taunt']
 /** How a move with its own `input` is landed, for the Box. */
 const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat' }
@@ -10551,7 +10564,7 @@ async function run(id) {
     /* ── damage, with stages and Helping Hand ── */
     function dmgOf(att, def, mv, mult) {
       const key = mv.cat === 'spec' ? 'spa' : 'atk', side = slotOf(def)?.side
-      mult *= weatherMult(weather?.kind, mv.type) * (side && sides[side][mv.cat === 'spec' ? 'light' : 'reflect'] ? 0.5 : 1) * heldPower(att, mv)
+      mult *= weatherMult(weather?.kind, mv.type, def, mv.cat) * (side && sides[side][mv.cat === 'spec' ? 'light' : 'reflect'] ? 0.5 : 1) * heldPower(att, mv)
       const A = (mv.cat === 'spec' ? att.stats.spa : att.stats.atk) * stageMult(S(att)[key]), D = (mv.cat === 'spec' ? def.stats.spd : def.stats.def) * stageMult(S(def)[mv.cat === 'spec' ? 'spd' : 'def'] ?? 0)
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1, eff = soften(gameMult(mv.type, def.types))
@@ -11448,6 +11461,8 @@ async function run(id) {
         if (s.mon.hp > 0 && t.drowsy && !--t.drowsy) await afflict(s, 'slp')
         if (s.mon.hp > 0 && t.cursed) { sfx('shadow'); await hpTo(s, s.mon.hp - Math.max(1, Math.floor(s.mon.stats.hp / 4))); await say(s.mon.name, 'is afflicted by the curse!', 250) }
         if (s.mon.hp > 0 && t.perish && !--t.perish) { sfx('faint'); await hpTo(s, 0); await say(`${s.mon.name}'s perish count`, 'fell to 0!', 300) }
+        const wx = weather && weatherChip(weather.kind, s.mon)
+        if (wx) { sfx('hitWeak'); await hpTo(s, s.mon.hp - wx); await say(s.mon.name, WEATHER_TEXT[weather.kind][3], 250) }
         if (t.disabled && !--t.disabled.turns) { t.disabled = null; await say(`${s.mon.name} is no longer`, 'disabled.', 250) }
         if (t.taunt && !--t.taunt) await say(`${s.mon.name}'s taunt`, 'wore off.', 250)
         if (s.mon.hp > 0) await heldAfterHurt(s)
@@ -13235,6 +13250,8 @@ async function run(id) {
       if (m.hp > 0 && t.drowsy && !--t.drowsy) await afflict(m, 'slp')
       if (m.hp > 0 && t.cursed) { sfx('shadow'); await setHPOf(m, m.hp - Math.max(1, Math.floor(m.stats.hp / 4))); await say(who(m), 'is afflicted by the curse!', 300) }
       if (m.hp > 0 && t.perish && !--t.perish) { sfx('faint'); await setHPOf(m, 0); await say(`${who(m)}'s perish count`, 'fell to 0!', 350) }
+      const wx = weather && weatherChip(weather.kind, m)
+      if (wx) { sfx('hitWeak'); await setHPOf(m, m.hp - wx); await say(who(m), WEATHER_TEXT[weather.kind][3], 300) }
       if (t.disabled && !--t.disabled.turns) { t.disabled = null; await say(`${who(m)} is no longer`, 'disabled.', 250) }
       if (t.taunt && !--t.taunt) await say(`${who(m)}'s taunt`, 'wore off.', 250)
       if (m.hp > 0) await heldAfterHurt(m)   // a Sitrus Berry after the turn's other hurts (poison, recoil, a counter)
@@ -13476,7 +13493,7 @@ async function run(id) {
     }
     function damage(att, def, mv, mult) {
       const spec = mv.cat === 'spec', guard = scr[def === me ? 'p' : 'e'][spec ? 'light' : 'reflect'] ? 0.5 : 1
-      mult *= weatherMult(weather?.kind, mv.type) * guard * heldPower(att, mv)
+      mult *= weatherMult(weather?.kind, mv.type, def, mv.cat) * guard * heldPower(att, mv)
       const A = (spec ? att.stats.spa : att.stats.atk) * stageMult(ST(att)[spec ? 'spa' : 'atk']), D = (spec ? def.stats.spd : def.stats.def) * stageMult(ST(def)[spec ? 'spd' : 'def'] ?? 0)
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1
