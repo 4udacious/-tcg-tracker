@@ -6849,6 +6849,7 @@ const STORY_ACE_MOVES = {
   GHOLDENGO: [{ name: 'MAKE IT RAIN', type: 'steel', power: 30, cat: 'spec', hits: 3, kind: 'strike', ranged: true, fx: 'coins', snd: 'coin' },
     S_('SHADOW BALL', 'ghost', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('FLASH CANNON', 'steel', 65, 'spec', 'zap', { ranged: true })],
   HIPPOWDON: [L_('EARTHQUAKE', 'ground', 70, 'phys', 'quake', 'quake'), S_('CRUNCH', 'dark', 60, 'phys', 'crunch'), S_('STONE EDGE', 'rock', 65, 'phys', 'thud', { ranged: true })],
+  HONCHKROW: [S_('NIGHT SLASH', 'dark', 70, 'phys', 'whoosh'), S_('BRAVE BIRD', 'flying', 75, 'phys', 'whoosh'), S_('SUCKER PUNCH', 'dark', 45, 'phys', 'crunch', { fast: true })],
 }
 const STORY = {
   HERB: { T: HERB, color: '#eab308',
@@ -6893,15 +6894,60 @@ const STORY = {
         outro: ["...Okay. I'm done. I'll unjam them all.", 'Take the pack. And maybe the forty boxes. Mom says they have to go.'],
         gloat: ['Basement is safe. For now.', "Come back stronger. I'll save you a box. Full price."] },
     ] },
+  /*
+   * Unc, Hoenn and Sinnoh's glitcher (`hs`: only there, with the update on):
+   * the card-show vendor stocks Unc's Deal Palace from the machines. His
+   * Magnemite sticks to the coin mech and scrambles the screen; Murkrow
+   * picks up whatever drops. Six battles, three in each region, between
+   * Alex's friendly ones: after 2, 5 and 7 Hoenn badges, then 2, 5 and 7
+   * Sinnoh badges (`after`: Hoenn & Sinnoh badges in all). Magnemite grows
+   * into Magnezone at Sinnoh's magnetic field, Murkrow into Honchkrow (his
+   * ace, with a stronger set from the second battle), and the stock keeps
+   * growing: Kecleon minds the table, Bronzong rings up the sales, Purugly,
+   * Sableye, then Weavile and Spiritomb in Sinnoh. His glitches get worse
+   * battle by battle (`glitch`, the screen-tear level), and each battle is
+   * a few levels over the cap the badge before it left (HS_GYM_CAP).
+   */
+  UNC: { T: UNC, color: '#d97706', hs: true, title: "GLITCHER · UNC'S DEAL PALACE",
+    scenes: ['city', 'arcade', 'factory', 'indoors_2', 'distortion', 'distortion'], themes: ['gymHS', 'gymHS', 'eliteHS', 'gymHS', 'eliteHS', 'eliteHS'],
+    glitch: [0, 0.6, 1.2, 1.8, 2.4, 3],
+    again: ['Nephew. You came back.', "Same table, same price. One battle."],
+    battles: [
+      { after: 2, low: 20, min: 24, restores: 1, tellRate: 0.5, ringFast: 0.76, ivs: 24, tokens: '3.00', team: ['GLAMEOW', 'MAGNEMITE', 'MURKROW'],
+        intro: ["Nephew! Don't mind the screen. Magnemite sticks to the coin slot and it all goes fuzzy.", 'Then the packs fall out, and Murkrow brings them to my table. Business.'],
+        outro: ['Okay, okay. Magnemite, off the machine.', "Here, take one back. Family discount. Don't tell your aunt."],
+        gloat: ["Unc's Deal Palace is open for business.", "Table forty-two. Bring cash, nephew."] },
+      { after: 5, low: 34, min: 38, restores: 2, tellRate: 0.5, ringFast: 0.76, ivs: 26, tokens: '5.00', team: ['KECLEON', 'BRONZOR', 'MAGNETON', 'PURUGLY', 'HONCHKROW'],
+        intro: ['Three Magnemite now. One machine never stood a chance.', 'And Murkrow made boss. Honchkrow runs the floor while I run the till.'],
+        outro: ["Honchkrow, we're closing up.", "...Take a pack back. That's my best seller gone."],
+        gloat: ['Sold! To the man in the sunglasses.', 'Next show, I want a bigger booth.'] },
+      { after: 7, low: 45, min: 49, restores: 2, tellRate: 0.6, ringFast: 0.7, ivs: 28, tokens: '7.00', team: ['SABLEYE', 'KECLEON', 'BRONZONG', 'MAGNETON', 'PURUGLY', 'HONCHKROW'],
+        intro: ["Lilycove's got the biggest card show in Hoenn. Guess whose table is front and centre.", "Every pack on it came out of a machine that just went fuzzy. Let's do business."],
+        outro: ["That's the Lilycove show done for me.", "Here. Take one back. Unc's heading north. Sinnoh's got machines too."],
+        gloat: ['Old school beats new school.', "Lilycove show's Saturday. You'll be paying full price."] },
+      { after: 10, low: 66, min: 70, restores: 2, tellRate: 0.65, ringFast: 0.68, ivs: 30, tokens: '9.00', team: ['SABLEYE', 'KECLEON', 'BRONZONG', 'MAGNEZONE', 'PURUGLY', 'HONCHKROW'],
+        intro: ["Nephew! Small world. Turns out Magneton gets an upgrade up here.", "Magnezone doesn't just fuzz the screen. It rewrites it."],
+        outro: ['Sinnoh machines bite back, huh.', "Take a pack. Unc's still got stock in the van."],
+        gloat: ["That's a no-deal, nephew.", 'Better luck at the Jubilife show.'] },
+      { after: 13, low: 69, min: 73, restores: 3, tellRate: 0.6, ringFast: 0.74, ivs: 27, tokens: '11.00', team: ['SPIRITOMB', 'WEAVILE', 'BRONZONG', 'MAGNEZONE', 'PURUGLY', 'HONCHKROW'],
+        intro: ['I found a keystone in the van. Spiritomb came with it. Now the machines hum at night.', "Weavile does the night shift. Unc's Deal Palace never closes."],
+        outro: ["I'm marking everything down.", 'Including my confidence. Here, a pack. On the house.'],
+        gloat: ["Unc's still got it!", 'Tell your friends. Table forty-two.'] },
+      { after: 15, low: 75, min: 79, restores: 3, tellRate: 0.65, ringFast: 0.72, ivs: 28, tokens: '14.00', team: ['SPIRITOMB', 'WEAVILE', 'BRONZONG', 'MAGNEZONE', 'PURUGLY', 'HONCHKROW'],
+        intro: ["Thirty years of card shows, and this is the big one: Sinnoh's last of the year.", 'Every machine from Jubilife to Snowpoint is fuzzing for me tonight. Let\'s settle up, nephew.'],
+        last: ['Honchkrow. Been with me since the very first fuzzy screen.', 'Collect, boss.'],
+        outro: ["...That's it. Unc's retiring from the glitch business.", "Take the pack. Take the folding chair too. I'm going legit. Mostly."],
+        gloat: ["That's what experience looks like.", "Come back when you're ready. Unc'll save you a seat."] },
+    ] },
 }
-/** Each step's scene and battle theme: the glitching gets worse as it goes. */
+/** Each step's scene and battle theme: the glitching gets worse as it goes (a glitcher's own `scenes` and `themes`, else these). */
 const STORY_SCENES = ['arcade', 'factory', 'distortion', 'distortion']
 const STORY_THEMES = ['gym', 'gym', 'elite', 'elite']
-/** Herb or Paul (`who`) as the battle needs them for their battle n (0-3). */
+/** Herb, Paul or Unc (`who`) as the battle needs them for their battle n. */
 function storyTrainer(who, n) {
   const S = STORY[who], B = S.battles[n], T = S.T
-  return { ...T, ...B, story: who, step: n, full: T.full, title: 'SCALPER', role: 'SCALPER', hard: true, strong: n > 0,
-    tellRate: B.tellRate ?? 0.3, ringFast: B.ringFast ?? 0.86, ivs: B.ivs ?? 20, scene: STORY_SCENES[n], theme: STORY_THEMES[n], color: S.color,
+  return { ...T, ...B, story: who, step: n, glitch: S.glitch?.[n] ?? n, full: T.full, title: S.title ?? 'SCALPER', role: 'SCALPER', hard: true, strong: n > 0,
+    tellRate: B.tellRate ?? 0.3, ringFast: B.ringFast ?? 0.86, ivs: B.ivs ?? 20, scene: (S.scenes ?? STORY_SCENES)[n], theme: (S.themes ?? STORY_THEMES)[n], color: S.color,
     movesFor: (f) => (n > 0 && f.name === B.team.at(-1) ? STORY_ACE_MOVES[f.name] : null) }
 }
 /* The scalpers, the first time: they size you up before Alex steps in. */
@@ -8579,11 +8625,13 @@ async function run(id) {
   // On a tap: once the orientation and the lesson (or trainer battles being off, so no lesson) are behind you.
   const lookDue = () => lookReady() && tutorialDone && (lessonDone || !modeOn('trainers'))
   const rivalDue = () => rivalStep < RIVAL_BATTLES.length && rivalWait <= 0 && gapClear('ALEX') && RIVAL_BATTLES[rivalStep].due(rivalProgress(badges, champion, redBeaten))
-  // Herb's and Paul's glitcher battles (STORY), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
-  const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false } }
+  // The glitchers' battles (STORY: Herb, Paul, Unc), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
+  const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false }, UNC: { step: 0, wait: 0, lost: false } }
+  /** A glitcher's battle B is due: Herb's and Paul's by Johto and Kanto progress; Unc's (`hs`) in Hoenn & Sinnoh, by its badges there. */
+  const glitchDue = (S, B) => (S.hs ? HS_LIVE && inHS() && hsStarted && hsBadges.length >= B.after : B.due(rivalProgress(badges, champion, redBeaten)))
   /** Whose glitcher battle is waiting at the machine, if anyone's: the one with the lower floor first. */
   const storyDue = () => Object.keys(STORY).map((who) => ({ who, s: story[who], B: STORY[who].battles[story[who].step] }))
-    .filter(({ who, s, B }) => B && s.wait <= 0 && gapClear(who) && B.due(rivalProgress(badges, champion, redBeaten))).sort((a, b) => a.B.min - b.B.min)[0]?.who ?? null
+    .filter(({ who, s, B }) => B && s.wait <= 0 && gapClear(who) && glitchDue(STORY[who], B)).sort((a, b) => a.B.min - b.B.min)[0]?.who ?? null
   let pendingSummon = null   // a summon chosen in the Bag, to fight once the sheet closes
   const cart = new Map()   // the machine's cart: shelf key -> how many
   let pendingEvoItem = false   // an evolution item used in the Bag: the evolution plays once the sheet closes
@@ -12849,7 +12897,7 @@ async function run(id) {
     tickRest()   // beaten trainers' rest counts down with your taps
     if (rivalWait > 0) rivalWait--   // so does Alex's, after beating you
     if (hs.rival.wait > 0) hs.rival.wait--   // (and in Hoenn)
-    for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and Herb's and Paul's
+    for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and the glitchers' (Herb, Paul, Unc)
     if (storyGap.taps > 0) storyGap.taps--   // and the gap between story battles
     let { enc, pity } = rollTap(YOU, streams[YOU], 'enc' in force ? force.enc : undefined)
     // A kind of battle that's off (yours, or not live) doesn't jump out: the tap is an empty one.
@@ -12862,7 +12910,7 @@ async function run(id) {
     if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
     // Then, with those behind you and no look picked, Alex with the look picker (lookDue).
     else if (force.enc === 'look' || (!('enc' in force) && lookDue())) { enc = 'look'; pity = false }
-    // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
+    // If not, a glitcher battle that's due: Herb, Paul or (in Hoenn & Sinnoh) Unc caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
     if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && enc !== 'look' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
@@ -14487,7 +14535,7 @@ async function run(id) {
         if (kind_ === 'low') lowFx(mv.kind === 'low' ? mv : { ...mv, fx: 'sweep' }, approach, E)
         else if (mv.ranged) anim(E, [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateY(-6px)', offset: .5 }, { transform: 'scale(1)' }], { duration: approach })
         if (mv.ranged && !feint && kind_ !== 'low') incomingFx(mv, C.e, C.p, approach)
-        if (trainer?.story && Math.random() < 0.4 + trainer.step * 0.15) setTimeout(() => { if (live()) glitchFx(trainer.step) }, approach * rnd(0.2, 0.7))   // their machine glitches follow them in
+        if (trainer?.story && Math.random() < 0.4 + trainer.glitch * 0.15) setTimeout(() => { if (live()) glitchFx(trainer.glitch) }, approach * rnd(0.2, 0.7))   // their machine glitches follow them in
         else { const k = approach / (approach + 160); anim(E, [{ transform: 'translate(0,0)' }, { transform: 'translate(12px,-6px)', offset: k * .8 }, { transform: 'translate(-96px,70px)', offset: k }, { transform: 'translate(0,0)' }], { duration: approach + 160, easing: 'ease-in' }) }
         await W(approach + feint); rg.clear()
         if (!first) await W(kind_ === 'low' ? 260 : 230)
@@ -15127,7 +15175,7 @@ async function run(id) {
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
   /**
-   * Herb's or Paul's next glitcher battle (STORY): caught at the machine as
+   * Herb's, Paul's or Unc's next glitcher battle (STORY): caught at the machine as
    * it glitches, the VS splash and their words, then the battle. A win pays
    * tokens, hands back a pack from their card-show stock and moves their
    * story on; a loss brings them back for the same battle a few taps later.
