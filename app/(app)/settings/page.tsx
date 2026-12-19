@@ -13,9 +13,9 @@ import { POSES, POSE_LABELS, characterById, characterSrc, readChoice, type Choic
 
 /*
  * Per-device settings: a phone and a laptop can each be set up their own way.
- * The exceptions are your display name and "Show my activity", which are
- * saved to your account (profiles.display_name, v74's profiles.show_in_feed)
- * since they decide what others see. Alex points members here for their
+ * The exceptions are your display name, "Show my activity" and your ghost
+ * team's intro, which are saved to your account (profiles.display_name, v74's
+ * profiles.show_in_feed, v137's ghost_intros) since they decide what others see. Alex points members here for their
  * display name when they pick their character in the battle game. "Start on"
  * is per device too, kept in a cookie (lib/startTab.ts) so `/` can redirect.
  */
@@ -77,6 +77,7 @@ export default function SettingsPage() {
             options={[['tap', 'Tap to continue'], ['auto', 'Automatic']]} />
         </Row>
         <BattleResetRow />
+        <GhostIntroRow />
       </Group>
 
       <Group title="Display">
@@ -262,6 +263,61 @@ function PoseRow() {
           )
         })}
       </div>
+    </Row>
+  )
+}
+
+/** The longest an intro line can be: the battle game's speech box (GHOST_INTRO_LEN there; ghost_intro_set cuts to it). */
+const GHOST_INTRO_LEN = 70
+
+/**
+ * What your ghost team says when another player meets it in the battle game: one or two lines (v137,
+ * ghost_intro_set). Left blank, the game picks one of its own intros. Saved to your account.
+ */
+function GhostIntroRow() {
+  const toast = useToast()
+  const [saved, setSaved] = useState<string[] | null>(null)
+  const [lines, setLines] = useState(['', ''])
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    createClient().rpc('ghost_intro_get').then(({ data, error }) => {
+      if (error) return   // before v137: the row stays disabled
+      const got = Array.isArray(data) ? (data as string[]).slice(0, 2) : []
+      setSaved(got); setLines([got[0] ?? '', got[1] ?? ''])
+    })
+  }, [])
+  const tidy = (l: string) => l.replace(/\s+/g, ' ').trim()
+  const next = lines.map(tidy).filter(Boolean)
+  const changed = !!saved && next.join('\n') !== saved.join('\n')
+
+  async function save(clear = false) {
+    setBusy(true)
+    const { data, error } = await createClient().rpc('ghost_intro_set', { p_lines: clear ? [] : next })
+    setBusy(false)
+    if (error) { toast.error('Could not save that. Try again.'); return }
+    const got = Array.isArray(data) ? (data as string[]) : []
+    setSaved(got); setLines([got[0] ?? '', got[1] ?? ''])
+    toast.ok(got.length ? 'Ghost team intro saved.' : 'Cleared: your ghost team uses the game\'s intros.')
+  }
+
+  return (
+    <Row label="Ghost team intro" hint="What your ghost team says when another player meets it at the machine. Leave it blank and the game picks one of its own. Saved to your account.">
+      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (changed && !busy) save() }}>
+        {[0, 1].map((i) => (
+          <div key={i} className="relative">
+            <input type="text" value={lines[i]} maxLength={GHOST_INTRO_LEN} disabled={!saved}
+              onChange={(e) => setLines((ls) => ls.map((l, j) => (j === i ? e.target.value : l)))}
+              placeholder={i === 0 ? "I'm not here right now, but my team is." : 'Leave a message after the battle.'}
+              aria-label={`Ghost team intro, line ${i + 1}`}
+              className="w-full bg-paper border border-card-border rounded-xl pl-3 pr-12 min-h-10 text-sm outline-none focus:border-signal focus:ring-2 focus:ring-signal/20 placeholder:text-muted" />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted tabular-nums">{GHOST_INTRO_LEN - lines[i].length}</span>
+          </div>
+        ))}
+        <div className="flex gap-2 justify-end">
+          {!!saved?.length && <Button type="button" variant="ghost" disabled={busy} onClick={() => save(true)}>Use the game&apos;s</Button>}
+          <Button type="submit" disabled={!changed || busy}>{busy ? 'Saving…' : 'Save'}</Button>
+        </div>
+      </form>
     </Row>
   )
 }
