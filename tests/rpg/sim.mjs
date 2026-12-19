@@ -35,6 +35,8 @@ import { pathToFileURL } from 'node:url'
 import { openGame } from './harness.mjs'
 
 const N = +(process.env.SIM_N ?? 2000), ONLY = process.env.SIM_ONLY ?? ''
+// The difficulty (game.js foeTune): SIM_MODE=easy|normal|hard, and a losing streak (SIM_LOSSES) or a sweeping one (SIM_SWEEPS).
+const TUNE = { mode: process.env.SIM_MODE ?? 'normal', losses: +(process.env.SIM_LOSSES ?? 0), sweeps: +(process.env.SIM_SWEEPS ?? 0) }
 
 /*
  * The player, by skill: `strike` is the spread (ms, one standard deviation)
@@ -61,8 +63,10 @@ export const SKILLS = {
   skilled: { strike: 60, defend: 50, fooled: 0.15, potions: 3, heavyParry: 0.08, rest: 35 },
 }
 
-export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 0.25 }, PAIR_LV = 0 }) {
+export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 0.25 }, PAIR_LV = 0, TUNE = {} }) {
   const R = Math.random
+  // The difficulty, as the game tunes a trainer and their team (tunedTrainer, tunedTeam).
+  const K = foeTune(TUNE.mode, TUNE.losses, TUNE.sweeps)
   const gauss = () => { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()) }
   // Your ring, as the game grades it (accuracy()).
   const grade = (dt) => (dt <= 40 ? { mult: 1.6, miss: false } : dt <= 320 ? { mult: 1.45 - (dt - 40) / 280 * 0.65, miss: false } : { mult: 0.7, miss: true })
@@ -140,8 +144,8 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   }
 
   /* ── one battle ── */
-  function battle(skill, T, teamOf, party) {
-    const foes = giveFoeItems(T, teamOf(party.map((m) => m.level)), R), spent = new Set()
+  function battle(skill, T0, teamOf, party) {
+    const T = tunedTrainer(T0, K), foes = giveFoeItems(T, tunedTeam(teamOf(party.map((m) => m.level)), K.lv), R), spent = new Set()
     const movesFor = (f, last) => T.movesFor?.(f) || (T.sig && last && T.sig) || ((T.region === 'kanto' || (T.strong && !last)) && strongMoves(f)) || TRAINER_MOVES[f.name] || WILD_MOVES[f.types[0]] || WILD_MOVES.normal
     let restores = T.restores ?? 1, potions = skill.potions, pp = 3, switches = T.switches ?? 0
     // As the game keeps them: the one out, and the rest in order, the ace last.
@@ -200,7 +204,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       if (!charged && !exposed && R() < 0.25 * 0.5) continue   // now and then a stat move instead (left out: its effect)
       const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
       const ranked = fm.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
-      const mv = charged ?? ranked[exposed || R() < 0.7 ? 0 : Math.min(1, ranked.length - 1)]
+      const mv = charged ?? ranked[exposed || R() < (T.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]
       if (mv.charge && charged !== mv) { charged = mv; continue }
       const released = charged === mv; charged = null
       const heavy = heavyRoll(mv, T, R, released)
@@ -211,7 +215,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       for (let h = 0; h < hits; h++) {
         const low = tell === 'lowHigh' ? h === 0 : mv.kind === 'low'
         const base = released ? 560 : rampage && h ? 400 : mv.fast ? 640 : h === 0 ? 860 : 560
-        const approach = base * (T.ringFast ?? 0.8) * (0.75 + R() * 0.4)
+        const approach = base * (T.ringFast ?? 0.8) * (T.ringMul ?? 1) * (0.75 + R() * 0.4)
         const fooled = tell && (tell === 'double' ? h === hits - 1 : h === 0) && R() < skill.fooled
         const d = defend(guardOf(guards, me), { low, heavy: heavy || (rampage > 0 && h === hits - 1), approach, fooled }, skill)
         faced++; if (d.evaded) evaded++
@@ -230,10 +234,10 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   /* ── a double battle: your first two against one of each pair's three ── */
   // Your own Earthquake rolling into your partner, who can jump it (no guard or stun in it).
   const jumpTaken = (approach, skill) => takenOf(defendResult({ btn: 'up' }, Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach)), true, 1))
-  function duoBattle(skill, crew, party) {
+  function duoBattle(skill, crew0, party) {
     cut.clear()   // (Intimidate is left out of double battles)
-    const lv = Math.max(...party.map((m) => m.level))
-    const teams = crew.map((T) => { const t = giveFoeItems(T, pairTeam(T, lv, R), R); t.at(-1).pairAce = true; return t }), spent = new Set()
+    const lv = Math.max(...party.map((m) => m.level)), crew = crew0.map((T) => tunedTrainer(T, K))
+    const teams = crew.map((T) => { const t = giveFoeItems(T, tunedTeam(pairTeam(T, lv, R), K.lv), R); t.at(-1).pairAce = true; return t }), spent = new Set()
     const field = teams.map((t, i) => ({ m: t[0], T: crew[i], bench: t.slice(1), charged: null, statused: false }))
     const restores = crew.map((T) => T.restores ?? 0)
     const mine = party.slice(0, 2), up = (side) => side.filter((x) => x && x.hp > 0)
@@ -316,7 +320,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
           const heavy = !spread && heavyRoll(mv, a.slot.T, R, !!a.released)
           let rings = 0, evaded = 0
           hitting: for (const t of targets) for (let h = 0; h < hits && t.hp > 0; h++) {
-            const approach = (a.released || mv.fast ? 640 : h === 0 ? 820 : 560) * (0.75 + R() * 0.4) * (a.slot.T.duoFast ?? 1)
+            const approach = (a.released || mv.fast ? 640 : h === 0 ? 820 : 560) * (0.75 + R() * 0.4) * (a.slot.T.duoFast ?? 1) * (a.slot.T.ringMul ?? 1)
             const d = defend(guardOf(guards, t), { low: mv.kind === 'low', heavy: heavy || (!!mv.rampage && h === hits - 1), approach, fooled: false }, skill)
             rings++; if (d.evaded) evaded++
             if (d.taken > 0) hit(t, damage(a.who, t, mv, d.taken * (spread ? 0.75 : 1)))
@@ -393,10 +397,11 @@ const g = await openGame()
 try {
   await g.page.click('#mPlay'); await g.page.waitForTimeout(800)
   const t0 = Date.now()
-  const rows = await g.page.evaluate(simulate, { N, SKILLS, ONLY, AIMS, PAIR_AIM, PAIR_LV: +(process.env.SIM_PAIR_LV ?? 0) })
+  const rows = await g.page.evaluate(simulate, { N, SKILLS, ONLY, AIMS, PAIR_AIM, PAIR_LV: +(process.env.SIM_PAIR_LV ?? 0), TUNE })
   const pct = (x) => `${Math.round(x * 100)}%`.padStart(5)
   const flag = (r) => { const d = r.average - r.aim; return Math.abs(d) <= 0.1 ? '' : d > 0 ? '  easier than the aim' : '  harder than the aim' }
   let group = ''
+  if (TUNE.mode !== 'normal' || TUNE.losses || TUNE.sweeps) console.log(`\nDifficulty: ${TUNE.mode}, ${TUNE.losses} losses in a row, ${TUNE.sweeps} sweeps in a row.`)
   console.log(`\n${N} battles a matchup, in ${Math.round((Date.now() - t0) / 1000)} s. Win rates for a player arriving with their best at Lv (a leader's ace − 3; a story battle's − 5).\n`)
   console.log(`${'Challenge'.padEnd(12)} ${'Lv'.padStart(3)} ${'Ace'.padStart(4)}  casual average skilled   aim   HP bars lost (skilled)`)
   for (const r of rows) {
