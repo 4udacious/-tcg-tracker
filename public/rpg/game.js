@@ -8555,18 +8555,21 @@ async function run(id) {
     'QUICK ATTACK': 'quick', 'FAKE OUT': 'quick', 'FEINT ATTACK': 'quick', 'PHANTOM FORCE': 'phantom', ASTONISH: 'phantom',
     DIG: 'dig', ROLLOUT: 'roll', 'PLAY ROUGH': 'rough', 'DOUBLE KICK': 'strike', 'DYNAMIC PUNCH': 'strike', 'BRAVE BIRD': 'strike', 'ZEN HEADBUTT': 'strike', 'IRON HEAD': 'strike', HEADBUTT: 'strike', 'BODY SLAM': 'strike',
     'X-SCISSOR': 'xslash', 'VINE WHIP': 'whip', 'KARATE CHOP': 'chop', 'BRICK BREAK': 'chop', 'CROSS CHOP': 'chop', 'DUAL CHOP': 'chop', 'IRON TAIL': 'chop',
+    // Hoenn and Sinnoh's moves: some wear an old look that fits them, the rest have their own (below, from 'punch' on).
+    'VACUUM WAVE': 'waves', SLUDGE: 'lob', 'MUD BOMB': 'lob', 'MIRROR SHOT': 'beam', 'SIGNAL BEAM': 'beam', 'POWER WHIP': 'whip', 'SHADOW FORCE': 'phantom',
+    'PSYCHO BOOST': 'psy', 'CROSS POISON': 'xslash', 'MAGICAL LEAF': 'leaves', 'ICE SHARD': 'icicle',
+    'FIRE PUNCH': 'punch', 'ICE PUNCH': 'punch', 'THUNDER PUNCH': 'punch', 'DRAIN PUNCH': 'punch', 'MACH PUNCH': 'punch', 'BULLET PUNCH': 'punch',
+    'SUCKER PUNCH': 'punch', 'SKY UPPERCUT': 'punch', 'METEOR MASH': 'punch', 'BLAZE KICK': 'punch',
+    'THUNDER FANG': 'fang', 'ICE FANG': 'fang', 'POISON FANG': 'fang',
+    'LEAF BLADE': 'blade', 'NIGHT SLASH': 'blade', 'SHADOW CLAW': 'blade', 'AERIAL ACE': 'blade', 'AQUA TAIL': 'blade', 'PSYCHO CUT': 'cutter', 'SPACIAL REND': 'rend',
+    'AURA SPHERE': 'sphere', 'FOCUS BLAST': 'sphere', 'MIST BALL': 'sphere', 'LUSTER PURGE': 'sphere',
+    'DRACO METEOR': 'meteor', JUDGMENT: 'skybeam', 'DOOM DESIRE': 'skybeam',
+    'FLARE BLITZ': 'rush', 'WOOD HAMMER': 'rush', 'DOUBLE-EDGE': 'rush', 'GIGA IMPACT': 'rush', 'DRAGON RUSH': 'rush', 'EXTREME SPEED': 'rush',
+    'HEAD SMASH': 'rush', 'AQUA JET': 'rush', 'SHADOW SNEAK': 'rush', 'CLOSE COMBAT': 'flurry', SUPERPOWER: 'flurry', 'CRUSH GRIP': 'grip',
+    'WATER SPOUT': 'geyser', ERUPTION: 'geyser', 'HYDRO CANNON': 'cannon', 'BLAST BURN': 'cannon', 'ROCK WRECKER': 'cannon', 'FRENZY PLANT': 'roots',
+    'LEAF STORM': 'storm', 'MAGMA STORM': 'storm', 'SILVER WIND': 'wind', 'OMINOUS WIND': 'wind', 'ROAR OF TIME': 'timewarp',
+    'MUDDY WATER': 'tide', 'LAVA PLUME': 'plume', 'SEED FLARE': 'flare', OVERHEAT: 'flare',
   }
-  // Hoenn and Sinnoh's moves.
-  Object.assign(FX_BY_NAME, {
-    'AQUA JET': 'quick', 'MACH PUNCH': 'quick', 'BULLET PUNCH': 'quick', 'ICE SHARD': 'icicle', 'SHADOW SNEAK': 'phantom', 'VACUUM WAVE': 'waves', 'SUCKER PUNCH': 'quick', 'EXTREME SPEED': 'quick',
-    'THUNDER FANG': 'bite', 'ICE FANG': 'bite', 'POISON FANG': 'bite', 'FIRE PUNCH': 'strike', 'ICE PUNCH': 'strike', 'THUNDER PUNCH': 'volt', 'DRAIN PUNCH': 'strike', 'BLAZE KICK': 'roll',
-    'SKY UPPERCUT': 'chop', 'NIGHT SLASH': 'claws', 'SHADOW CLAW': 'claws', 'PSYCHO CUT': 'blades', 'CROSS POISON': 'xslash', 'AERIAL ACE': 'blades', 'LEAF BLADE': 'xslash', 'AQUA TAIL': 'whip',
-    'DRAGON RUSH': 'rough', 'METEOR MASH': 'blast', 'POWER WHIP': 'whip', 'AURA SPHERE': 'orb', 'FOCUS BLAST': 'blast', 'SIGNAL BEAM': 'beam', 'SILVER WIND': 'gust', 'MAGICAL LEAF': 'leaves',
-    'OMINOUS WIND': 'gust', SLUDGE: 'lob', 'MUD BOMB': 'lob', 'MIRROR SHOT': 'beam', 'LAVA PLUME': 'erupt', 'MUDDY WATER': 'waves', 'CLOSE COMBAT': 'rough', SUPERPOWER: 'strike', OVERHEAT: 'blast',
-    'DRACO METEOR': 'rock', 'LEAF STORM': 'petals', 'PSYCHO BOOST': 'psy', 'FLARE BLITZ': 'roll', 'WOOD HAMMER': 'chop', 'HEAD SMASH': 'strike', 'DOUBLE-EDGE': 'strike', 'GIGA IMPACT': 'blast',
-    'ROCK WRECKER': 'rock', 'BLAST BURN': 'erupt', 'HYDRO CANNON': 'jet', 'FRENZY PLANT': 'whip', 'ROAR OF TIME': 'beam', ERUPTION: 'erupt', 'WATER SPOUT': 'jet', 'SPACIAL REND': 'xslash',
-    'SHADOW FORCE': 'phantom', 'DOOM DESIRE': 'beam', 'MAGMA STORM': 'jet', 'SEED FLARE': 'gleam', JUDGMENT: 'gleam', 'CRUSH GRIP': 'bite', 'MIST BALL': 'orb', 'LUSTER PURGE': 'orb',
-  })
   /** Which look a move has: its own by name, else by what it is (fx) and its type. */
   function fxRecipe(mv) {
     if (FX_BY_NAME[mv.name]) return FX_BY_NAME[mv.name]
@@ -8670,6 +8673,20 @@ async function run(id) {
     for (let i = 0; i < 6; i++) { const k = rnd(0.1, 0.8), o = rnd(-26, 26)
       part(A.x + dx * k, A.y + dy * k + o, `width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,${col})`, [{ transform: `rotate(${deg}deg) translateX(-30px)`, opacity: 0 }, { transform: `rotate(${deg}deg) translateX(0)`, opacity: 0.9, offset: 0.4 }, { transform: `rotate(${deg}deg) translateX(30px)`, opacity: 0 }], { duration: 220, delay: i * 20 }) }
   }
+  /** A comic-book POW: a jagged many-pointed star bursting at c, white at the heart. For punches and body blows. */
+  const POW = (() => { const p = []; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 24 : 50; p.push(`${(50 + Math.cos(a) * r).toFixed(1)}% ${(50 + Math.sin(a) * r).toFixed(1)}%`) } return `polygon(${p.join(',')})` })()
+  const powAt = (c, col, size = 80, delay = 0, rot = rnd(0, 30)) => part(c.x - size / 2, c.y - size / 2, `width:${size}px;height:${size}px;clip-path:${POW};background:radial-gradient(circle,#fff 0,#fff 24%,${col} 50%,${col})`,
+    [{ transform: `rotate(${rot}deg) scale(.2)`, opacity: 1 }, { transform: `rotate(${rot + 10}deg) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `rotate(${rot + 16}deg) scale(1.15)`, opacity: 0 }], { duration: 360, delay, easing: 'ease-out' })
+  /** A move's element taking hold at c: flames licking up, frost crystals, crackling bolts or poison bubbles. */
+  function elemAt(c, type, sp = 1) {
+    const [c1, c2] = fxc(type)
+    if (type === 'fire') for (let i = 0; i < 7; i++) part(c.x - 8 + rnd(-30, 30), c.y - 14 + rnd(-10, 24), `width:16px;height:28px;border-radius:50% 50% 50% 50% / 70% 70% 30% 30%;background:radial-gradient(circle at 50% 70%,#fff,${c1} 30%,${c2} 65%,transparent 75%)`,
+      [{ transform: 'translateY(0) scale(.4)', opacity: 1 }, { transform: 'translateY(-34px) scale(1.1)', opacity: 0 }], { duration: 460 * sp, delay: i * 30 * sp, easing: 'ease-out' })
+    else if (type === 'ice') for (let i = 0; i < 6; i++) part(c.x - 5, c.y - 34, `width:10px;height:34px;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 30%,50% 100%,0 30%);background:linear-gradient(#fff,${c2})`,
+      [{ transform: `rotate(${i * 60}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${i * 60}deg) scaleY(1.2)`, opacity: 1, offset: 0.4 }, { transform: `rotate(${i * 60}deg) scaleY(1.2)`, opacity: 0 }], { duration: 520 * sp, delay: i * 20 * sp })
+    else if (type === 'electric') for (let i = 0; i < 5; i++) { const a = rnd(0, Math.PI * 2); boltLine(c, { x: c.x + Math.cos(a) * 56, y: c.y + Math.sin(a) * 46 }, c2, 220 * sp, 9, i * 35 * sp) }
+    else if (type === 'poison') scatterAt(c, `width:14px;height:14px;border-radius:50%;border:2px solid ${c2};background:radial-gradient(circle at 35% 35%,#ffffff88,${c1}aa)`, 8, 34, 600 * sp, { up: -50, size: 14 })
+  }
   /** The attacker's lunge: most of the way to the target and back, `then` at contact. */
   async function lunge(el, A, T, sp, { reach = 0.78, dur = 380 } = {}) {
     const dx = T.x - A.x, dy = T.y - A.y
@@ -8728,6 +8745,118 @@ async function run(id) {
       case 'roll': anim(el, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(T.x - A.x) * 0.8}px,${(T.y - A.y) * 0.8}px) rotate(540deg)`, offset: 0.55 }, { transform: 'translate(0,0) rotate(720deg)' }], { duration: 520 * sp }); await W(290 * sp); return
       case 'volt': anim(el, [{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 8px #facc15)', offset: 0.3 }, { filter: 'none' }], { duration: 420 * sp })
         await lunge(el, A, T, sp); for (let i = 0; i < 3; i++) { const a = rnd(0, Math.PI * 2); boltLine(T, { x: T.x + Math.cos(a) * 46, y: T.y + Math.sin(a) * 40 }, '#facc15', 200 * sp, 7, i * 30) } return
+      // Hoenn and Sinnoh's own looks.
+      case 'punch': { const col = mv.name === 'DRAIN PUNCH' ? '#4ade80' : mv.name === 'METEOR MASH' ? '#fde68a' : mv.type === 'dark' ? '#7c3aed' : c2, fast = mv.prio > 0
+        if (fast) speedLines(A, T, c1)
+        if (mv.name === 'METEOR MASH') for (let i = 0; i < 4; i++) twinkle({ x: A.x + (T.x - A.x) * (0.2 + i * 0.18), y: A.y + (T.y - A.y) * (0.2 + i * 0.18) - 12 }, '#fde68a', 22, i * 50 * sp)
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.85, dur: 260 } : {}); else await W(160 * sp)
+        powAt(T, col, mv.name === 'METEOR MASH' ? 100 : 82); elemAt(T, mv.name === 'BLAZE KICK' ? 'fire' : mv.type, sp)
+        if (mv.name === 'SKY UPPERCUT') part(T.x - 8, T.y - 110, `width:16px;height:130px;transform-origin:50% 100%;border-radius:8px;background:linear-gradient(transparent,${c2},#fff)`, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: 340 * sp })
+        if (mv.name === 'DRAIN PUNCH') for (let i = 0; i < 5; i++) travel(T, A, 'border-radius:50%;background:radial-gradient(circle,#fff,#4ade80 60%,transparent 75%)', 420 * sp, { delay: (160 + i * 50) * sp, arc: rnd(-20, 30), off: rnd(-14, 14), w: 12, h: 12 })
+        await W(150 * sp); return }
+      case 'fang': if (el) await lunge(el, A, T, sp); else await W(160 * sp)
+        chomp(T, mv.type === 'ice' ? '#e0f2fe' : mv.type === 'electric' ? '#fef08a' : '#f5d0fe'); glowAt(T, c2, 96, 320 * sp); elemAt(T, mv.type, sp); await W(150 * sp); return
+      case 'blade': { const col = mv.type === 'dark' ? '#a855f7' : mv.type === 'flying' ? '#f8fafc' : c2, edge = mv.type === 'dark' ? '#1e1b4b' : '#fff', n = mv.name === 'SHADOW CLAW' ? 3 : 1, fast = mv.name === 'AERIAL ACE'
+        if (fast) speedLines(A, T)
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.85, dur: 260 } : {}); else await W(160 * sp)
+        for (let i = 0; i < n; i++) part(T.x - 55 + (i - (n - 1) / 2) * 18, T.y - 55, `width:110px;height:110px;border-radius:50%;border:${n > 1 ? 6 : 9}px solid transparent;border-top-color:${col};filter:drop-shadow(0 0 4px ${col}) drop-shadow(0 -2px 0 ${edge})`,
+          [{ transform: 'rotate(-80deg)', opacity: 0 }, { transform: 'rotate(-20deg)', opacity: 1, offset: 0.3 }, { transform: 'rotate(60deg)', opacity: 0 }], { duration: 360 * sp, delay: i * 50 * sp, easing: 'cubic-bezier(.2,.8,.3,1)' })
+        if (mv.type === 'grass') scatterAt(T, 'width:12px;height:8px;border-radius:0 100% 0 100%;background:#4ade80', 7, 54, 540 * sp, { spin: 400, size: 12 })
+        if (mv.type === 'water') scatterAt(T, 'width:8px;height:8px;border-radius:50%;background:#93c5fd;box-shadow:0 0 6px #3b82f6', 12, 54, 520 * sp, { gravity: 40, up: -20 })
+        await W(150 * sp); return }
+      case 'cutter': for (let i = 0; i < 2; i++) travel(A, T, `border-radius:50%;border:6px solid transparent;border-right-color:${c2};filter:drop-shadow(0 0 5px ${c2}) drop-shadow(0 0 2px #fff)`, 320 * sp, { delay: i * 80 * sp, spin: 720, from: 0.7, to: 1.4, off: i ? 12 : -12, w: 44, h: 44 }); return done(420)
+      case 'rend': flash('#f5d0fe', 0.35, 200)
+        part(T.x - 85, T.y - 15, 'width:170px;height:30px;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(180deg,#f9a8d4,#4c1d95 30%,#000 50%,#4c1d95 70%,#f9a8d4)',
+          [{ transform: 'rotate(-30deg) scale(0,.1)', opacity: 1 }, { transform: 'rotate(-30deg) scale(1,.15)', opacity: 1, offset: 0.3 }, { transform: 'rotate(-30deg) scale(1.1,1.4)', opacity: 1, offset: 0.7 }, { transform: 'rotate(-30deg) scale(1.2,0)', opacity: 0 }], { duration: 600 * sp })
+        marks(T, '#f9a8d4', 1, -30, 180, 4); for (let i = 0; i < 5; i++) twinkle({ x: T.x + rnd(-60, 60), y: T.y + rnd(-36, 36) }, '#f0abfc', 16, (200 + i * 50) * sp); return done(600)
+      case 'sphere': { const look = { 'AURA SPHERE': ['#dbeafe', '#3b82f6'], 'FOCUS BLAST': ['#fef3c7', '#f59e0b'], 'MIST BALL': ['#fdf2f8', '#f9a8d4'], 'LUSTER PURGE': ['#eff6ff', '#60a5fa'] }[mv.name] ?? [c1, c2]
+        const ball = `border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,${look[0]} 35%,${look[1]} 70%,transparent 74%);box-shadow:0 0 18px ${look[1]},0 0 6px #fff`
+        part(A.x - 15, A.y - 15, 'width:30px;height:30px;' + ball, [{ transform: 'scale(.2)', opacity: 0.6 }, { transform: 'scale(1)', opacity: 1, offset: 0.9 }, { transform: 'scale(1)', opacity: 0 }], { duration: 220 * sp }); await W(200 * sp)
+        travel(A, T, ball, D, { from: 1, to: mv.name === 'FOCUS BLAST' ? 2.4 : 1.8, w: 30, h: 30 })
+        travel(A, T, `border-radius:50%;border:3px dashed ${look[0]}`, D, { spin: 900, from: 1.3, to: 2.5, w: 30, h: 30 })
+        if (mv.name === 'MIST BALL') for (let i = 0; i < 5; i++) travel(A, T, 'border-radius:50%;background:radial-gradient(#ffffffaa,transparent 70%)', D, { delay: i * 40 * sp, off: rnd(-18, 18), from: 0.8, to: 2, w: 26, h: 26 })
+        await W(D); ringAt(T, look[1], 104, 360 * sp, 5); return done(80) }
+      case 'meteor': for (let i = 0; i < 5; i++) { const at = { x: T.x + rnd(-38, 38), y: T.y + rnd(-22, 22) }, from = { x: at.x - 140, y: at.y - 220 }
+          travel(from, at, `border-radius:50%;background:radial-gradient(circle at 60% 60%,#fff,${c1} 30%,${c2} 60%,#312e81);box-shadow:0 0 16px ${c2},-14px -20px 18px -4px ${c2}`, 360 * sp, { delay: i * 90 * sp, from: 0.9, to: 1.5, w: 26, h: 26 })
+          setTimeout(() => glowAt(at, c2, 80, 260), (360 + i * 90) * sp) }
+        setTimeout(() => shake(5, 360), 420 * sp); return done(820)
+      case 'skybeam': { const doom = mv.name === 'DOOM DESIRE', col = doom ? '#e2e8f0' : '#fde68a', spots = doom ? [T] : [0, 1, 2, 3, 4].map((i) => ({ x: T.x + (i - 2) * 24 + rnd(-6, 6), y: T.y + rnd(-10, 10) }))
+        if (doom) for (let i = 0; i < 3; i++) twinkle({ x: T.x + rnd(-24, 24), y: T.y - 110 + rnd(-12, 12) }, '#fff', 26, i * 60 * sp)
+        spots.forEach((s, i) => { const w = doom ? 46 : 16, at = (doom ? 200 : i * 60) * sp
+          part(s.x - w / 2, s.y - 200, `width:${w}px;height:220px;transform-origin:50% 0;border-radius:${w}px;background:linear-gradient(90deg,transparent,${col} 30%,#fff 50%,${col} 70%,transparent);box-shadow:0 0 16px ${col}`,
+            [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1) scaleX(.2)', opacity: 0 }], { duration: 420 * sp, delay: at })
+          setTimeout(() => glowAt({ x: s.x, y: s.y + 10 }, col, doom ? 120 : 54, 280), at + 130 * sp) })
+        flash('#fff', 0.3, 200); return done(doom ? 640 : 560) }
+      case 'rush': { const fire = mv.type === 'fire', fast = mv.prio > 0, heavy = ['GIGA IMPACT', 'HEAD SMASH', 'DOUBLE-EDGE', 'WOOD HAMMER', 'FLARE BLITZ'].includes(mv.name)
+        const aura = mv.name === 'GIGA IMPACT' ? '#a855f7' : mv.type === 'normal' ? '#fde68a' : c2
+        if (el) anim(el, [{ filter: 'none' }, { filter: `brightness(1.25) drop-shadow(0 0 10px ${aura}) drop-shadow(0 0 4px ${aura})`, offset: 0.25 }, { filter: `brightness(1.25) drop-shadow(0 0 10px ${aura})`, offset: 0.7 }, { filter: 'none' }], { duration: 640 * sp })
+        if (fast) speedLines(A, T, c1)
+        const trail = fire ? `border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(${c1},${c2} 60%,transparent 72%)` : `border-radius:50%;background:radial-gradient(${c1},${aura} 60%,transparent 72%)`
+        for (let i = 0; i < 8; i++) { const k = i / 8 * 0.8
+          part(A.x + (T.x - A.x) * k - 9 + rnd(-8, 8), A.y + (T.y - A.y) * k - 9 + rnd(-8, 8), 'width:18px;height:18px;' + trail, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 0.9, offset: 0.3 }, { transform: 'scale(.3) translateY(-12px)', opacity: 0 }], { duration: 420 * sp, delay: ((fast ? 40 : 100) + i * 22) * sp }) }
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.88, dur: 260 } : { reach: 0.85, dur: 460 }); else await W(200 * sp)
+        powAt(T, aura, heavy ? 112 : 86); ringAt(T, aura, heavy ? 124 : 92, 380 * sp, 6); if (fire) elemAt(T, 'fire', sp)
+        if (heavy) { shake(7, 380); flash(aura, 0.25, 160) }
+        await W(150 * sp); return }
+      case 'flurry': { const dx = T.x - A.x, dy = T.y - A.y
+        if (el) anim(el, [{ transform: 'translate(0,0)' }, { transform: `translate(${dx * 0.8}px,${dy * 0.8}px)`, offset: 0.2 },
+          ...[0, 1, 2, 3].flatMap((i) => [{ transform: `translate(${dx * 0.7}px,${dy * 0.7}px)`, offset: 0.25 + i * 0.13 }, { transform: `translate(${dx * 0.82}px,${dy * 0.82}px)`, offset: 0.31 + i * 0.13 }]), { transform: 'translate(0,0)' }], { duration: 760 * sp })
+        await W(150 * sp); for (let i = 0; i < 6; i++) powAt({ x: T.x + rnd(-32, 32), y: T.y + rnd(-30, 24) }, i % 2 ? c2 : '#fde68a', rnd(44, 66), i * 70 * sp)
+        setTimeout(() => shake(4, 300), 300 * sp); await W(520 * sp); return }
+      case 'grip': for (const s of [-1, 1]) part(T.x - 22 + s * 70, T.y - 40, 'width:44px;height:80px;border-radius:22px 22px 18px 18px;background:repeating-linear-gradient(180deg,#e5e7eb 0 15px,#6b7280 15px 18px);border:3px solid #4b5563',
+          [{ transform: 'translateX(0) scaleX(1)', opacity: 0 }, { transform: `translateX(${-s * 30}px)`, opacity: 1, offset: 0.4 }, { transform: `translateX(${-s * 46}px) scaleX(.85)`, opacity: 1, offset: 0.75 }, { transform: `translateX(${-s * 46}px) scaleX(.85)`, opacity: 0 }], { duration: 560 * sp, easing: 'ease-in' })
+        setTimeout(() => { powAt(T, '#fde68a', 72); shake(4, 260) }, 400 * sp); return done(580)
+      case 'geyser': { const fire = mv.type === 'fire', col = fire ? '#f97316' : '#3b82f6', light = fire ? '#fde68a' : '#e0f2fe'
+        part(A.x - 18, A.y - 150, `width:36px;height:170px;transform-origin:50% 100%;border-radius:18px 18px 6px 6px;background:linear-gradient(${light},${col} 50%,transparent);box-shadow:0 0 16px ${col}`,
+          [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1.05)', opacity: 1, offset: 0.6 }, { transform: 'scaleY(1.1) scaleX(.3)', opacity: 0 }], { duration: 640 * sp, easing: 'ease-out' })
+        scatterAt({ x: A.x, y: A.y - 140 }, `width:12px;height:12px;border-radius:50%;background:radial-gradient(${light},${col} 70%)`, 10, 50, 500 * sp, { up: -10, gravity: 40, size: 12 })
+        for (let i = 0; i < 14; i++) { const at = { x: T.x + rnd(-46, 46), y: T.y + rnd(-26, 26) }
+          travel({ x: at.x - 24 + rnd(-10, 10), y: at.y - 110 }, at, `border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;background:radial-gradient(circle at 40% 60%,${light},${col} 60%);box-shadow:0 0 8px ${col}`, 260 * sp, { delay: (280 + i * 30) * sp, arc: 1, from: 0.8, to: 1.3, w: fire ? 14 : 11, h: fire ? 14 : 15 }) }
+        setTimeout(() => glowAt(T, col, 110, 360), 560 * sp)
+        if (fire) shake(5, 500); return done(860) }
+      case 'cannon': { const look = { water: ['#e0f2fe', '#2563eb'], fire: ['#fef08a', '#ea580c'] }[mv.type] ?? [c1, c2], rocky = mv.type === 'rock'
+        const css = rocky ? 'border-radius:42% 55% 48% 52%;background:radial-gradient(circle at 35% 30%,#e7d7a8,#8b6d3a 60%,#57401f);border:2px solid #44300f' : `border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,${look[0]} 25%,${look[1]} 65%);box-shadow:0 0 22px ${look[1]}`
+        glowAt(A, look[1], 90, 360 * sp)
+        travel(A, T, css, 460 * sp, { from: 0.6, to: 2.2, spin: rocky ? 400 : 0, arc: rocky ? 40 : 0, w: 34, h: 32 }); await W(460 * sp)
+        glowAt(T, look[1], 160, 420); ringAt(T, look[0], 140, 440, 7); ringAt(T, look[1], 110, 380, 5, 80); shake(7, 420)
+        if (mv.type === 'water') scatterAt(T, 'width:10px;height:10px;border-radius:50%;background:#93c5fd;box-shadow:0 0 6px #3b82f6', 16, 80, 560, { gravity: 50, size: 10 })
+        else if (rocky) scatterAt(T, 'width:14px;height:12px;border-radius:30%;background:#a8a29e;border:1px solid #57534e', 12, 70, 600, { gravity: 60, spin: 400, size: 14 })
+        else elemAt(T, 'fire', sp)
+        return done(220) }
+      case 'roots': for (let i = 0; i < 5; i++) { const x = T.x - 50 + i * 25 + rnd(-6, 6), h = rnd(60, 100), lean = rnd(-18, 18)
+          part(x - 9, T.y + 40 - h, `width:18px;height:${h}px;transform-origin:50% 100%;border-radius:50% 50% 4px 4px / 90% 90% 4px 4px;background:linear-gradient(90deg,#14532d,#22c55e 45%,#86efac 55%,#15803d)`,
+            [{ transform: `rotate(${lean}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${lean * 0.6}deg) scaleY(1.1)`, opacity: 1, offset: 0.35 }, { transform: `rotate(${lean * 0.4}deg) scaleY(1)`, opacity: 1, offset: 0.75 }, { transform: `rotate(${lean * 0.4}deg) scaleY(.2)`, opacity: 0 }], { duration: 640 * sp, delay: i * 50 * sp, easing: 'ease-out' }) }
+        scatterAt({ x: T.x, y: T.y + 36 }, 'width:9px;height:8px;border-radius:30%;background:#a16207', 10, 60, 520 * sp, { up: -40, gravity: 30, spin: 300, size: 9 }); shake(5, 400); return done(640)
+      case 'storm': { const fire = mv.type === 'fire', css = fire ? `width:16px;height:22px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(#fff,${c1} 30%,${c2} 65%,transparent 75%)` : 'width:14px;height:10px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#4ade80,#15803d)'
+        if (fire) jet(A, T, [c1, c2], 360 * sp, 10, 14)
+        else for (let i = 0; i < 10; i++) travel(A, T, 'border-radius:0 100% 0 100%;background:linear-gradient(135deg,#4ade80,#15803d)', 340 * sp, { delay: i * 25 * sp, spin: 540, arc: rnd(-30, 40), off: rnd(-24, 24), w: 14, h: 10 })
+        for (let i = 0; i < 16; i++) { const r0 = rnd(26, 54), a0 = rnd(0, 360), frames = []
+          for (let k = 0; k <= 6; k++) { const a = (a0 + k * 120) * Math.PI / 180, r = r0 * (1 - k * 0.05); frames.push({ transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.5 - k * 8}px) rotate(${k * 120}deg)`, opacity: k === 6 ? 0 : 1 }) }
+          part(T.x - 7, T.y + 10, css, frames, { duration: 620 * sp, delay: (260 + i * 18) * sp }) }
+        if (fire) glowAt(T, c2, 130, 700 * sp); return done(940) }
+      case 'wind': { const ghost = mv.type === 'ghost', css = ghost ? 'border-radius:50%;background:radial-gradient(#c4b5fd,#6d28d9aa 50%,transparent 72%)' : 'border-radius:50%;background:linear-gradient(135deg,#fff,#cbd5e1 60%,#94a3b8);box-shadow:0 0 6px #fff'
+        for (let i = 0; i < 22; i++) travel(A, T, css, 420 * sp, { delay: i * 20 * sp, arc: Math.sin(i) * 40, spin: 360, off: rnd(-34, 34), from: 0.6, to: ghost ? 1.8 : 1.2, w: ghost ? 20 : 9, h: ghost ? 20 : 6 })
+        for (let i = 0; i < 2; i++) travel(A, T, `border-radius:50%;border:3px solid transparent;border-top-color:${ghost ? '#a78bfa' : '#e2e8f0'}`, 420 * sp, { delay: i * 120 * sp, spin: 540, from: 0.8, to: 2, w: 40, h: 40 }); return done(820) }
+      case 'timewarp': flash('#bfdbfe', 0.45, 260)
+        for (let i = 0; i < 4; i++) ringAt(A, i % 2 ? '#60a5fa' : '#e0e7ff', 120, 600 * sp, 4, i * 70 * sp)
+        wavesTo(A, T, '#93c5fd', 520 * sp, 5, false, '#3b82f6')
+        if (el) anim(el, [{ filter: 'none' }, { filter: 'brightness(1.4) drop-shadow(0 0 12px #60a5fa)', offset: 0.4 }, { filter: 'none' }], { duration: 700 * sp })
+        part(T.x - 42, T.y - 42, 'width:84px;height:84px;border-radius:50%;border:3px solid #e0e7ff;box-shadow:0 0 12px #60a5fa,inset 0 0 12px #60a5fa', [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 760 * sp, delay: 300 * sp })
+        part(T.x - 2, T.y - 34, 'width:4px;height:34px;transform-origin:50% 100%;background:#fff;border-radius:2px;box-shadow:0 0 6px #60a5fa', [{ transform: 'rotate(0)', opacity: 1 }, { transform: 'rotate(-720deg)', opacity: 0 }], { duration: 760 * sp, delay: 300 * sp })
+        return done(860)
+      case 'tide': { const mud = mv.name === 'MUDDY WATER', top = mud ? '#d6b878' : '#e0f2fe', body = mud ? '#92602a' : '#3b82f6'
+        travel({ x: A.x, y: A.y + 10 }, { x: T.x, y: T.y + 10 }, `border-radius:70% 40% 8px 8px / 100% 80% 8px 8px;background:linear-gradient(${top},${body} 30%,${body}cc);box-shadow:inset 0 6px 0 #ffffffcc,inset 10px 0 12px #ffffff55`, 520 * sp, { from: 0.5, to: 1.6, w: 90, h: 50 })
+        for (let i = 0; i < 10; i++) travel({ x: A.x - 30 + i * 7, y: A.y - 12 }, { x: T.x - 50 + i * 11, y: T.y - 30 }, 'border-radius:50%;background:#fff;box-shadow:0 0 4px #fff', 520 * sp, { from: 0.6, to: 1.4, arc: rnd(4, 16), w: 9, h: 9 })
+        setTimeout(() => scatterAt(T, `width:9px;height:9px;border-radius:50%;background:${mud ? '#a16207' : '#93c5fd'}`, 14, 60, 560, { gravity: 50, up: -30, size: 9 }), 460 * sp); return done(640) }
+      case 'plume': for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2
+          travel(A, { x: A.x + Math.cos(a) * 160, y: A.y + Math.sin(a) * 90 }, `border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(#fff,${c1} 25%,${c2} 60%,transparent 74%)`, 520 * sp, { from: 0.6, to: 1.8, w: 22, h: 26 }) }
+        travel(A, T, `border-radius:50%;background:radial-gradient(#fff,${c1} 25%,${c2} 60%,transparent 74%)`, 420 * sp, { from: 0.8, to: 2.4, w: 26, h: 26 })
+        ringAt(A, c2, 200, 520 * sp, 8); glowAt(A, c2, 120, 400 * sp); return done(560)
+      case 'flare': { const fire = mv.type === 'fire', col = fire ? '#f97316' : '#4ade80'
+        glowAt(A, col, 150, 420 * sp); flash(fire ? '#fed7aa' : '#dcfce7', 0.5, 220)
+        for (let i = 0; i < 3; i++) ringAt(A, i ? col : '#fff', 220, 560 * sp, 8 - i * 2, i * 90 * sp)
+        burstAt(A, col, 14, 70, 6, 420 * sp)
+        jet(A, T, fire ? ['#fef08a', '#ea580c'] : ['#f0fdf4', '#22c55e'], 420 * sp, 14, 18); return done(560) }
       default: await lunge(el, A, T, sp)   // strike, bite, claws, chops and the rest: the look lands at contact
     }
     if (R === 'bite') chomp(T, mv.name === 'FIRE FANG' ? '#fed7aa' : '#f8fafc')
@@ -8746,8 +8875,9 @@ async function run(id) {
    * have the foe's lunge instead, and a feint gets none (it would give the
    * feint away).
    */
-  const CONTACT_FX = new Set(['strike', 'bite', 'claws', 'xslash', 'chop', 'whip', 'rough', 'quick', 'phantom', 'dig', 'roll', 'volt'])
-  const FX_LEAD = { bolt: 150, thunder: 150, discharge: 250, beam: 200, psy: 250, gleam: 150, spikes: 200, erupt: 150, sound: 300, waves: 300 }
+  const CONTACT_FX = new Set(['strike', 'bite', 'claws', 'xslash', 'chop', 'whip', 'rough', 'quick', 'phantom', 'dig', 'roll', 'volt', 'punch', 'fang', 'blade', 'rush', 'flurry'])
+  const FX_LEAD = { bolt: 150, thunder: 150, discharge: 250, beam: 200, psy: 250, gleam: 150, spikes: 200, erupt: 150, sound: 300, waves: 300,
+    cutter: 320, rend: 200, sphere: 600, meteor: 450, skybeam: 330, grip: 400, geyser: 650, cannon: 460, roots: 220, storm: 600, wind: 440, timewarp: 400, tide: 520, flare: 220 }
   function incomingFx(mv, from, to, approach) {
     const shot = { ...mv, fx: mv.fx ?? 'spray' }, R = fxRecipe(shot)
     if (CONTACT_FX.has(R)) return
