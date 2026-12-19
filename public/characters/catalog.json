@@ -709,6 +709,33 @@
       "stand": 0.9556,
       "foot": 0.0211,
       "mid": 0.5283
+    },
+    {
+      "id": "CH031",
+      "name": "Malik",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_sand",
+          "label": "Forest & Sand"
+        },
+        {
+          "slug": "plum_rose",
+          "label": "Plum & Rose"
+        },
+        {
+          "slug": "maroon_steel",
+          "label": "Maroon & Steel"
+        }
+      ],
+      "aspect": 0.6523,
+      "height": 0.95,
+      "stand": 0.9766,
+      "foot": 0.0176,
+      "mid": 0.4865
     }
   ]
 }

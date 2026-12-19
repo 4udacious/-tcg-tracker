@@ -134,5 +134,8 @@
   "CH030/neutral": {"dx": -0.33},
   "CH030/challenge": {"dx": 0.05},
   "CH030/victory": {"dx": -0.03, "dy": -0.05},
-  "CH030/defeated": {"dx": -0.23, "dy": 0.17}
+  "CH030/defeated": {"dx": -0.23, "dy": 0.17},
+  "CH031": {"dy": -0.11, "scale": 0.74},
+  "CH031/challenge": {"dx": -0.04},
+  "CH031/defeated": {"dy": -0.12, "scale": 1.2}
 }
