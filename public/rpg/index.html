@@ -244,6 +244,31 @@ body.hs .tool .n { background: #2563eb; }
 .stone.glow b { color: #78350f; } .stone.hit { background: linear-gradient(#bbf7d0, #16a34a); } .stone.wrong { background: linear-gradient(#fecaca, #dc2626); }
 .track .dot { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 .track.on .dot { background: #fde047; box-shadow: 0 0 12px #fde047; }
+/* The punches: a power gauge, its needle swinging end to end; stop it in the red. */
+.swing { position: absolute; width: 124px; height: 18px; border-radius: 9px; background: rgb(15 23 42 / .8); border: 2px solid #fff; z-index: 4; pointer-events: none;
+  box-shadow: 0 0 0 2px rgb(15 23 42 / .6), 0 0 8px rgb(0 0 0 / .35); }
+.swing .band { position: absolute; top: 0; bottom: 0; background: rgb(250 204 21 / .5); }
+.swing .red { position: absolute; top: 0; bottom: 0; background: #ef4444; box-shadow: 0 0 6px #f87171; }
+.swing .needle { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1.5px #0f172a, 0 0 6px #fff; }
+.swing.stop .needle { background: #fde047; box-shadow: 0 0 0 1.5px #0f172a, 0 0 10px #fde047; }
+/* The moves that go first: a racer's start lights, red one by one, then green. */
+.lights { position: absolute; display: flex; gap: 6px; padding: 5px 7px; border-radius: 10px; background: #1e293b; border: 2px solid #fff; z-index: 4; pointer-events: none; box-shadow: 0 0 0 2px rgb(15 23 42 / .6); }
+.lights i { width: 18px; height: 18px; border-radius: 50%; background: #475569; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .3); }
+.lights i.red { background: #ef4444; box-shadow: 0 0 8px #f87171, inset 0 -3px 0 rgb(0 0 0 / .25); }
+.lights i.green { background: #4ade80; box-shadow: 0 0 10px #86efac, inset 0 -3px 0 rgb(0 0 0 / .2); }
+.lights.false i { background: #7f1d1d; box-shadow: none; }
+/* The fangs: jaws round the target that gape and snap shut. */
+.jaws { position: absolute; width: 92px; height: 92px; z-index: 5; pointer-events: none; --bite: #fff; }
+.jaw { position: absolute; left: 4px; right: 4px; height: 30px; background: #f8fafc; filter: drop-shadow(0 0 1.5px #0f172a) drop-shadow(0 0 4px rgb(0 0 0 / .45)); }
+.jaw.up { top: 12px; clip-path: polygon(0 0, 100% 0, 100% 40%, 92% 100%, 83% 40%, 75% 100%, 67% 40%, 58% 100%, 50% 40%, 42% 100%, 33% 40%, 25% 100%, 17% 40%, 8% 100%, 0 40%); }
+.jaw.dn { bottom: 12px; clip-path: polygon(0 100%, 100% 100%, 100% 60%, 92% 0, 83% 60%, 75% 0, 67% 60%, 58% 0, 50% 60%, 42% 0, 33% 60%, 25% 0, 17% 60%, 8% 0, 0 60%); }
+.jaws.bit .jaw { background: var(--bite); }
+/* Silver Wind, Magical Leaf, Ominous Wind: motes blowing in to the target's ring. */
+.gust { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.gust .goal { position: absolute; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgb(15 23 42 / .6), 0 0 8px var(--mote); }
+.gust i { position: absolute; width: 14px; height: 14px; border-radius: 50% 0; background: var(--mote); box-shadow: 0 0 0 1.5px rgb(15 23 42 / .7), 0 0 8px var(--mote); }
+.gust i.hit { background: #4ade80; transform: scale(1.5); opacity: 0; transition: transform .2s, opacity .2s; }
+.gust i.gone { background: #f87171; opacity: .4 !important; }
 /* Rhythm moves (Sing): the beats, lit as you hit them. */
 .beats { position: absolute; display: flex; gap: 8px; transform: translateX(-50%); z-index: 4; }
 .beats i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; background: rgb(15 23 42 / .6); }
@@ -1407,6 +1432,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=c3657f3ec2"></script>
+<script src="/rpg/game.js?v=6ef88b2e50"></script>
 </body>
 </html>
