@@ -4329,7 +4329,7 @@ const MIKA = {
     ['The collection will survive.', 'Barely. But it will.'],
     ['You can have this one.', 'I have... let me check... four already.'],
     ['My display case stays empty a while longer.', "That's okay. It's a nice display case."],
-    ['Respect.', 'Want to see my binder? It helps me cope.'],
+    ['Fine. Well played.', 'Want to see my binder? It helps me cope.'],
   ],
   gloat: [
     ['Another one for the shelf!', 'Collection status: one step closer.'],
@@ -4339,7 +4339,707 @@ const MIKA = {
     ['Wishlist: one item shorter!', 'Thanks for helping.'],
   ],
 }
-const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA]
+/*
+ * More everyday trainers, from Alex's character art (Drive, December 2026):
+ * the same shape as the ones above, with their art registered below (NEW_CREW_ART).
+ */
+const STELLA = {
+  short: 'STELLA', full: 'ASTROLOGER STELLA', role: 'ASTROLOGER', title: 'ASTROLOGER · MERCURY IN RETROGRADE', vs: 'stellaVs', face: 'stellaFace', body: 'stellaBody', down: 'stellaDown', faceDown: 'stellaFaceDown', tokens: '0.75', mon: 'CLEFAIRY',
+  intro: [
+    ['Wait. What\'s your sign?', "...I knew it. This was always going to happen."],
+    ['My crystal went cloudy this morning.', 'It was warning me about you.'],
+    ['The stars said a restock was coming.', "They didn't say I'd have to share it."],
+    ['Mercury is in retrograde.', 'So technically, anything I do today is not my fault.'],
+    ["My horoscope said 'a stranger will challenge you.'", 'Hi, stranger.'],
+    ['I charged these packs under the full moon.', "You're not touching them."],
+    ["My tarot pulled the Tower this morning.", "I think the Tower is you."],
+    ["Your aura is giving... beige.", "Let's fix that with a battle."],
+  ],
+  outro: [
+    ['The stars lied to me.', 'Again.'],
+    ['Okay, my moon sign saw that coming.', 'My sun sign did not.'],
+    ["I'm going home to cleanse my crystals.", 'And maybe my whole aura.'],
+    ['It was the retrograde.', "I'm almost sure it was the retrograde."],
+    ['Your energy is very... winning.', "I don't love it."],
+    ['I need to redo my birth chart.', 'Someone clearly got the time wrong.'],
+    ["The moon is void of course.", "I shouldn't have battled at all today."],
+    ["I'll light a candle about this.", "Several candles."],
+  ],
+  gloat: [
+    ['Written in the stars.', 'Literally. I wrote it down this morning.'],
+    ['Never battle a Virgo on a Tuesday.', "That's free advice."],
+    ['The cards never lie.', 'The tarot ones, I mean.'],
+    ['Cosmic alignment, babe.', 'Better luck next eclipse.'],
+    ["The universe provides.", "Today it provided you."],
+  ],
+}
+const RICO = {
+  short: 'RICO', full: 'MECHANIC RICO', role: 'AVIATION MECHANIC', title: 'AVIATION MECHANIC · ON BREAK', vs: 'ricoVs', face: 'ricoFace', body: 'ricoBody', down: 'ricoDown', faceDown: 'ricoFaceDown', tokens: '0.75', mon: 'MAGNEMITE',
+  intro: [
+    ['Fifteen-minute break.', "That's enough time to clear this machine and beat you."],
+    ["I fix jets for a living.", 'A vending machine is a toaster with packs in it.'],
+    ['Pre-flight checklist: snacks, packs, battle.', "You're item three."],
+    ['Ear protection on.', "I can't hear your excuses."],
+    ['My crew bet me I couldn\'t pull a chase card on break.', "They're about to pay up."],
+    ["I torque bolts to spec all day.", 'I can torque you to spec too.'],
+    ["Hold short of the machine.", "You're not cleared to approach."],
+    ["My hands smell like jet fuel.", "My Pokémon smell like victory."],
+  ],
+  outro: [
+    ["That's a ground stop for me.", 'Back to the hangar.'],
+    ['Okay. Something rattled loose.', "I'll find it. Eventually."],
+    ['My break is over anyway.', 'That was always the plan.'],
+    ['Writing this up as a maintenance issue.', 'Not a skill issue.'],
+    ["You'd make a good crew chief.", "Don't tell my crew chief."],
+    ['Grounded.', 'Fully, completely grounded.'],
+    ["Turbulence. That's all that was.", "Heavy turbulence."],
+    ["I'm logging this one as a bird strike.", "A really strong bird."],
+  ],
+  gloat: [
+    ['Cleared for takeoff.', "You're cleared for the exit."],
+    ['Tightened that up nicely.', 'Thanks for the practice.'],
+    ['Back on schedule.', 'Wheels up in five.'],
+    ['Signed, sealed, airworthy.', 'Unlike your strategy.'],
+    ["Smooth landing.", "Not a single bounce."],
+  ],
+}
+const BIGFOOT = {
+  short: 'BIGFOOT', full: 'BIGFOOT', role: 'CRYPTID', title: 'CRYPTID · DEFINITELY REAL', vs: 'bigfootVs', face: 'bigfootFace', body: 'bigfootBody', down: 'bigfootDown', faceDown: 'bigfootFaceDown', tokens: '1.00', mon: 'TEDDIURSA',
+  intro: [
+    ["You didn't see me.", 'Nobody ever sees me. Now battle me.'],
+    ['Yes, I collect cards.', "What, Bigfoot can't have hobbies?"],
+    ['I walked out of the woods for this restock.', "I'm not walking back empty-handed."],
+    ['No photos.', "I've had enough blurry ones taken, thanks."],
+    ['They say I\'m a myth.', "Let's see how mythical this beating feels."],
+    ['Size eighteen. Wide.', "I've been standing in front of this machine since dawn."],
+    ["I've been sitting on this bench for hours.", "Everyone thought I was a very hairy coat."],
+    ["My cousin is the Yeti.", "He says hi. Then he says battle."],
+  ],
+  outro: [
+    ['Ugh.', 'Back into the trees, I guess.'],
+    ["Fine. You beat me.", "But no one's going to believe you."],
+    ['That one hurt.', 'Somewhere under all this fur.'],
+    ['I need a long nap in a cave.', 'Like, a whole winter.'],
+    ["Tell anyone and I'll deny it.", "Well. I'll just not exist."],
+    ['Okay. Good battle.', 'Now forget you ever saw me.'],
+    ["Back to hiding.", "I'm good at hiding. Not at this."],
+    ["Ow. My big feet.", "My big, sad feet."],
+  ],
+  gloat: [
+    ['Ha! Bigfoot wins!', 'Put THAT in a grainy video.'],
+    ['Big feet, bigger wins.', 'Sorry, champ.'],
+    ['Never doubt the cryptid.', "We've been around a while."],
+    ['Real enough for you?', 'Thought so.'],
+    ["ROAR!", "Sorry. That's how Bigfoot says 'good game.'"],
+  ],
+}
+const UNC = {
+  short: 'UNC', full: 'VENDOR UNC', role: 'CARD SHOW VENDOR', title: "VENDOR · UNC'S DEAL PALACE", vs: 'uncVs', face: 'uncFace', body: 'uncBody', down: 'uncDown', faceDown: 'uncFaceDown', tokens: '1.00', mon: 'GIMMIGHOUL',
+  intro: [
+    ["Nephew! Welcome to Unc's Deal Palace.", "Everything's for sale. Except this machine. That's mine."],
+    ['I buy out the restock, I sell it at my table.', "It's called business, kid."],
+    ['Market price? I AM the market price.', 'Battle me for it.'],
+    ["I've been doing card shows since before you were born.", 'Since before your PARENTS were born.'],
+    ["Sunglasses stay on.", "Can't let you read my poker face."],
+    ["Cash, trade or battle.", "And I don't take trades."],
+    ["You want this pack?", "Unc's price is one battle. Non-negotiable."],
+    ["I've got slabs older than you.", "Let me show you how it's done."],
+  ],
+  outro: [
+    ['Okay, okay.', "Unc's closing the table early today."],
+    ["I'm not mad.", "I'm just pricing in the loss."],
+    ['You got me, nephew.', "Come by the table. Friends and family discount."],
+    ["That's coming out of my booth fee.", 'Unc is going to need a minute.'],
+    ['I need to sit down.', 'Good thing I brought a folding chair.'],
+    ["Respect. You've got that dealer's eye.", "Don't let it go to your head."],
+    ["I'm marking everything down.", "Including my confidence."],
+    ["Back to the booth.", "Somebody's got to sell those binders."],
+  ],
+  gloat: [
+    ["Unc's still got it!", 'Tell your friends. Table forty-two.'],
+    ['Sold!', 'To the man in the sunglasses.'],
+    ["That's a no-deal, nephew.", 'Better luck at the next show.'],
+    ['Old school beats new school.', 'Every time.'],
+    ["That's what experience looks like.", "Thirty years of card shows."],
+  ],
+}
+const GARY = {
+  short: 'GARY', full: 'THEORIST GARY', role: 'CONSPIRACY THEORIST', title: 'THEORIST · THE RESTOCKS ARE RIGGED', vs: 'garyVs', face: 'garyFace', body: 'garyBody', down: 'garyDown', faceDown: 'garyFaceDown', tokens: '0.75', mon: 'UNOWN',
+  intro: [
+    ["Don't let the machine scan your face.", "That's how they track the pulls."],
+    ['The restocks are rigged.', "I have a clipboard. It's all on the clipboard."],
+    ["Wake up! The hits are pre-sorted.", 'And I can prove it. After this battle.'],
+    ['Nice try, agent.', "I know who sent you."],
+    ['This hat blocks the signal.', 'The signal that tells them I\'m winning.'],
+    ['Why do you think it says VVM?', "Think about it. Really think about it."],
+    ["I've mapped every restock in the county.", "There is a PATTERN."],
+    ["Keep your voice down.", "The machine's listening."],
+  ],
+  outro: [
+    ['This was staged.', 'Classic false flag.'],
+    ["They got to my Pokémon.", "It's always the Pokémon."],
+    ["You're with them, aren't you?", "...You don't have to answer that."],
+    ['I need to update the board.', 'More string. So much more string.'],
+    ['So you win. Convenient.', "Which is EXACTLY what they'd want."],
+    ['Do your own research.', 'Starting with how you just did that.'],
+    ["They switched my Pokémon with lookalikes.", "There's no other explanation."],
+    ["This is going on the forum.", "In all caps."],
+  ],
+  gloat: [
+    ['The truth always wins!', 'Write that down.'],
+    ['They tried to stop me.', 'They failed.'],
+    ['Exposed!', 'Just like the restock schedule.'],
+    ["Told you I'd figure it out.", 'Nobody listens.'],
+    ["Can't stop the truth.", "Can't stop me either."],
+  ],
+}
+const JESS = {
+  short: 'JESS', full: 'CYCLIST JESS', role: 'CYCLIST', title: 'CYCLIST · MID-RIDE', vs: 'jessVs', face: 'jessFace', body: 'jessBody', down: 'jessDown', faceDown: 'jessFaceDown', tokens: '0.50', mon: 'YANMA',
+  intro: [
+    ['Forty miles in and I stopped for packs.', "Don't make me lose my average speed."],
+    ['Helmet on. Cleats clipped.', 'Ready to battle.'],
+    ['I rode here faster than the delivery van.', "That restock is mine."],
+    ["My heart rate's already at 160.", 'Might as well battle.'],
+    ['Quick battle?', "I'm on a strict cool-down schedule."],
+    ['Coming through! On your left!', '...Oh. You want to battle. Sure!'],
+    ["My bike's locked to the sign.", "So I've got time for exactly one battle."],
+    ["Clipless pedals, clipless battle.", "That makes sense, I promise."],
+  ],
+  outro: [
+    ['Bonked.', 'Completely bonked.'],
+    ["My legs are gone.", 'And now so are my packs.'],
+    ['I need an energy gel.', 'And a nap. Mostly the nap.'],
+    ['Okay, that was a hill.', "I didn't train for hills."],
+    ['GG. Ride safe.', "I'm going to sit on the curb for a while."],
+    ["That's not going on my ride log.", 'Ever.'],
+    ["Flat tire.", "On me. Emotionally."],
+    ["I'm calling a rest stop.", "Indefinitely."],
+  ],
+  gloat: [
+    ['Personal best!', 'Logging it right now.'],
+    ['Dropped you!', 'Should have drafted behind me.'],
+    ['Easy spin.', 'Barely broke a sweat.'],
+    ['King of the mountain!', 'Queen, actually.'],
+    ["Sprint finish!", "Photo not needed."],
+  ],
+}
+const NIA = {
+  short: 'NIA', full: 'COURIER NIA', role: 'COURIER', title: 'COURIER · ONE MORE DROP', vs: 'niaVs', face: 'niaFace', body: 'niaBody', down: 'niaDown', faceDown: 'niaFaceDown', tokens: '0.75', mon: 'DELIBIRD',
+  intro: [
+    ['Package for... you!', "Just kidding. It's a battle. Sign here."],
+    ['Twelve drops left on my route.', 'This machine is thirteen.'],
+    ["I have a four-minute window.", 'Let\'s make it quick.'],
+    ['Left at front door? Nope.', 'Left at vending machine. By me.'],
+    ['Scanner says this restock is mine.', "Scanners don't lie."],
+    ["I'm on the clock. You're on my list.", 'Delivered, in three... two...'],
+    ["My van's double-parked.", "So this has to be fast."],
+    ["You signed for a battle.", "It's out for delivery."],
+  ],
+  outro: [
+    ['Ugh. Delivery attempted.', 'Recipient not available.'],
+    ["My rating's going to tank.", 'Five stars for you, though.'],
+    ["I'm so behind on my route now.", 'Thanks for that.'],
+    ['Return to sender.', "That's me. I'm the sender."],
+    ['Okay. Lunch break.', 'An unplanned, very sad lunch break.'],
+    ['Good battle.', 'Please tip your courier anyway.'],
+    ["Damaged in transit.", "That's me. I'm damaged."],
+    ["Rescheduling delivery.", "To never."],
+  ],
+  gloat: [
+    ['Delivered!', 'Right to your doorstep.'],
+    ['Signed and stamped.', 'You can keep the receipt.'],
+    ['Ahead of schedule!', 'As always.'],
+    ['Express shipping.', 'Express beating, too.'],
+    ["Tracking says:", "You lost. Delivered at the door."],
+  ],
+}
+const OWEN = {
+  short: 'OWEN', full: 'DOG WALKER OWEN', role: 'DOG WALKER', title: 'DOG WALKER · SIX ON THE LEASH', vs: 'owenVs', face: 'owenFace', body: 'owenBody', down: 'owenDown', faceDown: 'owenFaceDown', tokens: '0.50', mon: 'SNUBBULL',
+  intro: [
+    ['Sit. Stay. Good.', "Not you. Well, you too. Let's battle."],
+    ['These pups need their afternoon walk.', 'Through you, apparently.'],
+    ['Biscuit wants the shiny pack.', "Biscuit always gets what she wants."],
+    ['I walk six dogs a day.', 'I can handle one trainer.'],
+    ["Don't worry, they're friendly.", 'My Pokémon? Less so.'],
+    ['Treat pouch: full. Poop bags: full.', 'Ready for anything.'],
+    ["Biscuit picked you out.", "She has great instincts."],
+    ["Hold on, let me untangle these leashes.", "Okay. Battle."],
+  ],
+  outro: [
+    ['The pups are disappointed.', "So am I. Mostly them."],
+    ["Okay, we're going home.", 'Long way, so they still get their walk.'],
+    ["Good battle. Want to pet the dogs?", "They're the real winners here."],
+    ['Ugh. I need to sit down.', 'Biscuit, stop licking my face.'],
+    ['Bad Pokémon.', 'No treats tonight.'],
+    ['It\'s fine. Totally fine.', 'The dogs still love me. Right? Right?'],
+    ["The pups are judging me.", "Corgis judge the hardest."],
+    ["Biscuit, we're going home.", "No, you can't keep the trainer."],
+  ],
+  gloat: [
+    ['Good boy!', 'And good girl! Everyone gets a treat!'],
+    ['Heel!', 'That means you, by the way.'],
+    ['Walked all over you.', 'Six legs at a time.'],
+    ['Who\'s a good trainer?', "Not you. It's me."],
+    ["Fetch!", "Go get your dignity, it's over there."],
+  ],
+}
+const STERLING = {
+  short: 'STERLING', full: 'CEO STERLING', role: 'EXECUTIVE', title: 'EXECUTIVE · BETWEEN MEETINGS', vs: 'sterlingVs', face: 'sterlingFace', body: 'sterlingBody', down: 'sterlingDown', faceDown: 'sterlingFaceDown', tokens: '1.00', mon: 'MEOWTH',
+  intro: [
+    ['I have a board meeting in nine minutes.', 'This will take three.'],
+    ["I've acquired companies before lunch.", 'I can acquire a vending machine.'],
+    ['My assistant usually does this.', "She's on vacation. Unfortunately for you."],
+    ['Let\'s circle back to you losing.', 'Effective immediately.'],
+    ['I don\'t battle.', 'I restructure.'],
+    ['Consider this a hostile takeover.', 'Of the machine. And of you.'],
+    ["I'll have my people battle your people.", "I am my people."],
+    ["Do you know who I am?", "No? You will in a minute."],
+  ],
+  outro: [
+    ['Unacceptable.', 'Someone is getting fired. Possibly me.'],
+    ['This was a strategic loss.', 'For tax purposes.'],
+    ["I'll have legal look into this.", "...Legal says it was fair."],
+    ['Do you want a job?', "No? Smart. Neither do I, today."],
+    ['Q4 is ruined.', 'All because of you.'],
+    ['Fine.', "I'll tell the shareholders we're pivoting."],
+    ["I'm calling an emergency meeting.", "Agenda item one: what just happened."],
+    ["Cancel my three o'clock.", "And my four o'clock. I need a minute."],
+  ],
+  gloat: [
+    ['Merger complete.', 'Your team is now my team.'],
+    ['Synergy.', 'Look it up.'],
+    ['Results speak for themselves.', 'Mine say I won.'],
+    ['Profits are up.', 'Your morale is down.'],
+    ["Another quarter, another win.", "Write it in the annual report."],
+  ],
+}
+const BRODY = {
+  short: 'BRODY', full: 'FIREFIGHTER BRODY', role: 'FIREFIGHTER', title: 'FIREFIGHTER · ENGINE 42', vs: 'brodyVs', face: 'brodyFace', body: 'brodyBody', down: 'brodyDown', faceDown: 'brodyFaceDown', tokens: '0.75', mon: 'POLIWAG',
+  intro: [
+    ['Engine 42 is on a coffee run.', 'And a pack run. Mostly a pack run.'],
+    ['I ran into a burning building yesterday.', 'I can run into a battle.'],
+    ['Stand back, citizen.', "This situation calls for a professional."],
+    ['Full turnout gear. In this heat.', "So let's make it fast."],
+    ['The crew wants me back with a hit.', "I'm not going back empty-handed."],
+    ['Stop, drop and battle.', "That's not the saying. Let's go anyway."],
+    ["We got a call about a blocked machine.", "Oh. That's me. I'm the blockage."],
+    ["Ladder truck is parked outside.", "Means I'm in a rush. Let's go."],
+  ],
+  outro: [
+    ['Fire\'s out.', 'Mine, unfortunately.'],
+    ['The crew is never letting this go.', 'Never.'],
+    ['I need to hydrate.', 'Like, a whole hydrant.'],
+    ['Hats off. Helmets off, I mean.', 'Stay safe out there, okay?'],
+    ['Back to the station.', "I'll say the machine was empty."],
+    ['That one stung.', 'Like smoke in the eyes.'],
+    ["Calling for backup.", "Too late for backup."],
+    ["Engine 42, heading home.", "Quietly."],
+  ],
+  gloat: [
+    ['Hosed!', 'Sorry. Firefighter humor.'],
+    ['Situation under control.', 'You can go home now.'],
+    ['Another save for Engine 42!', 'Well, a win. Close enough.'],
+    ['Put that out quick.', 'Just like the toaster fire on Tuesday.'],
+    ["All clear!", "Nothing left but smoke."],
+  ],
+}
+const CHAD = {
+  short: 'CHAD', full: 'GYM BRO CHAD', role: 'GYM BRO', title: 'GYM BRO · POST-WORKOUT', vs: 'chadVs', face: 'chadFace', body: 'chadBody', down: 'chadDown', faceDown: 'chadFaceDown', tokens: '0.75', mon: 'MACHOP',
+  intro: [
+    ['Just hit legs.', 'Can barely walk. Can still battle.'],
+    ["Bro. My pump is insane right now.", "Let's go."],
+    ['Protein first, packs second, battle third.', "We're on step three."],
+    ["You lift, bro?", "Doesn't matter. You're about to."],
+    ['Rest day? Never heard of it.', "Today's a battle day."],
+    ['Spot me on this battle?', "Just kidding. I don't need a spot."],
+    ["Pre-workout is kicking in.", "Bad timing for you, bro."],
+    ["Look at these traps.", "Battle traps. Get it?"],
+  ],
+  outro: [
+    ['Bro.', 'Bro, I spilled my shaker.'],
+    ['That was my cardio for the week.', 'I hate cardio.'],
+    ['Okay. Respect.', 'You trained hard. I can tell.'],
+    ['I need a recovery day.', 'Maybe two. Maybe a month.'],
+    ['My muscles are fine.', "It's my feelings that are sore."],
+    ['Back to the gym.', 'To lift my spirits. Literally.'],
+    ["I need to bulk.", "Battle bulk. That's a thing now."],
+    ["Bro... that was heavy.", "Like, heavy heavy."],
+  ],
+  gloat: [
+    ['Light weight, bro!', 'LIGHT WEIGHT!'],
+    ['Gains!', 'All gains, no pain.'],
+    ["That's a PR!", 'Personal record for beating people.'],
+    ['Do you even battle, bro?', 'Kidding. Mostly.'],
+    ["Feel the burn, bro!", "That's the burn of losing."],
+  ],
+}
+const SKYE = {
+  short: 'SKYE', full: 'HIKER SKYE', role: 'HIKER', title: 'HIKER · TRAIL MIX READY', vs: 'skyeVs', face: 'skyeFace', body: 'skyeBody', down: 'skyeDown', faceDown: 'skyeFaceDown', tokens: '0.50', mon: 'GEODUDE',
+  intro: [
+    ['Just got back from a three-day trail.', 'First stop: packs. Second: you.'],
+    ['I climbed a mountain this week.', 'This battle is a little hill.'],
+    ['Leave no trace.', "Except the trace of you losing."],
+    ['Trail mix? No?', "More for me. Let's battle."],
+    ['I packed everything I need.', 'Including a winning team.'],
+    ['Altitude training pays off.', "Let's find out how much."],
+    ["My boots are still muddy.", "Don't make me wipe them on you."],
+    ["I've got a compass, a map and a team.", "I never get lost. You will."],
+  ],
+  outro: [
+    ['Okay. I hit the wall.', 'The metaphorical one.'],
+    ['My legs are jelly.', 'Three days on a trail will do that.'],
+    ['I need to set up camp.', 'Right here. On this bench.'],
+    ['You were the summit.', 'And I ran out of water.'],
+    ['Nice climbing, partner.', "Want some trail mix? It's mostly raisins now."],
+    ['Back to base camp.', 'To rethink everything.'],
+    ["I took a wrong turn.", "Somewhere around my first move."],
+    ["Okay. I'm making camp.", "Wake me for the next restock."],
+  ],
+  gloat: [
+    ['Summit reached!', 'The view is great up here.'],
+    ['Strong legs, strong team.', 'Nature provides.'],
+    ['Sorry, the trail goes up.', 'You went down.'],
+    ['That was a nice little hike.', 'Thanks for the exercise.'],
+    ["Trailblazer!", "You're welcome to follow my tracks."],
+  ],
+}
+const THEO = {
+  short: 'THEO', full: 'IT TECH THEO', role: 'IT TECHNICIAN', title: 'IT TECH · HAVE YOU TRIED RESTARTING IT', vs: 'theoVs', face: 'theoFace', body: 'theoBody', down: 'theoDown', faceDown: 'theoFaceDown', tokens: '0.75', mon: 'PORYGON',
+  intro: [
+    ['Have you tried turning your team off and on again?', "Doesn't matter. You're still losing."],
+    ['I have three tickets open right now.', "You're the fourth."],
+    ["I put a ticket in for this machine's restock.", 'It got approved. By me.'],
+    ['My laptop has twelve battle sims running.', 'All of them say I win.'],
+    ['Okay, user.', "Let's troubleshoot your battle skills."],
+    ['Ping me when you\'re ready.', '...Never mind, I can see you\'re ready.'],
+    ["My phone has fourteen unread alerts.", "None of them are as urgent as this."],
+    ["Your team looks unpatched.", "Let me run a quick audit."],
+  ],
+  outro: [
+    ['Blue screen.', 'Full blue screen.'],
+    ["That's a hardware problem.", "My hardware. It's broken."],
+    ['Closing ticket as: user error.', 'The user is me.'],
+    ['I need to reboot.', 'Mentally.'],
+    ['GG.', "I'll be in the server room. Crying."],
+    ['Patch notes:', 'Theo lost. Fixes coming soon.'],
+    ["Escalating to tier two.", "Tier two is also me. Crying."],
+    ["The server's down.", "So am I."],
+  ],
+  gloat: [
+    ['Resolved!', 'Please rate your experience.'],
+    ['Have you tried being better?', 'Just a suggestion.'],
+    ['Problem solved.', 'The problem was you.'],
+    ['Update complete.', 'You have been uninstalled.'],
+    ["Ticket closed.", "Thank you for contacting IT."],
+  ],
+}
+const MANNY = {
+  short: 'MANNY', full: 'LINE COOK MANNY', role: 'LINE COOK', title: 'LINE COOK · BETWEEN TICKETS', vs: 'mannyVs', face: 'mannyFace', body: 'mannyBody', down: 'mannyDown', faceDown: 'mannyFaceDown', tokens: '0.75', mon: 'SLUGMA',
+  intro: [
+    ['Behind!', '...I mean, in front of. The machine. Mine.'],
+    ['Ten minutes before dinner rush.', 'Plenty of time to cook you.'],
+    ['Yes, chef!', "Sorry. Habit. Let's battle."],
+    ["Everything I touch gets seared.", "You're next on the grill."],
+    ["I've got tickets stacked to the ceiling.", 'You can wait your turn. Or battle.'],
+    ['Mise en place: done.', 'Battle: firing now.'],
+    ["Flat-top's hot, apron's on.", "You're the special of the day."],
+    ["I've got sauce on my shirt and fire in my heart.", "Fire it up."],
+  ],
+  outro: [
+    ['Eighty-six my winning streak.', "It's gone."],
+    ['Overcooked it.', 'Way overcooked it.'],
+    ['Chef is going to yell at me.', "Not for this. He'll find something."],
+    ['That one burned.', 'Like the garlic I forgot this morning.'],
+    ['Okay. Back to the line.', 'Twelve covers waiting.'],
+    ['Chef\'s kiss. Honestly.', 'Come by the kitchen, I owe you a plate.'],
+    ["Kitchen nightmare.", "Mine."],
+    ["Somebody 86 me.", "I mean it this time."],
+  ],
+  gloat: [
+    ['Order up!', 'One loss, extra crispy.'],
+    ['Cooked!', 'Well done. You, I mean.'],
+    ['Hot pan, hotter hands!', "That's how we do it."],
+    ['Served!', 'Back of the line, please.'],
+    ["Plated and garnished.", "Chef's choice: me."],
+  ],
+}
+const ROXY = {
+  short: 'ROXY', full: 'FIGHT FAN ROXY', role: 'FIGHT FAN', title: 'FIGHT FAN · FIGHT NIGHT', vs: 'roxyVs', face: 'roxyFace', body: 'roxyBody', down: 'roxyDown', faceDown: 'roxyFaceDown', tokens: '1.00', mon: 'MANKEY',
+  intro: [
+    ["It's fight night!", "And you're on the undercard."],
+    ["I've watched every main event this year.", "I know a knockout when I see one."],
+    ['Gloves on.', "Let's touch Pokémon and go."],
+    ["Round one. Ding ding!", "Hope you've been training."],
+    ["I've got a tag-team breakdown on my phone.", 'You look like a first-round finish.'],
+    ["Don't tap out early.", 'I want my money\'s worth.'],
+    ["I bought ringside seats for this.", "Front row to your loss."],
+    ["Let's hear it for the challenger!", "...Boo. Okay. Let's go."],
+  ],
+  outro: [
+    ['Robbery!', 'The judges were paid off!'],
+    ["Okay. That was a clean finish.", 'I respect it.'],
+    ['Split decision.', "I'm calling it a split decision."],
+    ['I need a rematch.', 'Five rounds this time.'],
+    ['Somebody get me an ice pack.', "And my sports drink. Wait, I spilled it."],
+    ["I'm going to the after-party.", 'To be sad there.'],
+    ["I need to watch the replay.", "In slow motion. Many times."],
+    ["Somebody throw in the towel.", "Mine. I mean, mine."],
+  ],
+  gloat: [
+    ['KNOCKOUT!', 'And the crowd goes WILD!'],
+    ['Still undefeated!', 'In my head, anyway.'],
+    ['Flawless victory!', 'Wrong game. Still true.'],
+    ['Tap, tap, tap!', "That's you tapping out."],
+    ["And STILL!", "Champion of the vending machine!"],
+  ],
+}
+const LUNA = {
+  short: 'LUNA', full: 'PIRATE FAN LUNA', role: 'ANIME FAN', title: 'ANIME FAN · PIRATE ERA', vs: 'lunaVs', face: 'lunaFace', body: 'lunaBody', down: 'lunaDown', faceDown: 'lunaFaceDown', tokens: '0.75', mon: 'MARILL',
+  intro: [
+    ["I'm going to be Queen of the Vending Machine!", 'Starting with you!'],
+    ['My nakama are counting on me.', "That's crew. Look it up."],
+    ["There's treasure in this machine.", "I can feel it in my straw hat."],
+    ['I set sail at dawn for this restock.', "Well, I took the bus. Same thing."],
+    ["I've got two booster packs and a dream.", 'And a battle. Ready?'],
+    ["I'll fight for my friends!", "...And for the alt-art. Mostly the alt-art."],
+    ["Gum-gum... battle!", "Okay, that's not a real move. Yet."],
+    ["I read three hundred chapters last night.", "I'm fully powered up."],
+  ],
+  outro: [
+    ['Waaah!', 'My whole arc is ruined!'],
+    ["It's okay!", 'Every great hero loses before the time skip.'],
+    ['I need to train for two years.', 'Then I\'ll be back.'],
+    ['Okay. You\'re strong.', "Want to join my crew? We have snacks."],
+    ['My packs... my beautiful packs...', "I'll get them next episode."],
+    ["Not crying!", "It's sea spray. Obviously."],
+    ["To be continued...", "Next episode: Luna's revenge!"],
+    ["My bounty just went down.", "Way down."],
+  ],
+  gloat: [
+    ['Shishishi!', 'Victory to the crew!'],
+    ['Set sail!', 'Next stop: the next restock!'],
+    ['Treasure secured!', 'X marks the spot.'],
+    ["That's the power of friendship!", 'And good type matchups.'],
+    ["King of the pirates!", "Queen. Queen of the pirates!"],
+  ],
+}
+const JAY = {
+  short: 'JAY', full: 'SNEAKERHEAD JAY', role: 'SNEAKERHEAD', title: 'SNEAKERHEAD · RELEASE DAY', vs: 'jayVs', face: 'jayFace', body: 'jayBody', down: 'jayDown', faceDown: 'jayFaceDown', tokens: '0.75', mon: 'SNEASEL',
+  intro: [
+    ["Careful. These are deadstock.", "Don't scuff them."],
+    ["I camped out for these shoes.", "I'll camp out for this restock too."],
+    ['Took an L on the raffle this morning.', "I'm not taking another one."],
+    ['These are grails, bro.', 'Size ten. Never worn. Until today.'],
+    ['Release day energy!', "Let's run it."],
+    ["I've got the bot running for the next drop.", "Meanwhile, you and me."],
+    ["Don't step on my shoes.", "That's rule number one."],
+    ["I checked the restock calendar twice.", "Today's the drop. Mine."],
+  ],
+  outro: [
+    ['Creased.', 'My shoes AND my pride.'],
+    ['Took the L.', 'The big L.'],
+    ["That's resale value I'll never see.", 'Pain.'],
+    ['Clean. Real clean.', 'Nice kicks, by the way.'],
+    ['I need to sit with my boxes.', 'They understand me.'],
+    ['Back to the queue.', 'There is always another queue.'],
+    ["Bricked.", "This whole day is bricked."],
+    ["I'm going back to resale.", "At least there I know the prices."],
+  ],
+  gloat: [
+    ['W!', 'Big W.'],
+    ['Cop, not drop.', 'That\'s me. I copped.'],
+    ['Fresh out the box!', 'And fresh off a win.'],
+    ["Can't touch this drip.", 'Or my team.'],
+    ["Laced up and locked in.", "Too fresh for you."],
+  ],
+}
+const LOLO = {
+  short: 'LOLO', full: 'LOLO BEN', role: 'GRANDPA', title: 'GRANDPA · LUCKY SCRATCHERS', vs: 'loloVs', face: 'loloFace', body: 'loloBody', down: 'loloDown', faceDown: 'loloFaceDown', tokens: '0.50', mon: "FARFETCH'D",
+  intro: [
+    ["Ay, apo! You're so tall now.", 'Come, battle your Lolo.'],
+    ['I won five dollars on a scratcher today.', "That's a lucky day. Lucky for me."],
+    ["I've been buying lucky tickets for fifty years.", "Today, I'm buying packs."],
+    ['Have you eaten?', "Battle first. Then you eat."],
+    ['My grandkids say these cards are valuable.', "Let's see what's in this machine."],
+    ["My knees are old.", 'My Pokémon are not.'],
+    ["In my day, we didn't have packs.", "We had marbles. Same rules. Battle!"],
+    ["Apo, carry my bag for me after.", "But first, we battle."],
+  ],
+  outro: [
+    ['Ay, nako.', 'Not my lucky day after all.'],
+    ['You beat your Lolo!', "I'm so proud. Also a little sad."],
+    ['Sige, sige.', "I'll go back to my scratchers."],
+    ['Good battle, apo.', 'Now go home and eat something.'],
+    ['Lost again.', "Don't tell your Lola."],
+    ['My luck ran out.', "It'll come back. It always comes back."],
+    ["Lola will laugh at me.", "She always does."],
+    ["Ah, well.", "Win some, lose some. Mostly lose, today."],
+  ],
+  gloat: [
+    ['Lucky number seven!', 'Lolo wins!'],
+    ['Respect your elders, apo.', 'Ha!'],
+    ['Fifty years of luck.', "Can't beat that."],
+    ['Jackpot!', 'Now come, I buy you merienda.'],
+    ["Lolo still has it!", "Even with these old knees."],
+  ],
+}
+const CODY = {
+  short: 'CODY', full: 'BREAKER CODY', role: 'SPORTS CARD COLLECTOR', title: 'SPORTS CARDS · PSA TEN OR BUST', vs: 'codyVs', face: 'codyFace', body: 'codyBody', down: 'codyDown', faceDown: 'codyFaceDown', tokens: '0.75', mon: 'SPEAROW',
+  intro: [
+    ['Rookie card, PSA ten.', "Want to see it? Battle me first."],
+    ['I break boxes on stream every Sunday.', 'Today I break you.'],
+    ['Pokémon, sports, whatever.', "If it's slabbed, it's mine."],
+    ['Game day!', 'And I always win on game day.'],
+    ["I've got a binder of all-stars.", 'And a team of them, too.'],
+    ['My grading submissions are back.', "Everything's a ten. Like this battle's going to be."],
+    ["I've got a box break at three.", "You're my warm-up."],
+    ["Rookie season?", "Mine was fifteen years ago. Let's go."],
+  ],
+  outro: [
+    ["That's a PSA one.", 'Poor condition. Like me.'],
+    ['Fumbled.', 'Right at the goal line.'],
+    ['Bench me, coach.', "I'm done for today."],
+    ['Off-season starts now.', "I'll be back next year."],
+    ['Good game, good game.', 'Want to trade? I have doubles of everything.'],
+    ["I'm going to need a timeout.", 'Several timeouts.'],
+    ["Traded to the bench.", "Mid-season."],
+    ["That card's going back in the sleeve.", "Along with my feelings."],
+  ],
+  gloat: [
+    ['Touchdown!', 'Spike the Poké Ball!'],
+    ['Gem mint victory.', 'Grade ten.'],
+    ['Hall of fame material.', 'Me, I mean.'],
+    ['Hear that roar?', 'The crowd is me.'],
+    ["MVP!", "Most Valuable Pokémon trainer."],
+  ],
+}
+const MAX = {
+  short: 'MAX', full: 'COMIC MAX', role: 'COMEDIAN', title: 'COMEDIAN · WORKING ON MY TIGHT FIVE', vs: 'maxVs', face: 'maxFace', body: 'maxBody', down: 'maxDown', faceDown: 'maxFaceDown', tokens: '0.50', mon: 'WOBBUFFET',
+  intro: [
+    ["What's the deal with vending machines?", "No, seriously. Battle me and I'll tell you."],
+    ['I have a set tonight.', "You're my warm-up crowd."],
+    ['A trainer walks into a vending machine...', "And then they lose. That's the joke."],
+    ['Is this thing on?', "Oh, it's a battle. Great."],
+    ["Tough crowd. Tough machine.", "Let's see how tough you are."],
+    ['I bombed at the open mic last night.', "I'm not bombing twice in a row."],
+    ["My therapist said to try new things.", "So: battling strangers. Here we go."],
+    ["I'm workshopping a bit about you.", "It's mostly about you losing."],
+  ],
+  outro: [
+    ['I bombed.', 'Again. Twice in two days.'],
+    ['Okay, that one didn\'t land.', "I'm cutting it from the set."],
+    ["You've been a great audience.", 'Tip your waiter.'],
+    ['Wow. Tough crowd.', 'The toughest.'],
+    ["I'll workshop it.", 'The battle. And my whole life.'],
+    ['That\'s going in my sad bit.', 'Thanks for the material.'],
+    ["Heckled by a vending machine crowd.", "New low."],
+    ["That's my closer, and it flopped.", "Goodnight, everybody."],
+  ],
+  gloat: [
+    ['Killed it!', "And I'm here all week!"],
+    ['Ba-dum-tss!', "That's your loss, folks."],
+    ['Standing ovation!', "Okay, it's just me standing."],
+    ['Thank you, thank you!', "Don't forget to like and follow."],
+    ["Laugh track, please!", "Ha. Ha. Ha."],
+  ],
+}
+const KEI = {
+  short: 'KEI', full: 'RACER KEI', role: 'STREET RACER', title: 'STREET RACER · NIGHT RUN', vs: 'keiVs', face: 'keiFace', body: 'keiBody', down: 'keiDown', faceDown: 'keiFaceDown', tokens: '1.00', mon: 'PONYTA',
+  intro: [
+    ['I deliver tofu at four in the morning.', 'I can deliver a beating at noon.'],
+    ['Mountain pass, five a.m.', 'Vending machine, right now.'],
+    ['My car has 300,000 miles on it.', 'Still faster than you.'],
+    ["Keys are in my pocket.", "Engine's still warm. Let's race."],
+    ['Ever drifted a hairpin?', "That's what this battle's going to feel like."],
+    ["They call me the ghost of the pass.", "Because you won't see me coming."],
+    ["My car's idling outside.", "Engines like it when I win fast."],
+    ["I take this corner every night.", "I know every line. Including yours."],
+  ],
+  outro: [
+    ['Spun out.', 'On the last corner, too.'],
+    ['I need new tires.', 'And a new team.'],
+    ["That's my first loss on this road.", "I won't forget it."],
+    ['Okay. You\'re fast.', 'Faster than me. For now.'],
+    ['I\'m going to sit here a while.', "And think about my racing line."],
+    ['Engine blown.', "Calling a tow truck. For my pride."],
+    ["I'm out of gas.", "Literally and emotionally."],
+    ["Lost the lead on the last stretch.", "Classic Kei."],
+  ],
+  gloat: [
+    ['Drifted right past you!', 'See you at the finish.'],
+    ['Never lost on this road.', 'And today wasn\'t the day.'],
+    ['Full throttle!', "Couldn't keep up, huh?"],
+    ['Eat my exhaust.', 'Respectfully.'],
+    ["Checkered flag.", "Mine, as usual."],
+  ],
+}
+const BENJI = {
+  short: 'BENJI', full: 'KID BENJI', role: 'TRADE-UP KID', title: 'TRADE-UP KID · ONE MORE TRADE', vs: 'benjiVs', face: 'benjiFace', body: 'benjiBody', down: 'benjiDown', faceDown: 'benjiFaceDown', tokens: '0.50', mon: 'ABRA',
+  intro: [
+    ['I started with one common card.', "Now I have a whole binder. Next: your packs!"],
+    ['Want to trade?', 'No? Then we battle!'],
+    ["I'm doing the trade-up challenge.", 'Step twelve: beat you.'],
+    ['Look at my binder! Look at it!', "Okay, now battle me."],
+    ['I traded a sticker for a holo.', "I'm unstoppable."],
+    ['My mom says I have one hour.', "That's plenty!"],
+    ["I've got a trade list on my phone.", "You're not on it. You're on my battle list!"],
+    ["My friends dared me to battle you.", "They're watching. Don't make me look bad!"],
+  ],
+  outro: [
+    ['Aww, man!', 'That wasn\'t a fair trade!'],
+    ["I'm telling my mom.", "...Not about losing. About how cool you are."],
+    ['Fine, fine.', "I'll trade you a rematch for a pack?"],
+    ['My binder still looks cool.', 'Right?'],
+    ['Back to step eleven.', 'Nooooo.'],
+    ['You\'re really good!', 'Can I have your autograph?'],
+    ["My friends saw that.", "Ugh, they're never going to let me forget it."],
+    ["Aw. I thought I had you.", "Like, really thought."],
+  ],
+  gloat: [
+    ['YES! I WON!', 'Wait till I tell everyone at school!'],
+    ['Best trade ever!', 'I traded nothing for a win!'],
+    ["Step twelve: complete!", 'On to step thirteen!'],
+    ['I told you I was good!', 'Mom! Did you see that?'],
+    ["High five!", "Up top! Too slow!"],
+  ],
+}
+const KODA = {
+  short: 'KODA', full: 'FURSUITER KODA', role: 'FURSUIT FAN', title: 'FURSUITER · HOWLS AT RESTOCKS', vs: 'kodaVs', face: 'kodaFace', body: 'kodaBody', down: 'kodaDown', faceDown: 'kodaFaceDown', tokens: '1.00', mon: 'POOCHYENA',
+  intro: [
+    ['Awoo!', "That's wolf for 'battle me.'"],
+    ["Yes, I'm in the suit.", "No, I'm not taking the head off. Let's go."],
+    ["I've been waiting by this machine since the con let out.", 'My paws are tired. My team is not.'],
+    ["Like the shirt? Water Breathing, baby.", "I'm about to hit you with every form."],
+    ['The pack sent me to guard this machine.', "The pack is me. I'm the pack."],
+    ["It's ninety degrees in here.", "Let's make this quick before I melt."],
+    ["Don't pet the tail.", 'Battle the tail.'],
+    ['I can smell a restock from three blocks away.', 'And I smell a challenger.'],
+  ],
+  outro: [
+    ['Awooo...', "That one's a sad howl."],
+    ["My tail's drooping.", "That means you won. Fair's fair."],
+    ['Okay, I need to take the head off now.', 'Just for a minute. Look away.'],
+    ['Bested by a non-furry.', 'The pack will hear about this.'],
+    ["I'm sweating through three layers.", 'And I still lost. Brutal.'],
+    ['Good battle. Paw bump?', 'Careful with the claws, they come off.'],
+    ['Lone wolf, lone loss.', "I'll go find my pack."],
+    ["You've got real bite.", 'Respect from one predator to another.'],
+  ],
+  gloat: [
+    ['AWOOOO!', 'Victory howl! Everybody join in!'],
+    ['Top of the food chain.', 'Sorry, little guy.'],
+    ['Wolves hunt as a team.', "And my team just ate."],
+    ["Didn't even need to take the head off.", 'Not even a little winded.'],
+    ['Paws up!', 'Pack wins again.'],
+  ],
+}
+const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI, KODA]
+/* Their art: /rpg/a/crew-<name>-{vs,face,facedown}.jpg and -{body,down}.webp, like the crew above. */
+for (const T of NEW_CREW) {
+  const k = T.short.toLowerCase()
+  Object.assign(ART, { [T.vs]: `/rpg/a/crew-${k}-vs.jpg`, [T.face]: `/rpg/a/crew-${k}-face.jpg`, [T.body]: `/rpg/a/crew-${k}-body.webp`, [T.down]: `/rpg/a/crew-${k}-down.webp`, [T.faceDown]: `/rpg/a/crew-${k}-facedown.jpg` })
+}
+const CREW = [ROSE, DEREK, NATE, HANA, TYLER, DANA, MARCUS, GRANT, KYLE, MIKA, ...NEW_CREW]
 /* Their Pokémon, by the trainer level each starts turning up at (as POOLS above). */
 Object.assign(POOLS, {
   ROSE: [{ name: 'SKITTY', min: 1 }, { name: 'CHANSEY', min: 1 }, { name: 'MILTANK', min: 8 }, { name: 'BLISSEY', min: 14 }],
@@ -4495,6 +5195,179 @@ const TEAM_UP = {
   KYLE: ["Duo queue. Don't throw.", 'My alt account showed up. Let\'s go.'],
   MIKA: ['A matching set! We even look like a combo.', "Two collectors, one machine. Let's clear it."],
 }
+/*
+ * The new everyday trainers' Pokémon (NEW_CREW): a main pool and two alternates each,
+ * all in the late-game list's form ([name, from trainer level, retired after]).
+ */
+const NEW_CREW_POOLS = {
+  STELLA: [
+    [['CLEFAIRY', 1, 32], ['NATU', 1, 28], ['STARYU', 6, 30], ['MISDREAVUS', 12, 38], ['XATU', 22], ['STARMIE', 26], ['CLEFABLE', 32], ['MISMAGIUS', 38]],
+    [['CLEFFA', 1, 20], ['UNOWN', 1], ['GIRAFARIG', 1], ['CLEFAIRY', 14, 34], ['XATU', 24], ['CLEFABLE', 32], ['ESPEON', 38]],
+    [['GEODUDE', 1, 24], ['CORSOLA', 1], ['STARYU', 1, 28], ['GRAVELER', 18, 34], ['STARMIE', 26], ['GOLEM', 34]],
+  ],
+  RICO: [
+    [['PIDGEY', 1, 20], ['MAGNEMITE', 1, 28], ['SKARMORY', 12], ['PIDGEOTTO', 16, 34], ['MAGNETON', 22, 42], ['PIDGEOT', 34], ['MAGNEZONE', 42]],
+    [['SPEAROW', 1, 22], ['VOLTORB', 1, 26], ['GLIGAR', 6], ['FEAROW', 20], ['ELECTRODE', 24], ['AERODACTYL', 32]],
+    [['MAGNEMITE', 1, 26], ['ONIX', 1, 30], ['FORRETRESS', 12], ['MAGNETON', 22, 40], ['STEELIX', 30], ['SCIZOR', 36], ['MAGNEZONE', 40]],
+  ],
+  BIGFOOT: [
+    [['TEDDIURSA', 1, 28], ['HOOTHOOT', 1, 24], ['PARAS', 1, 26], ['NOCTOWL', 20], ['URSARING', 22], ['PARASECT', 24], ['SNORLAX', 40]],
+    [['MANKEY', 1, 26], ['AIPOM', 1, 28], ['SUDOWOODO', 6], ['PRIMEAPE', 22], ['AMBIPOM', 26], ['KANGASKHAN', 34]],
+    [['PHANPY', 1, 26], ['STANTLER', 1], ['TEDDIURSA', 1, 26], ['DONPHAN', 24], ['URSARING', 24], ['TANGROWTH', 36]],
+  ],
+  UNC: [
+    [['GIMMIGHOUL', 1, 32], ['AIPOM', 1, 28], ['DUNSPARCE', 1, 30], ['AMBIPOM', 24], ['PERSIAN', 26], ['GHOLDENGO', 32]],
+    [['MEOWTH', 1, 26], ['SMEARGLE', 1], ['DELIBIRD', 6], ['PERSIAN', 22], ['KANGASKHAN', 30], ['GHOLDENGO', 38]],
+    [['SABLEYE', 1], ['MAWILE', 1], ['MURKROW', 1, 34], ['SNEASEL', 14], ['HONCHKROW', 32], ['GHOLDENGO', 40]],
+  ],
+  GARY: [
+    [['UNOWN', 1], ['DROWZEE', 1, 26], ['MURKROW', 6, 34], ['WOBBUFFET', 14], ['HYPNO', 22], ['HONCHKROW', 34]],
+    [['VOLTORB', 1, 26], ['MAGNEMITE', 1, 28], ['PORYGON', 1, 30], ['ELECTRODE', 22], ['MAGNETON', 24], ['PORYGON2', 28], ['PORYGON-Z', 44]],
+    [['GASTLY', 1, 22], ['MISDREAVUS', 1, 34], ['NATU', 1, 26], ['HAUNTER', 18, 36], ['XATU', 24], ['MISMAGIUS', 32], ['GENGAR', 36]],
+  ],
+  JESS: [
+    [['YANMA', 1], ['LEDYBA', 1, 22], ['ZUBAT', 1, 22], ['LEDIAN', 18], ['GOLBAT', 20, 38], ['CROBAT', 38]],
+    [['DODUO', 1, 24], ['PONYTA', 1, 28], ['PICHU', 1, 20], ['PIKACHU', 16, 32], ['DODRIO', 22], ['RAPIDASH', 26], ['JOLTEON', 32]],
+    [['SPEAROW', 1, 22], ['HOPPIP', 1, 20], ['YANMA', 1], ['SKIPLOOM', 16, 30], ['FEAROW', 20], ['JUMPLUFF', 28], ['SCYTHER', 30]],
+  ],
+  NIA: [
+    [['DELIBIRD', 1], ['SENTRET', 1, 26], ['HOPPIP', 1, 20], ['SKIPLOOM', 16, 30], ['FURRET', 20], ['JUMPLUFF', 28], ['KANGASKHAN', 36]],
+    [['PIDGEY', 1, 20], ['DODUO', 1, 24], ['MEOWTH', 1, 26], ['PIDGEOTTO', 16, 34], ['DODRIO', 22], ['PERSIAN', 24], ['PIDGEOT', 34]],
+    [['SWINUB', 1, 26], ['DELIBIRD', 1], ['SNEASEL', 1], ['PILOSWINE', 22, 44], ['LAPRAS', 34], ['MAMOSWINE', 44]],
+  ],
+  OWEN: [
+    [['SNUBBULL', 1, 26], ['HOUNDOUR', 1, 28], ['EEVEE', 1, 28], ['GROWLITHE', 8, 34], ['GRANBULL', 22], ['HOUNDOOM', 26], ['ARCANINE', 34]],
+    [['GROWLITHE', 1, 30], ['RIOLU', 1, 30], ['MEOWTH', 1, 24], ['PERSIAN', 22], ['ARCANINE', 28], ['LUCARIO', 30]],
+    [['EEVEE', 1, 26], ['SNUBBULL', 1, 26], ['SENTRET', 1, 24], ['FURRET', 20], ['GRANBULL', 24], ['UMBREON', 26], ['FLAREON', 28]],
+  ],
+  STERLING: [
+    [['MEOWTH', 1, 26], ['MAWILE', 1], ['KOFFING', 1, 28], ['PERSIAN', 22], ['WEEZING', 26], ['GHOLDENGO', 40]],
+    [['MAGNEMITE', 1, 26], ['PORYGON', 1, 30], ['SKARMORY', 10], ['MAGNETON', 22, 42], ['PORYGON2', 28], ['MAGNEZONE', 42]],
+    [['MURKROW', 1, 34], ['HOUNDOUR', 1, 26], ['SNEASEL', 1], ['HOUNDOOM', 24], ['HONCHKROW', 32], ['TYRANITAR', 48]],
+  ],
+  BRODY: [
+    [['POLIWAG', 1, 22], ['WOOPER', 1, 24], ['PSYDUCK', 6, 30], ['POLIWHIRL', 18, 36], ['QUAGSIRE', 20], ['GOLDUCK', 26], ['POLIWRATH', 36]],
+    [['GROWLITHE', 1, 30], ['PONYTA', 1, 28], ['MAGBY', 1, 22], ['MAGMAR', 20, 44], ['RAPIDASH', 26], ['ARCANINE', 30], ['MAGMORTAR', 44]],
+    [['HORSEA', 1, 24], ['SQUIRTLE', 1, 18], ['TOTODILE', 1, 18], ['WARTORTLE', 16, 36], ['CROCONAW', 16, 36], ['SEADRA', 22], ['BLASTOISE', 36], ['FERALIGATR', 36]],
+  ],
+  CHAD: [
+    [['MACHOP', 1, 24], ['MUNCHLAX', 1, 30], ['HERACROSS', 10], ['MACHOKE', 18, 36], ['SNORLAX', 30], ['MACHAMP', 34]],
+    [['TYROGUE', 1, 22], ['MANKEY', 1, 24], ['TAUROS', 1], ['HITMONLEE', 20], ['HITMONCHAN', 20], ['PRIMEAPE', 22]],
+    [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['RHYHORN', 1, 30], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['RHYDON', 30, 46], ['GOLEM', 34], ['MACHAMP', 34], ['RHYPERIOR', 46]],
+  ],
+  SKYE: [
+    [['GEODUDE', 1, 24], ['PHANPY', 1, 26], ['SANDSHREW', 1, 26], ['GRAVELER', 18, 36], ['SANDSLASH', 22], ['DONPHAN', 24], ['GOLEM', 36]],
+    [['ONIX', 1, 30], ['LARVITAR', 1, 30], ['SPEAROW', 1, 22], ['FEAROW', 20], ['PUPITAR', 24, 44], ['STEELIX', 30], ['TYRANITAR', 44]],
+    [['HOPPIP', 1, 20], ['ODDISH', 1, 22], ['SUNKERN', 1, 22], ['SKIPLOOM', 16, 30], ['GLOOM', 18, 34], ['SUNFLORA', 20], ['JUMPLUFF', 28], ['BELLOSSOM', 34]],
+  ],
+  THEO: [
+    [['PORYGON', 1, 30], ['CHINCHOU', 1, 28], ['PICHU', 1, 20], ['PIKACHU', 16, 32], ['PORYGON2', 24, 44], ['LANTURN', 26], ['RAICHU', 32], ['PORYGON-Z', 44]],
+    [['MAGNEMITE', 1, 26], ['VOLTORB', 1, 26], ['ELEKID', 1, 22], ['ELECTABUZZ', 18, 44], ['ELECTRODE', 22], ['MAGNETON', 24], ['ELECTIVIRE', 44]],
+    [['ROTOM', 1], ['MAREEP', 1, 22], ['PORYGON', 1, 30], ['FLAAFFY', 16, 32], ['PORYGON2', 26], ['AMPHAROS', 32]],
+  ],
+  MANNY: [
+    [['SLUGMA', 1, 26], ['MAGBY', 1, 22], ['KRABBY', 1, 28], ['MAGMAR', 18, 44], ['MAGCARGO', 22], ['KINGLER', 26], ['MAGMORTAR', 44]],
+    [['VULPIX', 1, 28], ['GROWLITHE', 1, 30], ['MILTANK', 1], ['NINETALES', 26], ['ARCANINE', 30]],
+    [['EXEGGCUTE', 1, 30], ['SHELLDER', 1, 28], ['REMORAID', 1, 26], ['OCTILLERY', 22], ['CLOYSTER', 26], ['EXEGGUTOR', 30]],
+  ],
+  ROXY: [
+    [['MANKEY', 1, 24], ['TYROGUE', 1, 22], ['RIOLU', 6, 30], ['PRIMEAPE', 20], ['HITMONTOP', 22], ['LUCARIO', 30], ['TOXICROAK', 34]],
+    [['MACHOP', 1, 24], ['CROAGUNK', 1, 28], ['HERACROSS', 1], ['MACHOKE', 18, 36], ['TOXICROAK', 26], ['MACHAMP', 34]],
+    [['POLIWAG', 1, 20], ['TYROGUE', 1, 22], ['MANKEY', 1, 24], ['POLIWHIRL', 16, 34], ['HITMONLEE', 20], ['PRIMEAPE', 22], ['POLIWRATH', 34]],
+  ],
+  LUNA: [
+    [['MARILL', 1, 22], ['TENTACOOL', 1, 26], ['REMORAID', 1, 24], ['AZUMARILL', 20], ['OCTILLERY', 22], ['TENTACRUEL', 26], ['GYARADOS', 36]],
+    [['KRABBY', 1, 28], ['HORSEA', 1, 24], ['MANTINE', 1], ['SEADRA', 22, 40], ['KINGLER', 26], ['KINGDRA', 40]],
+    [['MAGIKARP', 1, 20], ['SHELLDER', 1, 28], ['QWILFISH', 1], ['GYARADOS', 20], ['CLOYSTER', 26], ['LAPRAS', 34]],
+  ],
+  JAY: [
+    [['SNEASEL', 1], ['EEVEE', 1, 26], ['TOGEPI', 1, 22], ['TOGETIC', 20, 40], ['JOLTEON', 24], ['FLAREON', 26], ['TOGEKISS', 40]],
+    [['AIPOM', 1, 28], ['MEOWTH', 1, 26], ['MURKROW', 1, 34], ['PERSIAN', 22], ['AMBIPOM', 26], ['HONCHKROW', 34]],
+    [['SCYTHER', 1], ['YANMA', 1], ['LEDYBA', 1, 22], ['LEDIAN', 18], ['HERACROSS', 20], ['SCIZOR', 32]],
+  ],
+  LOLO: [
+    [["FARFETCH'D", 1], ['SHUCKLE', 1], ['SLOWPOKE', 1, 30], ['SUDOWOODO', 10], ['SLOWKING', 28], ['LAPRAS', 36]],
+    [['HOOTHOOT', 1, 24], ['CHANSEY', 1, 36], ['TOGEPI', 1, 22], ['NOCTOWL', 20], ['TOGETIC', 22, 40], ['BLISSEY', 34], ['TOGEKISS', 40]],
+    [['SLOWPOKE', 1, 30], ['PSYDUCK', 1, 28], ['LAPRAS', 6], ['SLOWBRO', 24], ['GOLDUCK', 26], ['KINGDRA', 42]],
+  ],
+  CODY: [
+    [['SPEAROW', 1, 22], ['DODUO', 1, 24], ['TAUROS', 8], ['FEAROW', 20], ['DODRIO', 22], ['PIDGEOT', 34]],
+    [['PIDGEY', 1, 20], ['GOLDEEN', 1, 24], ['TYROGUE', 1, 22], ['PIDGEOTTO', 16, 34], ['HITMONTOP', 20], ['SEAKING', 22], ['PIDGEOT', 34]],
+    [['TEDDIURSA', 1, 26], ['MANKEY', 1, 24], ['HOUNDOUR', 1, 26], ['PRIMEAPE', 22], ['URSARING', 24], ['HOUNDOOM', 26], ['TAUROS', 30]],
+  ],
+  MAX: [
+    [['MIME JR.', 1, 22], ['WOBBUFFET', 1], ['JIGGLYPUFF', 1, 28], ['CHATOT', 8], ['MR. MIME', 20], ['WIGGLYTUFF', 26]],
+    [['SMEARGLE', 1], ['LICKITUNG', 1, 30], ['AIPOM', 1, 28], ['AMBIPOM', 24], ['LICKILICKY', 30], ['SLAKING', 44]],
+    [['PSYDUCK', 1, 28], ['SLOWPOKE', 1, 30], ['GIRAFARIG', 1], ['GOLDUCK', 26], ['SLOWBRO', 28], ['SLOWKING', 34]],
+  ],
+  KEI: [
+    [['PONYTA', 1, 28], ['VOLTORB', 1, 26], ['HOUNDOUR', 1, 26], ['ELECTRODE', 22], ['RAPIDASH', 24], ['HOUNDOOM', 26], ['ARCANINE', 38]],
+    [['GLIGAR', 1], ['DODUO', 1, 24], ['ELEKID', 1, 22], ['ELECTABUZZ', 18, 44], ['DODRIO', 22], ['AERODACTYL', 32], ['ELECTIVIRE', 44]],
+    [['DRATINI', 1, 24], ['GIBLE', 1, 22], ['PONYTA', 1, 28], ['GABITE', 20, 40], ['DRAGONAIR', 22, 46], ['RAPIDASH', 26], ['GARCHOMP', 40], ['DRAGONITE', 46]],
+  ],
+  BENJI: [
+    [['ABRA', 1, 18], ['GASTLY', 1, 22], ['ONIX', 6, 30], ['KADABRA', 16, 40], ['HAUNTER', 18, 36], ['STEELIX', 30], ['GENGAR', 36], ['ALAKAZAM', 40]],
+    [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['SLOWPOKE', 1, 28], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['SLOWKING', 28], ['GOLEM', 34], ['MACHAMP', 36]],
+    [['PORYGON', 1, 30], ['SCYTHER', 1], ['SEEL', 1, 28], ['DEWGONG', 24], ['PORYGON2', 26, 44], ['SCIZOR', 32], ['PORYGON-Z', 44]],
+  ],
+  KODA: [
+    [['POOCHYENA', 1, 24], ['GROWLITHE', 1, 30], ['EEVEE', 1, 26], ['MIGHTYENA', 18], ['UMBREON', 26], ['ARCANINE', 32]],
+    [['HOUNDOUR', 1, 26], ['ELECTRIKE', 1, 28], ['RIOLU', 1, 30], ['HOUNDOOM', 24], ['MANECTRIC', 26], ['LUCARIO', 30]],
+    [['VULPIX', 1, 28], ['ZIGZAGOON', 1, 24], ['SHINX', 1, 22], ['LINOONE', 20], ['LUXIO', 16, 34], ['NINETALES', 28], ['LUXRAY', 34]],
+  ],
+}
+const asPool = (pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) }))
+for (const [who, [main, ...alts]] of Object.entries(NEW_CREW_POOLS)) { POOLS[who] = asPool(main); POOL_ALTS[who] = alts.map(asPool) }
+Object.assign(SOLO_DOUBLE, {
+  STELLA: [['Two at once. Gemini energy.', 'Twin flames.'], ['The stars aligned for a double.', "Don't fight fate."]],
+  RICO: [['Twin engines.', 'Both running hot.'], ['Two at once.', 'Redundant systems. Very safe.']],
+  BIGFOOT: [['Two of us. Two blurry photos.', 'Nobody will believe either.'], ['I brought a friend from the woods.', "Say hi. Or don't. He's shy."]],
+  UNC: [['Two-for-one deal!', 'Today only.'], ['Bundle pricing.', 'You get two beatings for the price of one.']],
+  GARY: [['A pair of them.', "That's what THEY don't want you to see."], ["A double battle. Coincidence?", 'No such thing.']],
+  JESS: [['Tandem ride!', 'Keep up.'], ['Two wheels, two Pokémon.', "Let's roll."]],
+  NIA: [['Two packages, one stop.', 'Efficient.'], ['Double delivery!', 'Sign for both.']],
+  OWEN: [['Two on the leash.', 'Easy.'], ['These two always walk together.', "They'll battle together too."]],
+  STERLING: [['A joint venture.', 'Double the returns.'], ['Two assets deployed.', 'Maximum leverage.']],
+  BRODY: [['Two-alarm battle!', 'All units respond.'], ['Buddy system.', 'Nobody goes in alone.']],
+  CHAD: [['Superset!', 'Two at once, bro.'], ['Double the reps.', 'Double the gains.']],
+  SKYE: [['Two of us on the trail.', 'Never hike alone.'], ['Rope team!', "We're tied together on this one."]],
+  THEO: [['Dual monitors.', 'Twice the productivity.'], ['Running two processes.', 'Multithreaded.']],
+  MANNY: [['Two pans on the fire!', 'Order up, times two.'], ['Double ticket!', 'Fire both.']],
+  ROXY: [['Tag team match!', 'Tag in!'], ['Two-on-two!', 'Main event energy!']],
+  LUNA: [['My crew is here!', 'Nakama, assemble!'], ['Two of us!', 'The strongest duo on the seas!']],
+  JAY: [['A matching pair!', 'Left and right.'], ['Two pairs, one drop.', 'Cop both.']],
+  LOLO: [['Two lucky tickets!', 'Double the luck.'], ['Ay, two at once.', 'Like my two favorite grandkids.']],
+  CODY: [['Two-man break!', 'Split the box.'], ['A double-header!', 'Play ball!']],
+  MAX: [['Double act!', "I'm the funny one."], ['A two-person sketch.', "Don't laugh. Actually, please laugh."]],
+  KEI: [['Tandem drift.', 'Stay on my bumper.'], ['Two cars on the pass.', 'Only one finishes first.']],
+  BENJI: [['Double up!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
+  KODA: [['Two wolves!', 'A pack of two is still a pack.'], ['Double howl!', 'Harmonise with me!']],
+})
+Object.assign(TEAM_UP, {
+  STELLA: ['Our signs are compatible. I checked.', 'Team up? The stars say yes.'],
+  RICO: ["I'll be your co-pilot.", 'Two-person crew. Checklist ready.'],
+  BIGFOOT: ['A team? I usually work alone.', 'Fine. Stay out of the photos.'],
+  UNC: ["We split the haul. Sixty-forty. Unc's sixty.", 'Partners! For today.'],
+  GARY: ["We team up, but I'm watching you.", "Two minds. They can't stop both."],
+  JESS: ["Draft behind me. I'll pull.", 'Team ride! Keep the pace.'],
+  NIA: ["Two couriers. Faster drops.", "I'll take this side of the route."],
+  OWEN: ['Pack walk! Everyone together.', 'Two handlers. The dogs love it.'],
+  STERLING: ["A partnership. I'll draw up the paperwork.", "Let's consolidate."],
+  BRODY: ["I've got your back. Always.", 'Two-person hose line. Go!'],
+  CHAD: ["I'll spot you, bro.", 'Partner workout! Let\'s gooo!'],
+  SKYE: ["I'll lead. You follow the trail markers.", "Rope team. Don't let go."],
+  THEO: ["I'll handle the backend.", 'Pair programming. Kind of.'],
+  MANNY: ["You're on prep. I'm on the grill.", 'Two on the line. Behind!'],
+  ROXY: ["Tag team! I'll take the first round.", "Your corner? I'm your corner."],
+  LUNA: ["You're in my crew now!", 'Nakama! Let\'s go!'],
+  JAY: ["We're running a duo cop.", "Matching fits. Let's go."],
+  LOLO: ['Come, apo. Lolo will help.', 'Two lucky ones together.'],
+  CODY: ["Team break! Let's crack it.", "You're on my roster now."],
+  MAX: ["You be the straight man. I'll be funny.", "Double act! Here's the bit."],
+  KEI: ['Stay on my line.', "Let's run the pass together."],
+  BENJI: ["We're a team! Want to trade after?", "Two kids against everyone!"],
+  KODA: ["You're in the pack now.", 'Run with me. Howl when I howl.'],
+})
 /* Everyone who can block the machine. In Play, who turns up is random. */
 /*
  * The roaming legendaries: Articuno, Zapdos and Moltres, Kanto's legendary
@@ -7682,18 +8555,21 @@ async function run(id) {
     'QUICK ATTACK': 'quick', 'FAKE OUT': 'quick', 'FEINT ATTACK': 'quick', 'PHANTOM FORCE': 'phantom', ASTONISH: 'phantom',
     DIG: 'dig', ROLLOUT: 'roll', 'PLAY ROUGH': 'rough', 'DOUBLE KICK': 'strike', 'DYNAMIC PUNCH': 'strike', 'BRAVE BIRD': 'strike', 'ZEN HEADBUTT': 'strike', 'IRON HEAD': 'strike', HEADBUTT: 'strike', 'BODY SLAM': 'strike',
     'X-SCISSOR': 'xslash', 'VINE WHIP': 'whip', 'KARATE CHOP': 'chop', 'BRICK BREAK': 'chop', 'CROSS CHOP': 'chop', 'DUAL CHOP': 'chop', 'IRON TAIL': 'chop',
+    // Hoenn and Sinnoh's moves: some wear an old look that fits them, the rest have their own (below, from 'punch' on).
+    'VACUUM WAVE': 'waves', SLUDGE: 'lob', 'MUD BOMB': 'lob', 'MIRROR SHOT': 'beam', 'SIGNAL BEAM': 'beam', 'POWER WHIP': 'whip', 'SHADOW FORCE': 'phantom',
+    'PSYCHO BOOST': 'psy', 'CROSS POISON': 'xslash', 'MAGICAL LEAF': 'leaves', 'ICE SHARD': 'icicle',
+    'FIRE PUNCH': 'punch', 'ICE PUNCH': 'punch', 'THUNDER PUNCH': 'punch', 'DRAIN PUNCH': 'punch', 'MACH PUNCH': 'punch', 'BULLET PUNCH': 'punch',
+    'SUCKER PUNCH': 'punch', 'SKY UPPERCUT': 'punch', 'METEOR MASH': 'punch', 'BLAZE KICK': 'punch',
+    'THUNDER FANG': 'fang', 'ICE FANG': 'fang', 'POISON FANG': 'fang',
+    'LEAF BLADE': 'blade', 'NIGHT SLASH': 'blade', 'SHADOW CLAW': 'blade', 'AERIAL ACE': 'blade', 'AQUA TAIL': 'blade', 'PSYCHO CUT': 'cutter', 'SPACIAL REND': 'rend',
+    'AURA SPHERE': 'sphere', 'FOCUS BLAST': 'sphere', 'MIST BALL': 'sphere', 'LUSTER PURGE': 'sphere',
+    'DRACO METEOR': 'meteor', JUDGMENT: 'skybeam', 'DOOM DESIRE': 'skybeam',
+    'FLARE BLITZ': 'rush', 'WOOD HAMMER': 'rush', 'DOUBLE-EDGE': 'rush', 'GIGA IMPACT': 'rush', 'DRAGON RUSH': 'rush', 'EXTREME SPEED': 'rush',
+    'HEAD SMASH': 'rush', 'AQUA JET': 'rush', 'SHADOW SNEAK': 'rush', 'CLOSE COMBAT': 'flurry', SUPERPOWER: 'flurry', 'CRUSH GRIP': 'grip',
+    'WATER SPOUT': 'geyser', ERUPTION: 'geyser', 'HYDRO CANNON': 'cannon', 'BLAST BURN': 'cannon', 'ROCK WRECKER': 'cannon', 'FRENZY PLANT': 'roots',
+    'LEAF STORM': 'storm', 'MAGMA STORM': 'storm', 'SILVER WIND': 'wind', 'OMINOUS WIND': 'wind', 'ROAR OF TIME': 'timewarp',
+    'MUDDY WATER': 'tide', 'LAVA PLUME': 'plume', 'SEED FLARE': 'flare', OVERHEAT: 'flare',
   }
-  // Hoenn and Sinnoh's moves.
-  Object.assign(FX_BY_NAME, {
-    'AQUA JET': 'quick', 'MACH PUNCH': 'quick', 'BULLET PUNCH': 'quick', 'ICE SHARD': 'icicle', 'SHADOW SNEAK': 'phantom', 'VACUUM WAVE': 'waves', 'SUCKER PUNCH': 'quick', 'EXTREME SPEED': 'quick',
-    'THUNDER FANG': 'bite', 'ICE FANG': 'bite', 'POISON FANG': 'bite', 'FIRE PUNCH': 'strike', 'ICE PUNCH': 'strike', 'THUNDER PUNCH': 'volt', 'DRAIN PUNCH': 'strike', 'BLAZE KICK': 'roll',
-    'SKY UPPERCUT': 'chop', 'NIGHT SLASH': 'claws', 'SHADOW CLAW': 'claws', 'PSYCHO CUT': 'blades', 'CROSS POISON': 'xslash', 'AERIAL ACE': 'blades', 'LEAF BLADE': 'xslash', 'AQUA TAIL': 'whip',
-    'DRAGON RUSH': 'rough', 'METEOR MASH': 'blast', 'POWER WHIP': 'whip', 'AURA SPHERE': 'orb', 'FOCUS BLAST': 'blast', 'SIGNAL BEAM': 'beam', 'SILVER WIND': 'gust', 'MAGICAL LEAF': 'leaves',
-    'OMINOUS WIND': 'gust', SLUDGE: 'lob', 'MUD BOMB': 'lob', 'MIRROR SHOT': 'beam', 'LAVA PLUME': 'erupt', 'MUDDY WATER': 'waves', 'CLOSE COMBAT': 'rough', SUPERPOWER: 'strike', OVERHEAT: 'blast',
-    'DRACO METEOR': 'rock', 'LEAF STORM': 'petals', 'PSYCHO BOOST': 'psy', 'FLARE BLITZ': 'roll', 'WOOD HAMMER': 'chop', 'HEAD SMASH': 'strike', 'DOUBLE-EDGE': 'strike', 'GIGA IMPACT': 'blast',
-    'ROCK WRECKER': 'rock', 'BLAST BURN': 'erupt', 'HYDRO CANNON': 'jet', 'FRENZY PLANT': 'whip', 'ROAR OF TIME': 'beam', ERUPTION: 'erupt', 'WATER SPOUT': 'jet', 'SPACIAL REND': 'xslash',
-    'SHADOW FORCE': 'phantom', 'DOOM DESIRE': 'beam', 'MAGMA STORM': 'jet', 'SEED FLARE': 'gleam', JUDGMENT: 'gleam', 'CRUSH GRIP': 'bite', 'MIST BALL': 'orb', 'LUSTER PURGE': 'orb',
-  })
   /** Which look a move has: its own by name, else by what it is (fx) and its type. */
   function fxRecipe(mv) {
     if (FX_BY_NAME[mv.name]) return FX_BY_NAME[mv.name]
@@ -7797,6 +8673,20 @@ async function run(id) {
     for (let i = 0; i < 6; i++) { const k = rnd(0.1, 0.8), o = rnd(-26, 26)
       part(A.x + dx * k, A.y + dy * k + o, `width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,${col})`, [{ transform: `rotate(${deg}deg) translateX(-30px)`, opacity: 0 }, { transform: `rotate(${deg}deg) translateX(0)`, opacity: 0.9, offset: 0.4 }, { transform: `rotate(${deg}deg) translateX(30px)`, opacity: 0 }], { duration: 220, delay: i * 20 }) }
   }
+  /** A comic-book POW: a jagged many-pointed star bursting at c, white at the heart. For punches and body blows. */
+  const POW = (() => { const p = []; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 24 : 50; p.push(`${(50 + Math.cos(a) * r).toFixed(1)}% ${(50 + Math.sin(a) * r).toFixed(1)}%`) } return `polygon(${p.join(',')})` })()
+  const powAt = (c, col, size = 80, delay = 0, rot = rnd(0, 30)) => part(c.x - size / 2, c.y - size / 2, `width:${size}px;height:${size}px;clip-path:${POW};background:radial-gradient(circle,#fff 0,#fff 24%,${col} 50%,${col})`,
+    [{ transform: `rotate(${rot}deg) scale(.2)`, opacity: 1 }, { transform: `rotate(${rot + 10}deg) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `rotate(${rot + 16}deg) scale(1.15)`, opacity: 0 }], { duration: 360, delay, easing: 'ease-out' })
+  /** A move's element taking hold at c: flames licking up, frost crystals, crackling bolts or poison bubbles. */
+  function elemAt(c, type, sp = 1) {
+    const [c1, c2] = fxc(type)
+    if (type === 'fire') for (let i = 0; i < 7; i++) part(c.x - 8 + rnd(-30, 30), c.y - 14 + rnd(-10, 24), `width:16px;height:28px;border-radius:50% 50% 50% 50% / 70% 70% 30% 30%;background:radial-gradient(circle at 50% 70%,#fff,${c1} 30%,${c2} 65%,transparent 75%)`,
+      [{ transform: 'translateY(0) scale(.4)', opacity: 1 }, { transform: 'translateY(-34px) scale(1.1)', opacity: 0 }], { duration: 460 * sp, delay: i * 30 * sp, easing: 'ease-out' })
+    else if (type === 'ice') for (let i = 0; i < 6; i++) part(c.x - 5, c.y - 34, `width:10px;height:34px;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 30%,50% 100%,0 30%);background:linear-gradient(#fff,${c2})`,
+      [{ transform: `rotate(${i * 60}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${i * 60}deg) scaleY(1.2)`, opacity: 1, offset: 0.4 }, { transform: `rotate(${i * 60}deg) scaleY(1.2)`, opacity: 0 }], { duration: 520 * sp, delay: i * 20 * sp })
+    else if (type === 'electric') for (let i = 0; i < 5; i++) { const a = rnd(0, Math.PI * 2); boltLine(c, { x: c.x + Math.cos(a) * 56, y: c.y + Math.sin(a) * 46 }, c2, 220 * sp, 9, i * 35 * sp) }
+    else if (type === 'poison') scatterAt(c, `width:14px;height:14px;border-radius:50%;border:2px solid ${c2};background:radial-gradient(circle at 35% 35%,#ffffff88,${c1}aa)`, 8, 34, 600 * sp, { up: -50, size: 14 })
+  }
   /** The attacker's lunge: most of the way to the target and back, `then` at contact. */
   async function lunge(el, A, T, sp, { reach = 0.78, dur = 380 } = {}) {
     const dx = T.x - A.x, dy = T.y - A.y
@@ -7855,6 +8745,118 @@ async function run(id) {
       case 'roll': anim(el, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(T.x - A.x) * 0.8}px,${(T.y - A.y) * 0.8}px) rotate(540deg)`, offset: 0.55 }, { transform: 'translate(0,0) rotate(720deg)' }], { duration: 520 * sp }); await W(290 * sp); return
       case 'volt': anim(el, [{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 8px #facc15)', offset: 0.3 }, { filter: 'none' }], { duration: 420 * sp })
         await lunge(el, A, T, sp); for (let i = 0; i < 3; i++) { const a = rnd(0, Math.PI * 2); boltLine(T, { x: T.x + Math.cos(a) * 46, y: T.y + Math.sin(a) * 40 }, '#facc15', 200 * sp, 7, i * 30) } return
+      // Hoenn and Sinnoh's own looks.
+      case 'punch': { const col = mv.name === 'DRAIN PUNCH' ? '#4ade80' : mv.name === 'METEOR MASH' ? '#fde68a' : mv.type === 'dark' ? '#7c3aed' : c2, fast = mv.prio > 0
+        if (fast) speedLines(A, T, c1)
+        if (mv.name === 'METEOR MASH') for (let i = 0; i < 4; i++) twinkle({ x: A.x + (T.x - A.x) * (0.2 + i * 0.18), y: A.y + (T.y - A.y) * (0.2 + i * 0.18) - 12 }, '#fde68a', 22, i * 50 * sp)
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.85, dur: 260 } : {}); else await W(160 * sp)
+        powAt(T, col, mv.name === 'METEOR MASH' ? 100 : 82); elemAt(T, mv.name === 'BLAZE KICK' ? 'fire' : mv.type, sp)
+        if (mv.name === 'SKY UPPERCUT') part(T.x - 8, T.y - 110, `width:16px;height:130px;transform-origin:50% 100%;border-radius:8px;background:linear-gradient(transparent,${c2},#fff)`, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: 340 * sp })
+        if (mv.name === 'DRAIN PUNCH') for (let i = 0; i < 5; i++) travel(T, A, 'border-radius:50%;background:radial-gradient(circle,#fff,#4ade80 60%,transparent 75%)', 420 * sp, { delay: (160 + i * 50) * sp, arc: rnd(-20, 30), off: rnd(-14, 14), w: 12, h: 12 })
+        await W(150 * sp); return }
+      case 'fang': if (el) await lunge(el, A, T, sp); else await W(160 * sp)
+        chomp(T, mv.type === 'ice' ? '#e0f2fe' : mv.type === 'electric' ? '#fef08a' : '#f5d0fe'); glowAt(T, c2, 96, 320 * sp); elemAt(T, mv.type, sp); await W(150 * sp); return
+      case 'blade': { const col = mv.type === 'dark' ? '#a855f7' : mv.type === 'flying' ? '#f8fafc' : c2, edge = mv.type === 'dark' ? '#1e1b4b' : '#fff', n = mv.name === 'SHADOW CLAW' ? 3 : 1, fast = mv.name === 'AERIAL ACE'
+        if (fast) speedLines(A, T)
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.85, dur: 260 } : {}); else await W(160 * sp)
+        for (let i = 0; i < n; i++) part(T.x - 55 + (i - (n - 1) / 2) * 18, T.y - 55, `width:110px;height:110px;border-radius:50%;border:${n > 1 ? 6 : 9}px solid transparent;border-top-color:${col};filter:drop-shadow(0 0 4px ${col}) drop-shadow(0 -2px 0 ${edge})`,
+          [{ transform: 'rotate(-80deg)', opacity: 0 }, { transform: 'rotate(-20deg)', opacity: 1, offset: 0.3 }, { transform: 'rotate(60deg)', opacity: 0 }], { duration: 360 * sp, delay: i * 50 * sp, easing: 'cubic-bezier(.2,.8,.3,1)' })
+        if (mv.type === 'grass') scatterAt(T, 'width:12px;height:8px;border-radius:0 100% 0 100%;background:#4ade80', 7, 54, 540 * sp, { spin: 400, size: 12 })
+        if (mv.type === 'water') scatterAt(T, 'width:8px;height:8px;border-radius:50%;background:#93c5fd;box-shadow:0 0 6px #3b82f6', 12, 54, 520 * sp, { gravity: 40, up: -20 })
+        await W(150 * sp); return }
+      case 'cutter': for (let i = 0; i < 2; i++) travel(A, T, `border-radius:50%;border:6px solid transparent;border-right-color:${c2};filter:drop-shadow(0 0 5px ${c2}) drop-shadow(0 0 2px #fff)`, 320 * sp, { delay: i * 80 * sp, spin: 720, from: 0.7, to: 1.4, off: i ? 12 : -12, w: 44, h: 44 }); return done(420)
+      case 'rend': flash('#f5d0fe', 0.35, 200)
+        part(T.x - 85, T.y - 15, 'width:170px;height:30px;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(180deg,#f9a8d4,#4c1d95 30%,#000 50%,#4c1d95 70%,#f9a8d4)',
+          [{ transform: 'rotate(-30deg) scale(0,.1)', opacity: 1 }, { transform: 'rotate(-30deg) scale(1,.15)', opacity: 1, offset: 0.3 }, { transform: 'rotate(-30deg) scale(1.1,1.4)', opacity: 1, offset: 0.7 }, { transform: 'rotate(-30deg) scale(1.2,0)', opacity: 0 }], { duration: 600 * sp })
+        marks(T, '#f9a8d4', 1, -30, 180, 4); for (let i = 0; i < 5; i++) twinkle({ x: T.x + rnd(-60, 60), y: T.y + rnd(-36, 36) }, '#f0abfc', 16, (200 + i * 50) * sp); return done(600)
+      case 'sphere': { const look = { 'AURA SPHERE': ['#dbeafe', '#3b82f6'], 'FOCUS BLAST': ['#fef3c7', '#f59e0b'], 'MIST BALL': ['#fdf2f8', '#f9a8d4'], 'LUSTER PURGE': ['#eff6ff', '#60a5fa'] }[mv.name] ?? [c1, c2]
+        const ball = `border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,${look[0]} 35%,${look[1]} 70%,transparent 74%);box-shadow:0 0 18px ${look[1]},0 0 6px #fff`
+        part(A.x - 15, A.y - 15, 'width:30px;height:30px;' + ball, [{ transform: 'scale(.2)', opacity: 0.6 }, { transform: 'scale(1)', opacity: 1, offset: 0.9 }, { transform: 'scale(1)', opacity: 0 }], { duration: 220 * sp }); await W(200 * sp)
+        travel(A, T, ball, D, { from: 1, to: mv.name === 'FOCUS BLAST' ? 2.4 : 1.8, w: 30, h: 30 })
+        travel(A, T, `border-radius:50%;border:3px dashed ${look[0]}`, D, { spin: 900, from: 1.3, to: 2.5, w: 30, h: 30 })
+        if (mv.name === 'MIST BALL') for (let i = 0; i < 5; i++) travel(A, T, 'border-radius:50%;background:radial-gradient(#ffffffaa,transparent 70%)', D, { delay: i * 40 * sp, off: rnd(-18, 18), from: 0.8, to: 2, w: 26, h: 26 })
+        await W(D); ringAt(T, look[1], 104, 360 * sp, 5); return done(80) }
+      case 'meteor': for (let i = 0; i < 5; i++) { const at = { x: T.x + rnd(-38, 38), y: T.y + rnd(-22, 22) }, from = { x: at.x - 140, y: at.y - 220 }
+          travel(from, at, `border-radius:50%;background:radial-gradient(circle at 60% 60%,#fff,${c1} 30%,${c2} 60%,#312e81);box-shadow:0 0 16px ${c2},-14px -20px 18px -4px ${c2}`, 360 * sp, { delay: i * 90 * sp, from: 0.9, to: 1.5, w: 26, h: 26 })
+          setTimeout(() => glowAt(at, c2, 80, 260), (360 + i * 90) * sp) }
+        setTimeout(() => shake(5, 360), 420 * sp); return done(820)
+      case 'skybeam': { const doom = mv.name === 'DOOM DESIRE', col = doom ? '#e2e8f0' : '#fde68a', spots = doom ? [T] : [0, 1, 2, 3, 4].map((i) => ({ x: T.x + (i - 2) * 24 + rnd(-6, 6), y: T.y + rnd(-10, 10) }))
+        if (doom) for (let i = 0; i < 3; i++) twinkle({ x: T.x + rnd(-24, 24), y: T.y - 110 + rnd(-12, 12) }, '#fff', 26, i * 60 * sp)
+        spots.forEach((s, i) => { const w = doom ? 46 : 16, at = (doom ? 200 : i * 60) * sp
+          part(s.x - w / 2, s.y - 200, `width:${w}px;height:220px;transform-origin:50% 0;border-radius:${w}px;background:linear-gradient(90deg,transparent,${col} 30%,#fff 50%,${col} 70%,transparent);box-shadow:0 0 16px ${col}`,
+            [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1) scaleX(.2)', opacity: 0 }], { duration: 420 * sp, delay: at })
+          setTimeout(() => glowAt({ x: s.x, y: s.y + 10 }, col, doom ? 120 : 54, 280), at + 130 * sp) })
+        flash('#fff', 0.3, 200); return done(doom ? 640 : 560) }
+      case 'rush': { const fire = mv.type === 'fire', fast = mv.prio > 0, heavy = ['GIGA IMPACT', 'HEAD SMASH', 'DOUBLE-EDGE', 'WOOD HAMMER', 'FLARE BLITZ'].includes(mv.name)
+        const aura = mv.name === 'GIGA IMPACT' ? '#a855f7' : mv.type === 'normal' ? '#fde68a' : c2
+        if (el) anim(el, [{ filter: 'none' }, { filter: `brightness(1.25) drop-shadow(0 0 10px ${aura}) drop-shadow(0 0 4px ${aura})`, offset: 0.25 }, { filter: `brightness(1.25) drop-shadow(0 0 10px ${aura})`, offset: 0.7 }, { filter: 'none' }], { duration: 640 * sp })
+        if (fast) speedLines(A, T, c1)
+        const trail = fire ? `border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(${c1},${c2} 60%,transparent 72%)` : `border-radius:50%;background:radial-gradient(${c1},${aura} 60%,transparent 72%)`
+        for (let i = 0; i < 8; i++) { const k = i / 8 * 0.8
+          part(A.x + (T.x - A.x) * k - 9 + rnd(-8, 8), A.y + (T.y - A.y) * k - 9 + rnd(-8, 8), 'width:18px;height:18px;' + trail, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 0.9, offset: 0.3 }, { transform: 'scale(.3) translateY(-12px)', opacity: 0 }], { duration: 420 * sp, delay: ((fast ? 40 : 100) + i * 22) * sp }) }
+        if (el) await lunge(el, A, T, sp, fast ? { reach: 0.88, dur: 260 } : { reach: 0.85, dur: 460 }); else await W(200 * sp)
+        powAt(T, aura, heavy ? 112 : 86); ringAt(T, aura, heavy ? 124 : 92, 380 * sp, 6); if (fire) elemAt(T, 'fire', sp)
+        if (heavy) { shake(7, 380); flash(aura, 0.25, 160) }
+        await W(150 * sp); return }
+      case 'flurry': { const dx = T.x - A.x, dy = T.y - A.y
+        if (el) anim(el, [{ transform: 'translate(0,0)' }, { transform: `translate(${dx * 0.8}px,${dy * 0.8}px)`, offset: 0.2 },
+          ...[0, 1, 2, 3].flatMap((i) => [{ transform: `translate(${dx * 0.7}px,${dy * 0.7}px)`, offset: 0.25 + i * 0.13 }, { transform: `translate(${dx * 0.82}px,${dy * 0.82}px)`, offset: 0.31 + i * 0.13 }]), { transform: 'translate(0,0)' }], { duration: 760 * sp })
+        await W(150 * sp); for (let i = 0; i < 6; i++) powAt({ x: T.x + rnd(-32, 32), y: T.y + rnd(-30, 24) }, i % 2 ? c2 : '#fde68a', rnd(44, 66), i * 70 * sp)
+        setTimeout(() => shake(4, 300), 300 * sp); await W(520 * sp); return }
+      case 'grip': for (const s of [-1, 1]) part(T.x - 22 + s * 70, T.y - 40, 'width:44px;height:80px;border-radius:22px 22px 18px 18px;background:repeating-linear-gradient(180deg,#e5e7eb 0 15px,#6b7280 15px 18px);border:3px solid #4b5563',
+          [{ transform: 'translateX(0) scaleX(1)', opacity: 0 }, { transform: `translateX(${-s * 30}px)`, opacity: 1, offset: 0.4 }, { transform: `translateX(${-s * 46}px) scaleX(.85)`, opacity: 1, offset: 0.75 }, { transform: `translateX(${-s * 46}px) scaleX(.85)`, opacity: 0 }], { duration: 560 * sp, easing: 'ease-in' })
+        setTimeout(() => { powAt(T, '#fde68a', 72); shake(4, 260) }, 400 * sp); return done(580)
+      case 'geyser': { const fire = mv.type === 'fire', col = fire ? '#f97316' : '#3b82f6', light = fire ? '#fde68a' : '#e0f2fe'
+        part(A.x - 18, A.y - 150, `width:36px;height:170px;transform-origin:50% 100%;border-radius:18px 18px 6px 6px;background:linear-gradient(${light},${col} 50%,transparent);box-shadow:0 0 16px ${col}`,
+          [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1.05)', opacity: 1, offset: 0.6 }, { transform: 'scaleY(1.1) scaleX(.3)', opacity: 0 }], { duration: 640 * sp, easing: 'ease-out' })
+        scatterAt({ x: A.x, y: A.y - 140 }, `width:12px;height:12px;border-radius:50%;background:radial-gradient(${light},${col} 70%)`, 10, 50, 500 * sp, { up: -10, gravity: 40, size: 12 })
+        for (let i = 0; i < 14; i++) { const at = { x: T.x + rnd(-46, 46), y: T.y + rnd(-26, 26) }
+          travel({ x: at.x - 24 + rnd(-10, 10), y: at.y - 110 }, at, `border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;background:radial-gradient(circle at 40% 60%,${light},${col} 60%);box-shadow:0 0 8px ${col}`, 260 * sp, { delay: (280 + i * 30) * sp, arc: 1, from: 0.8, to: 1.3, w: fire ? 14 : 11, h: fire ? 14 : 15 }) }
+        setTimeout(() => glowAt(T, col, 110, 360), 560 * sp)
+        if (fire) shake(5, 500); return done(860) }
+      case 'cannon': { const look = { water: ['#e0f2fe', '#2563eb'], fire: ['#fef08a', '#ea580c'] }[mv.type] ?? [c1, c2], rocky = mv.type === 'rock'
+        const css = rocky ? 'border-radius:42% 55% 48% 52%;background:radial-gradient(circle at 35% 30%,#e7d7a8,#8b6d3a 60%,#57401f);border:2px solid #44300f' : `border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,${look[0]} 25%,${look[1]} 65%);box-shadow:0 0 22px ${look[1]}`
+        glowAt(A, look[1], 90, 360 * sp)
+        travel(A, T, css, 460 * sp, { from: 0.6, to: 2.2, spin: rocky ? 400 : 0, arc: rocky ? 40 : 0, w: 34, h: 32 }); await W(460 * sp)
+        glowAt(T, look[1], 160, 420); ringAt(T, look[0], 140, 440, 7); ringAt(T, look[1], 110, 380, 5, 80); shake(7, 420)
+        if (mv.type === 'water') scatterAt(T, 'width:10px;height:10px;border-radius:50%;background:#93c5fd;box-shadow:0 0 6px #3b82f6', 16, 80, 560, { gravity: 50, size: 10 })
+        else if (rocky) scatterAt(T, 'width:14px;height:12px;border-radius:30%;background:#a8a29e;border:1px solid #57534e', 12, 70, 600, { gravity: 60, spin: 400, size: 14 })
+        else elemAt(T, 'fire', sp)
+        return done(220) }
+      case 'roots': for (let i = 0; i < 5; i++) { const x = T.x - 50 + i * 25 + rnd(-6, 6), h = rnd(60, 100), lean = rnd(-18, 18)
+          part(x - 9, T.y + 40 - h, `width:18px;height:${h}px;transform-origin:50% 100%;border-radius:50% 50% 4px 4px / 90% 90% 4px 4px;background:linear-gradient(90deg,#14532d,#22c55e 45%,#86efac 55%,#15803d)`,
+            [{ transform: `rotate(${lean}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${lean * 0.6}deg) scaleY(1.1)`, opacity: 1, offset: 0.35 }, { transform: `rotate(${lean * 0.4}deg) scaleY(1)`, opacity: 1, offset: 0.75 }, { transform: `rotate(${lean * 0.4}deg) scaleY(.2)`, opacity: 0 }], { duration: 640 * sp, delay: i * 50 * sp, easing: 'ease-out' }) }
+        scatterAt({ x: T.x, y: T.y + 36 }, 'width:9px;height:8px;border-radius:30%;background:#a16207', 10, 60, 520 * sp, { up: -40, gravity: 30, spin: 300, size: 9 }); shake(5, 400); return done(640)
+      case 'storm': { const fire = mv.type === 'fire', css = fire ? `width:16px;height:22px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(#fff,${c1} 30%,${c2} 65%,transparent 75%)` : 'width:14px;height:10px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#4ade80,#15803d)'
+        if (fire) jet(A, T, [c1, c2], 360 * sp, 10, 14)
+        else for (let i = 0; i < 10; i++) travel(A, T, 'border-radius:0 100% 0 100%;background:linear-gradient(135deg,#4ade80,#15803d)', 340 * sp, { delay: i * 25 * sp, spin: 540, arc: rnd(-30, 40), off: rnd(-24, 24), w: 14, h: 10 })
+        for (let i = 0; i < 16; i++) { const r0 = rnd(26, 54), a0 = rnd(0, 360), frames = []
+          for (let k = 0; k <= 6; k++) { const a = (a0 + k * 120) * Math.PI / 180, r = r0 * (1 - k * 0.05); frames.push({ transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.5 - k * 8}px) rotate(${k * 120}deg)`, opacity: k === 6 ? 0 : 1 }) }
+          part(T.x - 7, T.y + 10, css, frames, { duration: 620 * sp, delay: (260 + i * 18) * sp }) }
+        if (fire) glowAt(T, c2, 130, 700 * sp); return done(940) }
+      case 'wind': { const ghost = mv.type === 'ghost', css = ghost ? 'border-radius:50%;background:radial-gradient(#c4b5fd,#6d28d9aa 50%,transparent 72%)' : 'border-radius:50%;background:linear-gradient(135deg,#fff,#cbd5e1 60%,#94a3b8);box-shadow:0 0 6px #fff'
+        for (let i = 0; i < 22; i++) travel(A, T, css, 420 * sp, { delay: i * 20 * sp, arc: Math.sin(i) * 40, spin: 360, off: rnd(-34, 34), from: 0.6, to: ghost ? 1.8 : 1.2, w: ghost ? 20 : 9, h: ghost ? 20 : 6 })
+        for (let i = 0; i < 2; i++) travel(A, T, `border-radius:50%;border:3px solid transparent;border-top-color:${ghost ? '#a78bfa' : '#e2e8f0'}`, 420 * sp, { delay: i * 120 * sp, spin: 540, from: 0.8, to: 2, w: 40, h: 40 }); return done(820) }
+      case 'timewarp': flash('#bfdbfe', 0.45, 260)
+        for (let i = 0; i < 4; i++) ringAt(A, i % 2 ? '#60a5fa' : '#e0e7ff', 120, 600 * sp, 4, i * 70 * sp)
+        wavesTo(A, T, '#93c5fd', 520 * sp, 5, false, '#3b82f6')
+        if (el) anim(el, [{ filter: 'none' }, { filter: 'brightness(1.4) drop-shadow(0 0 12px #60a5fa)', offset: 0.4 }, { filter: 'none' }], { duration: 700 * sp })
+        part(T.x - 42, T.y - 42, 'width:84px;height:84px;border-radius:50%;border:3px solid #e0e7ff;box-shadow:0 0 12px #60a5fa,inset 0 0 12px #60a5fa', [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 760 * sp, delay: 300 * sp })
+        part(T.x - 2, T.y - 34, 'width:4px;height:34px;transform-origin:50% 100%;background:#fff;border-radius:2px;box-shadow:0 0 6px #60a5fa', [{ transform: 'rotate(0)', opacity: 1 }, { transform: 'rotate(-720deg)', opacity: 0 }], { duration: 760 * sp, delay: 300 * sp })
+        return done(860)
+      case 'tide': { const mud = mv.name === 'MUDDY WATER', top = mud ? '#d6b878' : '#e0f2fe', body = mud ? '#92602a' : '#3b82f6'
+        travel({ x: A.x, y: A.y + 10 }, { x: T.x, y: T.y + 10 }, `border-radius:70% 40% 8px 8px / 100% 80% 8px 8px;background:linear-gradient(${top},${body} 30%,${body}cc);box-shadow:inset 0 6px 0 #ffffffcc,inset 10px 0 12px #ffffff55`, 520 * sp, { from: 0.5, to: 1.6, w: 90, h: 50 })
+        for (let i = 0; i < 10; i++) travel({ x: A.x - 30 + i * 7, y: A.y - 12 }, { x: T.x - 50 + i * 11, y: T.y - 30 }, 'border-radius:50%;background:#fff;box-shadow:0 0 4px #fff', 520 * sp, { from: 0.6, to: 1.4, arc: rnd(4, 16), w: 9, h: 9 })
+        setTimeout(() => scatterAt(T, `width:9px;height:9px;border-radius:50%;background:${mud ? '#a16207' : '#93c5fd'}`, 14, 60, 560, { gravity: 50, up: -30, size: 9 }), 460 * sp); return done(640) }
+      case 'plume': for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2
+          travel(A, { x: A.x + Math.cos(a) * 160, y: A.y + Math.sin(a) * 90 }, `border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:radial-gradient(#fff,${c1} 25%,${c2} 60%,transparent 74%)`, 520 * sp, { from: 0.6, to: 1.8, w: 22, h: 26 }) }
+        travel(A, T, `border-radius:50%;background:radial-gradient(#fff,${c1} 25%,${c2} 60%,transparent 74%)`, 420 * sp, { from: 0.8, to: 2.4, w: 26, h: 26 })
+        ringAt(A, c2, 200, 520 * sp, 8); glowAt(A, c2, 120, 400 * sp); return done(560)
+      case 'flare': { const fire = mv.type === 'fire', col = fire ? '#f97316' : '#4ade80'
+        glowAt(A, col, 150, 420 * sp); flash(fire ? '#fed7aa' : '#dcfce7', 0.5, 220)
+        for (let i = 0; i < 3; i++) ringAt(A, i ? col : '#fff', 220, 560 * sp, 8 - i * 2, i * 90 * sp)
+        burstAt(A, col, 14, 70, 6, 420 * sp)
+        jet(A, T, fire ? ['#fef08a', '#ea580c'] : ['#f0fdf4', '#22c55e'], 420 * sp, 14, 18); return done(560) }
       default: await lunge(el, A, T, sp)   // strike, bite, claws, chops and the rest: the look lands at contact
     }
     if (R === 'bite') chomp(T, mv.name === 'FIRE FANG' ? '#fed7aa' : '#f8fafc')
@@ -7873,8 +8875,9 @@ async function run(id) {
    * have the foe's lunge instead, and a feint gets none (it would give the
    * feint away).
    */
-  const CONTACT_FX = new Set(['strike', 'bite', 'claws', 'xslash', 'chop', 'whip', 'rough', 'quick', 'phantom', 'dig', 'roll', 'volt'])
-  const FX_LEAD = { bolt: 150, thunder: 150, discharge: 250, beam: 200, psy: 250, gleam: 150, spikes: 200, erupt: 150, sound: 300, waves: 300 }
+  const CONTACT_FX = new Set(['strike', 'bite', 'claws', 'xslash', 'chop', 'whip', 'rough', 'quick', 'phantom', 'dig', 'roll', 'volt', 'punch', 'fang', 'blade', 'rush', 'flurry'])
+  const FX_LEAD = { bolt: 150, thunder: 150, discharge: 250, beam: 200, psy: 250, gleam: 150, spikes: 200, erupt: 150, sound: 300, waves: 300,
+    cutter: 320, rend: 200, sphere: 600, meteor: 450, skybeam: 330, grip: 400, geyser: 650, cannon: 460, roots: 220, storm: 600, wind: 440, timewarp: 400, tide: 520, flare: 220 }
   function incomingFx(mv, from, to, approach) {
     const shot = { ...mv, fx: mv.fx ?? 'spray' }, R = fxRecipe(shot)
     if (CONTACT_FX.has(R)) return
