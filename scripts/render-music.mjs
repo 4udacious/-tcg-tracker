@@ -91,7 +91,7 @@ for (const [name, sig] of names) {
 }
 // Songs that no longer exist leave the manifest (and their files go).
 const keep = new Set(names.map(([n]) => n))
-for (const n of Object.keys(manifest.songs)) if (!keep.has(n)) { fs.rmSync(path.join(DIR, manifest.songs[n].file), { force: true }); delete manifest.songs[n] }
+for (const n of Object.keys(manifest.songs)) if (!keep.has(n)) { for (const f of [manifest.songs[n].file, manifest.songs[n].mp3]) if (f) fs.rmSync(path.join(DIR, f), { force: true }); delete manifest.songs[n] }
 manifest.songs = Object.fromEntries(Object.entries(manifest.songs).sort(([a], [b]) => a.localeCompare(b)))
 fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n')
 fs.rmSync(tmp, { recursive: true, force: true })
