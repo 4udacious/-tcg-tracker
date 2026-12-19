@@ -1991,7 +1991,7 @@ SONGS.elite = { file: null, loop: true, bpm: 172, div: 2, chordLen: 8, leadInst:
 
 /*
  * The trainer battle, second version: SONGS.battleB. Trainer battles pick
- * this or the first (SONGS.battle) at random each time. Scalpers at a
+ * one of four (SONGS.battle, battleB, battleC, battleD) at random each time. Scalpers at a
  * vending machine are a street encounter, so this one is cheeky funk rather
  * than another urgent minor theme:
  *   - C Dorian (minor, with a bright raised sixth), on a Cm7-F7 vamp turned
@@ -2036,6 +2036,133 @@ SONGS.battleB = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
       lead: bars('- - - - - - - - - - - - - - - -', '- - - - - - - - - - - - - - - -', '- - - - - - - - - - - - - - - -', 'F5 . A5 . C6 . Eb6 . F6 . A6 . - - - -'),
       bass: bars(funk('C2'), funk('F1'), funk('C2'), funk('F1')),
       drums: 'K..hS..hK.hhS..h'.repeat(3) + 'SSSSXXXXSSSSKKKK' },
+  ] }
+
+
+/*
+ * The trainer battle, third version: SONGS.battleC. A straight-ahead rock
+ * theme in E minor, brighter and faster than A, for a trainer who means it:
+ *   - an intro of the bass and guitar alone, climbing to B7;
+ *   - the theme on brass over palm-muted guitar and an eighth-note drive in
+ *     the bass (Em C D B7), with a synth an octave up;
+ *   - an answering phrase on violins over C D Em, ending on B7;
+ *   - a half-time bridge in G major with a choir;
+ *   - a breakdown: timpani and a piano ostinato, then the violins racing up
+ *     through Am C B7, the drums building, back to the top;
+ *   - the theme once more over a galloping bass.
+ * 168 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 57 s loop.
+ */
+/** A bar of driving rock bass on a root: eighths, the octave popping on the off-beats. */
+const rockDrive = (n) => { const [hi] = transpose([n], 12); return `${n} . ${n} . ${hi} . ${n} . ${n} . ${n} . ${hi} . ${n} .` }
+/** A bar of galloping bass: an eighth and two sixteenths, four times. */
+const rockGallop = (n) => `${n} . ${n} ${n} `.repeat(4).trim()
+const C_THEME = {
+  chords: 'Em C D B7 Em C Am B7'.split(' '),
+  lead: bars('E5 . . . B4 . E5 . G5 . . . F#5 . E5 .', 'G5 . . . E5 . G5 . C6 . . . B5 . G5 .',
+    'A5 . . . F#5 . A5 . D6 . . . C6 . A5 .', 'B5 . . . . . . . D#5 . F#5 . A5 . B5 .',
+    'E6 . . . D6 . B5 . G5 . . . A5 . B5 .', 'C6 . . . B5 . G5 . E5 . . . G5 . C6 .',
+    'B5 . A5 . G5 . A5 . E5 . . . C6 . . .', 'B5~ . . . . . . . - - F#5 . A5 . D#6 .'),
+  bass: bars(rockDrive('E2'), rockDrive('C2'), rockDrive('D2'), rockDrive('B1'), rockDrive('E2'), rockDrive('C2'), rockDrive('A1'), rockDrive('B1')),
+  drums: 'K.hhS.hhK.KhS.hh'.repeat(8) }
+SONGS.battleC = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
+  leadInst: 'brass', leadDouble: 'synth', leadDoubleVel: 0.3, harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: 'SSSSTTtt',
+  intro: { chords: ['Em', 'B7'], leadDouble: null, crash: false, fill: '',
+    lead: bars('E4 . . E4 . . E4 . G4 . . G4 . . A4 .', 'B4 . . . . . . . D#5 . F#5 . A5 . B5 .'),
+    bass: bars('E2 . . E2 . . E2 . G2 . . G2 . . A2 .', 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
+    drums: 'K..K..K.S..S..S.' + 'K.......SSSSTTtt' },
+  sections: [
+    { ...C_THEME },
+    { // The answer, on violins, low brass under them
+      chords: 'C D Em Em C D B7 B7'.split(' '), leadInst: 'violins', leadDouble: null, doubles: [['brass', -1, 0.45]], runs: '...f...f',
+      lead: bars('E5 . G5 . C6 . . . B5 . . . G5 . E5 .', 'F#5 . A5 . D6 . . . C6 . . . A5 . F#5 .',
+        'G5 . . . B5 . . . E6 . . . D6 . B5 .', 'E6 . . . . . . . - - - - B5 . D6 .',
+        'E6 . D6 . C6 . . . G5 . . . C6 . E6 .', 'F#6 . E6 . D6 . . . A5 . . . D6 . F#6 .',
+        'D#6 . . . B5 . . . A5 . . . F#5 . A5 .', 'B5 . . . . . . . - - - - - - - -'),
+      bass: bars(rockDrive('C2'), rockDrive('D2'), rockDrive('E2'), rockDrive('E2'), rockDrive('C2'), rockDrive('D2'), rockDrive('B1'), rockDrive('B1')),
+      drums: 'K.hhS.hhK.KhS.hh'.repeat(8) },
+    { // Bridge in G major, half-time, with a choir
+      chords: 'G D Em C G D C D'.split(' '), leadInst: 'synth', leadDouble: 'brass', leadDoubleOct: -1, leadDoubleVel: 0.4, padInst: 'choir', power: false,
+      lead: bars('B5 . . . . . D6 . . . . . B5 . . .', 'A5 . . . . . F#5 . . . . . D5 . . .',
+        'G5 . . . . . B5 . . . . . E6 . . .', 'E6 . . . D6 . . . C6 . . . B5 . G5 .',
+        'D6 . . . . . G6 . . . . . F#6 . E6 .', 'F#6 . . . . . . . A5 . . . D6 . . .',
+        'E6 . . . . . C6 . . . . . G5 . . .', 'F#5 . . . A5 . . . D6 . . . C6 . A5 .'),
+      bass: bars('G1 . . . . . . . G1 . . . D2 . . .', 'D2 . . . . . . . D2 . . . A1 . . .', 'E2 . . . . . . . E2 . . . B1 . . .', 'C2 . . . . . . . C2 . . . G1 . . .',
+        'G1 . . . . . . . G1 . . . D2 . . .', 'D2 . . . . . . . D2 . . . F#1 . . .', 'C2 . . . . . . . C2 . . . E2 . . .', 'D2 . . . D2 . . . D2 . D2 . D2 . D2 .'),
+      drums: 'K...h...S...h...'.repeat(7) + 'K...h...S.S.SSSS', fill: '' },
+    { // Breakdown: timpani and a piano ostinato, then the violins race back up
+      chords: 'Am C B7 B7 Am C B7 B7'.split(' '), leadInst: 'violins', leadDouble: null, power: false, ostinato: '0 - 1 - 2 - 3 - 2 - 1 - 0 - 1 -'.split(' '), trem: '....xxxx',
+      lead: bars('- - - - - - - - E5 . . . A5 . . .', 'G5 . . . E5 . . . C5 . . . E5 . . .',
+        'F#5 . . . . . . . D#5 . . . F#5 . . .', 'B5 . . . . . . . - - - - - - - -',
+        'A5 . C6 . E6 . C6 . A5 . C6 . E6 . A6 .', 'G6 . E6 . C6 . E6 . G6 . E6 . C6 . G5 .',
+        'F#6 . D#6 . B5 . D#6 . F#6 . A6 . F#6 . D#6 .', 'B6~ . . . . . . . B5 . D#6 . F#6 . A6 .'),
+      bass: bars('A1 . . . . . . . . . . . . . . .', 'C2 . . . . . . . . . . . . . . .', 'B1 . . . . . . . . . . . . . . .', 'B1 . . . . . . . . . . . . . . .',
+        rockDrive('A1'), rockDrive('C2'), rockDrive('B1'), rockDrive('B1')),
+      drums: 'P.......h.h.h.h.'.repeat(4) + 'K.h.S.h.K.h.S.h.' + 'K.hhS.hhK.KhS.hh'.repeat(2) + 'K.KhS.KhK.KhS.SS', fill: 'SSSSSSSSTTTTtttt' },
+    { ...C_THEME, bass: bars(rockGallop('E2'), rockGallop('C2'), rockGallop('D2'), rockGallop('B1'), rockGallop('E2'), rockGallop('C2'), rockGallop('A1'), rockGallop('B1')),
+      doubles: [['violins', 1, 0.3]], drums: 'K.KhS.KhK.KhS.Kh'.repeat(8) },   // the theme once more, galloping, violins an octave up
+  ] }
+
+/*
+ * The trainer battle, fourth version: SONGS.battleD. The darkest of the
+ * four, for a trainer you'd rather not have met: the same driving rock as A,
+ * B and C, but in C minor, with the flat second (D-flat) and diminished
+ * chords pulling it lower:
+ *   - an intro of brass alone on the low C, climbing a G7 with its flat ninth;
+ *   - the theme on brass, low brass doubling it an octave down, over palm-muted
+ *     guitar and an eighth-note drive (Cm Ab G, then Cm Db G7);
+ *   - an answer on violins through F minor and a diminished chord;
+ *   - a half-time bridge on organ and choir, rocking between A-flat and D-flat
+ *     under a string tremolo;
+ *   - a breakdown of timpani and piano, the violins climbing back up;
+ *   - the theme once more over a galloping bass, with the choir under it.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 60 s loop.
+ */
+const D_THEME = {
+  chords: 'Cm Cm Ab G Cm Cm Db G7'.split(' '),
+  lead: bars('C5 . . . G4 . C5 . Eb5 . . . D5 . C5 .', 'G5 . . . . . Ab5 . G5 . F5 . Eb5 . D5 .',
+    'Eb5 . . . C5 . Eb5 . Ab5 . . . G5 . Eb5 .', 'D5 . . . . . . . B4 . D5 . F5 . Ab5 .',
+    'G5 . . . Eb5 . G5 . C6 . . . B5 . G5 .', 'Ab5 . . . G5 . F5 . Eb5 . . . D5 . Eb5 .',
+    'F5 . . . Db5 . F5 . Ab5 . . . G5 . F5 .', 'G5~ . . . . . . . - - B4 . D5 . F5 .'),
+  bass: bars(rockDrive('C2'), rockDrive('C2'), rockDrive('Ab1'), rockDrive('G1'), rockDrive('C2'), rockDrive('C2'), rockDrive('Db2'), rockDrive('G1')),
+  drums: 'K.hhS.hhK.KhS.hh'.repeat(8) }
+SONGS.battleD = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'brass', doubles: [['brass', -1, 0.4]], harmInst: 'strings', power: true,
+  comp: false, glock: false, hats16: false, crash: true, fill: 'SSSSTTtt',
+  intro: { chords: ['Cm', 'G7'], doubles: [], crash: false, fill: '', power: false,
+    lead: bars('C4 . . C4 . . C4 . Db4 . . Db4 . . C4 .', 'B3 . . . . . . . D4 . F4 . Ab4 . B4 .'),
+    bass: bars('C2 . . C2 . . C2 . Db2 . . Db2 . . C2 .', 'G1 . . . . . . . G1 . G1 . G1 . G1 .'),
+    drums: 'P..P..P.P..P..P.' + 'P.......SSSSTTtt' },
+  sections: [
+    { ...D_THEME },
+    { // The answer, on violins, low brass under them, down through a diminished chord
+      chords: 'Fm Fm Cm Cm Ab Fm Ddim G7'.split(' '), leadInst: 'violins', doubles: [['brass', -1, 0.45]], runs: '...f...f',
+      lead: bars('Ab5 . . . . . G5 . F5 . . . C5 . F5 .', 'Ab5 . C6 . . . B5 . C6 . . . Ab5 . F5 .',
+        'G5 . . . . . F5 . Eb5 . . . C5 . Eb5 .', 'G5 . C6 . Eb6 . . . D6 . . . C6 . G5 .',
+        'Ab5 . . . C6 . Eb6 . . . D6 . C6 . Ab5 .', 'F5 . . . Ab5 . C6 . . . B5 . Ab5 . F5 .',
+        'D5 . F5 . Ab5 . B5 . D6 . F6 . Ab6 . . .', 'G6~ . . . . . . . F6 . Eb6 . D6 . B5 .'),
+      bass: bars(rockDrive('F1'), rockDrive('F1'), rockDrive('C2'), rockDrive('C2'), rockDrive('Ab1'), rockDrive('F1'), rockDrive('D2'), rockDrive('G1')),
+      drums: 'K.hhS.hhK.KhS.hh'.repeat(8) },
+    { // Bridge: organ and choir, half-time, a string tremolo under them
+      chords: 'Ab Db Ab Db Fm Db G G'.split(' '), leadInst: 'organ', doubles: [['brass', -1, 0.35]], padInst: 'choir', power: false, trem: 'xxxxxxxx',
+      lead: bars('C6 . . . . . . . Eb6 . . . . . . .', 'F6 . . . . . . . Db6 . . . . . . .',
+        'C6 . . . . . Bb5 . Ab5 . . . . . . .', 'Ab5 . . . F5 . . . Db5 . . . F5 . . .',
+        'Ab5 . . . . . . . C6 . . . . . . .', 'Db6 . . . . . C6 . Bb5 . . . Ab5 . . .',
+        'B5 . . . . . . . D6 . . . . . . .', 'G5 . Ab5 . B5 . D6 . F6 . . . - - - -'),
+      bass: bars('Ab1 . . . . . . . Ab1 . . . Eb2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'Ab1 . . . . . . . Ab1 . . . Eb2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .',
+        'F1 . . . . . . . F1 . . . C2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'G1 . . . . . . . G1 . . . D2 . . .', 'G1 . . . G1 . . . G1 . G1 . G1 . G1 .'),
+      drums: 'K...h...S...h...'.repeat(7) + 'K...h...S.S.SSSS', fill: '' },
+    { // Breakdown: timpani and a piano ostinato, then the violins climb back
+      chords: 'Cm Cm Ab Ab Fm Fm G G'.split(' '), leadInst: 'violins', doubles: [], power: false, ostinato: '0 - 1 - 2 - 3 - 2 - 1 - 0 - 1 -'.split(' '), trem: '....xxxx',
+      lead: bars('- - - - - - - - G4 . . . C5 . . .', 'Eb5 . . . D5 . . . C5 . . . G4 . . .',
+        'Ab4 . . . . . . . C5 . . . Eb5 . . .', 'G5 . . . . . . . - - - - - - - -',
+        'F5 . Ab5 . C6 . Ab5 . F5 . Ab5 . C6 . F6 .', 'Ab6 . F6 . C6 . F6 . Ab6 . F6 . C6 . Ab5 .',
+        'G5 . B5 . D6 . B5 . G5 . B5 . D6 . F6 .', 'G6~ . . . . . . . B5 . D6 . F6 . Ab6 .'),
+      bass: bars('C2 . . . . . . . . . . . . . . .', 'C2 . . . . . . . . . . . . . . .', 'Ab1 . . . . . . . . . . . . . . .', 'Ab1 . . . . . . . . . . . . . . .',
+        rockDrive('F1'), rockDrive('F1'), rockDrive('G1'), rockDrive('G1')),
+      drums: 'P.......h.h.h.h.'.repeat(4) + 'K.h.S.h.K.h.S.h.' + 'K.hhS.hhK.KhS.hh'.repeat(2) + 'K.KhS.KhK.KhS.SS', fill: 'SSSSSSSSTTTTtttt' },
+    { ...D_THEME, padInst: 'choir', bass: bars(rockGallop('C2'), rockGallop('C2'), rockGallop('Ab1'), rockGallop('G1'), rockGallop('C2'), rockGallop('C2'), rockGallop('Db2'), rockGallop('G1')),
+      drums: 'K.KhS.KhK.KhS.Kh'.repeat(8) },   // the theme once more, galloping, the choir under it
   ] }
 
 /*
@@ -6859,7 +6986,7 @@ const STORY = {
         intro: ['Shh. Watch this. Tap, tap, hold... free pack.', "I glitch 'em out and sell 'em at the card show for triple. Beat it, chief."],
         outro: ['Okay, okay. You caught me.', "Take a pack back. Keep it quiet. My card-show table's looking thin now."],
         gloat: ['The glitch stays between us, yeah?', 'See you at the card show. Bring cash.'] },
-      { due: (p) => p.johto >= 6, low: 30, min: 34, restores: 1, tellRate: 0.06, ringFast: 0.86, ivs: 22, tokens: '4.00', team: ['ROTOM', 'SABLEYE', 'LIEPARD', 'PERSIAN', 'GHOLDENGO'],
+      { due: (p) => p.johto >= 6, low: 30, min: 34, restores: 1, tellRate: 0.06, ringFast: 1, ivs: 18, tokens: '4.00', team: ['ROTOM', 'SABLEYE', 'LIEPARD', 'PERSIAN', 'GHOLDENGO'],
         intro: ['Remember Gimmighoul? It ate enough glitched coins to evolve.', 'And Rotom gets inside the machine now. It spits out whatever I point at.'],
         outro: ["Rotom, out of the machine. We're blown.", "...Here. That's one less pack on my table this weekend."],
         gloat: ['The machine likes me better. Facts.', 'Three tables at the Goldenrod card show. Come buy something.'] },
@@ -8015,7 +8142,7 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast:
 // Each one's tells, ring speed, IV floor and Full Restores, tuned with tests/rpg/sim.mjs to about 2 wins in 3
 // for an average player (each Champion about 1 in 3). [tellRate, ringFast, ivs, restores]
 const HS_TUNE = {
-  ROXANNE: [0.35, 0.82], BRAWLY: [0.65, 0.95, 0, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.65, 0.66, 31, 2], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
+  ROXANNE: [0.35, 0.82], BRAWLY: [0.65, 0.95, 0, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.65, 0.66, 31, 2], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.44, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5],
   ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.58, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
   CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3],
@@ -11904,9 +12031,10 @@ async function run(id) {
    * on deck. 'solo': one scalper with two out at once, or, when they only
    * carry one, a 2-on-1. Either way your first two Pokémon fight.
    */
-  /** Trainer battles play one of two themes, picked at random each time (not from the game's own rolls, which it would shift; the demos keep the first). */
+  /** Trainer battles play one of four themes, picked at random each time (not from the game's own rolls, which it would shift; the demos keep the first). */
   // In Hoenn and Sinnoh, the region's own two (battleHSA, battleHSB).
-  const trainerTheme = () => (inHS() && !demo ? (Math.random() < 0.5 ? 'battleHSA' : 'battleHSB') : demo || Math.random() < 0.5 ? 'battle' : 'battleB')
+  const TRAINER_THEMES = ['battle', 'battleB', 'battleC', 'battleD']
+  const trainerTheme = () => (demo ? 'battle' : inHS() ? (Math.random() < 0.5 ? 'battleHSA' : 'battleHSB') : TRAINER_THEMES[Math.floor(Math.random() * TRAINER_THEMES.length)])
   async function duoEncounter(demoPlan, variant = 'tag', state = 'in') {
     toolsEnabled(false)
     if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party first'); toolsEnabled(true); return }
