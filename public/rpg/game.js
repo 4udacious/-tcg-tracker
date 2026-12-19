@@ -6985,7 +6985,7 @@ const STORY = {
         intro: ['Shh. Watch this. Tap, tap, hold... free pack.', "I glitch 'em out and sell 'em at the card show for triple. Beat it, chief."],
         outro: ['Okay, okay. You caught me.', "Take a pack back. Keep it quiet. My card-show table's looking thin now."],
         gloat: ['The glitch stays between us, yeah?', 'See you at the card show. Bring cash.'] },
-      { due: (p) => p.johto >= 6, low: 30, min: 34, restores: 1, tellRate: 0.06, ringFast: 0.86, ivs: 22, tokens: '4.00', team: ['ROTOM', 'SABLEYE', 'LIEPARD', 'PERSIAN', 'GHOLDENGO'],
+      { due: (p) => p.johto >= 6, low: 30, min: 34, restores: 1, tellRate: 0.06, ringFast: 1, ivs: 18, tokens: '4.00', team: ['ROTOM', 'SABLEYE', 'LIEPARD', 'PERSIAN', 'GHOLDENGO'],
         intro: ['Remember Gimmighoul? It ate enough glitched coins to evolve.', 'And Rotom gets inside the machine now. It spits out whatever I point at.'],
         outro: ["Rotom, out of the machine. We're blown.", "...Here. That's one less pack on my table this weekend."],
         gloat: ['The machine likes me better. Facts.', 'Three tables at the Goldenrod card show. Come buy something.'] },
