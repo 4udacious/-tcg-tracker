@@ -747,8 +747,8 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     let st = await tapAs('wild'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     st = await tapAs('scalper'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     assert.deepEqual(await page.evaluate(() => [localStorage.getItem('vvm-wild'), localStorage.getItem('vvm-trainers')]), ['off', 'off'])
-    // Trainer battles pick one of the two trainer themes at random.
-    assert.deepEqual(await page.evaluate(() => [...new Set(Array.from({ length: 60 }, () => window.__vvm.trainerTheme()))].sort()), ['battle', 'battleB'])
+    // Trainer battles pick one of the four trainer themes at random.
+    assert.deepEqual(await page.evaluate(() => [...new Set(Array.from({ length: 60 }, () => window.__vvm.trainerTheme()))].sort()), ['battle', 'battleB', 'battleC', 'battleD'])
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
