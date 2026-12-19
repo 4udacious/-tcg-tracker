@@ -2571,9 +2571,11 @@ SONGS.e4IntroHS = { file: null, loop: true, bpm: 104, div: 4, chordLen: 14, vol:
 /*
  * The Champion's intro for Hoenn and Sinnoh: SONGS.championIntroHS, under the
  * VS splash and Wallace's or Cynthia's words, before the Champion's battle
- * (SONGS.champion). Where the Elite Four's intro is the battle slowed down,
- * this one foreshadows the Champion's: F minor, the strings and the piano,
- * and the semitone it hammers on (C leaning on D-flat), here held and sung.
+ * (SONGS.championHS). Where the Elite Four's intro is the battle slowed down,
+ * this one foreshadows the Champion's: E-flat minor, the strings and the
+ * piano, and the semitone the battle leans on, here held and sung. Written,
+ * like the battle, in F minor (so the notes below read C leaning on D-flat)
+ * and moved down a whole step (champHSKey()), a step under Lance's F minor.
  *   - A fanfare: brass climbing the F minor chord to the D-flat, which falls
  *     a semitone to C, the piano ripping up into the loop.
  *   - The hush: violins alone over a choir, a piano figure and a low-string
@@ -2586,7 +2588,9 @@ SONGS.e4IntroHS = { file: null, loop: true, bpm: 104, div: 4, chordLen: 14, vol:
  * Quieter than the battle, so it stays under the words.
  * 92 bpm, sixteenth-note grid, 16 steps a bar: a 5.2 s fanfare, then a 42 s loop.
  */
-/** The Champion's two tunes for Hoenn and Sinnoh: sung slowly in its intro, and at speed in its battle (SONGS.championHS). */
+/** The Champion's two tunes for Hoenn and Sinnoh: sung slowly in its intro, and again in its battle (SONGS.championHS). */
+/** A part of the Hoenn & Sinnoh Champion's music, written in F minor, moved down a whole step to E-flat minor. */
+const champHSKey = (part) => Object.fromEntries(Object.entries(part).map(([k, v]) => [k, k === 'chords' ? transposeChords(v, -2) : (k === 'lead' || k === 'bass' || k === 'counter') ? transpose(v, -2) : v]))
 const CHAMPHS_HUSH_CHORDS = 'Fm Fm Db Db Bbm Bbm C C7'.split(' ')
 const CHAMPHS_HUSH = bars('C5 . . . . . . . Db5 . . . C5 . . .', 'Ab4 . . . . . . . F4 . . . . . . .',
   'F5 . . . . . . . Gb5 . . . F5 . . .', 'Db5 . . . . . . . Ab4 . . . . . . .',
@@ -2617,76 +2621,7 @@ SONGS.championIntroHS = { file: null, loop: true, bpm: 92, div: 4, chordLen: 16,
         'Gb1 . . . . . . . Gb1 . . . Db2 . . .', 'Db2 . . . . . . . Db2 . . . Ab1 . . .', 'E1 . . . . . . . E1 . . . G1 . . .', 'C2 . . . . . . . C2 . C2 . C2 . C2 .'),
       drums: 'P.......S.......' + 'K.......S...K...' + ('K.......S.......' + 'K.......S...K...').repeat(2) + 'K.......S.......' + 'P.......P.......' },
   ] }
-
-/*
- * The Champion's battle for Hoenn and Sinnoh: SONGS.championHS, Wallace and
- * Cynthia. Grown from its intro (SONGS.championIntroHS): the intro's two
- * tunes, its hush and its rise, are the battle's verse and chorus, and the
- * semitone it leans on (C on D-flat) runs through all of it.
- *   - F minor at 176 bpm, the fastest of the battles. Violins saw a
- *     sixteenth-note figure through every chord; the bass and power guitar
- *     pound in octaves.
- *   - The verse: the intro's hush, quickened, on brass over an organ;
- *   - again, on violins with the brass an octave under and in harmony, horn
- *     stabs, sixteenth hats, turning through G-flat to C7;
- *   - the chorus: the intro's rise, broad over the sawing strings, violins
- *     and brass with bells, a choir and trembling strings, half-time drums;
- *   - the waltz: the floor drops into 3/4, a dark waltz on the piano over a
- *     choir, through D-flat, G-flat and E-flat minor, the semitone at its end;
- *   - the chorus once more, a semitone higher (the semitone again), the whole
- *     band, turning on F diminished to C7 and back to F minor;
- *   - a build: timpani, the semitone hammered on the horns, a riser.
- * 176 bpm, sixteenth-note grid: a 2.7 s intro, then a 57 s loop.
- */
-const CHAMPHS_VERSE = bars('C5 . . . Db5 . C5 . F5 . . . Ab5 . G5 .', 'F5 . . . C5 . . . Ab4 . . . C5 . . .',
-  'F5 . . . Gb5 . F5 . Ab5 . . . Db6 . C6 .', 'Ab5 . . . F5 . . . Db5 . . . - - - -',
-  'Bb4 . Db5 . F5 . Bb5 . Ab5 . . . Gb5 . F5 .', 'Db5 . . . F5 . . . Bb5 . . . Db6 . . .',
-  'C6 . . . Bb5 . . . G5 . . . E5 . . .', 'Db6 . . . C6 . . . . . . . - - - -')
-const CHAMPHS_TURN = 'C2 . C3 . C2 . C3 . E2 . G2 . Bb2 . C3 .'
-SONGS.championHS = { file: null, loop: true, bpm: 176, div: 4, chordLen: 16, vol: 1.0,
-  leadInst: 'brass', leadVel: 1.05, harm: false, harmInst: 'brass', padInst: 'b3', power: true,
-  ostinato: '0 2 1 2 0 2 1 2 0 2 1 2 3 2 1 2'.split(' '), ostinatoInst: 'violins',
-  comp: false, glock: false, hats16: false, crash: true, fill: '',
-  intro: { chords: ['Fm', 'C7'], crash: false, riser: 1,
-    lead: bars(REST16, '- - - - - - - - C5 . E5 . G5 . Bb5 .'),
-    bass: bars(pump('F1'), pump('C2')),
-    drums: 'P...P...P...P...' + 'P...P...PPPPSSSS' },
-  sections: [
-    { // The verse: the intro's hush quickened, on brass over the organ, the violins sawing, bass and guitar in octaves
-      chords: CHAMPHS_HUSH_CHORDS, lead: CHAMPHS_VERSE,
-      bass: bars(pump('F1'), pump('F1'), pump('Db2'), pump('Db2'), pump('Bb1'), pump('Bb1'), pump('C2'), CHAMPHS_TURN),
-      drums: 'K.h.S.h.K.KhS.h.'.repeat(7) + 'K.h.S.h.S.S.TTtt' },
-    { // Again, on violins over the brass, in harmony, horn stabs, sixteenth hats; through G-flat to C7
-      chords: [...CHAMPHS_HUSH_CHORDS.slice(0, 6), 'Gb', 'C7'], leadInst: 'violins', doubles: [['brass', -1, 0.5]], harm: true, hats16: true,
-      stabs: '........x.....x.', stabInst: 'horns',
-      lead: [...CHAMPHS_VERSE.slice(0, 96), ...bars('Db6 . . . Bb5 . . . Gb5 . . . Bb5 . . .', 'C6 . . . . . . . E5 . G5 . Bb5 . C6 .')],
-      bass: bars(pump('F1'), pump('F1'), pump('Db2'), pump('Db2'), pump('Bb1'), pump('Bb1'), pump('Gb1'), CHAMPHS_TURN),
-      drums: 'K.h.S.h.K.KhS.h.'.repeat(7) + 'K.h.S.h.SSSSSSSS' },
-    { // The chorus: the intro's rise, broad over the sawing strings, with a choir, trembling strings and bells
-      chords: CHAMPHS_RISE_CHORDS, lead: CHAMPHS_RISE, leadInst: 'violins', doubles: [['brass', -1, 0.5], ['bells', 0, 0.15]], harm: true, harmInst: 'strings',
-      padInst: 'choir', trem: '. . . . x x x x'.split(' '),
-      bass: bars(drive('Db2'), drive('Eb2'), drive('F1'), drive('F1'), drive('Gb1'), drive('Db2'), drive('E1'), 'C2 . C3 . C2 . C3 . C2 . C3 . C2 C2 C2 C2'),
-      drums: 'K...h...S...h..K'.repeat(7) + 'K...h...S.S.TTtt' },
-    { // The waltz: 3/4, a dark waltz on the piano over a choir, the semitone at its end
-      chordLen: 12, chords: 'Db Db Gb Gb Ebm Ebm C C7'.split(' '), leadInst: 'piano', doubles: [['violins', 0, 0.3]], harm: false, padInst: 'choir',
-      power: false, ostinato: null, stabs: '....x...x...', stabInst: 'strings', crash: false,
-      lead: bars('F5 . . . . . Ab5 . Db6 . C6 .', 'Db6 . . . . . Ab5 . . . - -', 'Bb5 . . . . . Db6 . Gb6 . F6 .', 'Gb6 . . . . . Db6 . . . - -',
-        'Eb6 . . . . . Db6 . Bb5 . Gb5 .', 'Bb5 . . . . . Gb5 . Eb5 . Gb5 .', 'E5 . . . . . G5 . C6 . E6 .', 'Db6 . . . . . C6 . . . . .'),
-      bass: bars('Db2 . . . . . . . . . . .', 'Ab1 . . . . . . . . . . .', 'Gb1 . . . . . . . . . . .', 'Db2 . . . . . . . . . . .',
-        'Eb2 . . . . . . . . . . .', 'Bb1 . . . . . . . . . . .', 'C2 . . . . . . . . . . .', 'C2 . . . . . . . C2 . C2 .'),
-      drums: 'K...h...h...'.repeat(7) + 'K...P...PPPP' },
-    { // The chorus once more, a semitone higher, the whole band; F diminished turns it to C7, back to F minor
-      chords: [...transposeChords(CHAMPHS_RISE_CHORDS.slice(0, 6), 1), 'Fdim7', 'C7'], lead: [...transpose(CHAMPHS_RISE.slice(0, 112), 1), ...CHAMPHS_RISE.slice(112)],
-      leadInst: 'violins', doubles: [['brass', -1, 0.5], ['bells', 0, 0.2]], harm: true, harmInst: 'strings', padInst: 'choir', hats16: true, trem: 'x x x x x x x x'.split(' '),
-      bass: bars(drive('D2'), drive('E2'), drive('F#1'), drive('F#1'), drive('G1'), drive('D2'), drive('F1'), 'C2 . C3 . C2 . C3 . C2 . C3 . C2 C2 C2 C2'),
-      drums: 'K...h...S...h..K'.repeat(7) + 'K...h...S.S.TTtt' },
-    { // The build: timpani, the semitone hammered on the horns, a riser, back to the top
-      chords: 'Fm Fm C7 C7'.split(' '), leadInst: 'horns', power: false, dyn: [0.6, 1], riser: 1,
-      lead: bars('C5 . Db5 . C5 . Db5 . C5 . Db5 . C5 . . .', 'C5 . Db5 . C5 . Db5 . F5 . Gb5 . F5 . . .',
-        'E5 . F5 . E5 . F5 . G5 . Ab5 . G5 . . .', 'Bb5 . B5 . C6 . Db6 . C6 . . . - - - -'),
-      bass: bars('F1 . . . F1 . . . F1 . . . F1 . . .', 'F1 . . . F1 . . . F1 . . . F1 . . .', pump('C2'), 'C2 . C3 . C2 . C3 . C2 C3 C2 C3 C2 C3 C2 C3'),
-      drums: 'P...P...P...P...' + 'P...P...P.P.P.P.' + 'K.h.S.h.K.KhS.h.' + 'TTttTTttSSSSSSSS' },
-  ] }
+SONGS.championIntroHS = { ...SONGS.championIntroHS, intro: champHSKey(SONGS.championIntroHS.intro), sections: SONGS.championIntroHS.sections.map(champHSKey) }
 
 /*
  * The endgame challenge battle: veterans and the daily challenge (rematch
@@ -3450,6 +3385,122 @@ SONGS.red = { file: null, loop: true, bpm: 184, div: 4, chordLen: 16, vol: 0.9,
     { ...SLIDE },
   )
 }
+
+/*
+ * The Champion's battle for Hoenn and Sinnoh: SONGS.championHS, Wallace and
+ * Cynthia. Dark and long, in the manner of Lance's (SONGS.champion): piano-led
+ * over the orchestra, low strings and the piano pounding the bass, tremolo
+ * under the loudest chords, a choir. But its own: E-flat minor, a step under
+ * Lance's F minor, a little slower and heavier, with its own theme, and the
+ * intro's two tunes (SONGS.championIntroHS: the hush and the rise) grown into
+ * it. Written in F minor, moved down a whole step (champHSKey()).
+ *   - Intro: the low F tolling, timpani, the brass leaning on the semitone
+ *     (C on D-flat), the piano ripping up into C7.
+ *   - The theme: a long note falling to the semitone (F, C, D-flat, C), then
+ *     a climb to the leading tone, through D-flat, B-flat minor, G-flat and a
+ *     diminished seventh on E, onto C7 with its flat ninth.
+ *   - The theme again, fuller: violins with it, horn stabs, sixteenth hats.
+ *   - The rise: the intro's rise, broad on violins and brass, the piano
+ *     running up under it, a choir and trembling strings.
+ *   - The toll: half-time, bells and piano over a bass falling a semitone a
+ *     bar, F, E, E-flat, D, D-flat, C (a lament).
+ *   - The undertow: hushed, the intro's hush on the piano over a churning
+ *     sixteenth-note bass, timpani rolling louder.
+ *   - The waltz: the floor drops into 3/4, a dark waltz on the piano.
+ *   - The duel: B-flat minor, the piano striking and the brass answering,
+ *     down the minor tetrachord (B-flat minor, A-flat, G-flat, F7).
+ *   - The theme a third time, on the violins over the churning bass and an
+ *     organ, the choir under it.
+ *   - The rise once more, the whole band and bells, through F diminished.
+ *   - The abyss: almost nothing, the theme low and alone on the piano over a
+ *     pedal, the timpani swelling.
+ *   - The crown: the theme's head hammered by everyone, climbing by
+ *     semitones to the top.
+ * 152 bpm, sixteenth-note grid, 16 steps a bar (12 in the waltz): a 6.3 s
+ * intro, then a 2:09 loop, the longest in the game.
+ */
+const CHAMPHS_CHORDS = 'Fm Fm Db Db Bbm Gb Edim7 C7'.split(' ')
+const CHAMPHS_THEME = bars('F5 . . . . . . . C5 . . . Db5 . C5 .', 'Ab4 . . . F4 . G4 . Ab4 . C5 . F5 . E5 .',
+  'F5 . . . . . . . Db5 . . . Eb5 . Db5 .', 'Ab4 . . . Db5 . Eb5 . F5 . Ab5 . Db6 . C6 .',
+  'Bb5 . . . . . . . F5 . . . Gb5 . F5 .', 'Db5 . Gb5 . Bb5 . Db6 . Gb6 . . . F6 . . .',
+  'E6 . . . . . Db6 . Bb5 . . . G5 . E5 .', 'C5 . . . . . . . E5 . G5 . Bb5 . Db6 .')
+const CHAMPHS_THEME_BASS = bars(octs('F1'), octs('F1'), octs('Db2'), octs('Db2'), octs('Bb1'), octs('Gb1'), octs('E1'), octs('C2'))
+const CHAMPHS_DRIVE = 'K.h.S.h.K.hKS.h.'
+SONGS.championHS = { file: null, loop: true, bpm: 152, div: 4, chordLen: 16, vol: 1.12,
+  leadInst: 'piano', leadVel: 1.15, doubles: [['brass', -1, 0.42]], harmInst: 'strings', padInst: 'choir',
+  bassInst: 'lowstrings', bassDoubles: [['piano', 1, 0.5]], comp: false, glock: false, hats16: false, power: false, crash: true, fill: '',
+  intro: champHSKey({ chords: 'Fm Fm Db C7'.split(' '), leadInst: 'brass', doubles: [['brass', -1, 0.45]], runs: '. . . f'.split(' '),
+    lead: bars(REST16, 'C5 . . . . . . . Db5 . . . C5 . . .', 'Db5 . . . . . . . F5 . . . Ab5 . . .', 'C6~ . . . . . . . E5 . G5 . Bb5 . Db6 .'),
+    bass: bars('F1 . . . . . . . F1 . . . . . . .', 'F1 . . . . . . . F1 . . . . . . .', 'Db2 . . . . . . . . . . . . . . .', 'C2 . . . . . . . C2 . C2 . C2 . C2 .'),
+    drums: 'P...............' + 'P.......P.......' + 'P...P...P...P...' + 'PPPPPPPPSSSSSSSS' }),
+  sections: [
+    { // The theme, piano over brass, pounding octaves, tremolo as it climbs
+      chords: CHAMPHS_CHORDS, lead: CHAMPHS_THEME, bass: CHAMPHS_THEME_BASS, trem: '. . . . x x x x'.split(' '), runs: '. . . f . . . f'.split(' '),
+      drums: CHAMPHS_DRIVE.repeat(7) + 'K.h.S.h.SSSSPPPP' },
+    { // Again, fuller: violins with it, horn stabs, sixteenth hats
+      chords: CHAMPHS_CHORDS, lead: CHAMPHS_THEME, bass: CHAMPHS_THEME_BASS, doubles: [['brass', -1, 0.5], ['violins', 1, 0.3]], hats16: true,
+      trem: 'x x x x x x x x'.split(' '), stabs: '........x.....x.', stabInst: 'horns', runs: '. . . f . . . f'.split(' '),
+      drums: CHAMPHS_DRIVE.repeat(7) + 'K.h.S.h.TTttSSSS' },
+    { // The rise: the intro's rise, broad on violins and brass, the piano running up under it
+      chords: CHAMPHS_RISE_CHORDS, lead: CHAMPHS_RISE, leadInst: 'violins', doubles: [['brass', -1, 0.5], ['piano', 0, 0.4]], harm: true,
+      trem: '. . . . x x x x'.split(' '), runs: 'u . u . u . u f'.split(' '),
+      bass: bars(drive('Db2'), drive('Eb2'), drive('F1'), drive('F1'), drive('Gb1'), drive('Db2'), drive('E1'), 'C2 . C3 . C2 . C3 . C2 . C3 . C2 C2 C2 C2'),
+      drums: 'K...h...S...h..K'.repeat(7) + 'K...h...S.S.TTtt' },
+    { // The toll: half-time, bells and piano over a bass falling by semitones
+      chords: 'Fm C Fm7 Bb Dbmaj7 C Bbm C7'.split(' '), leadInst: 'bells', leadVel: 1.05, doubles: [['piano', 0, 0.45]], crash: false,
+      lead: bars('Ab5 . . . . . . . G5 . . . F5 . . .', 'E5 . . . . . . . G5 . . . C6 . . .', 'Eb6 . . . . . . . C6 . . . Ab5 . . .', 'F5 . . . . . . . D5 . . . F5 . . .',
+        'C6 . . . . . . . Ab5 . . . F5 . . .', 'G5 . . . . . . . E5 . . . C5 . . .', 'Db5 . . . . . . . F5 . . . Bb5 . . .', 'Bb5 . . . . . . . Db6 . . . C6 . . .'),
+      bass: bars('F2 . . . . . . . . . . . C2 . . .', 'E2 . . . . . . . . . . . C2 . . .', 'Eb2 . . . . . . . . . . . C2 . . .', 'D2 . . . . . . . . . . . F1 . . .',
+        'Db2 . . . . . . . . . . . Ab1 . . .', 'C2 . . . . . . . . . . . G1 . . .', 'Bb1 . . . . . . . . . . . F1 . . .', 'C2 . . . . . . . C2 . . . C2 . C2 .'),
+      drums: 'P.......S.......'.repeat(7) + 'P.......SSSSPPPP' },
+    { // The undertow: hushed, the intro's hush over a churning bass, the timpani rolling louder
+      chords: CHAMPHS_HUSH_CHORDS, lead: CHAMPHS_HUSH, leadVel: 0.95, doubles: [['violins', 0, 0.28]], bassDoubles: [['piano', 1, 0.35]], padInst: 'strings', crash: false,
+      runs: '. . . f . . . f'.split(' '),
+      bass: bars(churn('F2'), churn('F2'), churn('Db2'), churn('Db2'), churn('Bb1'), churn('Bb1'), churn('C2'), churn('C2')),
+      drums: 'P...............'.repeat(4) + 'P.......P.......'.repeat(2) + 'P...P...P...P...' + 'PPPPPPPPSSSSSSSS' },
+    { // The waltz: 3/4, a dark waltz on the piano, strings on two and three
+      chordLen: 12, chords: 'Fm Fm Bbm Bbm Gb Gb C7 C7'.split(' '), doubles: [['violins', 0, 0.3]], padInst: 'choir', crash: false,
+      stabs: '....x...x...', stabInst: 'strings', bassDoubles: [],
+      lead: bars('C6 . . . . . Ab5 . F5 . C5 .', 'Db6 . . . . . C6 . . . . .', 'Db6 . . . . . Bb5 . F5 . Db5 .', 'Gb5 . . . . . F5 . . . . .',
+        'Bb5 . . . . . Db6 . Gb6 . F6 .', 'Gb6 . . . . . Db6 . Bb5 . Gb5 .', 'E5 . . . . . G5 . Bb5 . Db6 .', 'C6 . . . . . . . - - - -'),
+      bass: bars('F1 . . . . . . . . . . .', 'C2 . . . . . . . . . . .', 'Bb1 . . . . . . . . . . .', 'F1 . . . . . . . . . . .',
+        'Gb1 . . . . . . . . . . .', 'Db2 . . . . . . . . . . .', 'C2 . . . . . . . . . . .', 'C2 . . . . . . . C2 . C2 .'),
+      drums: 'K...h...h...'.repeat(7) + 'K...P...PPPP' },
+    { // The duel: B-flat minor down the tetrachord, the piano striking, the brass answering
+      chords: 'Bbm Ab Gb F7 Bbm Ab Gb C7'.split(' '), doubles: [], trem: '. . . x . . x x'.split(' '), runs: '. . . f . . . f'.split(' '),
+      lead: bars('Bb4! - Db5! - F5! - Bb5! - - - - - - - - -', 'C6! - Ab5! - Eb5! - C5! - - - - - - - - -',
+        'Db6! - Bb5! - Gb5! - Db5! - - - - - - - - -', 'C6! - A5! - F5! - Eb5! - - - - - - - - -',
+        'F5! - Bb5! - Db6! - F6! - Db6 . . . Bb5 . . .', 'Eb6! - C6! - Ab5! - Eb5! - C6 . . . Ab5 . . .',
+        'Db6 . . . Bb5 . . . Gb5 . . . Db6 . . .', 'E5 . . . . . . . G5 . Bb5 . C6 . Db6 .'),
+      counter: bars('- - - - - - - - F4 . . . Db4 . . .', '- - - - - - - - Eb4 . . . C4 . . .', '- - - - - - - - Bb3 . . . Db4 . . .', '- - - - - - - - A3 . C4 . Eb4 . F4 .',
+        REST16, REST16, '- - - - - - - - Gb3 . Bb3 . Db4 . . .', 'C4 . . . . . . . E4 . . . G4 . . .'), counterInst: 'brass', counterVel: 0.8,
+      bass: bars(octs('Bb1'), octs('Ab1'), octs('Gb1'), octs('F1'), octs('Bb1'), octs('Ab1'), octs('Gb1'), octs('C2')),
+      drums: CHAMPHS_DRIVE.repeat(7) + 'K.h.SSSSPPPPSSSS' },
+    { // The theme a third time, on the violins over the churning bass and an organ, the choir under it
+      chords: CHAMPHS_CHORDS, lead: CHAMPHS_THEME, leadInst: 'violins', doubles: [['piano', 0, 0.45], ['brass', -1, 0.4]], harmInst: 'b3', padInst: 'choir',
+      bassDoubles: [['piano', 1, 0.35]], trem: '. . . . x x x x'.split(' '),
+      bass: bars(churn('F2'), churn('F2'), churn('Db2'), churn('Db2'), churn('Bb1'), churn('Gb1'), churn('E2'), churn('C2')),
+      drums: 'K.......S.......'.repeat(7) + 'K...S...SSSSPPPP' },
+    { // The rise once more, the whole band and bells, through F diminished to C7
+      chords: [...CHAMPHS_RISE_CHORDS.slice(0, 6), 'Fdim7', 'C7'], lead: CHAMPHS_RISE, leadInst: 'violins', doubles: [['brass', -1, 0.55], ['bells', 0, 0.2], ['piano', 0, 0.35]],
+      harm: true, hats16: true, trem: 'x x x x x x x x'.split(' '), runs: 'u . u . u . u f'.split(' '),
+      bass: bars(octs('Db2'), octs('Eb2'), octs('F1'), octs('F1'), octs('Gb1'), octs('Db2'), octs('F1'), octs('C2')),
+      drums: 'K...h...S...h..K'.repeat(7) + 'K...h...S.S.TTtt' },
+    { // The abyss: the theme low and alone on the piano over a pedal, the timpani swelling
+      chords: 'Fm Fm Db C7'.split(' '), leadVel: 0.8, doubles: [], bassDoubles: [], padInst: 'choir', crash: false, dyn: [0.45, 1], riser: 1,
+      lead: bars('F4 . . . . . . . C4 . . . Db4 . C4 .', 'Ab3 . . . . . . . - - - - - - - -', 'F4 . . . . . . . Db4 . . . Eb4 . Db4 .', 'G4 . . . . . . . Bb4 . . . Db5 . . .'),
+      bass: bars('F1 . . . . . . . . . . . . . . .', 'F1 . . . . . . . . . . . . . . .', 'Db2 . . . . . . . . . . . . . . .', 'C2 . . . . . . . C2 . C2 . C2 . C2 .'),
+      drums: 'P...............' + '........P.......' + 'P.......P.......' + 'P.P.P.P.PPPPPPPP' },
+    { // The crown: the theme's head hammered by everyone, climbing by semitones to the top
+      chords: 'Fm Fm Db Db Bbm Gb C7 C7'.split(' '), doubles: [['brass', -1, 0.55], ['violins', 1, 0.32]], trem: 'x x x x x x x x'.split(' '),
+      stabs: 'x.....x.....x...', stabInst: 'horns', runs: '. . . f . . . f'.split(' '), riser: 1,
+      lead: bars('F5! - F5! - C5! - - - Db5 . C5 . Ab4 . . .', 'F5! - F5! - C5! - - - Db5 . C5 . E5 . . .',
+        'F5! - F5! - Db5! - - - Eb5 . Db5 . Ab4 . . .', 'Ab5! - Ab5! - F5! - - - Gb5 . F5 . Db5 . . .',
+        'Bb5! - Bb5! - F5! - - - Gb5 . F5 . Db5 . . .', 'Db6! - Db6! - Bb5! - - - Ab5 . Gb5 . F5 . . .',
+        'E5 . F5 . E5 . F5 . G5 . Ab5 . G5 . Ab5 .', 'Bb5 . B5 . C6 . Db6 . C6 . . . - - - -'),
+      bass: bars(octs('F1'), octs('F1'), octs('Db2'), octs('Db2'), octs('Bb1'), octs('Gb1'), octs('C2'), 'C2 . C3 . C2 . C3 . C2 C3 C2 C3 C2 C3 C2 C3'),
+      drums: CHAMPHS_DRIVE.repeat(6) + 'K.h.S.h.K.KhS.h.' + 'TTttTTttSSSSSSSS' },
+  ].map(champHSKey) }
 
 /** Which intro plays under each League member's words. */
 const LEAGUE_INTRO = { will: 'e4Will', koga: 'e4Koga', bruno: 'e4Bruno', karen: 'e4Karen', lance: 'championIntro' }
