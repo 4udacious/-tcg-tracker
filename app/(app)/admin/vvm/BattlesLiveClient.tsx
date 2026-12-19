@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
 
-type Kind = 'wild' | 'trainers'
+type Kind = 'wild' | 'trainers' | 'hs'
 
 const LABEL: Record<Kind, { title: string; on: string; off: string }> = {
   wild: {
@@ -17,19 +17,28 @@ const LABEL: Record<Kind, { title: string; on: string; off: string }> = {
     on: 'On: scalpers, 2v2s, gyms and the Elite Four, with their pack and token rewards.',
     off: 'Off: no trainer battles, and no battle packs or tokens, for members.',
   },
+  hs: {
+    title: 'Hoenn & Sinnoh update live for members',
+    on: 'On: the Hoenn & Sinnoh region, the battle tactics (guard, heavy blows, stun), the new trainers, Pokémon and moves, and picking a character.',
+    off: 'Off: members play without any of the Hoenn & Sinnoh update, and keep their trainer sprite as their picture.',
+  },
 }
+const TOAST: Record<Kind, string> = { wild: 'Wild Pokémon', trainers: 'Trainer battles', hs: 'The Hoenn & Sinnoh update' }
 
 /**
  * The battle game's switches (set_battle_mode, v59): wild Pokémon and trainer
  * battles go live for members separately. With both off, members get the game
- * as the vending machine only. Admins always have both, for testing.
+ * as the vending machine only. The Hoenn & Sinnoh update (v141) has its own switch.
+ * Admins always have everything, for testing.
  */
 /** How the find chance reads, by how often. */
 const findWord = (pct: number) => (pct === 0 ? 'Never' : pct <= 10 ? 'Very rare' : pct <= 25 ? 'Rare' : pct <= 45 ? 'Sometimes' : pct <= 70 ? 'Often' : 'Almost always')
 
-export default function BattlesLiveClient({ wild, trainers, healPrice, findChance, poolDays }: { wild: boolean; trainers: boolean; healPrice: number | string | null; findChance: number | string | null; poolDays: number | null }) {
+export default function BattlesLiveClient({ wild, trainers, hs, healPrice, findChance, poolDays }: { wild: boolean; trainers: boolean; hs: boolean | null; healPrice: number | string | null; findChance: number | string | null; poolDays: number | null }) {
   const toast = useToast()
-  const [live, setLive] = useState<Record<Kind, boolean>>({ wild, trainers })
+  // `hs` is null before v141 (the Hoenn & Sinnoh update's switch): its row is hidden until then.
+  const [live, setLive] = useState<Record<Kind, boolean>>({ wild, trainers, hs: !!hs })
+  const kinds: Kind[] = hs == null ? ['wild', 'trainers'] : ['wild', 'trainers', 'hs']
   const [busy, setBusy] = useState<Kind | null>(null)
   // The Pokémon Center's price after the 3 free heals a day (v79; null before it).
   const [price, setPrice] = useState(healPrice == null ? '' : Number(healPrice).toFixed(2))
@@ -83,7 +92,7 @@ export default function BattlesLiveClient({ wild, trainers, healPrice, findChanc
     setBusy(null)
     if (error) { toast.show(`Couldn't change it: ${error.message}`); return }
     setLive((l) => ({ ...l, [kind]: next }))
-    toast.show(`${kind === 'wild' ? 'Wild Pokémon' : 'Trainer battles'} ${next ? 'are live' : 'are off'} for members.`)
+    toast.show(`${TOAST[kind]} ${kind === 'hs' ? (next ? 'is live' : 'is off') : next ? 'are live' : 'are off'} for members.`)
   }
 
   return (
@@ -91,13 +100,14 @@ export default function BattlesLiveClient({ wild, trainers, healPrice, findChanc
       <div className="space-y-1">
         <h2 className="font-display font-semibold text-base">Battle game</h2>
         <p className="text-xs text-muted leading-snug">
-          With both off, members who use the game get only the vending machine. Each one on
-          lets members meet that kind of battle (and turn it off for themselves in the game).
-          Admins always have both, for testing.
+          With wild and trainer battles off, members who use the game get only the vending machine.
+          Each one on lets members meet that kind of battle (and turn it off for themselves in the
+          game). The Hoenn &amp; Sinnoh update goes live all at once. Admins always have everything,
+          for testing.
         </p>
       </div>
       <ul className="space-y-2">
-        {(['wild', 'trainers'] as Kind[]).map((k) => (
+        {kinds.map((k) => (
           <li key={k} className={`bg-card border rounded-2xl p-4 flex items-center justify-between gap-3 ${live[k] ? 'border-signal/50' : 'border-card-border'}`}>
             <div className="min-w-0">
               <p className="text-sm font-semibold">{LABEL[k].title}</p>

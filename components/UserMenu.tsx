@@ -4,16 +4,17 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Menu, MenuLink, MenuButton, MenuDivider } from '@/components/ui/Menu'
+import MemberPic from '@/components/MemberPic'
 
 /**
  * The account menu behind your name in the header: profile, settings, the
  * admin tools for those who have them, night mode, and signing out (kept at
  * the bottom, away from everything else, so it isn't hit by accident).
  */
-export default function UserMenu({ name, nameColor, iconFile, role }: {
+export default function UserMenu({ userId, name, nameColor, role }: {
+  userId: string
   name: string
   nameColor: string | null
-  iconFile: string | null
   role: string
 }) {
   const router = useRouter()
@@ -39,11 +40,7 @@ export default function UserMenu({ name, nameColor, iconFile, role }: {
     <Menu label="Account" width="w-64"
       trigger={() => (
         <span className="flex items-center gap-1.5 pl-1 pr-1.5">
-          {iconFile ? (
-            <img src={`/Trainers/${iconFile}`} alt="" className="w-7 h-7 rounded-full object-contain bg-white/10" />
-          ) : (
-            <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold">{name.charAt(0).toUpperCase()}</span>
-          )}
+          <MemberPic id={userId} size={28} name={name} className="bg-white/10!" />
           <span className="hidden min-[400px]:block max-w-[7rem] truncate font-mono text-xs font-medium" style={nameColor ? { color: nameColor } : undefined}>{name}</span>
           <svg className="w-3 h-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />

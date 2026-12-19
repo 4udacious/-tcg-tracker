@@ -71,9 +71,12 @@ test('the EXP. SHARE switches off and on from the Bag, and after Alex\'s last ba
 test('CPU trainers use a Full Heal on a Pokémon with a status, instead of moving', { skip: quick }, async () => {
   const g = await openGame()
   try {
-    const { page, bot, log } = g
+    const { page, bot } = g
     await bot.finishTutorial()
     await page.evaluate(() => {
+      // Every line the message box shows, as it shows it (the bot's log samples could miss a quick one).
+      window.__said = []; const msg = document.getElementById('msg')
+      new MutationObserver(() => { const t = msg.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(msg, { childList: true, subtree: true, characterData: true })
       for (const t of [MOVEDEX, SUPPORT]) for (const k in t) t[k].cost = 0
       const m = individual(speciesByName('CHARMANDER'), 40, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
       m.moves = ['SCRATCH', 'TOXIC', 'THUNDER WAVE', 'WILL-O-WISP']; m.learned = [...new Set([...m.learned, ...m.moves])]
@@ -84,10 +87,10 @@ test('CPU trainers use a Full Heal on a Pokémon with a status, instead of movin
     // A status has to land first (some Pokémon shrug some off), so up to three battles until one does.
     let lines = []
     for (let i = 0; i < 3 && !lines.some((l) => /used\s*a FULL HEAL!/.test(l)); i++) {
-      await page.evaluate(() => { for (const m of window.__vvm.party) { m.hp = m.stats.hp; m.status = null } })
-      const from = log.length
+      await page.evaluate(() => { for (const m of window.__vvm.party) { m.hp = m.stats.hp; m.status = null } window.__said.length = 0 })
       assert.ok(await bot.encounter('scalper', 500), 'a trainer battle happened')
-      lines = log.slice(from)
+      // Each line once it's whole (the next one doesn't just continue it).
+      lines = await page.evaluate(() => window.__said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)))
       assert.ok(lines.filter((l) => /used\s*a FULL HEAL!$/.test(l)).length <= 1, 'a regular trainer has just one')
     }
     assert.ok(lines.some((l) => /used\s*a FULL HEAL!/.test(l)), 'the trainer used a Full Heal')
@@ -150,6 +153,8 @@ test('a roaming legendary stays for 4 turns before it flees (unless it can\'t mo
       const v = window.__vvm
       const m = individual(speciesByName('SNORLAX'), 100, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
       v.party.splice(0, v.party.length, m); v.bag.ball = 20; window.__forceShakes = 0
+      // No other trainers' taps: one could meet the same legendary mid-battle and chip it, throw at it, or knock it out.
+      window.__noOthers = true
       // Every line the battle says, kept as it finishes typing (a sampled read can miss a quick one).
       const said = window.__said = [], msg = document.getElementById('msg')
       new MutationObserver(() => { if (said.at(-1) !== msg.textContent) said.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
@@ -183,9 +188,10 @@ test('a roaming legendary stays for 4 turns before it flees (unless it can\'t mo
     const r = await page.evaluate(() => Object.fromEntries(Object.entries(window.__vvm.ROAM).map(([k, m]) => [k, { turn: m.turn, balls: m.balls ?? 0, hp: m.hp }])))
     const said = await page.evaluate(() => window.__said.slice())
     const name = Object.keys(r).find((k) => r[k].turn != null), met = r[name]
-    assert.ok(said.some((t) => /fled!/.test(t)), 'it fled')
+    const lines = said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)).slice(-16).join(' | ')   // as each finished typing
+    assert.ok(said.some((t) => /fled!/.test(t)), `it fled (the battle's last lines: ${lines})`)
     assert.equal(met.turn, 4, 'after four turns of attacking')
-    assert.equal(met.balls - before[name], 5, 'a ball each turn, and one more as it fled: all five remembered')
+    assert.equal(met.balls - before[name], 5, `a ball each turn, and one more as it fled: all five remembered (${lines})`)
     assert.ok(said.some((t) => /is tiring!/.test(t)), 'and you\'re told each one helps')
     // The count is saved with it, for whoever meets it next.
     const saved = await page.waitForFunction((n) => JSON.parse(localStorage.getItem('vvm-save') ?? '{}').roam?.[n]?.balls, name, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null)
@@ -195,7 +201,7 @@ test('a roaming legendary stays for 4 turns before it flees (unless it can\'t mo
     await meetLegend()
     await throwBalls(7)
     const asleep = await page.evaluate(() => ({ said: window.__said.slice() }))
-    assert.ok(await bot.inBattle(), 'still there after seven balls')
+    assert.ok(await bot.inBattle(), `still there after seven balls (the battle's last lines: ${asleep.said.filter((t, k, all) => !(all[k + 1] ?? '').startsWith(t)).slice(-16).join(' | ')})`)
     assert.ok(!asleep.said.some((t) => /fled!/.test(t)) && asleep.said.some((t) => /fast asleep/.test(t)), 'asleep, and it never ran')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
@@ -238,6 +244,66 @@ test('a leader parries: a plain parry takes some of the damage, a PERFECT parry 
       assert.ok(hp.some((h) => h < 4000), `${id}: yours took the counter (${hp})`)
       assert.ok(hp.every((h) => h > 0), `${id}: never knocked out by it (${hp})`)
     }
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('with the Hoenn & Sinnoh update off (as for members until it goes live): the orientation without the tactics, no lesson or picking a look after it, and battles with no guard, stun or heavy blows', { skip: quick }, async () => {
+  const g = await openGame({ lesson: true, look: true })
+  try {
+    const { page, bot, log } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    await page.evaluate(() => {
+      window.__vvm.setHsLive(false)
+      // Every line as it shows, Alex's (#say) and the battle's (#msg), and every pop.
+      window.__said = []; window.__pops = []
+      for (const id of ['msg', 'say']) { const el = document.getElementById(id); new MutationObserver(() => { const t = el.textContent; if (t && t !== window.__said.at(-1)) window.__said.push(t) }).observe(el, { childList: true, subtree: true, characterData: true }) }
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
+    })
+    await page.click('#tts')
+    for (let i = 0; i < 400 && !log.some((l) => /VVM is free/.test(l)); i++) await bot.step()
+    for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+    const after = await page.evaluate(() => ({ live: window.__vvm.hsLive, done: window.__vvm.lessonDone, due: window.__vvm.lessonDue(), look: window.__vvm.lookDue(), notes: window.__vvm.bag.notes ?? 0 }))
+    assert.deepEqual(after, { live: false, done: false, due: false, look: false, notes: 0 }, 'no tactics taught, no notes, and no lesson or look due')
+    // Then trainer battles, 1v1 and 2v2, healed first.
+    for (const kind of ['scalper', 'duo']) {
+      await page.evaluate(() => { for (const m of window.__vvm.party) m.hp = m.stats.hp })
+      assert.ok(await bot.encounter(kind), `a ${kind} battle`)
+    }
+    const r = await page.evaluate(() => ({ said: window.__said, pops: window.__pops, bars: [...document.querySelectorAll('.hpl.gdl, .hpl.sdl')].map((el) => getComputedStyle(el).display) }))
+    const bad = r.said.filter((l) => /guard|heavy blow|stun|red ring/i.test(l)).concat(r.pops.filter((p) => /HEAVY|STUNNED|GUARD/.test(p)))
+    assert.deepEqual(bad, [], 'none of the tactics, said or popped')
+    assert.ok(r.bars.length && r.bars.every((d) => d === 'none'), `the guard and stun bars are hidden (${r.bars})`)
+    assert.ok(r.said.some((l) => /PARRY, or B to DODGE\. Dodging is easier\.$/.test(l)), 'the orientation\'s ring tip as it was')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('difficulty: a trainer won without a faint counts as a sweep, a loss starts that trainer\'s losing streak, and both are saved', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const m = individual(speciesByName('CHARIZARD'), 70, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+      window.__vvm.party.splice(0, 9, m); window.__difficulty = 'hard'
+      window.__vvm.SCALPERS.splice(0, window.__vvm.SCALPERS.length, CREW[0])   // who turns up
+    })
+    assert.ok(await bot.encounter('scalper', 500), 'a trainer battle happened')
+    let st = await page.evaluate(() => window.__difficultyState())
+    assert.equal(st.sweeps, 1, 'a win with nobody fainted is a sweep')
+    assert.deepEqual(st.losses, {})
+    // A loss: a party that can't win (one Pokémon at 1 HP).
+    const who = await page.evaluate(() => {
+      const m = individual(speciesByName('CATERPIE'), 2, Math.random); m.hp = 1; learnAtLevel(m)
+      window.__vvm.party.splice(0, 9, m); window.__vvm.SCALPERS.splice(0, window.__vvm.SCALPERS.length, CREW[1]); return CREW[1].full ?? CREW[1].short
+    })
+    assert.ok(await bot.encounter('scalper', 500), 'another trainer battle happened')
+    st = await page.evaluate(() => window.__difficultyState())
+    assert.equal(st.sweeps, 0, 'a loss ends the sweeping streak')
+    assert.equal(st.losses[who], 1, `one loss to ${who}`)
+    const saved = await page.evaluate(() => { window.__vvm.save(); return JSON.parse(localStorage.getItem('vvm-save'))?.diff })
+    assert.deepEqual(saved, { losses: { [who]: 1 }, sweeps: 0 }, 'kept in the save')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
