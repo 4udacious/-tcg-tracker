@@ -32,6 +32,7 @@ const SET_NAMES: Record<string, string> = {
   // Topps Chrome (v143).
   tc1: 'Topps Chrome Series 1',
   tc2: 'Topps Chrome Series 2',
+  cd97: 'Carddass 1997',
   // One Piece Card Game (v96).
   op01: 'Romance Dawn',
   op02: 'Paramount War',

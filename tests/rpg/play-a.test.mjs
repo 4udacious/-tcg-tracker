@@ -278,3 +278,32 @@ test('with the Hoenn & Sinnoh update off (as for members until it goes live): th
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('difficulty: a trainer won without a faint counts as a sweep, a loss starts that trainer\'s losing streak, and both are saved', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const m = individual(speciesByName('CHARIZARD'), 70, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+      window.__vvm.party.splice(0, 9, m); window.__difficulty = 'hard'
+      window.__vvm.SCALPERS.splice(0, window.__vvm.SCALPERS.length, CREW[0])   // who turns up
+    })
+    assert.ok(await bot.encounter('scalper', 500), 'a trainer battle happened')
+    let st = await page.evaluate(() => window.__difficultyState())
+    assert.equal(st.sweeps, 1, 'a win with nobody fainted is a sweep')
+    assert.deepEqual(st.losses, {})
+    // A loss: a party that can't win (one Pokémon at 1 HP).
+    const who = await page.evaluate(() => {
+      const m = individual(speciesByName('CATERPIE'), 2, Math.random); m.hp = 1; learnAtLevel(m)
+      window.__vvm.party.splice(0, 9, m); window.__vvm.SCALPERS.splice(0, window.__vvm.SCALPERS.length, CREW[1]); return CREW[1].full ?? CREW[1].short
+    })
+    assert.ok(await bot.encounter('scalper', 500), 'another trainer battle happened')
+    st = await page.evaluate(() => window.__difficultyState())
+    assert.equal(st.sweeps, 0, 'a loss ends the sweeping streak')
+    assert.equal(st.losses[who], 1, `one loss to ${who}`)
+    const saved = await page.evaluate(() => { window.__vvm.save(); return JSON.parse(localStorage.getItem('vvm-save'))?.diff })
+    assert.deepEqual(saved, { losses: { [who]: 1 }, sweeps: 0 }, 'kept in the save')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
