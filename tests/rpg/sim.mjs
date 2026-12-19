@@ -348,12 +348,12 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     ...KANTO_ELITE.map((L) => ({ name: L.short, group: 'Kanto League', T: L, team: leaderTeam(L), last: !!L.red })),
     // Hoenn and Sinnoh: you arrive at the level cap's gap below each ace, with the region's Pokémon.
     ...HS_GYMS.slice(0, 8).map((L) => ({ name: L.short, group: 'Hoenn gyms', T: L, team: leaderTeam(L), hs: true })),
-    ...LEAGUES.hoenn.members.map((L) => ({ name: L.short, group: 'Hoenn League', T: L, team: leaderTeam(L), last: L.role === 'CHAMPION', hs: true })),
+    ...LEAGUES.hoenn.members.map((L) => ({ name: L.short, group: 'Hoenn League', T: L, team: leaderTeam(L), last: L.role === 'CHAMPION' || !!L.post, hs: true })),
     ...HS_GYMS.slice(8).map((L) => ({ name: L.short, group: 'Sinnoh gyms', T: L, team: leaderTeam(L), hs: true })),
-    ...LEAGUES.sinnoh.members.map((L) => ({ name: L.short, group: 'Sinnoh League', T: L, team: leaderTeam(L), last: L.role === 'CHAMPION', hs: true })),
+    ...LEAGUES.sinnoh.members.map((L) => ({ name: L.short, group: 'Sinnoh League', T: L, team: leaderTeam(L), last: L.role === 'CHAMPION' || !!L.post, hs: true })),
     ...RIVAL_BATTLES.map((B, n) => { const T = rivalTrainer(n); return { name: `ALEX ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), last: n === 6, story: true } }),
     // Alex's friendly battles in Hoenn, after Roxanne, Flannery, Juan and Wallace: you arrive as at his battles in Johto, a little over the last ace, with the region's Pokémon.
-    ...HS_RIVALS.map((B, n) => { const T = hsRivalTrainer(n); return { name: `ALEX HOENN ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: B.champ ? LEAGUES[B.champ].members.at(-1) : HS_GYMS[B.after - 1] } }),
+    ...HS_RIVALS.map((B, n) => { const T = hsRivalTrainer(n); return { name: `ALEX HOENN ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: B.champ ? LEAGUES[B.champ].members.find((L) => L.role === 'CHAMPION') : HS_GYMS[B.after - 1] } }),
     ...Object.keys(STORY).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Herb and Paul', T, team: leaderTeam(T, T.ivs, speciesByName), story: true } })),
     // Double battles: arriving with your best at the later of the two's ace level.
     ...PAIRS.map((P) => {

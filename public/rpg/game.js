@@ -7447,7 +7447,7 @@ const VS_FOCUS = {
   blaine: 0.63, blue: 0.672, will: 0.417, koga: 0.743, bruno: 0.751, karen: 0.625, lance: 0.694, lorelei: 0.503, agatha: 0.498, red: 0.493, 'rival-1': 0.441, 'rival-2': 0.511, 'rival-3': 0.439,
   // Hoenn and Sinnoh.
   roxanne: 0.488, brawly: 0.5, wattson: 0.554, flannery: 0.515, norman: 0.509, winona: 0.504, tateliza: 0.517, juan: 0.498, roark: 0.523, gardenia: 0.5, maylene: 0.499, crasherwake: 0.524, fantina: 0.48,
-  byron: 0.573, candice: 0.48, volkner: 0.5, sidney: 0.504, phoebe: 0.506, glacia: 0.496, drake: 0.494, wallace: 0.648, aaron: 0.5, bertha: 0.506, flint: 0.388, lucian: 0.502, cynthia: 0.498,
+  byron: 0.573, candice: 0.48, volkner: 0.5, sidney: 0.504, phoebe: 0.506, glacia: 0.496, drake: 0.494, wallace: 0.648, aaron: 0.5, bertha: 0.506, flint: 0.388, lucian: 0.502, cynthia: 0.498, ethan: 0.5, silver: 0.5,
 }
 
 const LEVEL_CAP = 100
@@ -7620,6 +7620,14 @@ const HOENN_ELITE = [
     intro: ["Welcome. I'm Wallace, the Champion of the Hoenn League.", 'Let me show you the beauty of water Pokémon, and of a real battle.'],
     outro: ["...I, the Champion, fall in defeat. You're the Champion of Hoenn now.", "Sinnoh's Gym Leaders will want to meet you. Go show them."],
     gloat: ['A beautiful battle, but mine is the victory.', 'Start again from Sidney.'] },
+  // After Wallace, on the same ticket: Silver, Johto's rival, as Ethan waits after Cynthia. You're Champion already;
+  // lose to him and the next ticket brings you straight back to him (leagueStep).
+  { short: 'SILVER', full: 'POKéMON TRAINER SILVER', role: 'RIVAL', post: true, tag: 'THE JOHTO RIVAL', type: 'dark', color: '#ef4444', scene: 'hall', low: 63, min: 63, tokens: '25.00', switches: 3, switchSure: true, restores: 3,
+    team: ['CROBAT', 'MAGNEZONE', 'ALAKAZAM', 'GENGAR', 'WEAVILE', 'FERALIGATR'],
+    sig: [S_('AQUA TAIL', 'water', 85, 'phys', 'whoosh'), S_('ICE FANG', 'ice', 65, 'phys', 'crunch'), S_('CRUNCH', 'dark', 70, 'phys', 'crunch'), S_('DRAGON CLAW', 'dragon', 70, 'phys', 'whoosh')],
+    intro: ["...So you're the one who beat Wallace. I'm Silver. I came from Johto to see if it was luck.", "I don't lose to weaklings anymore. Show me what you've got!"],
+    outro: ['...Tch. You beat me fair and square.', "Ethan said you'd be like this. Fine. I'll get stronger, and next time it's mine."],
+    gloat: ['Hmph. Just as I thought. Not strong enough.', 'Come back with another ticket. I\'m not going anywhere.'] },
 ]
 const SINNOH_ELITE = [
   { short: 'AARON', full: 'ELITE FOUR AARON', type: 'bug', color: '#bef264', scene: 'aaron', low: 77, min: 79, tokens: '10.00',
@@ -7652,17 +7660,31 @@ const SINNOH_ELITE = [
     intro: ["I'm Cynthia, Champion of the Sinnoh League. I've heard so much about you.", 'Pokémon battles bring out the best in us. Shall we find out who\'s better?'],
     outro: ['...Just a moment ago, you were the most powerful challenger. Now you\'re the Champion.', "Hoenn and Sinnoh's Hall of Fame is yours."],
     gloat: ["That was a wonderful battle. I'm sorry it had to end.", 'Start again from Aaron.'] },
+  // After Cynthia, on the same ticket: Ethan, from Johto, as Red closes the Kanto League. You're Champion already;
+  // lose to him and the next ticket brings you straight back to him (leagueStep).
+  { short: 'ETHAN', full: 'POKéMON TRAINER ETHAN', role: 'LEGEND', post: true, tag: 'THE JOHTO LEGEND', type: 'fire', color: '#f59e0b', scene: 'hall', low: 90, min: 93, tokens: '30.00', switches: 2, restores: 3,
+    team: ['AMPHAROS', 'HERACROSS', 'TOGEKISS', 'GYARADOS', 'TYRANITAR', 'MOLTRES'], shiny: ['GYARADOS'],   // his red Gyarados, from the Lake of Rage
+   
+    sig: [S_('SKY ATTACK', 'flying', 90, 'phys', 'whoosh'), S_('HEAT WAVE', 'fire', 80, 'spec', 'whoosh', { ranged: true }), S_('FLAMETHROWER', 'fire', 75, 'spec', 'whoosh', { ranged: true }), S_('AIR SLASH', 'flying', 60, 'spec', 'whoosh', { ranged: true, fast: true })],
+    intro: ["So you're Sinnoh's new Champion. I'm Ethan. I came all the way from New Bark Town to see this.", "Red's still up on Mt. Silver. Beat me, and I'll tell him all about you."],
+    outro: ["Ha! Now that's a Champion. Moltres and I haven't lost like that in ages.", "Next time you're in Johto, come find me. I'll be ready."],
+    gloat: ["Good battle! But Johto isn't done with you yet.", "Come back with another ticket. I'll wait right here."] },
 ]
-HOENN_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'hoenn', city: L.city ?? 'EVER GRANDE CITY', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: PARRY.elite, strong: true,
-  title: `${L.role === 'CHAMPION' ? 'HOENN CHAMPION' : 'HOENN ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
-SINNOH_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'sinnoh', city: L.city ?? 'POKéMON LEAGUE', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: L.role === 'CHAMPION' ? PARRY.top : PARRY.elite, strong: true,
-  title: `${L.role === 'CHAMPION' ? 'SINNOH CHAMPION' : 'SINNOH ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
+HOENN_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'hoenn', city: L.city ?? 'EVER GRANDE CITY', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: L.post ? PARRY.top : PARRY.elite, strong: true,
+  title: L.post ? `POKéMON LEAGUE · ${L.tag}` : `${L.role === 'CHAMPION' ? 'HOENN CHAMPION' : 'HOENN ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
+SINNOH_ELITE.forEach((L) => Object.assign(L, { elite: true, hs: true, region: 'sinnoh', city: L.city ?? 'POKéMON LEAGUE', role: L.role ?? 'ELITE FOUR', hard: true, gap: 3, parry: L.role === 'CHAMPION' || L.post ? PARRY.top : PARRY.elite, strong: true,
+  title: L.post ? `POKéMON LEAGUE · ${L.tag}` : `${L.role === 'CHAMPION' ? 'SINNOH CHAMPION' : 'SINNOH ELITE FOUR'} · ${L.type.toUpperCase()} TYPE` }, art(L)))
+/** Where Silver and Ethan are on Hoenn's and Sinnoh's ladders: once you're Champion, the ticket starts there. */
+const HOENN_POST = HOENN_ELITE.findIndex((L) => L.post), SINNOH_POST = SINNOH_ELITE.findIndex((L) => L.post)
+// Silver and Ethan are surprises: no ticket, ladder or message names him until he's in front of you (the VS splash). Beaten, he shows.
+ART['gymFace:mystery'] = '/rpg/a/gym-mystery-face.jpg'
+const MYSTERY = { short: '???', full: 'A MYSTERY CHALLENGER', face: 'gymFace:mystery', color: '#facc15', role: '???' }
 const HOENN_CARD = { short: 'THE HOENN LEAGUE', city: 'EVER GRANDE CITY', summonName: 'HOENN LEAGUE TICKET', face: 'gymFace:wallace', color: '#22d3ee', tag: 'LEAGUE' }
 const SINNOH_CARD = { short: 'THE SINNOH LEAGUE', city: 'POKéMON LEAGUE', summonName: 'SINNOH LEAGUE TICKET', face: 'gymFace:cynthia', color: '#fde68a', tag: 'LEAGUE' }
 Object.assign(LEAGUES, {
   // Both regions' Elite Fours have their own theme (SONGS.eliteHS, with the music change); until then, Johto's and Kanto's.
-  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'elite') },
-  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
+  hoenn: { members: HOENN_ELITE, card: HOENN_CARD, sub: 'the Hoenn Elite Four and Champion Wallace, one at a time', battle: (L) => (L.role === 'CHAMPION' || L.post ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'elite') },
+  sinnoh: { members: SINNOH_ELITE, card: SINNOH_CARD, sub: 'the Sinnoh Elite Four and Champion Cynthia, one at a time', battle: (L) => (L.role === 'CHAMPION' || L.post ? (SONGS.championHS ? 'championHS' : 'champion') : SONGS.eliteHS ? 'eliteHS' : 'kantoElite') },
 })
 // The aces fight with their signature moves.
 ;[...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE].forEach((L) => { if (L.sig) TRAINER_MOVES[L.team.at(-1)] ??= L.sig })
@@ -7677,16 +7699,16 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast:
 // for an average player (each Champion about 1 in 3). [tellRate, ringFast, ivs, restores]
 const HS_TUNE = {
   ROXANNE: [0.35, 0.82], BRAWLY: [0.6, 1.1, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
-  SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5],
+  SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5], SILVER: [0.7, 0.5, 31, 4],
   ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.5, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
-  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3],
+  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.7, 0.66, 31, 3],
 }
 for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) {
   const [tellRate, ringFast, ivs, restores] = HS_TUNE[L.short] ?? []
   Object.assign(L, tellRate != null ? { tellRate } : {}, ringFast != null ? { ringFast } : {}, ivs != null ? { ivs } : {}, restores != null ? { restores } : {})
 }
-HOENN_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 0.65, ringFast: 0.88 } : { tellRate: 0.62, ringFast: 0.8 }))
-SINNOH_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' ? { tellRate: 0.6, ringFast: 0.78 } : { tellRate: 0.7, ringFast: 0.68 }))
+HOENN_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' || L.post ? { tellRate: 0.65, ringFast: 0.88 } : { tellRate: 0.62, ringFast: 0.8 }))
+SINNOH_ELITE.forEach((L) => Object.assign(L, L.role === 'CHAMPION' || L.post ? { tellRate: 0.6, ringFast: 0.78 } : { tellRate: 0.7, ringFast: 0.68 }))
 /** A gym by its number: Johto 0-7, Kanto 8-15, Hoenn 16-23, Sinnoh 24-31. */
 const gymAt = (n) => (n >= 16 ? HS_GYMS[n - 16] : GYMS[n])
 /**
@@ -7700,7 +7722,7 @@ const gymTheme = (n, intro = false) => { const name = intro ? 'gymIntro' : 'gym'
  * else the gym leaders'.
  */
 const leagueIntro = (L) => {
-  const hs = L.hs && (L.role === 'CHAMPION' ? 'championIntroHS' : 'e4IntroHS')
+  const hs = L.hs && (L.role === 'CHAMPION' || L.post ? 'championIntroHS' : 'e4IntroHS')
   return L.introSong ?? LEAGUE_INTRO[L.short.toLowerCase()] ?? (hs && SONGS[hs] ? hs : 'gymIntro')
 }
 
@@ -8182,7 +8204,7 @@ async function run(id) {
   const nextGymCard = () => gymAt(nextGym()) && (inHS() ? nextGym() < 32 : nextGym() < 16) ? gymAt(nextGym()) : (inHS() ? HS_GYMS.at(-1) : GYMS.at(-1))
   /** The League ticket's League where you are, once there's none open now: the one ahead of you. */
   const leagueAhead = () => (inHS() ? (hs.hoenn ? 'sinnoh' : 'hoenn') : champion ? 'kanto' : 'elite')
-  const hs = { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0, rival: { step: 0, wait: 0, lost: false } }   // each League's Champion beaten, and who's next on its ladder; Alex's next friendly Hoenn battle (HS_RIVALS)
+  const hs = { hoenn: false, sinnoh: false, silver: false, ethan: false, hoennStep: 0, sinnohStep: 0, rival: { step: 0, wait: 0, lost: false } }   // each League's Champion beaten, and who's next on its ladder; Alex's next friendly Hoenn battle (HS_RIVALS)
   const inHS = () => region === 'hs'
   /** Hoenn and Sinnoh are open to you: Alex beaten for the last time (and the region's gyms are in the game). */
   const hsUnlocked = () => !!fame && HS_LIVE && (HS_GYMS.length > 0 || !!window.__hsOpen)   // HS_LIVE: the update is on   // __hsOpen: testing only
@@ -8235,10 +8257,18 @@ async function run(id) {
   /** Why nobody can fight: `fainted` (your usual line), unless it's that the healthy ones are all over the cap here. */
   const noFighter = (fainted) => (party.some((m) => m.hp > 0) ? `your Pokémon are over the Lv ${levelCap()} cap here · swap one in from the Box` : fainted)
   /** The League whose ticket you can use now: Johto's ('elite') with all 8 Johto badges, Kanto's ('kanto') as Champion with all 16; or null. */
-  const leagueNow = () => (inHS() ? (!hs.hoenn ? (hsBadges.length >= 8 ? 'hoenn' : null) : hsBadges.length >= 16 && !hs.sinnoh ? 'sinnoh' : null)
+  // Hoenn's Champion: Silver waits on the Hoenn ticket, unless Sinnoh's League is open (its ticket comes first; Silver's after Ethan).
+  const leagueNow = () => (inHS() ? (!hs.hoenn ? (hsBadges.length >= 8 ? 'hoenn' : null) : hsBadges.length >= 16 && !hs.ethan ? 'sinnoh' : !hs.silver ? 'hoenn' : null)
     : !champion ? (badges.length >= 8 ? 'elite' : null) : badges.length >= GYMS.length && !redBeaten ? 'kanto' : null)
   /** Where you are on a League's ladder. */
-  const leagueStep = (id) => (id === 'kanto' ? kantoStep : id === 'hoenn' ? hs.hoennStep : id === 'sinnoh' ? hs.sinnohStep : eliteStep)
+  /** You can use this League's ticket now: the one open (leagueNow), or Hoenn's for Silver while he's waiting, whatever Sinnoh's doing. */
+  const leagueOpen = (id) => leagueNow() === id || (id === 'hoenn' && inHS() && hs.hoenn && !hs.silver)
+  /** That League's Champion is you, and whether the one waiting after (Silver, Ethan) is beaten. */
+  const champOf = (id) => (id === 'hoenn' ? hs.hoenn : id === 'sinnoh' ? hs.sinnoh : false), postBeaten = (id) => (id === 'hoenn' ? hs.silver : hs.ethan)
+  // That League's Champion already: the ticket starts at Silver or Ethan (the one after the Champion), not back at the first.
+  /** A League's ladder as the ticket shows it: Silver and Ethan left off until you're Champion, then '???' until beaten. */
+  const ladderOf = (id) => LEAGUES[id].members.filter((L) => !L.post || champOf(id)).map((L) => (L.post && !postBeaten(id) ? { ...L, ...MYSTERY } : L))
+  const leagueStep = (id) => (id === 'kanto' ? kantoStep : id === 'hoenn' ? (hs.hoenn ? Math.max(hs.hoennStep, HOENN_POST) : hs.hoennStep) : id === 'sinnoh' ? (hs.sinnoh ? Math.max(hs.sinnohStep, SINNOH_POST) : hs.sinnohStep) : eliteStep)
   /** A League ticket's Bag key for the League that's open now (Johto's until you're Champion). */
   const leagueKey = () => { const id = leagueNow() ?? leagueAhead(); summonItem(id); return summonKey(id) }
   // Alex: the next rival battle (0-6; 7 when all are won), taps until a rematch, and whether you lost this one already.
@@ -8617,7 +8647,7 @@ async function run(id) {
     if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p ? 'not in this game' : !p.beaten() ? 'beat them both first' : bag[pairKey(p.id)] > 0 ? 'you have one: use it first' : !modeLive.trainers ? "trainer battles aren't live yet" : '' }
     if ((key === 'gym_summon' || key === 'elite_ticket') && !modeLive.trainers) return "trainer battles aren't live yet"
     if (key === 'gym_summon') return heldSummon() ? 'you have one' : gymOpen() ? '' : 'no gym to summon'
-    if (key === 'elite_ticket') { const lg = leagueNow(); return !lg ? (inHS() ? (hs.sinnoh ? "you're Sinnoh's Champion" : hs.hoenn ? 'needs all 8 Sinnoh badges' : 'needs all 8 Hoenn badges') : redBeaten ? "you've beaten Red" : champion ? 'needs all 16 badges' : 'needs all 8 Johto badges') : bag[summonKey(lg)] ? 'you have one' : '' }
+    if (key === 'elite_ticket') { const lg = leagueNow(); return !lg ? (inHS() ? (hs.ethan ? "you've beaten Ethan" : hs.sinnoh ? "you're Sinnoh's Champion" : hs.hoenn ? 'needs all 8 Sinnoh badges' : 'needs all 8 Hoenn badges') : redBeaten ? "you've beaten Red" : champion ? 'needs all 16 badges' : 'needs all 8 Johto badges') : bag[summonKey(lg)] ? 'you have one' : '' }
     return ''
   }
   function realTiles() {
@@ -9153,12 +9183,12 @@ async function run(id) {
         return `<button class="irow" data-lesson="1"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[ALEX.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${ok ? 'spar with Alex again: guard, heavy blows, stun · tap' : 'trainer battles are off'}</span></span></button>` }
       if (it.key) return `<button class="irow key" data-share="1" aria-pressed="${shareOn}"><span class="ic ${k}"></span><span class="mid"><b>${it.name}</b><span class="sub">KEY ITEM · ${shareOn ? 'Pokémon that sit out a battle get half its EXP' : 'off: only the Pokémon that battle get EXP'} · tap to switch</span></span><span class="onoff ${shareOn ? 'on' : ''}">${shareOn ? 'ON' : 'OFF'}</span></button>`
       if (LEAGUES[it.summon]) {
-        const id = it.summon, st = leagueStep(id), L = LEAGUES[id].members[st], ok = leagueNow() === id
+        const id = it.summon, st = leagueStep(id), lad = ladderOf(id), L = lad[st] ?? lad[0], ok = leagueOpen(id)
         const away = (id === 'hoenn' || id === 'sinnoh') !== inHS()
         const why = away ? `a ${inHS() ? 'Kanto & Johto' : 'Hoenn & Sinnoh'} ticket: travel there to use it` : id === 'elite' ? (champion ? "you're already Champion" : 'needs all 8 Johto badges')
-          : id === 'kanto' ? (redBeaten ? "you've beaten Red" : 'needs all 16 badges') : id === 'hoenn' ? (hs.hoenn ? "you're already Hoenn's Champion" : 'needs all 8 Hoenn badges')
-          : hs.sinnoh ? "you're already Sinnoh's Champion" : 'needs all 8 Sinnoh badges'
-        return `<button class="irow" data-item="${k}"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[L.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">${!ok ? why : `next: ${L.short} (${st + 1} of 5) · tap`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
+          : id === 'kanto' ? (redBeaten ? "you've beaten Red" : 'needs all 16 badges') : id === 'hoenn' ? (hs.silver ? "you've beaten Silver" : 'needs all 8 Hoenn badges')
+          : hs.ethan ? "you've beaten Ethan" : 'needs all 8 Sinnoh badges'
+        return `<button class="irow" data-item="${k}"${ok ? '' : ' disabled'}><img class="ic face" src="${ART[L.face]}" alt=""><span class="mid"><b>${it.name}</b><span class="sub">${!ok ? why : `next: ${L.short} (${st + 1} of ${lad.length}) · tap`}</span></span><span class="ct">×${bag[k] ?? 0}</span></button>`
       }
       if (it.rematch) {
         const r = rematchOf(it.rematch), ok = !!r && modeOn('trainers')
@@ -9229,13 +9259,13 @@ async function run(id) {
   }
   /** A League ticket's page: the ladder, where you are on it, and the button for the next battle. */
   function elitePage(k) {
-    const id = ITEMS[k].summon, st = leagueStep(id), list = LEAGUES[id].members, L = list[st], first = list[0].short, last = list.at(-1)
+    const id = ITEMS[k].summon, st = leagueStep(id), list = ladderOf(id), L = list[st] ?? list[0], first = list[0].short, last = list.at(-1)
     return `<button class="back" data-back>◀ Bag</button>
-      <div class="ladder">${list.map((E, i) => `<span class="${i < st ? 'done' : i === st ? 'next' : ''}"><img src="${ART[E.face]}" alt=""><b>${E.short}</b><i>${i < st ? 'BEATEN' : i === st ? 'NEXT' : E.role === 'CHAMPION' || E.red ? E.role : `#${i + 1}`}</i></span>`).join('')}</div>
+      <div class="ladder${list.length > 5 ? ' six' : ''}">${list.map((E, i) => `<span class="${i < st ? 'done' : i === st ? 'next' : ''}"><img src="${ART[E.face]}" alt=""><b>${E.short}</b><i>${i < st ? 'BEATEN' : i === st ? 'NEXT' : E.role === 'CHAMPION' || E.red || E.post ? E.role : `#${i + 1}`}</i></span>`).join('')}</div>
       <div class="gymcard" style="--c:${L.color}"><img src="${ART[L.face]}" alt=""><div>
-        <b>${L.full}</b><span>${L.red ? 'MT. SILVER' : `${L.type.toUpperCase()} TYPE`} · battle ${st + 1} of 5</span>
-        <span>${L.team.length} Pokémon · their ace is Lv ${leaderLevels(L).at(-1)} · pays ${L.tokens} tokens</span></div></div>
-      <p class="note">One ticket covers all five battles. Take as long as you like between them: heal up, buy supplies, then come back here. Win and the ticket stays for the next battle; lose and it's gone, and the next ticket starts again from ${first}. ${last.red ? `Beat ${last.short}, if you can.` : `Beat ${last.short} and you're Champion.`}</p>
+        <b>${L.full}</b><span>${L.red ? 'MT. SILVER' : L.post ? (L.short === '???' ? 'SOMEONE IS WAITING' : L.tag) : `${L.type.toUpperCase()} TYPE`} · battle ${st + 1} of ${list.length}</span>
+        <span>${L.short === '???' ? `Who? You'll see. · pays ${L.tokens} tokens` : `${L.team.length} Pokémon · their ace is Lv ${leaderLevels(L).at(-1)} · pays ${L.tokens} tokens`}</span></div></div>
+      <p class="note">One ticket covers all ${['', 'one', 'two', 'three', 'four', 'five', 'six'][list.length] ?? list.length} battles. Take as long as you like between them: heal up, buy supplies, then come back here. Win and the ticket stays for the next battle; lose and it's gone, and ${champOf(id) ? 'the next ticket brings you straight back to them' : `the next ticket starts again from ${first}`}. ${last.red ? `Beat ${last.short}, if you can.` : last.post ? `You're Champion already. Someone is waiting, and only they can finish the League.` : `Beat ${last.short} and you're Champion.`}</p>
       <div class="lbl">Your party</div>
       <div class="mvchips" style="margin-bottom:10px">${party.map((m) => `<i style="background:${TYPE_COL[m.types[0]]}">${m.name} Lv ${m.level} · ${m.hp}/${m.stats.hp}</i>`).join('')}</div>
       <button class="challenge" data-elite="${id}" style="--c:${L.color}">CHALLENGE ${L.short}</button>`
@@ -11942,7 +11972,7 @@ async function run(id) {
     if (kind === 'gym') return (+arg >= 16 ? hsBadges : badges).includes(+arg)
     const list = { elite: ELITE, kanto: KANTO_ELITE, hoenn: HOENN_ELITE, sinnoh: SINNOH_ELITE }[kind], j = list ? list.findIndex((L) => L.short.toLowerCase() === arg) : -1
     if (j < 0) return false
-    return kind === 'elite' ? champion || eliteStep > j : kind === 'kanto' ? redBeaten || kantoStep > j : kind === 'hoenn' ? hs.hoenn || hs.hoennStep > j : hs.sinnoh || hs.sinnohStep > j
+    return kind === 'elite' ? champion || eliteStep > j : kind === 'kanto' ? redBeaten || kantoStep > j : kind === 'hoenn' ? (j < HOENN_POST ? hs.hoenn : hs.silver) || leagueStep('hoenn') > j : (j < SINNOH_POST ? hs.sinnoh : hs.ethan) || leagueStep('sinnoh') > j
   }
   /** Every pair, with its two members as they'd battle now (Alex as of his last battle with you), and whether you've beaten both. */
   function pairFoes() {
@@ -12080,6 +12110,7 @@ async function run(id) {
       const m = individual(DATA.trainer.find((t) => t.name === name) ?? speciesByName(name), lv[i], rand)
       for (const k of STAT_KEYS) m.ivs[k] = Math.max(L.ivs ?? 20, m.ivs[k])
       m.stats = statsAt(m, m.level); m.hp = m.stats.hp
+      if (L.shiny?.includes(name) && SHINY_IDS.has(m.id)) m.shiny = true   // a leader's shiny (Ethan's red Gyarados)
       return m
     })
   }
@@ -12098,7 +12129,7 @@ async function run(id) {
     await wipeTrainer(async () => {
       setScene([L.scene]); showLayer('battle')
       const vs = $('vs'); vs.classList.add('gym'); vs.style.setProperty('--gym', L.color)
-      $('vsImg').src = ART[L.vs]; $('vsName').textContent = L.full; vs.querySelector('.name span').textContent = `${L.title} · ${st + 1} OF 5`; vs.style.display = 'block'
+      $('vsImg').src = ART[L.vs]; $('vsName').textContent = L.full; vs.querySelector('.name span').textContent = `${L.title} · ${st + 1} OF ${ladderOf(id).length}`; vs.style.display = 'block'
       vsIn(vs)
     })
     await W(1400)
@@ -12117,15 +12148,23 @@ async function run(id) {
       if (st + 1 === list.length) {
         setStep(0); bag[key] = Math.max(0, (bag[key] ?? 0) - 1); sfx('levelup')
         if (id === 'kanto') { redBeaten = true; await say('RED nodded,', 'then turned back to the snow.', 1300); await say('You beat RED!', `The ${name} is spent.`, 1500) }
-        else if (id === 'hoenn') { hs.hoenn = true; await say("You're HOENN's new CHAMPION!", `The ${name} is spent. Sinnoh's gyms are open, and the cap is Lv ${hsCap()}.`, 1600) }
-        else if (id === 'sinnoh') { hs.sinnoh = true; await say("You're SINNOH's new CHAMPION!", `The ${name} is spent. There's no level cap now.`, 1600) }
+        else if (id === 'hoenn') { hs.silver = true; hs.hoenn = true; await say('SILVER looked away,', '...but he nodded.', 1300); await say('You beat SILVER!', `The ${name} is spent.`, 1500) }
+        else if (id === 'sinnoh') { hs.ethan = true; hs.sinnoh = true; await say('ETHAN grinned,', 'and shook your hand.', 1300); await say('You beat ETHAN!', `The ${name} is spent.`, 1500) }
         else { champion = true; await say("You're the new CHAMPION!", `The ${name} is spent. Kanto's gyms are open.`, 1500) }
+      } else if (id === 'hoenn' && L.role === 'CHAMPION') {
+        hs.hoenn = true; sfx('levelup')
+        await say("You're HOENN's new CHAMPION!", `Sinnoh's gyms are open, and the cap is Lv ${hsCap()}.`, 1600)
+        await say('...But someone is still waiting for you.', `Your ${name} still works. Use it whenever you're ready.`, 1400)
+      } else if (id === 'sinnoh' && L.role === 'CHAMPION') {
+        hs.sinnoh = true; sfx('levelup')
+        await say("You're SINNOH's new CHAMPION!", "There's no level cap now.", 1600)
+        await say('...But someone is still waiting for you.', `Your ${name} still works. Use it whenever you're ready.`, 1400)
       } else await say(`Next up: ${list[st + 1].full}.`, `Use your ${name} whenever you're ready.`, 900)
     } else {
       await trainerOn(L, 'win'); await talk(L, L.gloat); await trainerOff()
       bag[key] = Math.max(0, (bag[key] ?? 0) - 1)
       setStep(0)
-      await say(`The ${name} was used up.`, st ? `The next ticket starts again from ${list[0].short}.` : 'Train up and try again.', 900)
+      await say(`The ${name} was used up.`, L.post ? `The next ticket brings you straight back to ${L.short}.` : st ? `The next ticket starts again from ${list[0].short}.` : 'Train up and try again.', 900)
     }
     renderTools(); saveGame()
     Sound.stopMusic(); await backToMachine('idle')
@@ -13804,6 +13843,7 @@ async function run(id) {
       C.e = { x: er.x, y: er.y }
       $('enemy').style.visibility = 'visible'; sfx('ball'); flash('#fff', .5, 180)
       cry(foe); await anim($('enemy'), [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 }).finished
+      if (foe.shiny) shinySparkle(C.e)
       $('ehud').style.visibility = 'visible'; anim($('ehud'), [{ transform: 'translateX(-180px)' }, { transform: 'none' }], { duration: 280 })
     }
 
@@ -15072,7 +15112,7 @@ async function run(id) {
     weekShift = s.weekShift ?? 0; Object.assign(reports, s.reports ?? {})
     // Hoenn and Sinnoh: where you were (Kanto and Johto, if the region isn't open to this save), and its progress.
     hsStarted = !!s.hsStarted; hsBadges.splice(0, hsBadges.length, ...(Array.isArray(s.hsBadges) ? s.hsBadges : []))
-    Object.assign(hs, { hoenn: false, sinnoh: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {}); hs.rival = { step: 0, wait: 0, lost: false, ...(s.hs?.rival ?? {}) }
+    Object.assign(hs, { hoenn: false, sinnoh: false, silver: false, ethan: false, hoennStep: 0, sinnohStep: 0 }, s.hs ?? {}); hs.rival = { step: 0, wait: 0, lost: false, ...(s.hs?.rival ?? {}) }
     // (Before the machine has said whether the Hoenn & Sinnoh update is live, a save there stays there: setHsLive moves it if not.)
     region = s.region === 'hs' && hsStarted && !!fame && modeLive.hs !== false ? 'hs' : 'kj'; paintRegion()
     ghostBeat = s.ghostBeat?.day && Array.isArray(s.ghostBeat.keys) ? s.ghostBeat : { day: null, keys: [] }
@@ -15156,7 +15196,7 @@ async function run(id) {
     get heals() { return heals }, get findChance() { return findChance },
     /** A strike ring as it's drawn with your accuracy `b` stages down and the target's evasion `v` up (left on screen; clear() removes it). */
     ringLook: (b, v, x = 160, y = 110) => { blind = b; veil = v; try { return ring(x, y, 60000, 'STRIKE') } finally { blind = 0; veil = 0 } }, setHeals: (h) => { heals = h }, FREE_HEALS, get healPrice() { return healPrice },
-    leagueNow, leagueKey, get league() { return { elite: eliteStep, kanto: kantoStep, champion, red: redBeaten } }, get fame() { return fame }, hallOfFame, get shareOn() { return shareOn }, setLeague: (o) => { champion = o.champion ?? champion; redBeaten = o.red ?? redBeaten; kantoStep = o.kanto ?? kantoStep } }   // for tests: the shared machine, the other trainers, and your party, Bag and tokens
+    leagueNow, leagueOpen, leagueKey, leagueStep, ladderOf, get league() { return { elite: eliteStep, kanto: kantoStep, champion, red: redBeaten } }, get fame() { return fame }, hallOfFame, get shareOn() { return shareOn }, setLeague: (o) => { champion = o.champion ?? champion; redBeaten = o.red ?? redBeaten; kantoStep = o.kanto ?? kantoStep } }   // for tests: the shared machine, the other trainers, and your party, Bag and tokens
   // Hoenn and Sinnoh, for the tests: the region, its progress and cap, and travelling.
   // (getOwnPropertyDescriptors, so the getters stay live: Object.assign would copy their values once.)
   Object.defineProperties(window.__vvm, Object.getOwnPropertyDescriptors({ get region() { return region }, setRegion: (v) => { region = v; paintRegion(); renderPool() }, get hsStarted() { return hsStarted }, setHsStarted: (v) => { hsStarted = v },
