@@ -288,7 +288,7 @@ test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, 
       const v = window.__vvm
       v.setFame({ at: Date.now(), team: [] }); v.setRegion('hs'); v.setHsStarted(true); v.setRival(7)
       for (let n = 16; n < 32; n++) if (!v.hsBadges.includes(n)) v.hsBadges.push(n)
-      Object.assign(v.hs, { hoenn: true, sinnoh: true, sinnohStep: 0 }); v.hs.rival.step = 99
+      Object.assign(v.hs, { hoenn: true, silver: true, sinnoh: true, sinnohStep: 0 }); v.hs.rival.step = 99
       SINNOH_ELITE.at(-1).team = ['GYARADOS']; delete SINNOH_ELITE.at(-1).alts   // a short battle: this is about the ladder
       const m = individual(speciesByName('GARCHOMP'), 100, Math.random); Object.assign(m.stats, { hp: 3000, atk: 900, spa: 900, def: 900, spd: 900, spe: 900 }); m.hp = 3000
       v.party.splice(0, 9, m)
