@@ -30,6 +30,8 @@ export const ERAS: Era[] = [
   { id: 'ex', game: 'pkm', name: 'EX', sub: '2003–2007', sets: ['ex1', 'ex2', 'ex3'] },
   // Topps's chrome cards of the anime (v143): not the card game, so a shelf of their own.
   { id: 'tc', game: 'pkm', name: 'Topps Chrome', sub: '2000', sets: ['tc1', 'tc2'] },
+  // Bandai's Japanese vending-machine cards (v144), not the TCG.
+  { id: 'cd', game: 'pkm', name: 'Carddass', sub: 'Bandai, Japan', sets: ['cd97'] },
   { id: 'op', game: 'op', name: 'Booster Packs', sub: 'OP-01 onward', sets: ['op01', 'op02', 'op03', 'op04', 'op05', 'op06', 'op07', 'op08', 'op09', 'op10'] },
   { id: 'eb', game: 'op', name: 'Extra Boosters', sub: 'EB-01 onward', sets: ['eb01', 'eb02', 'eb03'] },
   // My Little Pony (v147): Kayou's booster packs, Fantasy Wonderland first.

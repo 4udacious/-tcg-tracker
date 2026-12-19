@@ -11,8 +11,9 @@ const median = (xs) => xs.sort((a, b) => a - b)[xs.length >> 1]
 
 /*
  * One Piece cards (op...) don't have one border colour, nor do Topps Chrome
- * cards (tc...), whose chrome runs to the edge, or My Little Pony cards (mlp...),
- * whose art does too: a Leader's frame is
+ * cards (tc...), whose chrome runs to the edge, My Little Pony cards (mlp...),
+ * whose art does too, or Carddass cards (cd97, whose frames fade from one
+ * colour at the top to white at the bottom): a Leader's frame is
  * its colour, a Super Rare's is foil, a full art bleeds to the edge, and a
  * two-colour card is red down one side and green down the other. So each is
  * read as 12 stretches of its edge, three to a side, clockwise from the top
@@ -46,7 +47,7 @@ async function sampleEdges(f) {
 
 const entries = []
 for (const f of readdirSync(DIR).filter((x) => x.endsWith('.webp'))) {
-  if (/^(op|eb|tc|mlp)\d/.test(f)) { edges.push([`/cards/${f}`, await sampleEdges(f)]); continue }
+  if (/^(op|eb|tc|mlp|cd)\d/.test(f)) { edges.push([`/cards/${f}`, await sampleEdges(f)]); continue }
   const { data, info } = await sharp(`${DIR}/${f}`)
     .removeAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: W, height: H, channels: C } = info
