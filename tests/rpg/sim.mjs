@@ -51,7 +51,7 @@ const N = +(process.env.SIM_N ?? 2000), ONLY = process.env.SIM_ONLY ?? ''
  * The leaders' aims went down when they began parrying (players asked for more of a challenge).
  */
 // Byron (steel, sturdy and with a wide team) is left a little harder than the other gyms: 55% (Alex, 2026-12-15).
-export const AIMS = { 'ALEX 1': 0.9, 'ALEX 2': 0.5, 'ALEX 3': 0.5, 'ALEX 4': 0.5, 'ALEX 5': 0.5, 'ALEX 6': 0.5, BYRON: 0.55, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.75, 'ALEX HOENN 3': 0.65, 'ALEX HOENN 4': 0.65, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65, 'UNC 1': 0.9, 'UNC 2': 0.75, 'UNC 3': 0.75, 'UNC 4': 0.75, 'UNC 5': 0.75, 'UNC 6': 0.65 }
+export const AIMS = { 'ALEX 1': 0.9, 'ALEX 2': 0.5, 'ALEX 3': 0.5, 'ALEX 4': 0.5, 'ALEX 5': 0.5, 'ALEX 6': 0.5, BYRON: 0.55, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.5, 'ALEX HOENN 3': 0.5, 'ALEX HOENN 4': 0.5, 'ALEX HOENN 5': 0.5, 'ALEX HOENN 6': 0.5, 'ALEX HOENN 7': 0.5, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65, 'UNC 1': 0.9, 'UNC 2': 0.75, 'UNC 3': 0.75, 'UNC 4': 0.75, 'UNC 5': 0.75, 'UNC 6': 0.65 }
 /** Double battles are meant to be hard: about 1 win in 3 for an average player, the Champions' pairs (`top`) 1 in 4. */
 export const PAIR_AIM = { pair: 0.33, top: 0.25 }
 
@@ -352,8 +352,8 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     ...HS_GYMS.slice(8).map((L) => ({ name: L.short, group: 'Sinnoh gyms', T: L, team: leaderTeam(L), hs: true })),
     ...LEAGUES.sinnoh.members.map((L) => ({ name: L.short, group: 'Sinnoh League', T: L, team: leaderTeam(L), last: L.role === 'CHAMPION', hs: true })),
     ...RIVAL_BATTLES.map((B, n) => { const T = rivalTrainer(n); return { name: `ALEX ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), last: n === 6, story: true } }),
-    // Alex's friendly battles in Hoenn, after Roxanne, Flannery, Juan and Wallace: you arrive as at his battles in Johto, a little over the last ace, with the region's Pokémon.
-    ...HS_RIVALS.map((B, n) => { const T = hsRivalTrainer(n); return { name: `ALEX HOENN ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: B.champ ? LEAGUES[B.champ].members.at(-1) : HS_GYMS[B.after - 1] } }),
+    // Alex's friendly battles in Hoenn, after Roxanne, Flannery, Juan, Wallace and Crasher Wake: you arrive as at his battles in Johto, a little over the last ace, with the region's Pokémon.
+    ...HS_RIVALS.map((B, n) => { const T = hsRivalTrainer(n); return { name: `ALEX HOENN ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: B.champ === 'sinnoh' ? LEAGUES.sinnoh.members.at(-1) : B.sinnoh ? HS_GYMS[7 + B.sinnoh] : B.champ ? LEAGUES[B.champ].members.at(-1) : HS_GYMS[B.after - 1] } }),
     ...Object.keys(STORY).filter((who) => !STORY[who].hs).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Herb and Paul', T, team: leaderTeam(T, T.ivs, speciesByName), story: true } })),
     // Unc, Hoenn and Sinnoh's glitcher: straight after the badge that makes each battle due, with the region's Pokémon.
     ...Object.keys(STORY).filter((who) => STORY[who].hs).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Unc', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: HS_GYMS[B.after - 1] } })),
