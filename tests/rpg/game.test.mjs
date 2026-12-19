@@ -288,6 +288,44 @@ test('Lv 100 is the cap: no EXP past it on the field, a save from past it comes 
   } finally { await g.close() }
 })
 
+test('difficulty: Normal changes nothing; Easy, Hard, a losing streak and a sweeping streak tune the trainer and their levels', async () => {
+  const g = await openGame()
+  try {
+    const r = await g.page.evaluate(() => {
+      const L = GYMS[0], plain = tunedTrainer(L, foeTune('normal', 0, 0))
+      const easy = tunedTrainer(L, foeTune('easy')), hard = tunedTrainer(L, foeTune('hard'))
+      const lost1 = foeTune('normal', 1), lost2 = foeTune('normal', 2), lost5 = foeTune('normal', 5)
+      const sw3 = foeTune('normal', 0, 3), sw5 = foeTune('normal', 0, 5), both = foeTune('normal', 2, 5)
+      const team = leaderLevels(L).map((lv, i) => individual(speciesByName(L.team[i]) ?? DATA.trainer.find((t) => t.name === L.team[i]), lv, Math.random))
+      const before = team.map((m) => m.level), hp = team.map((m) => m.stats.hp)
+      tunedTeam(team, 2)
+      localStorage.setItem('tcg-settings', JSON.stringify({ difficulty: 'hard' })); const fromSettings = difficultyMode()
+      localStorage.setItem('tcg-settings', JSON.stringify({ difficulty: 'nonsense' })); const fallback = difficultyMode()
+      localStorage.removeItem('tcg-settings')
+      return { same: plain === L, easy: [easy.parry < L.parry, easy.ringMul > 1, easy.best < 0.7, easy !== L, L.parry === PARRY.gym], hard: [hard.parry > L.parry, hard.ringMul < 1, hard.best > 0.7],
+        lv: [foeTune('easy').lv, foeTune('hard').lv], lost1: isPlainTune(lost1), lost2: [lost2.parry < 1, lost2.lv], lost5: [lost5.lv, lost5.parry < lost2.parry],
+        sw3: [sw3.lv, sw3.parry > 1], sw5: [sw5.lv, sw5.best > 0], both: [both.lv, both.parry < 1],
+        team: team.map((m, i) => m.level - before[i]), stats: team.every((m, i) => m.stats.hp > hp[i] && m.hp === m.stats.hp), fromSettings, fallback, shiny: [DIFFICULTY_SHINY.normal, DIFFICULTY_SHINY.hard] }
+    })
+    assert.ok(r.same, 'Normal with no streak hands back the trainer itself')
+    assert.deepEqual(r.easy, [true, true, true, true, true], 'Easy: fewer parries, slower rings, softer move picks, on a copy (the leader is untouched)')
+    assert.deepEqual(r.hard, [true, true, true], 'Hard: more parries, faster rings, sharper picks')
+    assert.deepEqual(r.lv, [-1, 1], 'Easy a level down, Hard a level up')
+    assert.ok(r.lost1, 'one loss changes nothing')
+    assert.deepEqual(r.lost2, [true, 0], 'two in a row: they ease off')
+    assert.deepEqual(r.lost5, [-1, true], 'three or more: a level down, and easier still')
+    assert.deepEqual(r.sw3, [0, true], 'three sweeps: sharper play')
+    assert.deepEqual(r.sw5, [1, true], 'five: a level up too')
+    assert.deepEqual(r.both, [0, true], 'a losing streak wins over a sweeping one')
+    assert.deepEqual(r.team, r.team.map(() => 2), 'the team moves up together')
+    assert.ok(r.stats, 'with stats to match, at full HP')
+    assert.equal(r.fromSettings, 'hard', 'the mode comes from the app\'s Settings')
+    assert.equal(r.fallback, 'normal')
+    assert.deepEqual(r.shiny, [1, 2], 'Hard doubles the shiny odds')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('battle rules', async () => {
   const g = await openGame()
   try {
