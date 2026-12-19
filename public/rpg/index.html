@@ -332,6 +332,7 @@ body.hs .tool .n { background: #2563eb; }
 .sum .types .ivt { margin-left: auto; background: none; padding: 0; font-size: 10px; color: #cbd5e1; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .sum .types span { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .05em; }
 .sum .nat { margin-top: 5px; font-size: 10px; color: #e2e8f0; line-height: 1.3; }
+.sum .nat.ab { color: #bfdbfe; } .sum .nat.ab b { color: #fff; }
 .sum .nat em { font-style: normal; color: #fca5a5; } .sum .nat i { font-style: normal; color: #93c5fd; }
 .sum .evo { position: absolute; left: 10px; right: 10px; bottom: 5px; font-size: 9.5px; color: #94a3b8; line-height: 11px; max-height: 23px; overflow: hidden; }
 .sum table { position: absolute; left: 8px; width: 304px; top: 100px; border-collapse: collapse; font-size: 11px; }
@@ -537,6 +538,9 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .svt td.bar div { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .svt td.bar i { display: block; height: 100%; border-radius: 4px; }
 .svt td.iv { width: 44px; text-align: right; font: 600 11px ui-monospace, monospace; color: var(--muted); }
+.svab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, #3b82f6 9%, transparent); font-size: 13px; }
+.svab .lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.svab small { flex-basis: 100%; font-size: 12px; color: var(--muted); }
 .svheld { margin-top: 10px; }
 .svheld .lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
 .heldrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
@@ -1006,12 +1010,18 @@ body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gd
 .tags .st.par { background: #ca8a04 !important; } .tags .st.frz { background: #0891b2 !important; }
 .tags .st.brn { background: #dc2626 !important; } .tags .st.psn { background: #9333ea !important; }
 .tags .st.tox { background: #6b21a8 !important; } .tags .st.slp { background: #64748b !important; }
-/* Weather (Rain Dance, Sunny Day): a tint over the battle screen while it lasts. */
+/* Weather (Rain Dance, Sunny Day, Sandstorm, Hail): a tint over the battle screen while it lasts. */
 #battleL[data-wx="rain"]::after, #battleL[data-wx="sun"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 #battleL[data-wx="rain"]::after { background: repeating-linear-gradient(105deg, rgb(147 197 253 / .16) 0 2px, transparent 2px 14px), rgb(30 64 175 / .10); animation: rainfall .5s linear infinite; }
 #battleL[data-wx="sun"]::after { background: radial-gradient(circle at 85% 0%, rgb(253 224 71 / .35), transparent 55%), rgb(251 191 36 / .08); }
+/* Sandstorm: grit streaming sideways in a dusty haze. Hail: pellets falling through a cold tint. */
+#battleL[data-wx="sand"]::after, #battleL[data-wx="hail"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+#battleL[data-wx="sand"]::after { background: radial-gradient(circle, rgb(254 215 170 / .55) 0 1px, transparent 1.5px) 0 0 / 23px 17px, radial-gradient(circle, rgb(217 119 6 / .4) 0 1.2px, transparent 1.8px) 9px 6px / 31px 13px, repeating-linear-gradient(170deg, rgb(251 191 36 / .10) 0 3px, transparent 3px 19px), rgb(180 120 50 / .22); animation: sandblow .6s linear infinite; }
+#battleL[data-wx="hail"]::after { background: radial-gradient(circle, rgb(255 255 255 / .85) 0 1.6px, transparent 2.2px) 0 0 / 29px 37px, radial-gradient(circle, rgb(224 242 254 / .7) 0 1.2px, transparent 1.8px) 13px 19px / 41px 29px, rgb(186 230 253 / .14); animation: hailfall .7s linear infinite; }
 @keyframes rainfall { to { background-position: -6px 14px, 0 0; } }
-@media (prefers-reduced-motion: reduce) { #battleL[data-wx="rain"]::after { animation: none; } }
+@keyframes sandblow { to { background-position: -46px 4px, -62px 9px, -38px 0, 0 0; } }
+@keyframes hailfall { to { background-position: -6px 37px, 7px 77px, 0 0; } }
+@media (prefers-reduced-motion: reduce) { #battleL[data-wx="rain"]::after, #battleL[data-wx="sand"]::after, #battleL[data-wx="hail"]::after { animation: none; } }
 /* Confused: the strike ring and its target drift around while they close. */
 .wobble { animation: wobble 900ms ease-in-out infinite alternate; }
 @keyframes wobble { 0% { translate: 0 0; } 25% { translate: 9px -5px; } 50% { translate: -7px 6px; } 75% { translate: 6px 7px; } 100% { translate: -9px -4px; } }
@@ -1407,6 +1417,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=3b5d463402"></script>
+<script src="/rpg/game.js?v=267d0a3964"></script>
 </body>
 </html>
