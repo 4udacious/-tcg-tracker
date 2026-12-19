@@ -484,7 +484,7 @@ test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the regio
     assert.deepEqual(r.R, ['alexHsVs', 'alexHsFace', 'alexHsBody', true, true], 'his Hoenn battle: the same look, a rival who fights like a leader')
     // Built around Gengar: Gastly first, Haunter, then Gengar, each its ace, at the cap the last badge (or Wallace) lifts.
     const teams = [r.team, r.team2, r.team3, r.team4, r.team5, r.team6, r.team7]
-    assert.deepEqual(teams.map((t) => t.at(-1)), [['GASTLY', 19], ['HAUNTER', 33], ['GENGAR', 53], ['GENGAR', 58], ['GENGAR', 69], ['GENGAR', 76], ['GENGAR', 82]], 'the ace evolves battle by battle')
+    assert.deepEqual(teams.map((t) => t.at(-1)), [['GASTLY', 19], ['HAUNTER', 33], ['GENGAR', 53], ['GENGAR', 62], ['GENGAR', 70], ['GENGAR', 77], ['GENGAR', 89]], 'the ace evolves battle by battle')
     assert.deepEqual(teams.map((t) => t.map(([n]) => n)), [['RALTS', 'MUDKIP', 'GASTLY'], ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'], ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
       ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR']], 'a balanced team that grows with it')
     assert.ok(r.aceMoves, 'Gastly, Haunter and Gengar fight with their own sets')
@@ -548,14 +548,14 @@ test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and
       "the region's Elite Fours' and Champions' intros, once the music change is in; Kanto and Johto's members keep their own")
     const kjGym = ['gymIntro', 'gym', 'gymIntro', 'gym']
     assert.deepEqual(r.music, [...kjGym, ...(r.gymHS ? ['gymIntroHS', 'gymHS', 'gymIntroHS', 'gymHS'] : kjGym)], "the region's gyms play its own gym intro and theme, once the music change is in")
-    assert.deepEqual(r.aces, [15, 19, 24, 29, 33, 38, 43, 47, 58, 61, 64, 67, 70, 72, 74, 76], "each gym's ace at the cap its badge lifts (HS_GYM_CAP)")
-    assert.deepEqual(r.champs, [55, 80]); assert.deepEqual(r.roles, ['CHAMPION', 'CHAMPION'])
+    assert.deepEqual(r.aces, [15, 19, 24, 29, 33, 38, 43, 47, 62, 65, 67, 69, 71, 73, 75, 77], "each gym's ace at the cap its badge lifts (HS_GYM_CAP)")
+    assert.deepEqual(r.champs, [59, 89]); assert.deepEqual(r.roles, ['CHAMPION', 'CHAMPION'])
     assert.deepEqual(r.regions, ['hoenn', 'sinnoh']); assert.equal(r.numbers, Array.from({ length: 16 }, (_, i) => 16 + i).join())
     assert.equal(r.badges, 'STONE,KNUCKLE,DYNAMO,HEAT,BALANCE,FEATHER,MIND,RAIN,COAL,FOREST,COBBLE,FEN,RELIC,MINE,ICICLE,BEACON')
     assert.deepEqual(r.at0, { summon: 'STONE SUMMON', open: null, cap: 15 })
-    assert.deepEqual(r.at8, { league: 'hoenn', key: 'summon:hoenn', cap: 55, ticket: 'HOENN LEAGUE TICKET' }, 'eight badges: the Hoenn League, and its Champion\'s level is the cap')
-    assert.deepEqual(r.champ, { league: null, cap: 58, next: 'COAL SUMMON' }, "Hoenn's Champion: Sinnoh's gyms, from Roark")
-    assert.deepEqual(r.at16, { league: 'sinnoh', key: 'summon:sinnoh', cap: 80 })
+    assert.deepEqual(r.at8, { league: 'hoenn', key: 'summon:hoenn', cap: 59, ticket: 'HOENN LEAGUE TICKET' }, 'eight badges: the Hoenn League, and its Champion\'s level is the cap')
+    assert.deepEqual(r.champ, { league: null, cap: 62, next: 'COAL SUMMON' }, "Hoenn's Champion: Sinnoh's gyms, from Roark")
+    assert.deepEqual(r.at16, { league: 'sinnoh', key: 'summon:sinnoh', cap: 89 })
     assert.deepEqual(r.done, { league: null, cap: 100 }, "Sinnoh's Champion: no cap but Lv 100")
     assert.deepEqual(r.back, { league: null, badges: 0 }, "Kanto and Johto's own progress, untouched")
     assert.deepEqual(g.errors, [])
@@ -2070,7 +2070,7 @@ test('rival: Alex\'s seven battles, their phases, teams, Full Restores and miles
     assert.ok(r.mins.every((m, i) => !i || m > r.mins[i - 1]), 'each battle is tougher than the last')
     assert.deepEqual(r.lv, [12, 14, 16], 'set levels, whatever yours are: the first battle 12-16')
     assert.ok(r.above.every((x) => x >= 3 && x <= 5), `battles 1-6: a few levels above the leader just beaten (${r.above})`)
-    assert.ok(r.lv7.at(-1) === 80 && r.lv7.slice(0, -1).every((x) => x >= 76 && x <= 79), `the last battle: the high 70s, the ace Lv 80 (${r.lv7})`)
+    assert.ok(r.lv7.at(-1) === 83 && r.lv7.slice(0, -1).every((x) => x >= 79 && x <= 82), `the last battle: around 80, the ace Lv 83 (${r.lv7})`)
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -2160,7 +2160,7 @@ test('the Kanto League: Lorelei, Bruno, Agatha, Lance, then Red, on one ticket; 
     assert.ok(r.mins.every((m, i) => !i || m > r.mins[i - 1]), `each tougher than the last: ${r.mins}`)
     assert.ok(r.aces.every(([, lo, ace], i) => lo < ace && (!i || ace > r.aces[i - 1][2])), `every leader's ace above the last one's: ${JSON.stringify(r.aces)}`)
     assert.deepEqual(r.falkner, [9, 11, 13], 'Falkner: 9, then his ace at 13')
-    assert.ok(r.red.every((x) => x >= 70 && x <= 75), `Red in the low to mid 70s (${r.red})`)
+    assert.ok(r.red.every((x) => x >= 74 && x <= 78), `Red in the mid to high 70s (${r.red})`)
     assert.ok(r.same, 'a leader\'s levels don\'t follow yours')
     assert.equal(r.redL.restores, 3); assert.equal(r.redL.team.at(-1), 'PIKACHU')
     assert.deepEqual(r.missing, []); assert.ok(r.art, 'everyone has art (placeholders for the new faces)'); assert.ok(r.sig, 'every ace has its signature moves')
