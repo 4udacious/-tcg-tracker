@@ -349,8 +349,14 @@ test('battle rules', async () => {
             singAsleep: works('SING', owl, asleep), singAwake: works('SING', owl, awake), seedGrass: works('LEECH SEED', owl, grass), toxicSteel: works('TOXIC', owl, steel),
             swordsAt4: works('SWORDS DANCE', boosted, awake), rainInRain: works('RAIN DANCE', owl, awake, { weather: 'rain' }),
             owlPick: foeStatusMove(owl, Math.random, false, (n) => works(n, owl, asleep)),
+            sandFromRock: works('SANDSTORM', mon('GEODUDE', 20), awake), sandFromOwl: works('SANDSTORM', owl, awake), hailFromIce: works('HAIL', mon('SWINUB', 20), awake),
           }
         })(),
+        // Sandstorm and hail: 1/16 a turn to all but their safe types; sand guards Rock types from special hits.
+        weather: (() => { const rock = mon('GEODUDE', 30), steel = mon('MAGNEMITE', 30), owl = mon('HOOTHOOT', 30), ice = mon('SWINUB', 30)
+          return { sand: [rock, steel, owl, ice].map((m) => weatherChip('sand', m)), owl16: Math.max(1, Math.floor(owl.stats.hp / 16)), hail: [rock, ice].map((m) => weatherChip('hail', m)),
+            spdRock: weatherMult('sand', 'water', rock, 'spec'), physRock: weatherMult('sand', 'water', rock, 'phys'), hailMult: weatherMult('hail', 'ice', owl, 'spec'),
+            discs: ['SANDSTORM', 'HAIL'].every((n) => DISC_POOL.includes(n) && SUPPORT[n].effect === 'weather') } })(),
       }
     })
     assert.deepEqual(r.defend, ['parry*', 'parry', 'miss', 'dodge', 'miss', 'jump*', 'jump', 'miss'])
@@ -390,7 +396,11 @@ test('battle rules', async () => {
     assert.deepEqual(r.stones, ['CLEFABLE', 'BELLOSSOM', 'VILEPLUME', 'HONCHKROW', 'SCIZOR', 'TOGEKISS', 'ROSERADE', 'FLOETTE'])
     assert.deepEqual(r.babies, ['CLEFAIRY', null]); assert.ok(r.tyrogue, 'Tyrogue evolves at 20')
     assert.equal(r.tangela[0], null); assert.equal(r.tangela[1], 'TANGROWTH')
-    assert.deepEqual({ ...r.works, owlPick: undefined }, { singAsleep: false, singAwake: true, seedGrass: false, toxicSteel: false, swordsAt4: false, rainInRain: false, owlPick: undefined })
+    assert.deepEqual({ ...r.works, owlPick: undefined }, { singAsleep: false, singAwake: true, seedGrass: false, toxicSteel: false, swordsAt4: false, rainInRain: false, owlPick: undefined,
+      sandFromRock: true, sandFromOwl: false, hailFromIce: true })
+    assert.deepEqual(r.weather.sand, [0, 0, r.weather.owl16, 0], 'Swinub is part Ground'); assert.ok(r.weather.owl16 >= 1)
+    assert.equal(r.weather.hail[1], 0); assert.ok(r.weather.hail[0] > 0)
+    assert.ok(Math.abs(r.weather.spdRock - 2 / 3) < 1e-9); assert.equal(r.weather.physRock, 1); assert.equal(r.weather.hailMult, 1); assert.ok(r.weather.discs)
     assert.notEqual(r.works.owlPick, 'HYPNOSIS', 'Hoothoot doesn\'t try to put a sleeping Pokémon to sleep')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
@@ -464,38 +474,44 @@ test('Hoenn and Sinnoh: every Gen 3 and 4 Pokémon, their evolutions and their n
   } finally { await g.close() }
 })
 
-test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the region is open, and his four friendly battles", async () => {
+test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the region is open, and his seven friendly battles", async () => {
   const g = await openGame()
   try {
     const { page } = g
     await page.click('#mPlay'); await page.waitForTimeout(1200)
     const r = await page.evaluate(async () => {
       const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src })
-      const art = await Promise.all([ALEX_HS, ALEX_HS2, ALEX_HS3, ALEX_HS4].flatMap((A) => [A.vs, A.face, A.body]).map((k) => img(ART[k])))
+      const art = await Promise.all([ALEX_HS, ALEX_HS2, ALEX_HS3, ALEX_HS4, ALEX_HS5, ALEX_HS6, ALEX_HS7].flatMap((A) => [A.vs, A.face, A.body]).map((k) => img(ART[k])))
       const plain = lessonTrainer(), hs = lessonTrainer(true), R = hsRivalTrainer(0), R2 = hsRivalTrainer(1)
       const team = window.__vvm.rivalTeam(R), team2 = window.__vvm.rivalTeam(R2), team3 = window.__vvm.rivalTeam(hsRivalTrainer(2))
-      return { art, plain: [plain.vs, plain.face, plain.body], hs: [hs.vs, hs.face, hs.body, hs.parry, hs.lesson], R: [R.vs, R.face, R.body, R.rival, R.hard], R2: [R2.vs, R2.face, R2.body], R3: (({ vs, face, body }) => [vs, face, body])(hsRivalTrainer(2)), R4: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(3)), champ: HS_RIVALS.map((B) => B.champ ?? null), team4: window.__vvm.rivalTeam(hsRivalTrainer(3)).map((m) => [m.name, m.level]), tokens: HS_RIVALS.map((B) => B.tokens), after: HS_RIVALS.map((B) => B.after), team2: team2.map((m) => [m.name, m.level]), team3: team3.map((m) => [m.name, m.level]),
+      return { art, plain: [plain.vs, plain.face, plain.body], hs: [hs.vs, hs.face, hs.body, hs.parry, hs.lesson], R: [R.vs, R.face, R.body, R.rival, R.hard], R2: [R2.vs, R2.face, R2.body], R3: (({ vs, face, body }) => [vs, face, body])(hsRivalTrainer(2)), R4: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(3)), champ: HS_RIVALS.map((B) => B.champ ?? null), sinnoh: HS_RIVALS.map((B) => B.sinnoh ?? 0), R5: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(4)), team5: window.__vvm.rivalTeam(hsRivalTrainer(4)).map((m) => [m.name, m.level]), R6: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(5)), team6: window.__vvm.rivalTeam(hsRivalTrainer(5)).map((m) => [m.name, m.level]), R7: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(6)), team7: window.__vvm.rivalTeam(hsRivalTrainer(6)).map((m) => [m.name, m.level]), aceMoves: HS_RIVALS.every((B, n) => { const ace = B.team.at(-1); return hsRivalTrainer(n).movesFor({ name: ace }) === HS_RIVAL_MOVES[ace] }), team4: window.__vvm.rivalTeam(hsRivalTrainer(3)).map((m) => [m.name, m.level]), tokens: HS_RIVALS.map((B) => B.tokens), after: HS_RIVALS.map((B) => B.after), team2: team2.map((m) => [m.name, m.level]), team3: team3.map((m) => [m.name, m.level]),
         team: team.map((m) => [m.name, m.level]), lines: HS_RIVALS.every((B) => ['intro', 'outro', 'gloat', 'again'].every((k) => B[k].length && B[k].every((l) => l.length < 110))),
         species: HS_RIVALS.flatMap((B) => B.team).every((n) => { const s = speciesByName(n); return s && ART[s.id] && ART[s.id + 'b'] && ART['cry:' + s.id] }) }
     })
-    assert.deepEqual(r.art, Array(12).fill(true), 'all four looks\' VS, face and body pictures load')
+    assert.deepEqual(r.art, Array(21).fill(true), 'all seven looks\' VS, face and body pictures load')
     assert.deepEqual(r.plain, ['alexVs', 'alexFace', 'alexBody'], 'the lesson before Hoenn is open: his first look')
     assert.deepEqual(r.hs, ['alexHsVs', 'alexHsFace', 'alexHsBody', 0, true], 'once Hoenn is open: his Hoenn & Sinnoh look, the same lesson')
     assert.deepEqual(r.R, ['alexHsVs', 'alexHsFace', 'alexHsBody', true, true], 'his Hoenn battle: the same look, a rival who fights like a leader')
-    assert.deepEqual(r.team, [['ELECTRIKE', 15], ['RALTS', 17], ['PORYGON', 19]], 'a fresh team, its ace at the cap Roxanne\'s badge lifts')
+    // Built around Gengar: Gastly first, Haunter, then Gengar, each its ace, at the cap the last badge (or Wallace) lifts.
+    const teams = [r.team, r.team2, r.team3, r.team4, r.team5, r.team6, r.team7]
+    assert.deepEqual(teams.map((t) => t.at(-1)), [['GASTLY', 19], ['HAUNTER', 33], ['GENGAR', 53], ['GENGAR', 62], ['GENGAR', 70], ['GENGAR', 77], ['GENGAR', 89]], 'the ace evolves battle by battle')
+    assert.deepEqual(teams.map((t) => t.map(([n]) => n)), [['RALTS', 'MUDKIP', 'GASTLY'], ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'], ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
+      ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR']], 'a balanced team that grows with it')
+    assert.ok(r.aceMoves, 'Gastly, Haunter and Gengar fight with their own sets')
     assert.deepEqual(r.R2, ['alexHs2Vs', 'alexHs2Face', 'alexHs2Body'], 'his second Hoenn battle: its own look')
-    assert.deepEqual(r.team3, [['MANECTRIC', 49], ['ROTOM', 50], ['GARDEVOIR', 50], ['METAGROSS', 51], ['PORYGON2', 53]], 'the third, just under the Hoenn League\'s cap')
     assert.deepEqual(r.R4, ['alexHs4Vs', 'alexHs4Face', 'alexHs4Body', 'FRIENDLY RIVAL · SINNOH'], 'the fourth: pointing, as Sinnoh opens')
-    assert.deepEqual(r.champ, [null, null, null, 'hoenn'], 'the fourth once you\'re Hoenn\'s Champion')
-    assert.deepEqual(r.team4.at(-1), ['PORYGON-Z', 62], 'his ace at the cap Wallace\'s win lifts')
+    assert.deepEqual(r.champ, [null, null, null, 'hoenn', 'hoenn', 'hoenn', 'sinnoh'], 'the fourth once you\'re Hoenn\'s Champion')
+    assert.deepEqual(r.sinnoh, [0, 0, 0, 0, 4, 8, 8], 'the fifth after four Sinnoh badges, the sixth after all eight')
+    assert.deepEqual(r.R5, ['alexHs5Vs', 'alexHs5Face', 'alexHs5Body', 'FRIENDLY RIVAL · SINNOH 2'], 'the fifth: leaping')
+    assert.deepEqual(r.R6, ['alexHs6Vs', 'alexHs6Face', 'alexHs6Body', 'FRIENDLY RIVAL · SINNOH 3'], 'the sixth: cap salute')
+    assert.deepEqual(r.R7, ['alexHs7Vs', 'alexHs7Face', 'alexHs7Body', 'FRIENDLY RIVAL · SINNOH CHAMPION'], 'the seventh: from behind, once you\'re Sinnoh\'s Champion')
     assert.deepEqual(r.R3, ['alexHs3Vs', 'alexHs3Face', 'alexHs3Body'], 'the third: arms wide')
-    assert.deepEqual(r.after, [1, 4, 8, 8], 'after Roxanne\'s badge, then Flannery\'s, then Juan\'s (and the League)')
-    assert.deepEqual(r.team2, [['MANECTRIC', 29], ['KIRLIA', 30], ['METANG', 31], ['PORYGON2', 33]], 'the team grown up, its ace at the cap Flannery\'s badge lifts')
+    assert.deepEqual(r.after, [1, 4, 8, 8, 8, 8, 8], 'after Roxanne\'s badge, then Flannery\'s, then Juan\'s (and the League)')
     assert.ok(r.lines && r.species, 'every line fits; every Pokémon with its sprites and cry')
     // What each pays, as the server has it (v139: hsrival:n, outside the daily limit).
     const sql = readFileSync(new URL('../../supabase/migrations/v139_hoenn_rival_tokens.sql', import.meta.url), 'utf8')
     const paid = Object.fromEntries([...sql.matchAll(/when p_key = 'hsrival:(\d)' then ([\d.]+)/g)].map((m) => [+m[1], +m[2]]))
-    assert.deepEqual(r.tokens.map(Number), [paid[0], paid[1], paid[2], paid[3]], 'the game\'s tokens match the server\'s')
+    assert.deepEqual(r.tokens.map(Number), [paid[0], paid[1], paid[2], paid[3], paid[4], paid[5], paid[6]], 'the game\'s tokens match the server\'s')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -2865,6 +2881,8 @@ test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tacti
           stun: stunFromStrike('PERFECT', 2, 'BRICK BREAK') + stunFromDefend({ r: 'parry', perfect: true }),
           tips: Object.keys(tutorialTips()).filter((t) => TACTIC_TIPS.includes(t)).length,
           region: v.region,
+          weather: ['SANDSTORM', 'HAIL'].filter((n) => v.discPool().includes(n) || canLearnDisc(individual(speciesByName('GOLEM'), 40, Math.random), n)).length,
+          tyranitar: foeStatusMove(individual(speciesByName('TYRANITAR'), 60, Math.random), () => 0, false),
         }
       }
       // A save in Hoenn & Sinnoh, with the update on; then off (as a member's machine answers), then on again.
@@ -2889,11 +2907,54 @@ test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tacti
     assert.equal(r.on.live, true, 'outside the app (and for admins) it is on')
     assert.ok(r.on.leafBlade && r.on.newDiscs > 0 && r.on.icePunch && r.on.newCrew && r.on.newEvos > 0 && r.on.tips === 5, `on: the new moves, discs, trainers and evolutions (${JSON.stringify(r.on)})`)
     assert.deepEqual([r.on.perfect, r.on.heavy, r.on.guard > 0, r.on.stun > 0, r.on.notactics, r.on.region], [0.1, true, true, true, false, 'hs'], 'on: the battle tactics, and the save stays in Hoenn & Sinnoh')
-    assert.deepEqual(r.off, { live: false, notactics: true, leafBlade: false, newDiscs: 0, icePunch: false, newCrew: false, rose: true, newEvos: 0, perfect: 0, heavy: false, guard: 0, stun: 0, tips: 0, region: 'kj' },
+    assert.deepEqual(r.off, { live: false, notactics: true, leafBlade: false, newDiscs: 0, icePunch: false, newCrew: false, rose: true, newEvos: 0, perfect: 0, heavy: false, guard: 0, stun: 0, tips: 0, region: 'kj', weather: 0, tyranitar: r.off.tyranitar },
       'off: no new moves (by level or disc), trainers, evolutions or tactics (a PERFECT parry blocks it all), and back in Kanto & Johto')
+    assert.notEqual(r.off.tyranitar, 'SANDSTORM', 'off: Tyranitar doesn\'t whip up a sandstorm'); assert.equal(r.on.tyranitar, 'SANDSTORM', 'on: it does')
+    assert.equal(r.on.weather, 2, 'on: Sandstorm and Hail discs')
     assert.equal(r.back, true)
     assert.deepEqual(r.offItems, { foes: 0, held: false, tab: false, ghost: false, beak: 0 }, 'off: no held items anywhere, no HELD pocket, no ghost teams, and no Gym Leader\'s item yet')
     assert.deepEqual(r.onItems, { foes: 1, held: true, tab: true, ghost: true, beak: 1, owed: true }, 'on again: the ace holds its item, the HELD pocket and ghosts are back, and the owed SHARP BEAK is handed over')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('abilities and type immunities (the Hoenn & Sinnoh update): each species has one, with what it does, they change hits and statuses as they should, and the switch hides them', async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      const mk = (n, hpShare = 1) => { const m = individual(speciesByName(n), 50, () => 0.5); m.hp = Math.ceil(m.stats.hp * hpShare); return m }
+      const first = (a) => ABILITY_SPECIES[a].split(', ')[0]
+      const eq = { name: 'EARTHQUAKE', ...MOVEDEX.EARTHQUAKE }, fire = { name: 'EMBER', ...MOVEDEX.EMBER }
+      const out = {
+        unknown: Object.keys(ABILITY_OF).filter((n) => !speciesByName(n)),
+        noText: [...new Set(Object.values(ABILITY_OF))].filter((a) => !ABILITY_TEXT[a]),
+        covered: giftable().filter((s) => ABILITY_OF[s.name]).length / giftable().length,
+        gyarados: abilityOf(mk('GYARADOS')), gengar: abilityOf(mk('GENGAR')),
+        levitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff,
+        moldBreaker: abilityHit(mk('RAMPARDOS'), mk('BRONZOR'), eq).eff,
+        thickFat: abilityHit(mk('CHARIZARD'), mk(first('THICK FAT')), fire).mult,
+        blazeFull: abilityHit(mk('CHARIZARD'), mk('SNORLAX'), fire).mult, blazeLow: abilityHit(mk('CHARIZARD', 0.3), mk('SNORLAX'), fire).mult,
+        limber: canTake(mk(first('LIMBER')), 'par'),
+        sandVeil: weatherChip('sand', mk(first('SAND VEIL'))) === 0 || WEATHER_SAFE.sand.some((t) => mk(first('SAND VEIL')).types.includes(t)),
+        row: abilityRow(mk('GYARADOS')), immune: soften(gameMult('ground', ['flying'])),
+      }
+      window.__vvm.setHsLive(false)
+      Object.assign(out, { offImmune: soften(gameMult('ground', ['flying'])), offAbility: abilityOf(mk('GYARADOS')), offLevitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff, offRow: abilityRow(mk('GYARADOS')) })
+      window.__vvm.setHsLive(true)
+      return out
+    })
+    assert.deepEqual(r.unknown, [], 'every species with an ability is in the game')
+    assert.deepEqual(r.noText, [], 'every ability says what it does')
+    assert.ok(r.covered > 0.85, `most species have one (${Math.round(r.covered * 100)}%)`)
+    assert.equal(r.gyarados, 'INTIMIDATE'); assert.equal(r.gengar, 'LEVITATE', "Gengar's Gen 3/4 ability")
+    assert.equal(r.levitate, 0, 'Levitate takes Ground in')
+    assert.equal(r.immune, 0, 'an immunity is a real one'); assert.equal(r.offImmune, 0.5, 'off: half, as before')
+    assert.ok(r.moldBreaker > 0, 'Mold Breaker hits through it')
+    assert.equal(r.thickFat, 0.5); assert.equal(r.blazeFull, 1); assert.equal(r.blazeLow, 1.5)
+    assert.equal(r.limber, false, "Limber can't be paralyzed"); assert.ok(r.sandVeil, "Sand Veil isn't hurt by a sandstorm")
+    assert.match(r.row, /INTIMIDATE/, 'the stats page shows it')
+    assert.equal(r.offAbility, null, 'off: no abilities'); assert.ok(r.offLevitate > 0, 'off: Levitate does nothing'); assert.equal(r.offRow, '')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
