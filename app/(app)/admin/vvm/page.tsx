@@ -12,6 +12,7 @@ import CardShowSettingsClient, { type CardShowSettings } from './CardShowSetting
 import GiftPokemonClient, { type GiftMember, type GiftRow } from './GiftPokemonClient'
 import CrashReportsClient, { type CrashRow } from './CrashReportsClient'
 import MoveUsage, { type MoveRow } from './MoveUsage'
+import DefenceUsage, { type DefenceRow } from './DefenceUsage'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +39,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
   const { data: me } = await supabase.from('profiles').select('role').eq('id', user!.id).single()
   if (me?.role !== 'admin') redirect('/admin')
 
-  const [{ data: packs }, { data: info }, { data: supplies }, { data: settings }, { data: boxes }, { data: members }, gifts, crashes, moves, corner, show] = await Promise.all([
+  const [{ data: packs }, { data: info }, { data: supplies }, { data: settings }, { data: boxes }, { data: members }, gifts, crashes, moves, corner, show, defence] = await Promise.all([
     supabase
       .from('vending_packs')
       .select('set_code, set_name, image_url, sort_order, is_active')
@@ -75,6 +76,8 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
     tab === 'corner' ? supabase.from('game_corner_settings').select('*').single() : Promise.resolve({ data: null, error: null }),
     // The card show's settings (v128), only on its tab; an error (before v128) hides it.
     tab === 'show' ? supabase.from('show_settings').select('*').single() : Promise.resolve({ data: null, error: null }),
+    // Defence over the last 30 days (v127), on the Moves tab too; an error (before v127) hides it.
+    tab === 'moves' ? supabase.rpc('defence_usage_summary', { p_days: 30 }) : Promise.resolve({ data: null, error: null }),
   ])
 
   type PackRow = { set_code: string | null; set_name: string; image_url: string; sort_order: number }
@@ -155,6 +158,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
         <BattlesLiveClient
           wild={!!(settings as { wild_live: boolean } | null)?.wild_live}
           trainers={!!(settings as { battle_rewards_open: boolean } | null)?.battle_rewards_open}
+          hs={(settings as { hs_live?: boolean } | null)?.hs_live ?? null}
           healPrice={(settings as { battle_heal_price?: number | string | null } | null)?.battle_heal_price ?? null}
           findChance={(settings as { battle_find_chance?: number | string | null } | null)?.battle_find_chance ?? null}
           poolDays={(settings as { wild_pool_days?: number | null } | null)?.wild_pool_days ?? null}
@@ -173,6 +177,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
         />
       )}
       {tab === 'crashes' && !crashes.error && <CrashReportsClient reports={crashRows} />}
+      {tab === 'moves' && !defence.error && <DefenceUsage rows={(defence.data as DefenceRow[] | null) ?? []} />}
       {tab === 'moves' && (moves.error
         ? <p className="text-xs text-muted">Move usage isn&apos;t set up yet (v99).</p>
         : <MoveUsage rows={(moves.data as MoveRow[] | null) ?? []} />)}

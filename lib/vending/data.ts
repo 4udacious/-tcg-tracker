@@ -27,6 +27,12 @@ const SET_NAMES: Record<string, string> = {
   ecard2: 'Aquapolis',
   ecard3: 'Skyridge',
   ex1: 'EX Ruby & Sapphire',
+  ex2: 'EX Sandstorm',
+  ex3: 'EX Dragon',
+  // Topps Chrome (v143).
+  tc1: 'Topps Chrome Series 1',
+  tc2: 'Topps Chrome Series 2',
+  cd97: 'Carddass 1997',
   // One Piece Card Game (v96).
   op01: 'Romance Dawn',
   op02: 'Paramount War',
@@ -36,9 +42,13 @@ const SET_NAMES: Record<string, string> = {
   op06: 'Wings of the Captain',
   op07: '500 Years in the Future',
   op08: 'Two Legends',
+  op09: 'Emperors in the New World',
+  op10: 'Royal Blood',
   eb01: 'Memorial Collection',
   eb02: 'Anime 25th Collection',
   eb03: 'Heroines Edition',
+  // My Little Pony Trading Card Game (v147).
+  mlp01: 'Fantasy Wonderland',
   si1: 'Southern Islands',
 }
 
@@ -128,19 +138,31 @@ export async function loadBoxes(supabase: SupabaseClient, userId: string): Promi
  */
 export async function loadCards(supabase: SupabaseClient, userId: string): Promise<CollectionCard[]> {
   const shownP = onShow(supabase)
-  const data = await allRows<unknown>((from, to) => supabase
+  const rows = (cardCols: string) => allRows<unknown>((from, to) => supabase
     .from('user_cards')
     .select('id, center_x, center_y, corners, edges, surface, border_wear, wear_seed, ' +
             'crease, holes, rips, cleaning_started_at, cleaning_ready_at, times_cleaned, ' +
             'grading_started_at, grading_ready_at, graded_at, grade, ' +
-            'vending_cards!inner(id, set_code, number, name, rarity, image_url)')
+            `vending_cards!inner(${cardCols})`)
     .eq('user_id', userId)
     .is('market_listing_id', null)
     .order('acquired_at')
     .order('id')
     .range(from, to))
+  const CARD = 'id, set_code, number, name, rarity, image_url'
+  let data: unknown[]
+  try {
+    // A card's kind and types (v133) are for the binder's filters.
+    data = await rows(`${CARD}, kind, types`)
+  } catch {
+    // Before v133 there are no such columns: the binder just has no card-type filter.
+    data = await rows(CARD)
+  }
 
-  type Card = { id: number; set_code: string; number: string; name: string; rarity: string; image_url: string }
+  type Card = {
+    id: number; set_code: string; number: string; name: string; rarity: string; image_url: string
+    kind?: string | null; types?: string[] | null
+  }
   type CopyRow = {
     id: number
     center_x: number; center_y: number
@@ -160,7 +182,10 @@ export async function loadCards(supabase: SupabaseClient, userId: string): Promi
     if (!c) continue
     let entry = cardMap.get(c.id)
     if (!entry) {
-      entry = { card_id: c.id, set_code: c.set_code, number: c.number, name: c.name, rarity: c.rarity, image_url: c.image_url, copies: [] }
+      entry = {
+        card_id: c.id, set_code: c.set_code, number: c.number, name: c.name, rarity: c.rarity, image_url: c.image_url,
+        kind: c.kind ?? null, types: c.types ?? null, copies: [],
+      }
       cardMap.set(c.id, entry)
     }
     const { vending_cards: _, ...copy } = row

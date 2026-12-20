@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
+import { useCallback, useEffect, useMemo, useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { Sheet } from '@/components/ui/Sheet'
 import { createClient } from '@/lib/supabase/client'
@@ -176,6 +176,57 @@ function cleanState(c: CardCopy): 'none' | 'away' | 'back' {
   return 'away'
 }
 
+/**
+ * The open binder's view filters. Within a group any chip will do (Fire or Water); across groups a card has to
+ * match them all (a Fire holo). Nothing chosen in a group is no filter.
+ */
+type BinderFilter = {
+  /** 'cleaned': a copy back from the cleaners and picked up. 'not': a copy never sent, so one that still can be. */
+  cleaned: 'any' | 'cleaned' | 'not'
+  rarity: string[]
+  type: string[]
+}
+const NO_FILTER: BinderFilter = { cleaned: 'any', rarity: [], type: [] }
+
+const isFiltering = (f: BinderFilter) => f.cleaned !== 'any' || f.rarity.length > 0 || f.type.length > 0
+
+/** A copy the cleaning filter wants. A copy away at the cleaners is neither cleaned yet nor still cleanable. */
+function copyMatches(c: CardCopy, f: BinderFilter): boolean {
+  if (f.cleaned === 'cleaned') return (c.times_cleaned ?? 0) > 0 && cleanState(c) === 'none'
+  if (f.cleaned === 'not') return (c.times_cleaned ?? 0) === 0
+  return true
+}
+
+/** A card's type chips: a Pokemon's types, or Trainer, or Energy. None for One Piece, or before v133. */
+function typeKeys(c: CollectionCard): string[] {
+  if (c.kind === 'trainer') return ['Trainer']
+  if (c.kind === 'energy') return ['Energy']
+  if (c.kind === 'pokemon') return c.types ?? []
+  return []
+}
+
+// The chips in the card game's own order, each with its energy colour; Trainer and Energy last.
+const TYPE_DOTS: Record<string, string> = {
+  Grass: '#22c55e', Fire: '#ef4444', Water: '#3b82f6', Lightning: '#eab308', Psychic: '#a855f7',
+  Fighting: '#b45309', Darkness: '#374151', Metal: '#94a3b8', Colorless: '#d4d4d8', Dragon: '#ca8a04', Fairy: '#ec4899',
+  // Energy comes in every type, so its dot is several (and a plain yellow would read as Lightning).
+  Trainer: '#0f766e', Energy: 'conic-gradient(#22c55e 0 33%, #ef4444 0 67%, #3b82f6 0)',
+}
+const TYPE_ORDER = Object.keys(TYPE_DOTS)
+
+// Rarities in the order a binder runs: common up to secret, with One Piece's Leaders and parallels after. My Little
+// Pony's own (v147) sit among them: Sapphire (B) and Emerald (E) after the Uncommon, Gold (G) and Colorful (K) after
+// the Silver Rare (its R).
+const RARITY_ORDER = 'CUBERGKHVSLP'
+
+function cardMatches(c: CollectionCard & { raw: CardCopy[] }, f: BinderFilter): boolean {
+  if (f.rarity.length > 0 && !f.rarity.includes(c.rarity)) return false
+  if (f.type.length > 0 && !typeKeys(c).some((t) => f.type.includes(t))) return false
+  // Cleaning is a copy's, not a card's: a card is in if one of its copies in the binder is.
+  if (f.cleaned !== 'any' && !c.raw.some((x) => copyMatches(x, f))) return false
+  return true
+}
+
 /** How far through its wait a card at the cleaners is, 0 to 1. */
 function cleaningProgress(c: CardCopy, now: number): number {
   if (!c.cleaning_started_at || !c.cleaning_ready_at) return 0
@@ -203,6 +254,10 @@ export interface CollectionCard {
   name: string
   rarity: string
   image_url: string
+  /** A Pokemon card's kind, 'pokemon', 'trainer' or 'energy' (v133); null for One Piece, or before v133. */
+  kind?: string | null
+  /** A Pokemon's types, as pokemontcg.io names them ('Fire'); null for a Trainer, an Energy or One Piece. */
+  types?: string[] | null
   /** Every copy owned, oldest first. Never empty. */
   copies: CardCopy[]
 }
@@ -347,6 +402,16 @@ const BINDERS: Record<string, Binder> = {
   // cover's split of ruby red and sapphire blue: a ruby spine, a sapphire
   // body, and the EX logo's gold for the foil.
   ex1:   { cover: '/binders/ruby-sapphire.webp', spine: '#7f1d1d', body: '#1e3a8a', foil: '#fcd34d', fit: 'cover', pos: '50% 50%' },
+  // EX Sandstorm (v130): its cover, Cradily and Armaldo drawn in black and white under the logo, cut from a picture
+  // of the binder. A graphite body rather than that binder's white, because the open binder's header puts the set
+  // name in white on it; lighter than Team Rocket's near-black, with the drawing's silver for the foil.
+  ex2:   { cover: '/binders/sandstorm.webp', spine: '#27272a', body: '#52525b', foil: '#e4e4e7', fit: 'cover', pos: '50% 50%' },
+  // EX Dragon (v130): its poster, Salamence, Flygon, Latias and Latios round the diagonal DRAGON logo. The poster is
+  // wider than the window and the logo runs corner to corner, so instead of cropping it the cover is the whole
+  // poster, less its legal line, on a strip of the poster's own frame green at the bottom (under the nameplate),
+  // shaped to the window as Expedition's is. That frame green for the body, kept clear of Skyridge's emerald, with
+  // the logo's lime for the foil.
+  ex3:   { cover: '/binders/dragon.webp', spine: '#1c2e27', body: '#2f4a3f', foil: '#d9f99d', fit: 'cover', pos: '50% 0%' },
   // The real Southern Islands collection box, which was its binder: the island
   // in a deep-blue sea, framed in orange ferns. Ocean-teal body (kept clear of
   // the Base Set and Neo Genesis blues) with the ferns' orange for the foil.
@@ -360,12 +425,23 @@ const BINDERS: Record<string, Binder> = {
   op06:  { cover: '', label: 'OP-06', spine: '#0a0a0a', body: '#262626', foil: '#ef4444', fit: 'contain' },   // Wings of the Captain: black, with its title's red
   op07:  { cover: '', label: 'OP-07', spine: '#991b1b', body: '#facc15', foil: '#b91c1c', fit: 'contain' },   // 500 Years in the Future: the map's yellow, Luffy's red suit
   op08:  { cover: '', label: 'OP-08', spine: '#134e4a', body: '#0f766e', foil: '#bae6fd', fit: 'contain' },   // Two Legends: sea green, Whitebeard's lightning
+  op09:  { cover: '', label: 'OP-09', spine: '#7f1d1d', body: '#1c1917', foil: '#fbbf24', fit: 'contain' },   // Emperors in the New World: the Emperors' black, Shanks's red hair, gold
+  op10:  { cover: '', label: 'OP-10', spine: '#1e1b4b', body: '#4338ca', foil: '#facc15', fit: 'contain' },   // Royal Blood: the wrapper's royal indigo and its gold lettering
   eb01:  { cover: '', label: 'EB-01', spine: '#9d174d', body: '#f9a8d4', foil: '#38bdf8', fit: 'contain' },   // Memorial Collection: cherry-blossom pink, Chopper's blue hat
   eb02:  { cover: '', label: 'EB-02', spine: '#1e3a8a', body: '#e7dcc4', foil: '#1d4ed8', fit: 'contain' },   // Anime 25th Collection: sketch-paper cream, its navy edge
+  // My Little Pony (v147): its wrapper for a cover, on the wrapper's spring green, with Twilight's purple foil.
+  mlp01: { cover: '/packs/my-little-pony-fantasy-wonderland.webp', spine: '#3f6212', body: '#84cc16', foil: '#c084fc', fit: 'contain' },
   eb03:  { cover: '', label: 'EB-03', spine: '#7f1d1d', body: '#b91c1c', foil: '#fcd34d', fit: 'contain' },   // Heroines Edition: the stage's red curtain, its gold title
   si1:   { cover: '/binders/southern-islands.webp',     spine: '#164e63', body: '#0e7490', foil: '#fb923c', fit: 'cover', pos: '35% 50%',
            // A 3×6 binder: the 18 cards as two 9-pocket pages (1-9, 10-18), every card in its own pocket.
            pockets: { count: 18, cols: 3, page: 9 } },
+  // Topps Chrome (v143): its wrappers stand in for a cover, with chrome-silver foil. Series 1 on Pikachu's swirl of
+  // gold, Series 2 on Gengar's deep teal.
+  tc1:   { cover: '/packs/topps-chrome-pikachu.webp',        spine: '#713f12', body: '#a16207', foil: '#e5e7eb', fit: 'contain' },
+  tc2:   { cover: '/packs/topps-chrome-series-2-gengar.webp', spine: '#042f2e', body: '#115e59', foil: '#e5e7eb', fit: 'contain' },
+  // Carddass 1997 (v144): a cover made from the set's prism Pikachu under its name, in the purple of the cards'
+  // POCKET MONSTERS lettering, with the prism's gold for the foil.
+  cd97:  { cover: '/binders/carddass-1997.webp', spine: '#2e1065', body: '#4c1d95', foil: '#facc15', fit: 'cover', pos: '50% 0%' },
 }
 
 const DEFAULT_BINDER: Binder = { cover: '', spine: '#334155', body: '#475569', foil: '#cbd5e1', fit: 'contain' }
@@ -513,6 +589,10 @@ function rarityRing(r: string): string {
     case 'L': return 'ring-1 ring-amber-300'   // a One Piece Leader
     case 'R': return 'ring-1 ring-sky-400'
     case 'U': return 'ring-1 ring-emerald-400'
+    case 'B': return 'ring-1 ring-blue-500'      // a My Little Pony Sapphire Rare
+    case 'E': return 'ring-1 ring-emerald-500'   // a My Little Pony Emerald Rare (a scene)
+    case 'G': return 'ring-1 ring-yellow-400 shadow-[0_0_6px_rgba(250,204,21,0.5)]'   // a My Little Pony Gold Rare
+    case 'K': return 'ring-1 ring-pink-400 shadow-[0_0_6px_rgba(244,114,182,0.5)]'    // a My Little Pony Colorful Rare
     case 'V': return 'ring-1 ring-slate-300 shadow-[0_0_6px_rgba(203,213,225,0.55)]'   // a Pokémon reverse holo
     default: return 'ring-1 ring-black/10'
   }
@@ -530,9 +610,11 @@ export default function CollectionPanel({
   // if nobody taps, it turns itself rather than leaving the pack stalled.
   const [lastFlipped, setLastFlipped] = useState(false)
   const onLastCard = reveal != null && revealed === reveal.length - 1
-  // A god pack is a pack of nothing but holos (v55). An ordinary pack has
-  // one rare slot, so a full pack of them can only be one.
-  const godPack = reveal != null && reveal.length >= 11 && reveal.every((c) => c.rarity === 'H')
+  // A god pack is a pack of nothing but holos (v55): eleven, or nine from an
+  // EX set's nine-card pack (v130). An ordinary pack has one rare slot, so a
+  // full pack of them can only be one; Southern Islands' three-holo packs
+  // (pack_size) are too small to count.
+  const godPack = reveal != null && reveal.length >= 9 && reveal.every((c) => c.rarity === 'H')
   useEffect(() => {
     if (!onLastCard || lastFlipped) return
     const t = setTimeout(() => setLastFlipped(true), 2600)
@@ -808,7 +890,36 @@ export default function CollectionPanel({
     router.refresh()
   }
 
-  const zoomCards = openBinder ? bySet.get(openBinder) ?? [] : []
+  const binderCards = useMemo(() => (openBinder ? bySet.get(openBinder) ?? [] : []), [openBinder, bySet])
+
+  // The open binder's view filters, and whether their panel is showing.
+  const [filter, setFilter] = useState<BinderFilter>(NO_FILTER)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const filtering = isFiltering(filter)
+  const shownCards = useMemo(
+    () => (filtering ? binderCards.filter((c) => cardMatches(c, filter)) : binderCards),
+    [binderCards, filter, filtering]
+  )
+
+  // The cards the enlarged view pages through, fixed when it opens: with "Not cleaned" on, sending a card to the
+  // cleaners shouldn't swap it for the next one under your thumb. The binder behind catches up when it closes.
+  const [zoomIds, setZoomIds] = useState<number[]>([])
+  const zoomCards = useMemo(() => {
+    const byId = new Map(binderCards.map((c) => [c.card_id, c]))
+    return zoomIds.flatMap((id) => byId.get(id) ?? [])
+  }, [binderCards, zoomIds])
+
+  // With the cleaning filter on, a card opens on the copy that matched it rather than its first.
+  const firstCopy = useCallback(
+    (c: { raw: CardCopy[] }) => Math.max(0, c.raw.findIndex((x) => copyMatches(x, filter))),
+    [filter]
+  )
+
+  function openZoom(c: (typeof shownCards)[number]) {
+    setZoomIds(shownCards.map((x) => x.card_id))
+    setZoomIndex(shownCards.indexOf(c))
+    setCopyIndex(firstCopy(c))
+  }
 
   const stepZoom = useCallback((delta: number) => {
     setZoomIndex((i) => {
@@ -820,10 +931,10 @@ export default function CollectionPanel({
         next += delta
       }
       if (next < 0 || next >= zoomCards.length) return i
-      setCopyIndex(0)
+      setCopyIndex(firstCopy(zoomCards[next]))
       return next
     })
-  }, [zoomCards])
+  }, [zoomCards, firstCopy])
 
   // Keyboard: escape closes, arrows page through the binder.
   useEffect(() => {
@@ -837,8 +948,8 @@ export default function CollectionPanel({
     return () => window.removeEventListener('keydown', onKey)
   }, [zoomIndex, stepZoom])
 
-  // Leaving a binder should not leave a card floating over the shelf.
-  useEffect(() => { setZoomIndex(null) }, [openBinder])
+  // Leaving a binder should not leave a card floating over the shelf, or its filters on the next binder.
+  useEffect(() => { setZoomIndex(null); setFilter(NO_FILTER); setFilterOpen(false) }, [openBinder])
 
   // Grading. Copies are server props, so an accepted action is reflected
   // locally first and the refresh catches up behind it - otherwise the button
@@ -1463,8 +1574,38 @@ export default function CollectionPanel({
           /* ── An open binder ── */
           (() => {
             const s = setTotals.find((t) => t.set_code === openBinder)
-            const cards = bySet.get(openBinder) ?? []
+            const cards = binderCards
             const theme = BINDERS[openBinder] ?? DEFAULT_BINDER
+            // Filtered, a pocket binder lays out what matched, without its empty pockets and pages.
+            const pockets = filtering ? undefined : theme.pockets
+            // The chips offer only what this binder holds, each with how many of its cards it has.
+            const rarities = [...new Set(cards.map((c) => c.rarity))]
+              .sort((a, b) => RARITY_ORDER.indexOf(a) - RARITY_ORDER.indexOf(b))
+            const typeRank = (t: string) => { const i = TYPE_ORDER.indexOf(t); return i < 0 ? TYPE_ORDER.length : i }
+            const types = [...new Set(cards.flatMap(typeKeys))].sort((a, b) => typeRank(a) - typeRank(b) || a.localeCompare(b))
+            const count = (f: Partial<BinderFilter>) => cards.filter((c) => cardMatches(c, { ...NO_FILTER, ...f })).length
+            const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+            const active = (filter.cleaned === 'any' ? 0 : 1) + filter.rarity.length + filter.type.length
+            const chip = (key: string, on: boolean, n: number, onClick: () => void, label: ReactNode) => (
+              <button
+                key={key}
+                onClick={onClick}
+                disabled={!on && n === 0}
+                aria-pressed={on}
+                className={`flex items-center gap-1.5 text-xs font-medium rounded-full border px-2.5 py-1 transition-colors disabled:opacity-40 ${
+                  on ? 'bg-ink border-ink text-white' : 'border-card-border text-muted enabled:hover:text-ink'
+                }`}
+              >
+                {label}
+                <span className={`font-mono text-[10px] ${on ? 'text-white/60' : 'text-muted/70'}`}>{n}</span>
+              </button>
+            )
+            const group = (label: string, chips: ReactNode) => (
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">{label}</p>
+                <div className="flex flex-wrap gap-1.5">{chips}</div>
+              </div>
+            )
             return (
               <div className="space-y-2">
                 <button
@@ -1488,18 +1629,77 @@ export default function CollectionPanel({
                   </p>
                 </div>
 
+                {cards.length > 0 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      onClick={() => setFilterOpen((o) => !o)}
+                      aria-expanded={filterOpen}
+                      className={`flex items-center gap-1.5 text-xs font-medium rounded-lg border px-3 py-1.5 transition-colors ${
+                        filterOpen ? 'border-ink text-ink' : 'border-card-border text-muted hover:text-ink'
+                      }`}
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M7 12h10M10 18h4" />
+                      </svg>
+                      Filter
+                      {active > 0 && (
+                        <span className="rounded-full bg-ink text-white font-mono text-[10px] leading-none px-1.5 py-0.5">{active}</span>
+                      )}
+                    </button>
+                    {filtering && (
+                      <p className="text-[11px] text-muted">
+                        Showing {shownCards.length} of {cards.length}
+                        <span aria-hidden> · </span>
+                        <button onClick={() => setFilter(NO_FILTER)} className="font-medium text-ink underline underline-offset-2">
+                          Clear
+                        </button>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {cards.length > 0 && filterOpen && (
+                  <div className="rounded-xl border border-card-border bg-paper/60 p-3 space-y-3">
+                    {group('Cleaning', [
+                      chip('cleaned', filter.cleaned === 'cleaned', count({ cleaned: 'cleaned' }),
+                        () => setFilter((f) => ({ ...f, cleaned: f.cleaned === 'cleaned' ? 'any' : 'cleaned' })), 'Cleaned'),
+                      chip('not', filter.cleaned === 'not', count({ cleaned: 'not' }),
+                        () => setFilter((f) => ({ ...f, cleaned: f.cleaned === 'not' ? 'any' : 'not' })), 'Not cleaned'),
+                    ])}
+                    {group('Rarity', rarities.map((r) =>
+                      chip(r, filter.rarity.includes(r), count({ rarity: [r] }),
+                        () => setFilter((f) => ({ ...f, rarity: toggle(f.rarity, r) })), rarityName(r, openBinder))))}
+                    {/* One Piece cards have no Pokemon types; nor does any card before v133. */}
+                    {types.length > 0 && group('Card type', types.map((t) =>
+                      chip(t, filter.type.includes(t), count({ type: [t] }),
+                        () => setFilter((f) => ({ ...f, type: toggle(f.type, t) })), (
+                          <>
+                            <span className="w-2 h-2 rounded-full ring-1 ring-zinc-400/60" style={{ background: TYPE_DOTS[t] ?? '#a1a1aa' }} aria-hidden />
+                            {t}
+                          </>
+                        ))))}
+                  </div>
+                )}
+
                 {cards.length === 0 && !theme.pockets ? (
                   <p className="text-sm text-muted py-4 text-center">
                     This binder is empty. Open a {s?.set_name} pack to fill it.
                   </p>
+                ) : filtering && shownCards.length === 0 ? (
+                  <p className="text-sm text-muted py-4 text-center">
+                    No cards here match.{' '}
+                    <button onClick={() => setFilter(NO_FILTER)} className="font-medium text-ink underline underline-offset-2">
+                      Clear the filters
+                    </button>
+                  </p>
                 ) : (
                   <div className={`grid gap-1.5 ${theme.pockets ? 'grid-cols-3' : 'grid-cols-4'}`}>
-                    {(theme.pockets
-                      ? Array.from({ length: theme.pockets.count }, (_, n) => cards.find((x) => x.number === String(n + 1)) ?? n + 1)
-                      : cards
+                    {(pockets
+                      ? Array.from({ length: pockets.count }, (_, n) => cards.find((x) => x.number === String(n + 1)) ?? n + 1)
+                      : shownCards
                     ).map((c, slot) => {
                       // A pocket binder starts a new page every `page` pockets.
-                      const pageBreak = theme.pockets && slot > 0 && slot % theme.pockets.page === 0
+                      const pageBreak = pockets && slot > 0 && slot % pockets.page === 0
                         ? <div key={`page-${slot}`} className="col-span-3 h-px my-1.5" style={{ background: `${theme.foil}66` }} aria-hidden /> : null
                       if (typeof c === 'number') return [pageBreak, (
                         <div key={`empty-${c}`} className="w-full aspect-[245/342] rounded border border-dashed border-card-border bg-paper/60 flex items-center justify-center"
@@ -1507,11 +1707,10 @@ export default function CollectionPanel({
                           <span className="font-mono text-[10px] text-muted">#{c}</span>
                         </div>
                       )]
-                      const i = cards.indexOf(c)
                       return [pageBreak, (
                       <div key={c.card_id} className="relative">
                         <button
-                          onClick={() => { setZoomIndex(i); setCopyIndex(0) }}
+                          onClick={() => openZoom(c)}
                           disabled={c.raw.length === 0}
                           className="block w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal transition-transform enabled:hover:-translate-y-0.5 disabled:cursor-default"
                           aria-label={c.raw.length === 0
@@ -1521,11 +1720,12 @@ export default function CollectionPanel({
                           {c.raw.length > 0 ? (
                             /* The first copy stands in for the stack, so the
                                slot shows a card actually owned rather than
-                               pristine catalogue art. */
+                               pristine catalogue art. Filtered by cleaning,
+                               the first copy that matched. */
                             <ConditionedCard
                               src={c.image_url}
                               alt={c.name}
-                              condition={c.raw[0]}
+                              condition={c.raw[firstCopy(c)]}
                               rarity={c.rarity}
                               className={`w-full aspect-[245/342] rounded ${rarityRing(c.rarity)}`}
                             />
@@ -2213,7 +2413,7 @@ export default function CollectionPanel({
                   {godPack ? (
                     <div className="text-center">
                       <p className="font-display font-black tracking-[0.3em] text-2xl vm-god">GOD PACK</p>
-                      <p className="text-amber-100/70 text-xs mt-1">Eleven holos, every one of them sharp.</p>
+                      <p className="text-amber-100/70 text-xs mt-1">{reveal.length === 9 ? 'Nine' : 'Eleven'} holos, every one of them sharp.</p>
                     </div>
                   ) : (
                     <p className="text-white font-display font-semibold">Pack opened</p>
@@ -2251,9 +2451,9 @@ export default function CollectionPanel({
             // The camera pushes in with every card, so the pack builds toward
             // its last slot - which is where the rare sits. The first card is
             // a quarter size, far off in the dark; each one after is the same
-            // ratio closer (about ×1.14 a card in an eleven-card pack), so the
-            // approach feels steady rather than all happening at the end, and
-            // the last card arrives filling the screen. The frame stays the
+            // ratio closer (about ×1.14 a card in an eleven-card pack, ×1.18 in
+            // a nine), so the approach feels steady rather than all happening
+            // at the end, and the last card arrives filling the screen. The frame stays the
             // size of that final card; only the subject grows inside it, so
             // nothing below it ever gets shoved down the screen.
             const t = n > 1 ? idx / (n - 1) : 1
@@ -2373,7 +2573,7 @@ export default function CollectionPanel({
                       <p className={`text-xs font-medium ${
                         card.rarity === 'H' ? 'text-amber-300' : card.rarity === 'S' ? 'text-fuchsia-300' : card.rarity === 'P' ? 'text-sky-300' : card.rarity === 'V' ? 'text-slate-200' : 'text-white/50'
                       }`}>
-                        {card.rarity === 'S' ? '★ SECRET RARE ★' : card.rarity === 'H' ? `✦ ${rarityName('H', card.image_url).toUpperCase()} ✦` : card.rarity === 'P' ? '◆ PARALLEL ◆' : card.rarity === 'V' ? '◇ REVERSE HOLO ◇' : rarityName(card.rarity, card.image_url)}
+                        {card.rarity === 'S' ? `★ ${rarityName('S', card.image_url).toUpperCase()} ★` : card.rarity === 'H' ? `✦ ${rarityName('H', card.image_url).toUpperCase()} ✦` : card.rarity === 'P' ? `◆ ${rarityName('P', card.image_url).toUpperCase()} ◆` : card.rarity === 'V' ? '◇ REVERSE HOLO ◇' : rarityName(card.rarity, card.image_url)}
                       </p>
                     </div>
                   )}

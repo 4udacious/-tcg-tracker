@@ -21,6 +21,69 @@ test('index.html loads game.js at the address of this version (browsers keep eac
   assert.equal(tag, createHash('sha1').update(js).digest('hex').slice(0, 10), 'bump the ?v= tag in index.html to the first 10 hex digits of game.js\'s SHA-1')
 })
 
+test("your look (LOOK): every character's pictures are there, the poses are the app's, and Alex's lines fit", async () => {
+  const { existsSync } = await import('node:fs')
+  const cat = JSON.parse(readFileSync(new URL('../../public/characters/catalog.json', import.meta.url), 'utf8')).characters
+  // The app's poses and their names (lib/characters/index.ts), which the game's LOOK repeats.
+  const lib = readFileSync(new URL('../../lib/characters/index.ts', import.meta.url), 'utf8')
+  const poses = [...lib.match(/export const POSES = \[([^\]]+)\]/)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
+  const labels = Object.fromEntries([...lib.match(/POSE_LABELS[^{]*\{([^}]+)\}/)[1].matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
+  assert.ok(cat.length >= 20 && cat.every((c) => /^CH[0-9]{3}$/.test(c.id) && c.name && c.palettes.length >= 3 && c.palettes[0].slug === 'original'), 'every character, their own colours first')
+  // A first name each, and how they stand (scripts/characters-import.mjs: NAMES, HEIGHTS, and their body in the figure).
+  assert.ok(cat.every((c) => /^[A-Z][a-z]+$/.test(c.name)) && new Set(cat.map((c) => c.name)).size === cat.length, 'a first name each, all different')
+  assert.ok(cat.every((c) => c.height >= 0.6 && c.height <= 1.1 && c.stand > 0.7 && c.stand <= 1 && c.foot >= 0 && c.foot < 0.15 && c.mid > 0.3 && c.mid < 0.7), 'their heights, and where their standing body is')
+  const missing = []
+  for (const c of cat) for (const p of c.palettes) for (const pose of poses) for (const f of [`${pose}.webp`, `${pose}-head.webp`]) {
+    if (!existsSync(new URL(`../../public/characters/${c.id}/${p.slug}/${f}`, import.meta.url))) missing.push(`${c.id}/${p.slug}/${f}`)
+  }
+  assert.deepEqual(missing, [], 'a whole figure and a head for every character, colours and pose')
+  const g = await openGame()
+  try {
+    const r = await g.page.evaluate((cat) => ({ poses: LOOK.poses, labels: LOOK.labels,
+      lines: Object.values(LOOK_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)),
+      read: [lookOf({ c: 'CH014', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'mint' }), lookOf({ c: 'CH14', p: 'mint', pose: 'victory' }), lookOf({ c: 'CH014', p: 'Mint!' }), lookOf(null)],
+      // On the picker's spotlight (its numbers in pickLook), the tallest's head stays under their name; beside Alex, on the screen.
+      tooTall: cat.filter((c) => { const on = lookFit(c, 150, 28), met = lookFit(c, 154, 44); return 240 - on.b - on.h + (1 - c.stand - c.foot) * on.h < 44 || 240 - met.b - met.h < 0 }).map((c) => c.id),
+      // Standing, the shortest is well below the tallest: the figures aren't all one size any more.
+      sizes: [cat.reduce((a, c) => (c.height < a.height ? c : a)), cat.reduce((a, c) => (c.height > a.height ? c : a))].map((c) => lookFit(c, 150, 28).h) }), cat)
+    assert.deepEqual(r.poses, poses, "the game's poses are the app's")
+    assert.deepEqual(r.labels, labels, 'and have the same names')
+    assert.ok(r.lines, "every one of Alex's lines fits the box")
+    assert.deepEqual(r.tooTall, [], 'everyone fits the picker and the scene with Alex at their height')
+    assert.ok(r.sizes[0] < r.sizes[1] * 0.8, `the shortest stands well below the tallest (${r.sizes})`)
+    assert.deepEqual(r.read, [{ c: 'CH014', p: 'mint', pose: 'victory' }, { c: 'CH014', p: 'mint', pose: 'neutral' }, null, null, null], "a saved look is read back, or ignored if it isn't one")
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test("the drawn characters' colourways nobody has picked are everyday trainers (MALIK, dressed), and a taken one never turns up", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.drawnTrainer, null, { timeout: 15000 })
+    const r = await page.evaluate(async () => {
+      const v = window.__vvm, cat = await v.lookCatalog(), all = cat.flatMap((c) => c.palettes.map((p) => `${c.id}/${p.slug}`))
+      const roll = (n) => Array.from({ length: n }, () => v.drawnTrainer())
+      const art = (T) => ART[T.body].split('/').slice(2, 4).join('/')
+      // Every colourway but Malik's Plum & Rose and all of Riley's is someone's... then all of them.
+      v.setLook({ c: 'CH001', p: 'original', pose: 'neutral' })
+      v.setLookTaken(all.filter((k) => k !== 'CH031/plum_rose' && !k.startsWith('CH001/')))
+      const some = roll(60)
+      v.setLook(null); v.setLookTaken(all)
+      const none = v.drawnTrainer()
+      v.setLookTaken([])
+      const free = roll(200)
+      return { some: [...new Set(some.map(art))].sort(), someMalik: some.filter((T) => art(T) === 'CH031/plum_rose').every((T) => T.short === 'MALIK' && T.intro === MALIK.intro),
+        none, kinds: new Set(free.map((T) => T.short)).size, others: free.filter((T) => T.short !== 'MALIK').every((T) => T.intro === DRAWN_LINES.intro && trainerKey(T) === 'MALIK' && ART[T.vs] && ART[T.face] && ART[T.down] && ART[T.faceDown] && ART[T.win]) }
+    })
+    assert.ok(r.some.length >= 2 && r.some.every((k) => k === 'CH031/plum_rose' || (k.startsWith('CH001/') && k !== 'CH001/original')), `only free colourways, not yours or anyone's (${r.some})`)
+    assert.ok(r.someMalik, 'Malik in his own colours is himself, with his lines')
+    assert.equal(r.none, null, "nobody when every colourway is someone's")
+    assert.ok(r.kinds >= 10 && r.others, `many characters, with the everyday lines, Malik's team and every picture (${r.kinds})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('loads cleanly, and every species has its sprites and cry', async () => {
   const g = await openGame()
   try {
@@ -99,10 +162,14 @@ test('your aim off (accuracy down, an evasive target, confused) shows on every i
         stones: await look('.stone', () => v.pickStone(220, 74, 0.6)),
         shadow: await look('.vanish', () => v.vanishTap(220, 74, 0.6), () => null, tap),
         arrows: await look('#padCue i', () => v.swipeSeq(3, 300, 0.6)),
+        needle: await look('.swing', () => v.swingTap(220, 74, 0.6), (els) => parseFloat(els[0].querySelector('.red').style.width), tap),
+        lights: await look('.lights', () => v.dashTap(220, 74, 0.6), () => null, tap),
+        jaws: await look('.jaws', () => v.chompTap(220, 74, 0.6)),
+        motes: await look('.gust .goal', () => v.gustTap(220, 74, 0.6, 'grass')),
       })
       v.aim({ blind: 2, veil: 1, wobble: true }); const off = await runs()
       v.aim({}); const plain = await look('.meter', () => v.chargeTap(220, 74), zone, tap)
-      return { off, plain, normalSpan: await look('.track', () => v.trackHold(220, 74, 250), span) }
+      return { off, plain, normalSpan: await look('.track', () => v.trackHold(220, 74, 250), span), normalRed: await look('.swing', () => v.swingTap(220, 74), (els) => parseFloat(els[0].querySelector('.red').style.width), tap) }
     })
     for (const [k, x] of Object.entries(r.off)) {
       assert.ok(x, `${k}: shown`)
@@ -110,6 +177,7 @@ test('your aim off (accuracy down, an evasive target, confused) shows on every i
       assert.equal(x.dazzle, '2', `${k}: dazzled as far as the accuracy fell`); assert.equal(x.veil, '1')
     }
     assert.ok(r.off.charge.extra < r.plain.extra * 0.7, `the gold zone narrower (${r.off.charge.extra}% against ${r.plain.extra}%)`)
+    assert.ok(r.off.needle.extra < r.normalRed.extra * 0.7, `the punches' red narrower (${r.off.needle.extra}% against ${r.normalRed.extra}%)`)
     assert.ok(r.off.track.extra < r.normalSpan.extra * 0.7, `the bright arc narrower (${r.off.track.extra}° against ${r.normalSpan.extra}°)`)
     assert.deepEqual(r.plain.cls, [], 'with your aim true, none of it')
     assert.deepEqual(g.errors, [])
@@ -180,9 +248,13 @@ test('in a 2v2, a move\'s input against the foe on the right stays on screen: th
         stones: await span('.stone', () => v.pickStone(x, y)),
         track: await span('.track', () => v.trackHold(x, y, 300)),
         twin: await span('.ring', () => v.twinTap(x, y, 300, 1)),
+        swing: await span('.swing', () => v.swingTap(x, y), tap),
+        lights: await span('.lights', () => v.dashTap(x, y), tap),
+        jaws: await span('.jaws', () => v.chompTap(x, y)),
+        gust: await span('.gust .goal', () => v.gustTap(x, y)),
       }
     })
-    for (const k of ['charge', 'stones', 'track', 'twin']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
+    for (const k of ['charge', 'stones', 'track', 'twin', 'swing', 'lights', 'jaws', 'gust']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
     assert.ok(r.charge.left > r.x, 'the meter still beside the foe, on its right')
     assert.equal(r.oneOnOne.left, 266, 'against one foe, the meter where it always was')
     assert.deepEqual(g.errors, [])
@@ -212,6 +284,44 @@ test('Lv 100 is the cap: no EXP past it on the field, a save from past it comes 
     if (r.gya != null) assert.equal(r.gya, 100, 'the same for one in the Box')
     assert.deepEqual([r.lucAfter, r.lucExp], [100, 0], 'a Lv 100 Pokémon gains no EXP')
     assert.equal(r.chr, 100, 'a Lv 99 Pokémon given far more EXP than it needs stops at Lv 100'); assert.ok(r.chrStats)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('difficulty: Normal changes nothing; Easy, Hard, a losing streak and a sweeping streak tune the trainer and their levels', async () => {
+  const g = await openGame()
+  try {
+    const r = await g.page.evaluate(() => {
+      const L = GYMS[0], plain = tunedTrainer(L, foeTune('normal', 0, 0))
+      const easy = tunedTrainer(L, foeTune('easy')), hard = tunedTrainer(L, foeTune('hard'))
+      const lost1 = foeTune('normal', 1), lost2 = foeTune('normal', 2), lost5 = foeTune('normal', 5)
+      const sw3 = foeTune('normal', 0, 3), sw5 = foeTune('normal', 0, 5), both = foeTune('normal', 2, 5)
+      const team = leaderLevels(L).map((lv, i) => individual(speciesByName(L.team[i]) ?? DATA.trainer.find((t) => t.name === L.team[i]), lv, Math.random))
+      const before = team.map((m) => m.level), hp = team.map((m) => m.stats.hp)
+      tunedTeam(team, 2)
+      localStorage.setItem('tcg-settings', JSON.stringify({ difficulty: 'hard' })); const fromSettings = difficultyMode()
+      localStorage.setItem('tcg-settings', JSON.stringify({ difficulty: 'nonsense' })); const fallback = difficultyMode()
+      localStorage.removeItem('tcg-settings')
+      return { same: plain === L, easy: [easy.parry < L.parry, easy.ringMul > 1, easy.best < 0.7, easy !== L, L.parry === PARRY.gym], hard: [hard.parry > L.parry, hard.ringMul < 1, hard.best > 0.7],
+        lv: [foeTune('easy').lv, foeTune('hard').lv], lost1: isPlainTune(lost1), lost2: [lost2.parry < 1, lost2.lv], lost5: [lost5.lv, lost5.parry < lost2.parry],
+        sw3: [sw3.lv, sw3.parry > 1], sw5: [sw5.lv, sw5.best > 0], both: [both.lv, both.parry < 1],
+        team: team.map((m, i) => m.level - before[i]), stats: team.every((m, i) => m.stats.hp > hp[i] && m.hp === m.stats.hp), fromSettings, fallback, shiny: [DIFFICULTY_SHINY.normal, DIFFICULTY_SHINY.hard] }
+    })
+    assert.ok(r.same, 'Normal with no streak hands back the trainer itself')
+    assert.deepEqual(r.easy, [true, true, true, true, true], 'Easy: fewer parries, slower rings, softer move picks, on a copy (the leader is untouched)')
+    assert.deepEqual(r.hard, [true, true, true], 'Hard: more parries, faster rings, sharper picks')
+    assert.deepEqual(r.lv, [-1, 1], 'Easy a level down, Hard a level up')
+    assert.ok(r.lost1, 'one loss changes nothing')
+    assert.deepEqual(r.lost2, [true, 0], 'two in a row: they ease off')
+    assert.deepEqual(r.lost5, [-1, true], 'three or more: a level down, and easier still')
+    assert.deepEqual(r.sw3, [0, true], 'three sweeps: sharper play')
+    assert.deepEqual(r.sw5, [1, true], 'five: a level up too')
+    assert.deepEqual(r.both, [0, true], 'a losing streak wins over a sweeping one')
+    assert.deepEqual(r.team, r.team.map(() => 2), 'the team moves up together')
+    assert.ok(r.stats, 'with stats to match, at full HP')
+    assert.equal(r.fromSettings, 'hard', 'the mode comes from the app\'s Settings')
+    assert.equal(r.fallback, 'normal')
+    assert.deepEqual(r.shiny, [1, 2], 'Hard doubles the shiny odds')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -253,9 +363,9 @@ test('battle rules', async () => {
             timing: [PARRY_TIMING, PERFECT_PARRY],
             asleep: leaderParries(L, { status: 'slp' }, 'GOOD', false, yes), paralyzed: leaderParries(L, { status: 'par' }, 'GOOD', false, yes), wild: leaderParries(null, mon, 'GOOD', false, yes),
             confused: [!!leaderParries(L, mon, 'GOOD', true, () => L.parry * 0.9), !!leaderParries(L, mon, 'GOOD', false, () => L.parry * 0.9)],
-            rates: { gyms: GYMS.every((x) => x.parry === PARRY.gym), elite: ELITE.every((x) => x.parry === PARRY.elite),
-              top: [KANTO_ELITE.find((x) => x.red).parry], alex: [rivalTrainer(0).parry, rivalTrainer(6).parry], herb: storyTrainer('HERB', 3).parry ?? 0,
-              most: Math.max(...[...GYMS, ...ELITE, ...KANTO_ELITE, ...RIVAL_BATTLES.map((B, n) => rivalTrainer(n))].map((x) => x.parry)), PARRY } } })(),
+            rates: { gyms: [...GYMS, ...HS_GYMS].every((x) => x.parry === PARRY.gym), elite: [...ELITE, ...HOENN_ELITE, ...SINNOH_ELITE.filter((x) => x.role !== 'CHAMPION')].every((x) => x.parry === PARRY.elite),
+              top: [KANTO_ELITE.find((x) => x.red).parry, SINNOH_ELITE.find((x) => x.role === 'CHAMPION').parry], alex: [rivalTrainer(0).parry, rivalTrainer(6).parry], herb: storyTrainer('HERB', 3).parry ?? 0,
+              most: Math.max(...[...GYMS, ...HS_GYMS, ...ELITE, ...KANTO_ELITE, ...HOENN_ELITE, ...SINNOH_ELITE, ...RIVAL_BATTLES.map((B, n) => rivalTrainer(n))].map((x) => x.parry)), PARRY } } })(),
         // A confused Pokémon's windows: a parry 80 ms off lands (the window is 90), not once confused.
         confParry: [defendResult({ btn: 'a' }, 80, false, 1).r, defendResult({ btn: 'a' }, 80, false, CONF_DEFEND).r, defendResult({ btn: 'b' }, 150, false, CONF_DEFEND).r],
         abra15: evoDue(mon('ABRA', 15)), abra16: evoDue(mon('ABRA', 16))?.to,
@@ -286,8 +396,14 @@ test('battle rules', async () => {
             singAsleep: works('SING', owl, asleep), singAwake: works('SING', owl, awake), seedGrass: works('LEECH SEED', owl, grass), toxicSteel: works('TOXIC', owl, steel),
             swordsAt4: works('SWORDS DANCE', boosted, awake), rainInRain: works('RAIN DANCE', owl, awake, { weather: 'rain' }),
             owlPick: foeStatusMove(owl, Math.random, false, (n) => works(n, owl, asleep)),
+            sandFromRock: works('SANDSTORM', mon('GEODUDE', 20), awake), sandFromOwl: works('SANDSTORM', owl, awake), hailFromIce: works('HAIL', mon('SWINUB', 20), awake),
           }
         })(),
+        // Sandstorm and hail: 1/16 a turn to all but their safe types; sand guards Rock types from special hits.
+        weather: (() => { const rock = mon('GEODUDE', 30), steel = mon('MAGNEMITE', 30), owl = mon('HOOTHOOT', 30), ice = mon('SWINUB', 30)
+          return { sand: [rock, steel, owl, ice].map((m) => weatherChip('sand', m)), owl16: Math.max(1, Math.floor(owl.stats.hp / 16)), hail: [rock, ice].map((m) => weatherChip('hail', m)),
+            spdRock: weatherMult('sand', 'water', rock, 'spec'), physRock: weatherMult('sand', 'water', rock, 'phys'), hailMult: weatherMult('hail', 'ice', owl, 'spec'),
+            discs: ['SANDSTORM', 'HAIL'].every((n) => DISC_POOL.includes(n) && SUPPORT[n].effect === 'weather') } })(),
       }
     })
     assert.deepEqual(r.defend, ['parry*', 'parry', 'miss', 'dodge', 'miss', 'jump*', 'jump', 'miss'])
@@ -305,7 +421,7 @@ test('battle rules', async () => {
     assert.ok(!p.asleep && !p.paralyzed, 'not while asleep or paralyzed')
     assert.ok(!p.wild, 'wild Pokémon and everyday trainers never parry')
     assert.deepEqual(p.confused, [false, true], 'a confused one parries less often')
-    assert.ok(p.rates.gyms && p.rates.elite && p.rates.top.every((x) => x === p.rates.PARRY.top), `the gyms least, the Elite Fours more, Red most (${JSON.stringify(p.rates)})`)
+    assert.ok(p.rates.gyms && p.rates.elite && p.rates.top.every((x) => x === p.rates.PARRY.top), `the gyms least, the Elite Fours more, Red and Cynthia most (${JSON.stringify(p.rates)})`)
     assert.ok(p.rates.PARRY.gym < p.rates.PARRY.elite && p.rates.PARRY.elite < p.rates.PARRY.top && p.rates.most < 0.35, `for a GOOD strike, under 35% (${p.rates.most})`)
     assert.ok(p.rates.alex[0] < p.rates.alex[1] && p.rates.herb === 0, 'Alex more with each battle; Herb and Paul don\'t parry')
     assert.deepEqual(r.confParry, ['parry', 'miss', 'miss'], 'confused: the parry and dodge windows are narrower')
@@ -327,8 +443,249 @@ test('battle rules', async () => {
     assert.deepEqual(r.stones, ['CLEFABLE', 'BELLOSSOM', 'VILEPLUME', 'HONCHKROW', 'SCIZOR', 'TOGEKISS', 'ROSERADE', 'FLOETTE'])
     assert.deepEqual(r.babies, ['CLEFAIRY', null]); assert.ok(r.tyrogue, 'Tyrogue evolves at 20')
     assert.equal(r.tangela[0], null); assert.equal(r.tangela[1], 'TANGROWTH')
-    assert.deepEqual({ ...r.works, owlPick: undefined }, { singAsleep: false, singAwake: true, seedGrass: false, toxicSteel: false, swordsAt4: false, rainInRain: false, owlPick: undefined })
+    assert.deepEqual({ ...r.works, owlPick: undefined }, { singAsleep: false, singAwake: true, seedGrass: false, toxicSteel: false, swordsAt4: false, rainInRain: false, owlPick: undefined,
+      sandFromRock: true, sandFromOwl: false, hailFromIce: true })
+    assert.deepEqual(r.weather.sand, [0, 0, r.weather.owl16, 0], 'Swinub is part Ground'); assert.ok(r.weather.owl16 >= 1)
+    assert.equal(r.weather.hail[1], 0); assert.ok(r.weather.hail[0] > 0)
+    assert.ok(Math.abs(r.weather.spdRock - 2 / 3) < 1e-9); assert.equal(r.weather.physRock, 1); assert.equal(r.weather.hailMult, 1); assert.ok(r.weather.discs)
     assert.notEqual(r.works.owlPick, 'HYPNOSIS', 'Hoothoot doesn\'t try to put a sleeping Pokémon to sleep')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh: every Gen 3 and 4 Pokémon, their evolutions and their new moves', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(1200)
+    const r = await page.evaluate(() => {
+      const mon = (n, lv, more = {}) => { const m = individual(speciesByName(n), lv, Math.random); m.hp = m.stats.hp; return Object.assign(m, more) }
+      const all = [...DATA.starters, ...DATA.wild, ...DATA.trainer, ...DATA.forms], have = new Set(all.map((x) => x.id))
+      const evoReach = (names) => { const reach = new Set(names), q = [...names]
+        while (q.length) { const n = q.pop(); for (const e of [...(DATA.evos[n] ?? []), ...(EVO_HOW[n] ?? [])]) if (!reach.has(e.to)) { reach.add(e.to); q.push(e.to) } }
+        return [...reach] }
+      const region = evoReach(HOENN_SINNOH_WILD)
+      const night = (v) => { window.timeOfDay = () => (v ? 'night' : 'day') }
+      const clamperl = [(night(false), evoByItem(mon('CLAMPERL', 30), 'linkcable', {}).rule?.to), (night(true), evoByItem(mon('CLAMPERL', 30), 'linkcable', {}).rule?.to)]
+      const nincada = mon('NINCADA', 20), sh = shedinjaOf(nincada)
+      const pick = (n, lv) => new Set(Array.from({ length: 40 }, () => evoDue(mon(n, lv))?.to))
+      const mv = (n) => moveInfo(n)
+      return {
+        missing: Array.from({ length: 242 }, (_, i) => 252 + i).filter((i) => !have.has(i)),
+        art: Array.from({ length: 242 }, (_, i) => 252 + i).filter((i) => !ART[i] || !ART[i + 'b'] || !ART['cry:' + i]),
+        wild: { n: HOENN_SINNOH_WILD.length, bad: HOENN_SINNOH_WILD.filter((n) => { const s = speciesByName(n); return !s || HOENN_SINNOH_LEGENDS.includes(n) || DATA.starters.some((x) => x.name === n) || s.id < 252 || s.id > 493 }) },
+        legends: HOENN_SINNOH_LEGENDS.length,
+        // None of the new ones turns up in Kanto and Johto: no legendary anywhere in the wild, and only the natives that were already there.
+        kantoWild: DATA.wild.filter((w) => w.id >= 252 && w.id <= 493).map((w) => w.name).sort(),
+        shinyless: region.filter((n) => !SHINY_IDS.has(speciesByName(n).id)),
+        evos: [evoByItem(mon('KIRLIA', 30), 'dawnstone', {}).rule?.to, evoDue(mon('KIRLIA', 30))?.to, evoByItem(mon('SNORUNT', 42), 'dawnstone', {}).rule?.to,
+          evoByItem(mon('NOSEPASS', 30), 'thunderstone', {}).rule?.to, evoByItem(mon('LOMBRE', 30), 'waterstone', {}).rule?.to, evoByItem(mon('NUZLEAF', 30), 'leafstone', {}).rule?.to,
+          evoByItem(mon('DUSCLOPS', 40), 'linkcable', {}).rule?.to, evoDue(mon('FEEBAS', 20, { bond: 100 }))?.to, evoDue(mon('FEEBAS', 20)), evoDue(mon('YANMA', 33))?.to,
+          evoDue(mon('BAGON', 30))?.to, evoDue(mon('SHELGON', 50))?.to, evoDue(mon('BELDUM', 20))?.to],
+        sneasel: [(night(true), evoDue(mon('SNEASEL', 30, { bond: 100 }))?.to), (night(false), evoDue(mon('SNEASEL', 30, { bond: 100 })))],
+        clamperl, wurmple: [...pick('WURMPLE', 7)].sort(), burmy: [...pick('BURMY', 20)].sort(),
+        dawn: { name: ITEMS.dawnstone?.name, art: ART['item:dawnstone'], drops: EVO_DROPS.includes('dawnstone') },
+        shedinja: { name: sh.name, level: sh.level, ivs: JSON.stringify(sh.ivs) === JSON.stringify(nincada.ivs), nature: sh.nature === nincada.nature, full: sh.hp === sh.stats.hp,
+          guard: [wonderGuard(sh, mv('TACKLE')), wonderGuard(sh, mv('EMBER')), wonderGuard(mon('PIKACHU', 20), mv('TACKLE'))] },
+        spout: [spoutPower(mon('KYOGRE', 70)), spoutPower(Object.assign(mon('KYOGRE', 70), { hp: 1 }))],
+        moves: { closeCombat: mv('CLOSE COMBAT').selfDrop, overheat: mv('OVERHEAT').selfDrop, aquaJet: mv('AQUA JET').prio, extreme: mv('EXTREME SPEED').prio, flare: mv('FLARE BLITZ').recoil },
+        discs: { cc: DISC_POOL.includes('CLOSE COMBAT'), rot: DISC_POOL.includes('ROAR OF TIME'), dialga: canLearnDisc(mon('DIALGA', 50), 'ROAR OF TIME'), pikachu: canLearnDisc(mon('PIKACHU', 50), 'ROAR OF TIME'),
+          machamp: canLearnDisc(mon('MACHAMP', 50), 'CLOSE COMBAT'), blazeKick: canLearnDisc(mon('BLAZIKEN', 50), 'BLAZE KICK') },
+        blaziken: levelMoves(mon('BLAZIKEN', 70)).filter(([, n]) => ['BLAZE KICK', 'FLARE BLITZ', 'BLAST BURN'].includes(n)),
+        typhlosion: levelMoves(mon('TYPHLOSION', 70)).some(([lv, n]) => lv === 65 && n === 'BLAST BURN'),
+      }
+    })
+    assert.deepEqual(r.missing, [], 'every Pokémon from #252 to #493 is in')
+    assert.deepEqual(r.art, [], 'each with its sprites and cry')
+    assert.equal(r.wild.n, 95); assert.deepEqual(r.wild.bad, [], 'the region\'s wild list: Hoenn and Sinnoh first stages, no starters or legendaries')
+    assert.equal(r.legends, 24)
+    assert.deepEqual(r.kantoWild, ['BIDOOF', 'BUDEW', 'CROAGUNK', 'GIBLE', 'HAPPINY', 'HIPPOPOTAS', 'MIME JR.', 'MUNCHLAX', 'RIOLU', 'SKITTY', 'SLAKOTH'].sort(), 'Kanto and Johto\'s wild Pokémon are as they were')
+    assert.deepEqual(r.shinyless, [], 'every one you can meet in the new region, or evolve one into, has a shiny')
+    assert.deepEqual(r.evos, ['GALLADE', 'GARDEVOIR', 'FROSLASS', 'PROBOPASS', 'LUDICOLO', 'SHIFTRY', 'DUSKNOIR', 'MILOTIC', null, 'YANMEGA', 'SHELGON', 'SALAMENCE', 'METANG'])
+    assert.deepEqual(r.sneasel, ['WEAVILE', null], 'Weavile at full Bond, at night only')
+    assert.deepEqual(r.clamperl, ['HUNTAIL', 'GOREBYSS'], 'Clamperl\'s Linking Cord: Huntail by day, Gorebyss at night')
+    assert.deepEqual(r.wurmple, ['CASCOON', 'SILCOON']); assert.deepEqual(r.burmy, ['MOTHIM', 'WORMADAM'])
+    assert.deepEqual(r.dawn, { name: 'DAWN STONE', art: '/rpg/a/items/dawnstone.png', drops: true })
+    assert.deepEqual(r.shedinja, { name: 'SHEDINJA', level: 20, ivs: true, nature: true, full: true, guard: [0.25, 1, 1] }, 'Shedinja: as strong as the Nincada, and only a super-effective hit really hurts it')
+    assert.deepEqual(r.spout, [110, 20], 'Water Spout at full HP, and almost none')
+    assert.deepEqual(r.moves, { closeCombat: { def: -1, spd: -1 }, overheat: { spa: -2 }, aquaJet: 1, extreme: 2, flare: 1 / 3 })
+    assert.deepEqual(r.discs, { cc: true, rot: false, dialga: true, pikachu: false, machamp: true, blazeKick: true }, 'new moves are discs; a signature move only for its own')
+    assert.deepEqual(r.blaziken, [[36, 'BLAZE KICK'], [65, 'BLAST BURN'], [66, 'FLARE BLITZ']])
+    assert.ok(r.typhlosion, 'every starter\'s last form learns its ultimate move at 65')
+    // Nincada evolving, played: Ninjask, and a Shedinja in the empty shell.
+    await page.evaluate(() => { const v = window.__vvm, m = individual(speciesByName('NINCADA'), 20, Math.random); m.hp = m.stats.hp; v.party.splice(0, 9, m); window.__ivs = JSON.stringify(m.ivs); v.evolveNow(m) })
+    for (let i = 0; i < 120 && await page.evaluate(() => !!document.querySelector('.evostage') || window.__vvm.party.length < 2); i++) { await page.keyboard.press('x'); await page.waitForTimeout(200) }
+    const after = await page.evaluate(() => window.__vvm.party.map((m) => [m.name, m.level, JSON.stringify(m.ivs) === window.__ivs]))
+    assert.deepEqual(after, [['NINJASK', 20, true], ['SHEDINJA', 20, true]])
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the region is open, and his seven friendly battles", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(1200)
+    const r = await page.evaluate(async () => {
+      const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src })
+      const art = await Promise.all([ALEX_HS, ALEX_HS2, ALEX_HS3, ALEX_HS4, ALEX_HS5, ALEX_HS6, ALEX_HS7].flatMap((A) => [A.vs, A.face, A.body]).map((k) => img(ART[k])))
+      const plain = lessonTrainer(), hs = lessonTrainer(true), R = hsRivalTrainer(0), R2 = hsRivalTrainer(1)
+      const team = window.__vvm.rivalTeam(R), team2 = window.__vvm.rivalTeam(R2), team3 = window.__vvm.rivalTeam(hsRivalTrainer(2))
+      return { art, plain: [plain.vs, plain.face, plain.body], hs: [hs.vs, hs.face, hs.body, hs.parry, hs.lesson], R: [R.vs, R.face, R.body, R.rival, R.hard], R2: [R2.vs, R2.face, R2.body], R3: (({ vs, face, body }) => [vs, face, body])(hsRivalTrainer(2)), R4: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(3)), champ: HS_RIVALS.map((B) => B.champ ?? null), sinnoh: HS_RIVALS.map((B) => B.sinnoh ?? 0), R5: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(4)), team5: window.__vvm.rivalTeam(hsRivalTrainer(4)).map((m) => [m.name, m.level]), R6: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(5)), team6: window.__vvm.rivalTeam(hsRivalTrainer(5)).map((m) => [m.name, m.level]), R7: (({ vs, face, body, title }) => [vs, face, body, title])(hsRivalTrainer(6)), team7: window.__vvm.rivalTeam(hsRivalTrainer(6)).map((m) => [m.name, m.level]), aceMoves: HS_RIVALS.every((B, n) => { const ace = B.team.at(-1); return hsRivalTrainer(n).movesFor({ name: ace }) === HS_RIVAL_MOVES[ace] }), team4: window.__vvm.rivalTeam(hsRivalTrainer(3)).map((m) => [m.name, m.level]), tokens: HS_RIVALS.map((B) => B.tokens), after: HS_RIVALS.map((B) => B.after), team2: team2.map((m) => [m.name, m.level]), team3: team3.map((m) => [m.name, m.level]),
+        team: team.map((m) => [m.name, m.level]), lines: HS_RIVALS.every((B) => ['intro', 'outro', 'gloat', 'again'].every((k) => B[k].length && B[k].every((l) => l.length < 110))),
+        species: HS_RIVALS.flatMap((B) => B.team).every((n) => { const s = speciesByName(n); return s && ART[s.id] && ART[s.id + 'b'] && ART['cry:' + s.id] }) }
+    })
+    assert.deepEqual(r.art, Array(21).fill(true), 'all seven looks\' VS, face and body pictures load')
+    assert.deepEqual(r.plain, ['alexVs', 'alexFace', 'alexBody'], 'the lesson before Hoenn is open: his first look')
+    assert.deepEqual(r.hs, ['alexHsVs', 'alexHsFace', 'alexHsBody', 0, true], 'once Hoenn is open: his Hoenn & Sinnoh look, the same lesson')
+    assert.deepEqual(r.R, ['alexHsVs', 'alexHsFace', 'alexHsBody', true, true], 'his Hoenn battle: the same look, a rival who fights like a leader')
+    // Built around Gengar: Gastly first, Haunter, then Gengar, each its ace, at the cap the last badge (or Wallace) lifts.
+    const teams = [r.team, r.team2, r.team3, r.team4, r.team5, r.team6, r.team7]
+    assert.deepEqual(teams.map((t) => t.at(-1)), [['GASTLY', 19], ['HAUNTER', 33], ['GENGAR', 53], ['GENGAR', 62], ['GENGAR', 70], ['GENGAR', 77], ['GENGAR', 89]], 'the ace evolves battle by battle')
+    assert.deepEqual(teams.map((t) => t.map(([n]) => n)), [['RALTS', 'MUDKIP', 'GASTLY'], ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'], ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
+      ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'], ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR']], 'a balanced team that grows with it')
+    assert.ok(r.aceMoves, 'Gastly, Haunter and Gengar fight with their own sets')
+    assert.deepEqual(r.R2, ['alexHs2Vs', 'alexHs2Face', 'alexHs2Body'], 'his second Hoenn battle: its own look')
+    assert.deepEqual(r.R4, ['alexHs4Vs', 'alexHs4Face', 'alexHs4Body', 'FRIENDLY RIVAL · SINNOH'], 'the fourth: pointing, as Sinnoh opens')
+    assert.deepEqual(r.champ, [null, null, null, 'hoenn', 'hoenn', 'hoenn', 'sinnoh'], 'the fourth once you\'re Hoenn\'s Champion')
+    assert.deepEqual(r.sinnoh, [0, 0, 0, 0, 4, 8, 8], 'the fifth after four Sinnoh badges, the sixth after all eight')
+    assert.deepEqual(r.R5, ['alexHs5Vs', 'alexHs5Face', 'alexHs5Body', 'FRIENDLY RIVAL · SINNOH 2'], 'the fifth: leaping')
+    assert.deepEqual(r.R6, ['alexHs6Vs', 'alexHs6Face', 'alexHs6Body', 'FRIENDLY RIVAL · SINNOH 3'], 'the sixth: cap salute')
+    assert.deepEqual(r.R7, ['alexHs7Vs', 'alexHs7Face', 'alexHs7Body', 'FRIENDLY RIVAL · SINNOH CHAMPION'], 'the seventh: from behind, once you\'re Sinnoh\'s Champion')
+    assert.deepEqual(r.R3, ['alexHs3Vs', 'alexHs3Face', 'alexHs3Body'], 'the third: arms wide')
+    assert.deepEqual(r.after, [1, 4, 8, 8, 8, 8, 8], 'after Roxanne\'s badge, then Flannery\'s, then Juan\'s (and the League)')
+    assert.ok(r.lines && r.species, 'every line fits; every Pokémon with its sprites and cry')
+    // What each pays, as the server has it (v139: hsrival:n, outside the daily limit).
+    const sql = readFileSync(new URL('../../supabase/migrations/v139_hoenn_rival_tokens.sql', import.meta.url), 'utf8')
+    const paid = Object.fromEntries([...sql.matchAll(/when p_key = 'hsrival:(\d)' then ([\d.]+)/g)].map((m) => [+m[1], +m[2]]))
+    assert.deepEqual(r.tokens.map(Number), [paid[0], paid[1], paid[2], paid[3], paid[4], paid[5], paid[6]], 'the game\'s tokens match the server\'s')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh\'s League: 16 gyms at the level caps, two Elite Fours and Champions, their art and badges, summons and tickets for the region you\'re in', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(1200)
+    const r = await page.evaluate(async () => {
+      const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src })
+      const v = window.__vvm, H = LEAGUES.hoenn.members, S = LEAGUES.sinnoh.members, all = [...HS_GYMS, ...H, ...S], bad = []
+      for (const L of all) {
+        for (const k of [L.vs, L.face, L.body]) if (!(await img(ART[k]))) bad.push(`${L.short} ${k}`)
+        for (const n of L.team) { const sp = speciesByName(n); if (!sp || !ART[sp.id] || !ART[sp.id + 'b'] || !ART['cry:' + sp.id]) bad.push(`${L.short}: ${n}`) }
+        if (!(L.sig?.length >= 3)) bad.push(`${L.short} sig`)
+        if (L.badge && !(await img(badgeArt(L.badge)))) bad.push(`${L.short} badge`)
+      }
+      // Where you are decides which gym a summon is for, and which League a ticket is.
+      v.setFame({ at: 1, team: [] }); v.setHsStarted(true)
+      const kj = { next: v.leagueKey(), gym: (v.setRegion('kj'), v.leagueNow()) }
+      v.setRegion('hs')
+      const at0 = { summon: summonItem(16).name, open: v.leagueNow(), cap: v.hsCap() }
+      for (let n = 16; n < 24; n++) v.hsBadges.push(n)
+      const at8 = { league: v.leagueNow(), key: v.leagueKey(), cap: v.hsCap(), ticket: ITEMS[v.leagueKey()].name }
+      v.hs.hoenn = true
+      const champ = { league: v.leagueNow(), cap: v.hsCap(), next: summonItem(24).name }
+      for (let n = 24; n < 32; n++) v.hsBadges.push(n)
+      const at16 = { league: v.leagueNow(), key: v.leagueKey(), cap: v.hsCap() }
+      v.hs.sinnoh = true
+      const done = { league: v.leagueNow(), cap: v.hsCap() }
+      v.setRegion('kj')
+      const back = { league: v.leagueNow(), badges: v.badges.length }
+      return { n: [HS_GYMS.length, H.length, S.length], bad, aces: HS_GYMS.map((L) => leaderLevels(L).at(-1)), champs: [H.at(-1).min, S.at(-1).min], roles: [H.at(-1).role, S.at(-1).role],
+        regions: [...new Set(HS_GYMS.map((L) => L.region))], numbers: HS_GYMS.map((L) => L.gym).join(), badges: HS_GYMS.map((L) => L.badge).join(), at0, at8, champ, at16, done, back, kj,
+        music: [0, 15, 16, 31].flatMap((n) => [gymTheme(n, true), gymTheme(n)]), gymHS: !!SONGS.gymHS && !!SONGS.gymIntroHS,
+        e4: [H[0], S[0], H.at(-1), S.at(-1)].map((L, k) => LEAGUES[k % 2 ? 'sinnoh' : 'hoenn'].battle(L)), eliteHS: !!SONGS.eliteHS, championHS: !!SONGS.championHS,
+        intro: [H[0], S[0], H.at(-1), S.at(-1), ELITE[0], KANTO_ELITE[0]].map(leagueIntro), e4IntroHS: !!SONGS.e4IntroHS, championIntroHS: !!SONGS.championIntroHS }
+    })
+    assert.deepEqual(r.n, [16, 5, 5]); assert.deepEqual(r.bad, [], 'every leader: art, team (with sprites and cries), signature moves and badge')
+    assert.deepEqual(r.e4, [...(r.eliteHS ? ['eliteHS', 'eliteHS'] : ['elite', 'kantoElite']), ...(r.championHS ? ['championHS', 'championHS'] : ['champion', 'champion'])],
+      "the region's Elite Fours and Champions play its own themes, once the music change is in")
+    assert.deepEqual(r.intro, [...(r.e4IntroHS ? ['e4IntroHS', 'e4IntroHS'] : ['gymIntro', 'gymIntro']), ...(r.championIntroHS ? ['championIntroHS', 'championIntroHS'] : ['gymIntro', 'gymIntro']), 'e4Will', 'e4Lorelei'],
+      "the region's Elite Fours' and Champions' intros, once the music change is in; Kanto and Johto's members keep their own")
+    const kjGym = ['gymIntro', 'gym', 'gymIntro', 'gym']
+    assert.deepEqual(r.music, [...kjGym, ...(r.gymHS ? ['gymIntroHS', 'gymHS', 'gymIntroHS', 'gymHS'] : kjGym)], "the region's gyms play its own gym intro and theme, once the music change is in")
+    assert.deepEqual(r.aces, [15, 19, 24, 29, 33, 38, 43, 47, 62, 65, 67, 69, 71, 73, 75, 77], "each gym's ace at the cap its badge lifts (HS_GYM_CAP)")
+    assert.deepEqual(r.champs, [59, 89]); assert.deepEqual(r.roles, ['CHAMPION', 'CHAMPION'])
+    assert.deepEqual(r.regions, ['hoenn', 'sinnoh']); assert.equal(r.numbers, Array.from({ length: 16 }, (_, i) => 16 + i).join())
+    assert.equal(r.badges, 'STONE,KNUCKLE,DYNAMO,HEAT,BALANCE,FEATHER,MIND,RAIN,COAL,FOREST,COBBLE,FEN,RELIC,MINE,ICICLE,BEACON')
+    assert.deepEqual(r.at0, { summon: 'STONE SUMMON', open: null, cap: 15 })
+    assert.deepEqual(r.at8, { league: 'hoenn', key: 'summon:hoenn', cap: 59, ticket: 'HOENN LEAGUE TICKET' }, 'eight badges: the Hoenn League, and its Champion\'s level is the cap')
+    assert.deepEqual(r.champ, { league: null, cap: 62, next: 'COAL SUMMON' }, "Hoenn's Champion: Sinnoh's gyms, from Roark")
+    assert.deepEqual(r.at16, { league: 'sinnoh', key: 'summon:sinnoh', cap: 89 })
+    assert.deepEqual(r.done, { league: null, cap: 100 }, "Sinnoh's Champion: no cap but Lv 100")
+    assert.deepEqual(r.back, { league: null, badges: 0 }, "Kanto and Johto's own progress, untouched")
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => {
+  const g = await openGame()
+  try {
+    await g.page.waitForTimeout(800)
+    const r = await g.page.evaluate(() => {
+      const heavy = (btn, dt) => { const x = defendResult(btn && { btn }, dt, false, 1, true); return `${x.r}${x.perfect ? '*' : ''}${x.broke ? '!' : ''}` }
+      const strong = { power: 90, type: 'normal' }, yes = () => 0, no = () => 0.99
+      return {
+        heavy: [heavy('b', 40), heavy('b', 150), heavy('b', 200), heavy('a', 20), heavy('a', 200), heavy(null, 0)],
+        taken: { perfect: takenOf({ r: 'parry', perfect: true }), parry: takenOf({ r: 'parry' }), dodged: takenOf({ r: 'dodge', perfect: true }, true),
+          parriedHeavy: takenOf({ r: 'parry' }, true), missedHeavy: takenOf({ r: 'miss' }, true), miss: takenOf({ r: 'miss' }) },
+        guard: { perfect: guardCost({ r: 'parry', perfect: true }), parry: guardCost({ r: 'parry' }), jump: guardCost({ r: 'jump' }), dodge: guardCost({ r: 'dodge' }),
+          miss: guardCost({ r: 'miss' }), heavyParry: guardCost({ r: 'parry' }, true), heavyDodge: guardCost({ r: 'dodge' }, true) },
+        stun: { perfectParry: stunFromDefend({ r: 'parry', perfect: true }), parry: stunFromDefend({ r: 'parry' }), dodged: stunFromDefend({ r: 'dodge' }, true),
+          perfectDodge: stunFromDefend({ r: 'dodge', perfect: true }, true), parriedHeavy: stunFromDefend({ r: 'parry' }, true),
+          strikes: ['PERFECT', 'GREAT', 'GOOD', 'MISS'].map((l) => stunFromStrike(l, 1)), superEff: stunFromStrike('GOOD', 2) },
+        rolls: { strong: heavyRoll(strong, null, yes), unlucky: heavyRoll(strong, null, no), weak: heavyRoll({ power: 40 }, null, yes),
+          low: heavyRoll({ ...strong, kind: 'low' }, null, yes), fast: heavyRoll({ ...strong, fast: true }, null, yes), multi: heavyRoll({ ...strong, hits: 2 }, null, yes),
+          rampage: heavyRoll({ ...strong, rampage: true }, null, yes), released: heavyRoll({ power: 150, charge: true }, null, no, true) },
+        GUARD, HEAVY, STUN, max: [stunMax(null), stunMax(GYMS[0])],
+        lesson: (() => { const T = lessonTrainer(); return { parry: T.parry, restores: T.restores, fullHeals: T.fullHeals, tellRate: T.tellRate, stun: stunMax(T), lesson: T.lesson,
+          moves: T.movesFor({ name: 'PORYGON' })?.length ?? 0, notes: !!ITEMS.notes?.lesson, lines: Object.values(LESSON_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)) } })(),
+        brick: [stunFromStrike('GOOD', 1, 'BRICK BREAK'), stunFromStrike('GOOD', 1, 'KARATE CHOP'), stunFromStrike('PERFECT', 1, 'BRICK BREAK')],
+        // A pair's picker (2v2): two foes alike, the second's guard broken.
+        exposedPick: (() => {
+          const mk = () => { const m = individual(speciesByName('MACHOP'), 30, () => 0.5); m.hp = m.stats.hp; return m }
+          const a = individual(speciesByName('MACHAMP'), 30, () => 0.5), x = mk(), y = mk(), mv = [{ name: 'KARATE CHOP', ...MOVEDEX['KARATE CHOP'] }]
+          return [duoSmartPick(a, mv, [x, y], null, () => 0, new Set([y]))?.target === y, duoSmartPick(a, mv, [x, y], null, () => 0, new Set([x]))?.target === x]
+        })(),
+        // The defence log (v127): each ring counted once, a heavy one's apart.
+        log: (() => {
+          MOVE_LOG.reset()
+          for (const [res, heavy] of [[{ r: 'parry', perfect: true }], [{ r: 'parry' }], [{ r: 'jump', perfect: true }], [{ r: 'dodge' }], [{ r: 'miss' }],
+            [{ r: 'dodge', perfect: true }, true], [{ r: 'parry', broke: true }, true], [{ r: 'miss' }, true]]) MOVE_LOG.ring(res, heavy)
+          MOVE_LOG.guardBreak(); MOVE_LOG.stun(); MOVE_LOG.stun()
+          const d = MOVE_LOG.peekDefence(); MOVE_LOG.reset(); return d
+        })(),
+      }
+    })
+    assert.deepEqual(r.heavy, ['dodge*', 'dodge', 'miss', 'parry!', 'miss', 'miss'], 'a heavy blow: dodged (PERFECT up close), or parried and your guard breaks')
+    const t = r.taken
+    assert.ok(t.perfect > 0 && t.perfect < t.parry, 'a PERFECT parry lets a sliver through, less than a plain one')
+    assert.equal(t.dodged, 0, 'a dodged heavy blow does nothing')
+    assert.ok(t.missedHeavy > t.miss && t.parriedHeavy === t.missedHeavy, 'one that lands hits harder than a normal hit, parried or not')
+    const gd = r.guard
+    assert.ok(gd.perfect > 0 && gd.perfect < gd.parry && gd.jump > 0 && gd.dodge < 0 && gd.miss === 0, `parries and jumps spend guard, a PERFECT one less; a dodge wins some back (${JSON.stringify(gd)})`)
+    assert.ok(gd.heavyParry === Infinity && gd.heavyDodge < 0, 'parrying a heavy blow breaks your guard outright')
+    assert.ok(r.GUARD.regen < gd.perfect, 'a PERFECT parry every turn still wears the guard down: you have to dodge now and then')
+    assert.ok(r.GUARD.broken > 1 && r.GUARD.back > 0 && r.GUARD.back < r.GUARD.max, 'a broken guard: the next hit lands harder, then the bar comes back part full')
+    const st = r.stun
+    assert.ok(st.perfectParry > 0 && st.parry === 0, 'a PERFECT parry fills the attacker\'s stun bar; a plain one doesn\'t')
+    assert.ok(st.perfectDodge > st.dodged && st.dodged > 0 && st.parriedHeavy === 0, 'a dodged heavy blow fills it, a PERFECT dodge most')
+    assert.ok(st.strikes[0] > st.strikes[1] && st.strikes[1] > 0 && st.strikes[2] === 0 && st.strikes[3] === 0 && st.superEff > 0, `your PERFECT and GREAT strikes fill it, and super-effective ones (${st.strikes})`)
+    assert.ok(r.max[1] > r.max[0], 'a leader\'s stun bar takes more to fill')
+    assert.ok(r.STUN.mult > 1 && r.STUN.decay > 0, 'stunned, it takes more; the bar drains a little each turn')
+    assert.deepEqual(r.rolls, { strong: true, unlucky: false, weak: false, low: false, fast: false, multi: false, rampage: false, released: true },
+      'heavy: a strong single blow now and then, a charged one always; never a low, quick or multi-hit one (a rampage\'s last hit is, by its own rule)')
+    assert.ok(r.HEAVY.hard > r.HEAVY.chance, 'leaders throw them more often')
+    const ls = r.lesson
+    assert.deepEqual({ parry: ls.parry, restores: ls.restores, fullHeals: ls.fullHeals, tellRate: ls.tellRate, lesson: ls.lesson, notes: ls.notes, lines: ls.lines },
+      { parry: 0, restores: 0, fullHeals: 0, tellRate: 0, lesson: true, notes: true, lines: true }, "Alex's lesson: no parries, Full Restores, Full Heals or tells; his notes a key item; every line fits")
+    assert.ok(ls.stun < r.STUN.max && ls.moves > 0, `a small stun bar for the lesson (${ls.stun}), Porygon with its moves`)
+    assert.ok(r.brick[0] > 0 && r.brick[1] === 0 && r.brick[2] > r.brick[0], `Brick Break rattles: it fills the stun bar even on a GOOD hit (${r.brick})`)
+    assert.ok(r.GUARD.mend > 0 && r.GUARD.chip > 0, 'DEF moves mend the guard; a foe\'s DEF drops chip it')
+    assert.deepEqual(r.exposedPick, [true, true], 'a pair goes for the Pokémon whose guard is broken')
+    assert.deepEqual(r.log, { rings: 8, perfect: 2, parries: 2, jumps: 1, dodges: 1, misses: 2, heavy: 3, heavy_dodged: 1, heavy_parried: 1, guard_breaks: 1, stuns: 2 },
+      'the defence log counts every ring once: PERFECT ones among the parries and jumps, heavy ones apart')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -390,8 +747,8 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     let st = await tapAs('wild'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     st = await tapAs('scalper'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     assert.deepEqual(await page.evaluate(() => [localStorage.getItem('vvm-wild'), localStorage.getItem('vvm-trainers')]), ['off', 'off'])
-    // Trainer battles pick one of the two trainer themes at random.
-    assert.deepEqual(await page.evaluate(() => [...new Set(Array.from({ length: 60 }, () => window.__vvm.trainerTheme()))].sort()), ['battle', 'battleB'])
+    // Trainer battles pick one of the four trainer themes at random.
+    assert.deepEqual(await page.evaluate(() => [...new Set(Array.from({ length: 60 }, () => window.__vvm.trainerTheme()))].sort()), ['battle', 'battleB', 'battleC', 'battleD'])
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -615,6 +972,143 @@ test('the Bag: medicine, balls, Move Discs and other in their own pockets', asyn
   } finally { await g.close() }
 })
 
+test('held items: each has its art and its numbers; given and swapped from the Bag\'s HELD pocket, taken back on the stats page; a leader\'s ace holds their type\'s', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(async () => {
+      const keys = Object.keys(HOLD_ITEMS)
+      const art = await Promise.all(keys.map((k) => fetch(ART['item:' + k]).then((x) => x.ok && /image/.test(x.headers.get('content-type') ?? '')).catch(() => false)))
+      const m = individual(speciesByName('PIKACHU'), 20, Math.random); m.hp = m.stats.hp
+      const ace = (T) => giveFoeItems(T, T.team.map((n) => individual(DATA.trainer.find((t) => t.name === n) ?? speciesByName(n), 30, Math.random))).map((x) => x.item ?? null)
+      const spent = new Set(), half = { ...m, item: 'sitrusberry', hp: Math.floor(m.stats.hp / 2) }
+      return {
+        noArt: keys.filter((k, i) => !art[i]), types: Object.keys(TYPE_ITEM).length, boosts: Object.values(HOLD_ITEMS).filter((h) => h.hold === 'type').length,
+        power: [heldPower({ item: 'magnet' }, { type: 'electric', cat: 'spec' }), heldPower({ item: 'magnet' }, { type: 'water', cat: 'spec' }), heldPower({ item: 'muscleband' }, { type: 'water', cat: 'phys' }), heldPower({ item: 'wiseglasses' }, { type: 'water', cat: 'phys' }), heldPower({}, { type: 'fire', cat: 'phys' })],
+        sash: [sashHolds({ item: 'focussash' }, 50, -10, 50, spent), sashHolds({ item: 'focussash' }, 49, -10, 50, spent), sashHolds({ item: 'focussash' }, 50, 5, 50, spent), sashHolds({ item: 'leftovers' }, 50, -1, 50, spent)],
+        sitrus: [sitrusHeal(half, m.stats.hp, spent) === Math.ceil(m.stats.hp / 4), sitrusHeal({ ...half, hp: m.stats.hp }, m.stats.hp, spent), sitrusHeal(half, m.stats.hp, new Set([half]))],
+        left: [leftoversHeal({ item: 'leftovers', hp: 50 }, 160), leftoversHeal({ item: 'leftovers', hp: 160 }, 160), leftoversHeal({ item: 'leftovers', hp: 0 }, 160)],
+        bell: bellHeal({ item: 'shellbell', hp: 10 }, 40, 100),
+        falkner: ace(GYMS[0]), whitney: ace(GYMS[2]), lance: ace(ELITE.find((L) => L.role === 'CHAMPION')), crewOnly: [...Array(200)].map(() => giveFoeItems({ short: 'CAMPER' }, ['PIDGEY', 'BIDOOF', 'PSYDUCK'].map((n) => individual(speciesByName(n), 10, Math.random))).filter((x) => x.item).length),
+      }
+    })
+    assert.deepEqual(r.noArt, [], 'every held item has its picture')
+    assert.equal(r.types, 18); assert.equal(r.boosts, 18, 'an item for every type')
+    assert.deepEqual(r.power, [1.2, 1, 1.1, 1, 1], 'a type item powers its type, a Muscle Band physical moves, Wise Glasses special ones')
+    assert.deepEqual(r.sash, [true, false, false, false], 'the sash: only from full HP, only for a knockout')
+    assert.deepEqual(r.sitrus, [true, 0, 0], 'the berry: a quarter back at half HP, once')
+    assert.deepEqual(r.left, [10, 0, 0], 'Leftovers: a sixteenth, not at full HP or fainted'); assert.equal(r.bell, 5)
+    assert.deepEqual(r.whitney, [null, null, null, 'silkscarf'], "Whitney's ace holds a SILK SCARF")
+    assert.deepEqual(r.falkner, [null, null, null], 'Falkner\'s holds nothing (hold: null, too hard with one)'); assert.ok(r.lance.at(-1), "Lance's ace holds one")
+    assert.ok(r.crewOnly.every((n) => n <= 1) && r.crewOnly.some((n) => n === 1) && r.crewOnly.some((n) => n === 0), 'an everyday trainer: now and then one of theirs')
+
+    // The Bag: give the lead Leftovers, swap in a Charcoal (the Leftovers come back), then take it on the stats page.
+    await page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('CHARMANDER'), 12, Math.random); m.hp = m.stats.hp; v.party.push(m)
+      Object.assign(v.bag, { leftovers: 1, charcoal: 1 }); document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click()
+    })
+    await page.waitForSelector('#sheetBody [data-tab]')
+    await page.dispatchEvent('#sheetBody [data-tab="held"]', 'click'); await page.waitForTimeout(150)
+    assert.deepEqual((await page.$$eval('#sheetBody .irow b', (bs) => bs.map((b) => b.textContent))).sort(), ['CHARCOAL', 'LEFTOVERS'], 'the HELD pocket')
+    const give = async (k) => { await page.dispatchEvent(`#sheetBody [data-item="${k}"]`, 'click'); await page.waitForTimeout(150); await page.dispatchEvent('#sheetBody [data-target="0"]', 'click'); await page.waitForTimeout(150) }
+    await give('leftovers')
+    let st = await page.evaluate(() => ({ item: window.__vvm.party[0].item, bag: { ...window.__vvm.bag }, toast: document.querySelector('#sheetBody .toast')?.textContent }))
+    assert.equal(st.item, 'leftovers'); assert.equal(st.bag.leftovers, 0); assert.match(st.toast, /holding the LEFTOVERS/)
+    await page.dispatchEvent('#sheetBody [data-tab="held"]', 'click'); await page.waitForTimeout(150)
+    await give('charcoal')
+    st = await page.evaluate(() => ({ item: window.__vvm.party[0].item, bag: { ...window.__vvm.bag }, toast: document.querySelector('#sheetBody .toast')?.textContent }))
+    assert.deepEqual([st.item, st.bag.charcoal, st.bag.leftovers], ['charcoal', 0, 1], 'swapped: the Leftovers back in the Bag'); assert.match(st.toast, /LEFTOVERS went back/)
+    await page.click('#sheetClose'); await page.waitForTimeout(400); await page.evaluate(() => document.getElementById('tParty').click())
+    await page.waitForSelector('#sheetBody [data-stat="0"]')
+    assert.ok(await page.$('#sheetBody .prow .heldic'), 'the Party shows who holds what')
+    await page.dispatchEvent('#sheetBody [data-stat="0"]', 'click'); await page.waitForTimeout(150)
+    assert.match(await page.textContent('#sheetBody .svheld'), /CHARCOAL/)
+    await page.dispatchEvent('#sheetBody [data-take]', 'click'); await page.waitForTimeout(150)
+    st = await page.evaluate(() => ({ item: window.__vvm.party[0].item ?? null, charcoal: window.__vvm.bag.charcoal, row: document.querySelector('#sheetBody .svheld')?.textContent }))
+    assert.deepEqual([st.item, st.charcoal], [null, 1], 'taken back'); assert.match(st.row, /Nothing/)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Prestige Token: one on reaching Hoenn & Sinnoh and one per badge; a Pokémon above the range drops to its bottom with every IV +10, once; none while the update is off', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, at = (n, hoenn = false, sinnoh = false) => { v.hsBadges.splice(0, v.hsBadges.length, ...Array.from({ length: n }, (_, i) => 16 + i)); Object.assign(v.hs, { hoenn, sinnoh }); return v.prestigeLevel() }
+      const levels = [at(0), at(1), at(3), at(8), at(8, true), at(9, true), at(16, true), at(16, true, true)]
+      const want = [10, HS_GYM_CAP[0], HS_GYM_CAP[2], HS_GYM_CAP[7], HS_LEAGUE_CAP.hoenn, HS_GYM_CAP[8], HS_GYM_CAP[15], HS_LEAGUE_CAP.sinnoh]
+      at(2); v.setHsStarted(true); delete v.bag.prestige
+      const got = [v.catchUpPrestige(), v.catchUpPrestige(), v.bag.prestige, v.prestigeGot]
+      return { levels, want, got }
+    })
+    assert.deepEqual(r.levels, r.want, 'the bottom of the range: the cap before the one you\'re working towards')
+    assert.deepEqual(r.got, [3, 0, 3, 3], 'one for arriving and one for each of 2 badges, handed over once')
+
+    // The Bag: a Lv 60 Charizard in the Box and a Lv 9 Pidgey in the party (2 badges: down to Lv 19).
+    await page.evaluate(() => {
+      const v = window.__vvm, c = individual(speciesByName('CHARIZARD'), 60, () => 0.5), p = individual(speciesByName('PIDGEY'), 9, Math.random)
+      c.hp = c.stats.hp; p.hp = p.stats.hp; c.ivs.atk = 28; v.party.splice(0, v.party.length, p); v.box.splice(0, v.box.length, c); v.bag.prestige = 2
+      document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click()
+    })
+    await page.waitForSelector('#sheetBody [data-tab]')
+    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(150)
+    assert.match(await page.textContent('#sheetBody [data-item="prestige"]'), /PRESTIGE TOKEN.*Lv 19.*1 Pokémon can use it/)
+    await page.dispatchEvent('#sheetBody [data-item="prestige"]', 'click'); await page.waitForTimeout(150)
+    assert.equal((await page.$$('#sheetBody [data-prestige]')).length, 1, 'only the one above Lv 19 (the Box counts)')
+    await page.dispatchEvent('#sheetBody [data-prestige]', 'click'); await page.waitForTimeout(150)
+    const st = await page.evaluate(() => { const c = window.__vvm.box[0]; return { name: c.name, level: c.level, ivs: c.ivs, prestige: c.prestige, hp: c.hp === c.stats.hp, stats: JSON.stringify(c.stats) === JSON.stringify(statsAt(c, 19)), bag: window.__vvm.bag.prestige, toast: document.querySelector('#sheetBody .toast')?.textContent } })
+    assert.deepEqual([st.name, st.level, st.prestige, st.hp, st.stats, st.bag], ['CHARIZARD', 19, 1, true, true, 1], 'Lv 19, its stats with it, still a Charizard, one token spent')
+    assert.equal(st.ivs.atk, 31, '28 + 10 stops at 31'); assert.equal(st.ivs.hp, 26, '16 + 10')
+    assert.match(st.toast, /Lv 60 → 19/)
+    await page.evaluate(() => { window.__vvm.box[0].level = 40 })
+    await page.dispatchEvent('#sheetBody [data-back]', 'click'); await page.waitForTimeout(150)
+    assert.match(await page.textContent('#sheetBody [data-item="prestige"]'), /nobody above Lv 19/, 'once per Pokémon')
+
+    // Off: no tokens in the Bag, and none handed over.
+    const off = await page.evaluate(() => { const v = window.__vvm; v.setHsLive(false); v.hsBadges.push(18); return { got: v.catchUpPrestige(), list: v.bagList() } })
+    assert.equal(off.got, 0); assert.doesNotMatch(off.list, /PRESTIGE/)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('in the app: the VVM sells the Prestige Token (one a day), only once you\'ve been to Hoenn & Sinnoh', async () => {
+  for (const started of [true, false]) {
+    const g = await openGame()
+    try {
+      const { page } = g
+      await page.evaluate((started) => {
+        let balance = 10; const owned = {}
+        window.__vvmApi = {
+          async machine() { return { status: 'in_stock', cycle_no: 7, seconds_left: 300, frozen: false, holder_id: null, holder_name: null, holder_expires: null, me: 'u1', cooldown_until: null, balance, wild: false, trainers: true, hs: true, heal_price: 0.5, find_chance: 0,
+            packs: [{ set_code: 'base2', set_name: 'Jungle', image: '/rpg/a/jungle-scyther.webp', quantity: 3, description: 'x' }], tickets: [],
+            supplies: [{ key: 'prestige_token', kind: 'item', name: 'Prestige Token', description: 'A strong Pokémon starts again for Hoenn & Sinnoh: down to the bottom of your level range, every IV +10', price: 5, contents: null, max: 1, left_today: 1 },
+              { key: 'potion', kind: 'item', name: 'Potion', description: 'Heals 30% HP', price: 0.25, contents: null, max: 9, left_today: null }], boxes: [] } },
+          async balance() { return balance }, async claim() { return { ok: true, reason: 'ok' } }, async heartbeat() {}, async release() {},
+          async checkout(p, t, sup) { for (const x of sup) owned[x.key] = (owned[x.key] ?? 0) + x.qty; return { ok: true, reason: 'ok', packs_bought: 0, supplies_bought: 1, balance } },
+          async takeItems(keys) { return [] }, async awardPack() { return { ok: false } }, async awardTokens() { return { ok: false } }, async awardMilestone() { return { ok: false } },
+          async loadSave() { return null }, async putSave(d, rev) { return { ok: true, reason: 'ok', rev: (rev ?? 0) + 1, data: null } }, async deleteSave() {},
+          async wildSeed() { return { report: null, machines: [{ code: 'TAC-07', venue: 'Safeway', city: 'Tacoma' }] } }, async buyHeal() { return { ok: false } },
+        }
+        const m = individual(speciesByName('CHARMANDER'), 15, Math.random); m.hp = m.stats.hp; learnAtLevel(m)
+        localStorage.setItem('vvm-save:u1', JSON.stringify({ v: 1, at: Date.now(), party: [m], box: [], bag: { ball: 1 }, wallet: 10, badges: [0, 1], champion: false, eliteStep: 0, gifted: true, roam: {}, weekShift: 0, reports: {}, hsStarted: started, fame: started ? { at: 1 } : null }))
+        const f = document.createElement('iframe'); f.id = 'game'; f.style.cssText = 'width:420px;height:900px;border:0'; f.src = '/rpg/index.html?app=1&u=u1'
+        RUN++; document.body.replaceChildren(f)
+      }, started)
+      const frame = await (await page.waitForSelector('#game')).contentFrame()
+      await frame.waitForFunction(() => window.__vvm && window.__vvm.realShelf, null, { timeout: 15000 })
+      await page.waitForTimeout(1200)
+      for (let t = 0; t < 4 && !(await frame.$('[data-buy="sup:potion"]')); t++) { await frame.evaluate(() => { document.getElementById('nextTap').value = 'none'; document.getElementById('home').click() }); await page.waitForTimeout(1500) }
+      await page.waitForTimeout(800)
+      assert.equal(!!(await frame.$('[data-buy="sup:prestige_token"]')), started, started ? 'on your shelf once you\'ve been there' : 'not before')
+      if (started) { await frame.click('[data-buy="sup:prestige_token"]'); await page.waitForTimeout(500); assert.match(await frame.textContent('.shelfpop'), /1 left today[\s\S]*Once per Pokémon/) }
+      assert.deepEqual(g.errors, [])
+    } finally { await g.close() }
+  }
+})
+
 test('accuracy down (Flash, Sand Attack, Smokescreen, Kinesis, Mud-Slap): your strike rings are dazzled, more each stage; a foe\'s Mud-Slap lowers yours', async () => {
   const g = await openGame()
   try {
@@ -627,7 +1121,7 @@ test('accuracy down (Flash, Sand Attack, Smokescreen, Kinesis, Mud-Slap): your s
         // A foe's Mud-Slap comes from its own move list, a copy without the flag: looked up by name.
         foeMudSlap: accDownOf(WILD_MOVES.ground.find((m) => m.name === 'MUD-SLAP')), tackle: accDownOf(WILD_MOVES.ground.find((m) => m.name === 'TACKLE')) }
     })
-    assert.deepEqual(r.lowering, ['FLASH', 'KINESIS', 'MUD-SLAP', 'SAND ATTACK', 'SMOKESCREEN'], 'every move that lowers accuracy')
+    assert.deepEqual(r.lowering, ['FLASH', 'KINESIS', 'MIRROR SHOT', 'MUD BOMB', 'MUD-SLAP', 'SAND ATTACK', 'SMOKESCREEN'], 'every move that lowers accuracy')
     assert.equal(r.looks[0].cls, 'ring', 'accuracy as normal: a plain ring')
     assert.deepEqual(r.looks.slice(1).map((x) => x.dz), ['1', '2', '3', '3'], 'one look per stage, the third the most (lower still looks like the third)')
     assert.ok(r.looks.slice(1, 4).every((x, i, a) => /dazzle/.test(x.cls) && (!i || (x.o < a[i - 1].o && x.b > a[i - 1].b))), `dimmer and blurrier each stage: ${JSON.stringify(r.looks)}`)
@@ -647,14 +1141,18 @@ test('attack effects: every move has its own look, and every one plays without e
       const A = { x: 100, y: 194 }, T = { x: 220, y: 114 }, el = document.getElementById('player'), recipes = {}
       const names = Object.keys(MOVEDEX)
       for (const name of names) recipes[name] = window.__fx.recipe(moveInfo(name))
+      // A thrown rock really flies: its pieces are on the layer mid-throw (they once went to a same-named function instead).
+      const layer = document.getElementById('fx'), thrown = window.__fx.strike(moveInfo('ROCK THROW'), A, T, el, true)
+      await new Promise((r) => setTimeout(r, 120)); const pieces = layer.childElementCount; await thrown
       // In batches, so the run is quick but the layer doesn't hold hundreds of particles at once.
       for (let i = 0; i < names.length; i += 12) await Promise.all(names.slice(i, i + 12).map(async (name) => {
         const mv = moveInfo(name); await window.__fx.strike(mv, A, T, el, true); window.__fx.impact(T, mv.type, true)
       }))
       const counts = {}; for (const R of Object.values(recipes)) counts[R] = (counts[R] ?? 0) + 1
-      return { recipes, counts, total: names.length }
+      return { recipes, counts, total: names.length, pieces }
     })
     for (const [name, R] of Object.entries(r.recipes)) assert.ok(typeof R === 'string' && R, `${name} has an effect`)
+    assert.ok(r.pieces >= 3, `Rock Throw's rocks are on screen mid-throw (${r.pieces})`)
     assert.ok(Object.keys(r.counts).length >= 25, `moves use many different effects (${Object.keys(r.counts).length})`)
     assert.ok(Math.max(...Object.values(r.counts)) < r.total * 0.25, `no one effect covers a quarter of the moves: ${JSON.stringify(r.counts)}`)
     assert.deepEqual(g.errors, [])
@@ -739,7 +1237,7 @@ test('in the app: the real machine, checkout, packs, sealed boxes and tokens go 
     // A stand-in for the VVM tab's bridge (lib/vending/gameBridge.ts) on the parent, and the game in a same-origin frame.
     await page.evaluate(() => {
       const calls = window.__calls = []
-      let balance = 10, owned = { potion: 2, move_disc: 1, full_heal: 1, hyper_potion: 2, max_revive: 1, ultra_ball: 3, thunder_stone: 1, linking_cord: 2, dragon_scale: 1, rematch_gym_1: 1, double_falkner_bugsy: 1 }
+      let balance = 10, owned = { potion: 2, move_disc: 1, full_heal: 1, hyper_potion: 2, max_revive: 1, ultra_ball: 3, thunder_stone: 1, linking_cord: 2, dragon_scale: 1, dawn_stone: 1, rematch_gym_1: 1, double_falkner_bugsy: 1 }
       window.__vvmApi = {
         async machine() { calls.push(['machine']); return { status: 'in_stock', cycle_no: 7, holder_id: null, holder_name: null, holder_expires: null, me: 'u1', cooldown_until: null, balance, wild: false, trainers: false, heal_price: 0.75,
           packs: [{ set_code: 'base2', set_name: 'Jungle', image: '/rpg/a/jungle-scyther.webp', quantity: 3, description: null }], tickets: [],
@@ -783,7 +1281,7 @@ test('in the app: the real machine, checkout, packs, sealed boxes and tokens go 
     assert.equal(await frame.evaluate(() => window.__vvm.bag.fullheal), 1, 'a bought Full Heal is a FULL HEAL in the Bag')
     assert.deepEqual(await frame.evaluate(() => [window.__vvm.bag.hyper, window.__vvm.bag.maxrevive]), [2, 1], 'bought Hyper Potions and a Max Revive are in the Bag')
     assert.equal(await frame.evaluate(() => window.__vvm.bag.ultra), 3, 'bought Ultra Balls are in the Bag')
-    assert.deepEqual(await frame.evaluate(() => [window.__vvm.bag.thunderstone, window.__vvm.bag.linkcable, window.__vvm.bag.dragonscale]), [1, 2, 1], 'bought evolution items are the game\'s own in the Bag')
+    assert.deepEqual(await frame.evaluate(() => [window.__vvm.bag.thunderstone, window.__vvm.bag.linkcable, window.__vvm.bag.dragonscale, window.__vvm.bag.dawnstone]), [1, 2, 1, 1], 'bought evolution items (the Dawn Stone too) are the game\'s own in the Bag')
     assert.equal(await frame.evaluate(() => window.__vvm.bag['rematch:gym_1']), 1, 'a bought rematch ticket is in the Bag, for that leader')
     assert.equal(await frame.evaluate(() => window.__vvm.bag['double:falkner_bugsy']), 1, 'and a bought double battle ticket, for that pair')
     // The wild pool is the machine of your latest real timer report (Timers tab), not one of the game's own.
@@ -1200,11 +1698,38 @@ test('the roaming legendaries are Articuno, Zapdos and Moltres, each with its ar
         kit: LEGENDS.filter((n) => { const sp = speciesByName(n); return !(sp && ART[sp.id] && ART[sp.id + 'b'] && ART['cry:' + sp.id] && LEGEND_MOVES[n]?.length === 3 && sp.capture === 3) }) }
     })
     assert.deepEqual(r.legends, ['ARTICUNO', 'ZAPDOS', 'MOLTRES'])
-    assert.deepEqual(r.roam, ['ARTICUNO', 'MOLTRES', 'ZAPDOS'], 'the birds roam; the saved Raikou no longer does')
+    assert.deepEqual(r.roam, ['ARTICUNO', 'MOLTRES', 'REGICE', 'REGIROCK', 'REGISTEEL', 'ZAPDOS'], 'the birds (and Hoenn & Sinnoh\'s Regis) roam; the saved Raikou no longer does')
     assert.deepEqual(r.zapdos, [10, 3, true], 'Zapdos as the save left it: its HP and the balls thrown at it')
     assert.ok(r.fresh); assert.deepEqual(r.levels, [40, 40, 40])
     assert.deepEqual(r.box, ['SUICUNE'], 'a dog already caught is still yours')
     assert.deepEqual(r.kit, [], 'each bird has its sprites, cry, three moves and a catch rate of 3')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh\'s roaming legendaries are Regirock, Regice and Registeel, at Lv 50, each with its art, cry and moves; they turn up there only, once Hoenn\'s 8 badges are held', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(1500)
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, picks = (n) => [...new Set(Array.from({ length: n }, (_, i) => v.pickLegend(() => i / n).name))].sort()
+      const out = { hsRoamers: HS_ROAMERS, levels: HS_ROAMERS.map((n) => v.ROAM[n]?.level), roamer: HS_ROAMERS.every((n) => v.ROAM[n]?.roamer),
+        kit: HS_ROAMERS.filter((n) => { const sp = speciesByName(n); return !(sp && ART[sp.id] && ART[sp.id + 'b'] && ART['cry:' + sp.id] && LEGEND_MOVES[n]?.length === 3 && sp.capture === 3) }),
+        kj: { open: v.roamOpen(), picks: picks(30) } }
+      v.setRegion('hs'); out.hs0 = { open: v.roamOpen(), picks: picks(30) }
+      for (let n = 16; n < 23; n++) v.hsBadges.push(n); out.hs7 = v.roamOpen()
+      v.hsBadges.push(23); out.hs8 = v.roamOpen()
+      v.hsBadges.length = 0; v.setRegion('kj')
+      return out
+    })
+    assert.deepEqual(r.hsRoamers, ['REGIROCK', 'REGICE', 'REGISTEEL'])
+    assert.deepEqual(r.levels, [50, 50, 50]); assert.ok(r.roamer)
+    assert.deepEqual(r.kit, [], 'each Regi has its sprites, cry, three moves and a catch rate of 3')
+    assert.deepEqual(r.kj, { open: true, picks: ['ARTICUNO', 'MOLTRES', 'ZAPDOS'] }, 'Kanto and Johto: the birds, never a Regi')
+    assert.deepEqual(r.hs0.picks, ['REGICE', 'REGIROCK', 'REGISTEEL'], 'Hoenn and Sinnoh: the Regis, never a bird')
+    assert.equal(r.hs0.open, false, 'not before any Hoenn badge'); assert.equal(r.hs7, false, 'nor with 7')
+    assert.equal(r.hs8, true, 'with all 8 of Hoenn\'s badges, they roam')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -1629,7 +2154,57 @@ test('rival: Alex\'s seven battles, their phases, teams, Full Restores and miles
     assert.ok(r.mins.every((m, i) => !i || m > r.mins[i - 1]), 'each battle is tougher than the last')
     assert.deepEqual(r.lv, [12, 14, 16], 'set levels, whatever yours are: the first battle 12-16')
     assert.ok(r.above.every((x) => x >= 3 && x <= 5), `battles 1-6: a few levels above the leader just beaten (${r.above})`)
-    assert.ok(r.lv7.at(-1) === 80 && r.lv7.slice(0, -1).every((x) => x >= 76 && x <= 79), `the last battle: the high 70s, the ace Lv 80 (${r.lv7})`)
+    assert.ok(r.lv7.at(-1) === 83 && r.lv7.slice(0, -1).every((x) => x >= 79 && x <= 82), `the last battle: around 80, the ace Lv 83 (${r.lv7})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('glitchers: Unc, Hoenn and Sinnoh\'s glitcher: six battles, three in each region, only there and only with the update on', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(() => {
+      const S = STORY.UNC
+      const b = S.battles.map((B, n) => {
+        const T = storyTrainer('UNC', n), sp = B.team.map(speciesByName)
+        return { team: B.team, min: B.min, after: B.after, size: B.team.length, types: new Set(sp.flatMap((s) => s?.types ?? [])).size, hard: T.hard, glitch: T.glitch, theme: T.theme, scene: T.scene,
+          missing: B.team.filter((x, i) => !sp[i] || !ART[sp[i].id] || !ART[sp[i].id + 'b'] || !ART['cry:' + sp[i].id]), lines: !!(B.intro?.length === 2 && B.outro?.length === 2 && B.gloat?.length === 2),
+          art: ['vs', 'face', 'body', 'down', 'faceDown'].every((k) => ART[T[k]]), aceMoves: T.movesFor(speciesByName(B.team.at(-1)))?.map((m) => m.name) ?? null }
+      })
+      const v = window.__vvm
+      v.setRival(7); v.setStory('HERB', 4); v.setStory('PAUL', 4); Object.assign(v.storyGap, { taps: 0, who: null })
+      const at = (n) => Array.from({ length: n }, (_, i) => 16 + i)
+      const due = (n) => { v.hsBadges.splice(0, 99, ...at(n)); return v.storyDue() }
+      v.setFame({ at: Date.now(), team: [] }); v.setHsStarted(true)
+      const kanto = (v.setRegion('kj'), due(2))   // not in Kanto & Johto
+      v.setRegion('hs')
+      const dueAt = [due(1), due(2)]
+      v.setStory('UNC', 1); dueAt.push(due(4), due(5))
+      v.setStory('UNC', 3); dueAt.push(due(9), due(10))
+      v.setStory('UNC', 5); dueAt.push(due(14), due(15))
+      v.setStory('UNC', 6); dueAt.push(due(16))   // all six beaten
+      v.setStory('UNC', 0); due(2); v.setHsLive(false); const off = v.storyDue(); v.setHsLive(true)
+      v.setStory('UNC', 0); v.setRegion('kj'); v.hsBadges.splice(0, 99)
+      return { b, kanto, dueAt, off, songs: b.every((x) => SONGS[x.theme]), scenes: b.every((x) => ART[`bg:${x.scene}_day`]), caps: S.battles.map((B) => HS_GYM_CAP[B.after]) }
+    })
+    const b = r.b
+    assert.equal(b.length, 6, 'six battles')
+    assert.deepEqual(b.map((x) => x.after), [2, 5, 7, 10, 13, 15], 'after 2, 5 and 7 Hoenn badges, then 2, 5 and 7 Sinnoh badges')
+    assert.deepEqual(b.flatMap((x) => x.missing), [], 'every Pokémon has its sprites and cry')
+    assert.ok(b.every((x) => x.art && x.hard && x.lines), 'his own art, his own words each battle, and he fights like a leader')
+    assert.ok(b.every((x, i) => !i || (x.size >= b[i - 1].size && x.min > b[i - 1].min)), 'the team only grows, and each battle is tougher')
+    assert.ok(b.every((x) => x.types >= x.size - 1), `balanced types (${b.map((x) => `${x.types}/${x.size}`).join(' ')})`)
+    assert.ok(b.every((x, i) => x.min >= r.caps[i]), 'each at or over the cap the badge before left')
+    assert.deepEqual(b.map((x) => x.team.at(-1)), ['MURKROW', 'HONCHKROW', 'HONCHKROW', 'HONCHKROW', 'HONCHKROW', 'HONCHKROW'], 'Murkrow grows into Honchkrow, his ace')
+    assert.ok(b[0].team.includes('MAGNEMITE') && b[1].team.includes('MAGNETON') && b[3].team.includes('MAGNEZONE'), 'Magnemite does the glitching, and evolves in Sinnoh')
+    assert.equal(b[0].aceMoves, null, 'the first ace has no special set yet')
+    assert.ok(b.slice(1).every((x) => x.aceMoves?.length === 3), 'from the second battle, Honchkrow fights with its stronger set')
+    assert.ok(b.every((x, i) => !i || x.glitch > b[i - 1].glitch), 'the glitching gets worse each battle')
+    assert.equal(r.kanto, null, 'never in Kanto & Johto')
+    assert.deepEqual(r.dueAt, [null, 'UNC', null, 'UNC', null, 'UNC', null, 'UNC', null], 'each due with its badge, not before; none after the sixth')
+    assert.equal(r.off, null, 'not with the Hoenn & Sinnoh update off')
+    assert.ok(r.songs && r.scenes, 'his battle themes and scenes exist')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -1719,7 +2294,7 @@ test('the Kanto League: Lorelei, Bruno, Agatha, Lance, then Red, on one ticket; 
     assert.ok(r.mins.every((m, i) => !i || m > r.mins[i - 1]), `each tougher than the last: ${r.mins}`)
     assert.ok(r.aces.every(([, lo, ace], i) => lo < ace && (!i || ace > r.aces[i - 1][2])), `every leader's ace above the last one's: ${JSON.stringify(r.aces)}`)
     assert.deepEqual(r.falkner, [9, 11, 13], 'Falkner: 9, then his ace at 13')
-    assert.ok(r.red.every((x) => x >= 70 && x <= 75), `Red in the low to mid 70s (${r.red})`)
+    assert.ok(r.red.every((x) => x >= 74 && x <= 78), `Red in the mid to high 70s (${r.red})`)
     assert.ok(r.same, 'a leader\'s levels don\'t follow yours')
     assert.equal(r.redL.restores, 3); assert.equal(r.redL.team.at(-1), 'PIKACHU')
     assert.deepEqual(r.missing, []); assert.ok(r.art, 'everyone has art (placeholders for the new faces)'); assert.ok(r.sig, 'every ace has its signature moves')
@@ -1785,7 +2360,7 @@ test('a roaming legendary gets easier to catch with every ball thrown at it, a q
   } finally { await g.close() }
 })
 
-test('a wild Pokémon is easier to catch at low HP and with a status: asleep or frozen ×2.5, paralyzed, burned or poisoned ×1.5', async () => {
+test('a wild Pokémon is easier to catch at low HP and with a status: asleep or frozen ×2.5, paralyzed, burned or poisoned ×1.5; stunned, ×1.5 more', async () => {
   const g = await openGame()
   try {
     await g.page.waitForTimeout(800)
@@ -1797,6 +2372,7 @@ test('a wild Pokémon is easier to catch at low HP and with a status: asleep or 
         full, low,
         status: ['slp', 'frz', 'par', 'brn', 'psn', 'tox'].map((s) => catchP(mon(100, s)) / full),
         lowSlp: catchP(mon(10, 'slp')), capped: shakeOdds({ max: 100, hp: 1, capture: 255, status: 'slp' }, 'great', 1.8),
+        stunned: shakeOdds(mon(100), 'ball', 1, true) ** 4 / full, stunnedSlp: shakeOdds(mon(100, 'slp'), 'ball', 1, true) ** 4 / full,
       }
     })
     assert.ok(r.low > r.full * 2, `low HP helps (${r.full.toFixed(3)} → ${r.low.toFixed(3)})`)
@@ -1805,6 +2381,8 @@ test('a wild Pokémon is easier to catch at low HP and with a status: asleep or 
     assert.ok([brn, psn, tox].every((x) => Math.abs(x - par) < 1e-9) && par > 1, 'paralysis, burn and poison help, and equally')
     assert.ok(r.lowSlp > r.low && r.lowSlp > r.status[0] * r.full, 'low HP and sleep stack')
     assert.equal(r.capped, 1, 'never above certain')
+    assert.ok(Math.abs(r.stunned - par) < 1e-9, `stunned (STUN): as much help as paralysis (${r.stunned.toFixed(3)})`)
+    assert.ok(r.stunnedSlp > slp, 'and on top of a status')
   } finally { await g.close() }
 })
 
@@ -1925,6 +2503,49 @@ test('mini-game inputs: streams are tracked, blasts charged, combos swiped, Dig 
   } finally { await g.close() }
 })
 
+test('Hoenn and Sinnoh mini games: the moves that go first dash, punches swing, fangs chomp, winds gust; played well they land PERFECT, played badly they miss', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const inputs = await page.evaluate(() => Object.fromEntries(['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED',
+      'FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH', 'THUNDER FANG', 'ICE FANG', 'POISON FANG', 'SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND', 'MUD BOMB'].map((n) => [n, MOVEDEX[n].input ?? 'ring'])))
+    for (const n of ['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED']) assert.equal(inputs[n], 'dash', n)
+    for (const n of ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH']) assert.equal(inputs[n], 'swing', n)
+    for (const n of ['THUNDER FANG', 'ICE FANG', 'POISON FANG']) assert.equal(inputs[n], 'chomp', n)
+    for (const n of ['SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND']) assert.equal(inputs[n], 'gust', n)
+    assert.equal(inputs['MUD BOMB'], 'ring', 'the rest keep the plain ring')
+    const r = await page.evaluate(async () => {
+      document.getElementById('home').style.display = 'none'; document.getElementById('battleL').style.display = 'block'
+      const v = window.__vvm, wait = (ms) => new Promise((res) => setTimeout(res, ms))
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' })), tap = async () => { key('keydown'); await wait(30); key('keyup') }
+      const until = async (f) => { for (let i = 0; i < 2000 && !f(); i++) await wait(2) }
+      const at = (sel) => document.querySelector(sel)?.dataset.at?.split(',').map(Number)
+      const beats = async (sel, off = 0) => { await until(() => at(sel)); for (const t of at(sel)) { await until(() => performance.now() >= t - 4 + off); await tap() } }
+      const out = {}
+      // Punches: stopped in the red; stopped at an end; never stopped.
+      let p = v.swingTap(160, 120); await until(() => { const n = document.querySelector('.swing .needle'); return n && Math.abs(parseFloat(n.style.left) - 50) < 2 }); await tap(); out.swingRed = (await p).label
+      p = v.swingTap(160, 120); await until(() => { const n = document.querySelector('.swing .needle'); return n && parseFloat(n.style.left) > 95 }); await tap(); out.swingEnd = (await p).label
+      out.swingNone = (await v.swingTap(160, 120)).label
+      // Dash: off the line on the green; a false start on the reds.
+      p = v.dashTap(160, 120); await until(() => document.querySelector('.lights.go')); await tap(); out.dashGo = (await p).label
+      p = v.dashTap(160, 120); await until(() => document.querySelector('.lights i.red')); await tap(); out.dashEarly = (await p).label
+      // Fangs: on both bites; a quarter-second late on each.
+      p = v.chompTap(160, 120); await beats('.jaws'); out.chompOn = (await p).label
+      p = v.chompTap(160, 120); await beats('.jaws', 330); out.chompLate = (await p).label
+      // Winds: each mote caught; mashing all the way through.
+      p = v.gustTap(160, 120, 1, 'bug'); await beats('.gust'); out.gustOn = (await p).label
+      p = v.gustTap(160, 120, 1, 'ghost'); let done = false; p.then(() => { done = true }); while (!done) { await tap(); await wait(40) } out.gustMash = (await p).label
+      return out
+    })
+    assert.equal(r.swingRed, 'PERFECT'); assert.equal(r.swingEnd, 'MISS'); assert.equal(r.swingNone, 'MISS')
+    assert.equal(r.dashGo, 'PERFECT'); assert.equal(r.dashEarly, 'MISS', 'a false start')
+    assert.equal(r.chompOn, 'PERFECT'); assert.match(r.chompLate, /OK|MISS/)
+    assert.equal(r.gustOn, 'PERFECT'); assert.equal(r.gustMash, 'MISS', 'mashing through the wind catches nothing')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('a Pokémon of two types learns moves of its second type too (Lv 8, 22, 38), and a loaded save catches up on ones it has passed', async () => {
   const g = await openGame()
   try {
@@ -1953,7 +2574,7 @@ test('balance: every leader, Elite Four member, Red, Alex, Herb and Paul, and ev
   try {
     await g.page.click('#mPlay'); await g.page.waitForTimeout(800)
     const rows = await g.page.evaluate(simulate, { N: 1000, SKILLS: { average: SKILLS.average }, ONLY: '', AIMS })
-    assert.ok(rows.length >= 56, `every fight simulated (${rows.length})`)
+    assert.ok(rows.length >= 71, `every fight simulated (${rows.length})`)
     const off = rows.filter((r) => Math.abs(r.average - r.aim) > 0.15).map((r) => `${r.group} ${r.name}: ${Math.round(r.average * 100)}% (aim ${Math.round(r.aim * 100)}%)`)
     assert.deepEqual(off, [], 'a fight drifted from its aim: re-tune it with `npm run sim:rpg`, or set its own aim in sim.mjs (AIMS)')
     assert.deepEqual(g.errors, [])
@@ -2012,6 +2633,33 @@ test('trainers and wild Pokémon keep pace with you only up to a few levels belo
     assert.deepEqual(r.wildOver, [r.gymAces[0], r.gymAces[0]], 'a Lv 40 lead meets wild Pokémon no higher than the first gym')
     assert.equal(r.capMorty, r.gymAces[3]); assert.equal(r.overMorty, r.gymAces[3], 'with three badges, the fourth gym sets the cap')
     assert.deepEqual(r.kanto, [KANTO_CAPS[0], KANTO_CAPS[2], 100], 'in the Kanto League, below the member you\'re on; no cap once Red is beaten')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('wild Pokémon and trainers are set around your team\'s average level, not just your lead', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, mk = (lv) => individual(speciesByName('PIKACHU'), lv, Math.random)
+      const range = (f) => { let lo = 99, hi = 0; for (let i = 0; i < 60; i++) { const l = f(); lo = Math.min(lo, l); hi = Math.max(hi, l) } return [lo, hi] }
+      // A Lv 10 lead with two Lv 4s behind it: the team's average is 6.
+      v.party.splice(0, 9, mk(10), mk(4), mk(4))
+      const out = { wild: range(() => v.wildLevel(speciesByName('PIDGEY'))) }
+      // A fainted lead still counts toward the average.
+      v.party[0].hp = 0; out.wildFainted = range(() => v.wildLevel(speciesByName('PIDGEY')))
+      // Part of the Hoenn & Sinnoh update: while it's off, your lead's level as before (the Lv 4 in front, the Lv 10 fainted).
+      v.party.splice(0, 9, mk(4), mk(10)); v.party[1].hp = 0
+      v.setHsLive(false); out.wildOff = range(() => v.wildLevel(speciesByName('PIDGEY'))); v.setHsLive(true)
+      out.wildOn = range(() => v.wildLevel(speciesByName('PIDGEY')))   // on: the average, 7
+      return out
+    })
+    assert.ok(r.wild[0] >= 3 && r.wild[1] <= 6, `wild levels follow the team's average of 6, not the Lv 10 lead (${r.wild})`)
+    assert.ok(r.wildFainted[0] >= 3 && r.wildFainted[1] <= 6, `a fainted Pokémon still counts toward the average (${r.wildFainted})`)
+    assert.ok(r.wildOff[0] >= 2 && r.wildOff[1] <= 4, `with the Hoenn & Sinnoh update off, wild levels follow your lead (${r.wildOff})`)
+    assert.ok(r.wildOn[0] >= 4 && r.wildOn[1] <= 7, `with it on, the team's average (${r.wildOn})`)
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -2099,6 +2747,26 @@ test('the wild pool turns over at midnight on Monday in Seattle, and its countdo
   } finally { await g.close() }
 })
 
+test('every everyday trainer and scalper has their own lines: eight intros, eight outros and five gloats or more, none another trainer also says', async () => {
+  const g = await openGame()
+  try {
+    await g.page.waitForTimeout(800)
+    const r = await g.page.evaluate(() => {
+      const said = new Map(), repeats = [], short = []
+      const norm = (l) => l.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
+      for (const T of SCALPERS) {
+        if (!(T.intro?.length >= 8 && T.outro?.length >= 8 && T.gloat?.length >= 5)) short.push(T.short)
+        const lines = [...T.intro, ...T.outro, ...T.gloat, ...(SOLO_DOUBLE[T.short] ?? [])].flat().concat(TEAM_UP[T.short] ?? [])
+        for (const l of lines) { const k = norm(l); if (said.has(k) && said.get(k) !== T.short) repeats.push(`${T.short}: "${l}" (also ${said.get(k)})`); said.set(k, T.short) }
+      }
+      return { short, repeats }
+    })
+    assert.deepEqual(r.short, [], 'every trainer has at least 8 intros, 8 outros and 5 gloats')
+    assert.deepEqual(r.repeats, [], 'no line is shared between two trainers')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('everyday trainers grow up with you: evolved teams late, their earliest stages retired, three or four Pokémon', async () => {
   const g = await openGame()
   try {
@@ -2169,8 +2837,8 @@ test('double battles: every pair is two you can beat, three each at their strong
         final: teams.flat().every((m) => finalForm(m.name) === m.name),
       }
     }))
-    assert.equal(r.length, 15, 'fifteen pairs')
-    assert.equal(new Set(r.map((p) => p.id)).size, 15, 'each once')
+    assert.equal(r.length, 30, 'thirty pairs')
+    assert.equal(new Set(r.map((p) => p.id)).size, 30, 'each once')
     for (const p of r) {
       assert.ok(p.ok, `${p.id}: both members are in the game`)
       assert.ok(p.talk, `${p.id}: an intro, an outro and a gloat for each`)
@@ -2184,12 +2852,13 @@ test('double battles: every pair is two you can beat, three each at their strong
       }
       assert.ok(p.final, `${p.id}: fully evolved`)
     }
-    assert.equal(r.find((p) => p.id === 'brock_misty').name, 'BROCK & MISTY')
+    assert.ok(r.find((p) => p.id === 'tateliza_juan').name === 'TATE&LIZA AND JUAN' && r.find((p) => p.id === 'brock_misty').name === 'BROCK & MISTY')
     assert.ok(r.some((p) => p.id === 'alex_red'), 'Alex and Red, together')
     // The migration (v109) has a ticket for each pair, needing exactly these two battles.
-    const sql = readFileSync(new URL('../../supabase/migrations/v109_double_battles.sql', import.meta.url), 'utf8')
+    const sql = ['v109_double_battles.sql', 'v111_hoenn_sinnoh_double_battles.sql'].map((f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), 'utf8')).join('\n')
+    // v111 lists every pair's milestones again (it redefines double_milestones): the last listing of each counts.
     const rows = Object.fromEntries([...sql.matchAll(/\('double_(\w+)', '([a-z]+:[A-Z0-9]+)', '([a-z]+:[A-Z0-9]+)'\)/g)].map((m) => [m[1], [m[2], m[3]]]))
-    const supplies = [...sql.matchAll(/\('double_(\w+)', 'item'/g)].map((m) => m[1])
+    const supplies = [...new Set([...sql.matchAll(/\('double_(\w+)', 'item'/g)].map((m) => m[1]))]
     assert.deepEqual(Object.keys(rows).sort(), r.map((p) => p.id).sort(), 'a milestone row for each pair')
     assert.deepEqual(supplies.sort(), r.map((p) => p.id).sort(), 'a supply for each pair')
     for (const p of r) assert.deepEqual(rows[p.id], p.milestones, `${p.id}: the server checks the same two battles`)
@@ -2213,7 +2882,8 @@ test('double battles: a pair picks attacks to finish what the partner started, a
     const { page } = g
     await page.click('#mPlay'); await page.waitForTimeout(500)
     const r = await page.evaluate(() => {
-      const mk = (n, lv = 60) => { const m = individual(speciesByName(n), lv, Math.random); m.hp = m.stats.hp; return m }
+      // Middling IVs and nature for all (random ones failed this now and then, an unlucky Gyarados against lucky Arcanine).
+      const mk = (n, lv = 60) => { const m = individual(speciesByName(n), lv, () => 0.5); m.hp = m.stats.hp; return m }
       const surf = { ...MOVEDEX.SURF, name: 'SURF', kind: 'strike' }, tackle = { ...MOVEDEX.TACKLE, name: 'TACKLE', kind: 'strike' }
       const user = mk('GYARADOS'), a = mk('ARCANINE'), b = mk('ARCANINE')
       // Surf hits both of yours (SPREAD): worth it beside a Water type, not beside a Fire type it would hurt.
@@ -2326,23 +2996,161 @@ test('shiny Pokémon: every shiny sprite loads, and shininess survives evolution
       const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src })
       const broken = []
       for (const id of SHINY_IDS) for (const k of ['s' + id, 's' + id + 'b']) if (!(await img(ART[k]))) broken.push(k)
-      // Every wild species, and everything it evolves into, has its shiny.
-      const evos = DATA.evos ?? {}, reach = new Set(DATA.wild.map((w) => w.name)), q = [...reach]
-      while (q.length) for (const e of evos[q.pop()] ?? []) if (!reach.has(e.to)) { reach.add(e.to); q.push(e.to) }
+      // Every wild species (Kanto and Johto's, Hoenn and Sinnoh's), and everything it evolves into by level, stone or trade, has its shiny.
+      const evos = DATA.evos ?? {}, reach = new Set([...DATA.wild.map((w) => w.name), ...HOENN_SINNOH_WILD]), q = [...reach]
+      while (q.length) { const n = q.pop(); for (const e of [...(evos[n] ?? []), ...(EVO_HOW[n] ?? [])]) if (e.to && !reach.has(e.to)) { reach.add(e.to); q.push(e.to) } }
       const uncovered = [...reach].filter((n) => !SHINY_IDS.has(speciesByName(n).id))
       const m = individual(speciesByName('PIDGEY'), 18, Math.random); m.shiny = true
       const before = spr(m), back = spr(m, true)
       evolveInto(m, 'PIDGEOTTO')
       const plain = individual(speciesByName('PIDGEY'), 5, Math.random)
-      return { broken, uncovered, n: SHINY_IDS.size, before, back, after: spr(m), kept: JSON.parse(JSON.stringify(m)).shiny, plain: spr(plain) }
+      // A Hoenn one, and a shiny Murkrow through the Dusk Stone into Sinnoh's Honchkrow.
+      const zig = individual(speciesByName('ZIGZAGOON'), 10, Math.random); zig.shiny = true
+      const crow = individual(speciesByName('MURKROW'), 30, Math.random); crow.shiny = true; evolveInto(crow, 'HONCHKROW')
+      return { broken, uncovered, n: SHINY_IDS.size, before, back, after: spr(m), kept: JSON.parse(JSON.stringify(m)).shiny, plain: spr(plain), zig: spr(zig), crow: spr(crow, true) }
     })
     assert.deepEqual(r.broken, [], 'every shiny sprite loads')
     assert.deepEqual(r.uncovered, [], 'every Pokémon you can meet wild, or evolve one into, has a shiny')
     assert.ok(r.n >= 200, `${r.n} shiny species`)
     assert.equal(r.before, '/rpg/a/shiny/16.gif'); assert.equal(r.back, '/rpg/a/shiny/16-back.gif')
     assert.equal(r.after, '/rpg/a/shiny/17.gif', 'still shiny after evolving'); assert.equal(r.kept, true, 'and in the save')
+    assert.equal(r.zig, '/rpg/a/shiny/263.gif', 'Hoenn and Sinnoh ones have theirs'); assert.equal(r.crow, '/rpg/a/shiny/430-back.gif', 'and keep it through a stone')
     assert.equal(r.plain, '/rpg/a/16.gif', 'an ordinary one keeps its usual sprite')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
 
+
+test("the Hoenn & Sinnoh update's switch: off, none of it (the region, the tactics, the new trainers, Pokémon and moves); on, all of it", async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      const v = window.__vvm, out = { on: {}, off: {} }
+      const old = [...new Map([...DATA.starters, ...DATA.wild, ...DATA.trainer, ...DATA.forms].filter((s) => !v.HS_NEW_SPECIES.has(s.name)).map((s) => [s.name, s])).values()]
+      const probe = (k) => {
+        const grovyle = individual(speciesByName('GROVYLE'), 60, Math.random)
+        const punchy = individual(speciesByName('MACHOKE'), 40, Math.random)
+        // Every evolution into one of the update's species from one that was already in the game: Yanma's (knowing
+        // Ancient Power), Gligar's and Sneasel's (full Bond at night), and by level or item from any other.
+        const evos = new Set(), night = timeOfDay() === 'night'
+        for (const sp of old) {
+          for (let pick = 0; pick < (DATA.evos?.[sp.name]?.length ?? 0); pick++) { const m = individual(sp, 100, Math.random); m.evoPick = pick; const e = evoDue(m); if (e) evos.add(e.to) }
+          for (const rule of EVO_HOW[sp.name] ?? []) {
+            const m = individual(sp, 60, Math.random); m.bond = 100; if (rule.move) learn(m).learned.push(rule.move)
+            if (rule.item) { const e = evoByItem(m, rule.item, { [rule.item]: 1, [rule.needs]: 1 }); if (e.rule) evos.add(e.rule.to) }
+            else if (!rule.time || (rule.time === 'night') === night) { const e = evoDue(m); if (e) evos.add(e.to) }
+          }
+        }
+        out[k] = {
+          live: v.hsLive, notactics: document.body.classList.contains('notactics'),
+          leafBlade: levelMoves(grovyle).some(([, n]) => n === 'LEAF BLADE'),
+          newDiscs: v.discPool().filter((n) => v.HS_NEW_MOVES.has(n)).length, icePunch: canLearnDisc(punchy, 'ICE PUNCH'),
+          newCrew: NEW_CREW.some((T) => v.crewLive(T)) || v.crewLive(MALIK), rose: v.crewLive(ROSE),
+          newEvos: [...evos].filter((n) => v.HS_NEW_SPECIES.has(n)).length,
+          perfect: takenOf({ r: 'parry', perfect: true }), heavy: heavyRoll({ power: 120 }, { hard: true }, () => 0, true), guard: guardCost({ r: 'parry', perfect: false }),
+          stun: stunFromStrike('PERFECT', 2, 'BRICK BREAK') + stunFromDefend({ r: 'parry', perfect: true }),
+          tips: Object.keys(tutorialTips()).filter((t) => TACTIC_TIPS.includes(t)).length,
+          region: v.region,
+          weather: ['SANDSTORM', 'HAIL'].filter((n) => v.discPool().includes(n) || canLearnDisc(individual(speciesByName('GOLEM'), 40, Math.random), n)).length,
+          tyranitar: foeStatusMove(individual(speciesByName('TYRANITAR'), 60, Math.random), () => 0, false),
+        }
+      }
+      // A save in Hoenn & Sinnoh, with the update on; then off (as a member's machine answers), then on again.
+      v.setFame({ at: Date.now(), team: [] }); v.setHsStarted(true); v.setRegion('hs')
+      probe('on'); v.setHsLive(false); probe('off')
+      // Held items and ghost teams, off: no foe or Pokémon holds anything, no HELD pocket, no ghosts at the machine, and a
+      // badge won now is owed its Gym Leader's item, handed over once the update is live.
+      v.setTutorialDone(true); if (!v.party.length) v.party.push(individual(speciesByName('PIKACHU'), 30, Math.random))
+      v.setGhostList([{ key: 'g1', name: 'GHOSTY', team: [v.ghostOf(individual(speciesByName('GENGAR'), 30, Math.random))] }])
+      const foes = [individual(speciesByName('ONIX'), 30, Math.random), individual(speciesByName('STEELIX'), 40, Math.random)]
+      giveFoeItems({ hard: true, type: 'steel' }, foes)
+      v.party[0].item = 'leftovers'
+      v.badges.push(0)   // Falkner's: SHARP BEAK
+      v.catchUpHolds()
+      out.offItems = { foes: foes.filter((m) => m.item).length, held: !!heldOf(v.party[0]), tab: /data-tab="held"/.test(v.bagList()), ghost: !!v.ghostDue(true), beak: v.bag.sharpbeak ?? 0 }
+      v.setHsLive(true); out.back = v.hsLive
+      giveFoeItems({ hard: true, type: 'steel' }, foes)
+      out.onItems = { foes: foes.filter((m) => m.item).length, held: !!heldOf(v.party[0]), tab: /data-tab="held"/.test(v.bagList()), ghost: !!v.ghostDue(true), beak: v.bag.sharpbeak ?? 0, owed: v.heldFor.includes(0) }
+      delete v.party[0].item
+      return out
+    })
+    assert.equal(r.on.live, true, 'outside the app (and for admins) it is on')
+    assert.ok(r.on.leafBlade && r.on.newDiscs > 0 && r.on.icePunch && r.on.newCrew && r.on.newEvos > 0 && r.on.tips === 5, `on: the new moves, discs, trainers and evolutions (${JSON.stringify(r.on)})`)
+    assert.deepEqual([r.on.perfect, r.on.heavy, r.on.guard > 0, r.on.stun > 0, r.on.notactics, r.on.region], [0.1, true, true, true, false, 'hs'], 'on: the battle tactics, and the save stays in Hoenn & Sinnoh')
+    assert.deepEqual(r.off, { live: false, notactics: true, leafBlade: false, newDiscs: 0, icePunch: false, newCrew: false, rose: true, newEvos: 0, perfect: 0, heavy: false, guard: 0, stun: 0, tips: 0, region: 'kj', weather: 0, tyranitar: r.off.tyranitar },
+      'off: no new moves (by level or disc), trainers, evolutions or tactics (a PERFECT parry blocks it all), and back in Kanto & Johto')
+    assert.notEqual(r.off.tyranitar, 'SANDSTORM', 'off: Tyranitar doesn\'t whip up a sandstorm'); assert.equal(r.on.tyranitar, 'SANDSTORM', 'on: it does')
+    assert.equal(r.on.weather, 2, 'on: Sandstorm and Hail discs')
+    assert.equal(r.back, true)
+    assert.deepEqual(r.offItems, { foes: 0, held: false, tab: false, ghost: false, beak: 0 }, 'off: no held items anywhere, no HELD pocket, no ghost teams, and no Gym Leader\'s item yet')
+    assert.deepEqual(r.onItems, { foes: 1, held: true, tab: true, ghost: true, beak: 1, owed: true }, 'on again: the ace holds its item, the HELD pocket and ghosts are back, and the owed SHARP BEAK is handed over')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('abilities and type immunities (the Hoenn & Sinnoh update): each species has one, with what it does, they change hits and statuses as they should, and the switch hides them', async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      const mk = (n, hpShare = 1) => { const m = individual(speciesByName(n), 50, () => 0.5); m.hp = Math.ceil(m.stats.hp * hpShare); return m }
+      const first = (a) => ABILITY_SPECIES[a].split(', ')[0]
+      const eq = { name: 'EARTHQUAKE', ...MOVEDEX.EARTHQUAKE }, fire = { name: 'EMBER', ...MOVEDEX.EMBER }
+      const out = {
+        unknown: Object.keys(ABILITY_OF).filter((n) => !speciesByName(n)),
+        noText: [...new Set(Object.values(ABILITY_OF))].filter((a) => !ABILITY_TEXT[a]),
+        covered: giftable().filter((s) => ABILITY_OF[s.name]).length / giftable().length,
+        gyarados: abilityOf(mk('GYARADOS')), gengar: abilityOf(mk('GENGAR')),
+        levitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff,
+        moldBreaker: abilityHit(mk('RAMPARDOS'), mk('BRONZOR'), eq).eff,
+        thickFat: abilityHit(mk('CHARIZARD'), mk(first('THICK FAT')), fire).mult,
+        blazeFull: abilityHit(mk('CHARIZARD'), mk('SNORLAX'), fire).mult, blazeLow: abilityHit(mk('CHARIZARD', 0.3), mk('SNORLAX'), fire).mult,
+        limber: canTake(mk(first('LIMBER')), 'par'),
+        sandVeil: weatherChip('sand', mk(first('SAND VEIL'))) === 0 || WEATHER_SAFE.sand.some((t) => mk(first('SAND VEIL')).types.includes(t)),
+        row: abilityRow(mk('GYARADOS')), immune: soften(gameMult('ground', ['flying'])),
+      }
+      window.__vvm.setHsLive(false)
+      Object.assign(out, { offImmune: soften(gameMult('ground', ['flying'])), offAbility: abilityOf(mk('GYARADOS')), offLevitate: abilityHit(mk('TYRANITAR'), mk('BRONZOR'), eq).eff, offRow: abilityRow(mk('GYARADOS')) })
+      window.__vvm.setHsLive(true)
+      return out
+    })
+    assert.deepEqual(r.unknown, [], 'every species with an ability is in the game')
+    assert.deepEqual(r.noText, [], 'every ability says what it does')
+    assert.ok(r.covered > 0.85, `most species have one (${Math.round(r.covered * 100)}%)`)
+    assert.equal(r.gyarados, 'INTIMIDATE'); assert.equal(r.gengar, 'LEVITATE', "Gengar's Gen 3/4 ability")
+    assert.equal(r.levitate, 0, 'Levitate takes Ground in')
+    assert.equal(r.immune, 0, 'an immunity is a real one'); assert.equal(r.offImmune, 0.5, 'off: half, as before')
+    assert.ok(r.moldBreaker > 0, 'Mold Breaker hits through it')
+    assert.equal(r.thickFat, 0.5); assert.equal(r.blazeFull, 1); assert.equal(r.blazeLow, 1.5)
+    assert.equal(r.limber, false, "Limber can't be paralyzed"); assert.ok(r.sandVeil, "Sand Veil isn't hurt by a sandstorm")
+    assert.match(r.row, /INTIMIDATE/, 'the stats page shows it')
+    assert.equal(r.offAbility, null, 'off: no abilities'); assert.ok(r.offLevitate > 0, 'off: Levitate does nothing'); assert.equal(r.offRow, '')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped moves, and comes back as the same Pokémon', async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.ghostOf)
+    const r = await g.page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('GENGAR'), 42, Math.random); learnAtLevel(m)
+      const gh = v.ghostOf(m), back = v.ghostMon(gh), bad = v.ghostMon({ id: 99999, name: 'NOPE', level: 5 })
+      return { gh, same: JSON.stringify(back.stats) === JSON.stringify(m.stats), level: back.level, nature: back.nature[0], moves: (back.ghostMoves ?? []).map((x) => x.name), equipped: movesOf(m), bad,
+        clamp: v.ghostMon({ ...gh, level: 500, ivs: { hp: 99, atk: -4 } }).level, max: v.GHOST_MAX,
+        own: v.ghostIntro({ key: 'k', intro: ['  Hi\tthere  ', '', 'x'.repeat(90), 'third'] }), def: v.ghostIntro({ key: 'k' }), def2: v.ghostIntro({ key: 'k', intro: ['   '] }), defs: v.GHOST_INTROS }
+    })
+    assert.equal(r.max, 4, 'four at most')
+    assert.deepEqual(Object.keys(r.gh).sort(), ['id', 'ivs', 'level', 'moves', 'name', 'nature', 'shiny'])
+    assert.ok(r.same, 'the same stats')
+    assert.equal(r.level, 42); assert.equal(r.nature, r.gh.nature)
+    assert.ok(r.moves.length && r.moves.every((n) => r.equipped.includes(n)), `its own equipped attacks (${r.moves})`)
+    assert.equal(r.bad, null, 'not a Pokémon: left out')
+    assert.equal(r.clamp, 100, 'levels capped')
+    assert.deepEqual(r.own, ['Hi there', 'x'.repeat(70)], 'a player\'s own intro: tidied, two lines, 70 characters each')
+    assert.ok(r.defs.some((d) => JSON.stringify(d) === JSON.stringify(r.def)), 'none written: one of the defaults')
+    assert.deepEqual(r.def2, r.def, 'blank lines count as none, and a ghost keeps the same default')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
