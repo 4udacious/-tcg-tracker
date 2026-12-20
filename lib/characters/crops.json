@@ -60,10 +60,6 @@
   "CH014/challenge": {"dx": 0.03},
   "CH014/victory": {"dx": 0.09, "dy": -0.06},
   "CH014/defeated": {"dx": -0.11, "dy": 0.03},
-  "CH015": {"dx": -0.02, "dy": 0.17},
-  "CH015/challenge": {"dx": -0.05, "dy": 0.11},
-  "CH015/victory": {"dy": -0.09},
-  "CH015/defeated": {"dx": 0.08, "dy": -0.23},
   "CH016": {"dx": -0.14, "dy": 0.24},
   "CH016/neutral": {"dx": -0.04},
   "CH016/annoyed": {"dx": -0.04},
@@ -137,5 +133,11 @@
   "CH030/defeated": {"dx": -0.23, "dy": 0.17},
   "CH031": {"dy": -0.11, "scale": 0.74},
   "CH031/challenge": {"dx": -0.04},
-  "CH031/defeated": {"dy": -0.12, "scale": 1.2}
+  "CH031/defeated": {"dy": -0.12, "scale": 1.2},
+  "CH032": {"dy": -0.1, "scale": 0.74},
+  "CH032/defeated": {"dy": -0.14},
+  "CH033": {"dy": -0.1, "scale": 0.74},
+  "CH033/defeated": {"dy": -0.14},
+  "CH034": {"dy": -0.08, "scale": 0.88},
+  "CH034/defeated": {"dx": 0.08, "dy": -0.02, "scale": 1.35}
 }

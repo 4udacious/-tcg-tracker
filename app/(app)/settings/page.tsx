@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
 import { useSettings, updateSettings, haptic, DEFAULT_SETTINGS, type Settings } from '@/lib/settings'
 import { playPackSound, setPackSoundsMuted, usePackSoundsMuted } from '../vending/packSounds'
 import { Card } from '@/components/ui/Card'
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { createClient } from '@/lib/supabase/client'
 import { START_TABS, START_TAB_COOKIE, type StartTab } from '@/lib/startTab'
+import { POSES, POSE_LABELS, characterById, characterSrc, readChoice, type Choice, type Pose } from '@/lib/characters'
 
 /*
  * Per-device settings: a phone and a laptop can each be set up their own way.
@@ -44,6 +46,7 @@ export default function SettingsPage() {
 
       <Group title="Profile">
         <DisplayNameRow />
+        <PoseRow />
       </Group>
 
       <Group title="App">
@@ -207,6 +210,59 @@ function DisplayNameRow() {
           className="min-w-0 flex-1 bg-paper border border-card-border rounded-xl px-3 min-h-10 text-sm outline-none focus:border-signal focus:ring-2 focus:ring-signal/20 placeholder:text-muted" />
         <Button type="submit" disabled={!changed || busy}>{busy ? 'Saving…' : 'Save'}</Button>
       </form>
+    </Row>
+  )
+}
+
+/**
+ * Your picture's pose (v138's character_set_pose): the character and colourway you picked with Alex are for keeps,
+ * but the pose can change whenever you like. Saved to your account, so it's your picture everywhere.
+ */
+function PoseRow() {
+  const toast = useToast()
+  const router = useRouter()
+  const [choice, setChoice] = useState<Choice | null | undefined>(undefined)
+  const [busy, setBusy] = useState<Pose | null>(null)
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return
+      const { data } = await supabase.from('profiles').select('avatar').eq('id', user.id).single()
+      setChoice(readChoice((data as { avatar?: unknown } | null)?.avatar))
+    })
+  }, [])
+  if (choice === undefined) return null
+  const ch = choice && characterById(choice.c)
+  if (!choice || !ch) {
+    return <Row label="Your picture" hint="Pick your character with Alex in the battle game. Then you can change their pose here.">{null}</Row>
+  }
+
+  async function pick(pose: Pose) {
+    if (!choice || pose === choice.pose || busy) return
+    setBusy(pose)
+    const { data, error } = await createClient().rpc('character_set_pose', { p_pose: pose })
+    setBusy(null)
+    if (error || !(data as { ok?: boolean } | null)?.ok) { toast.error('Could not change your pose. Try again.'); return }
+    setChoice({ ...choice, pose })
+    toast.ok(`Pose saved: ${POSE_LABELS[pose]}`)
+    router.refresh()   // the header's picture, with the new pose
+  }
+
+  return (
+    <Row label="Your picture's pose" hint={`${ch.name} stays yours for keeps, but you can change the pose whenever you like.`}>
+      <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="Pose">
+        {POSES.map((pose) => {
+          const on = pose === choice.pose
+          return (
+            <button key={pose} type="button" role="radio" aria-checked={on} disabled={!!busy} onClick={() => pick(pose)}
+              className={`flex flex-col items-center gap-1 rounded-xl p-1 text-[10px] ${on ? 'ring-2 ring-signal bg-signal/10 font-semibold' : 'hover:bg-paper'} ${busy === pose ? 'opacity-60' : ''}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={characterSrc(choice.c, choice.p, pose)} alt="" className="w-full aspect-square rounded-full bg-paper border border-card-border" />
+              <span className="leading-tight">{POSE_LABELS[pose]}</span>
+            </button>
+          )
+        })}
+      </div>
     </Row>
   )
 }

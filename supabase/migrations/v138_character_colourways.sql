@@ -5,6 +5,9 @@
 -- Colourways nobody has picked are the battle game's everyday trainers (public/rpg/game.js, drawn trainers), so it
 -- reads the taken ones (characters_taken) to leave those out.
 --
+-- Members can also change their pose whenever they like (character_set_pose, Settings → Profile): the character and
+-- colourway stay theirs for keeps, the pose is just how their picture looks.
+--
 -- Needs v136. If members already share a colourway (v136 let them), the unique index below fails: reset all but the
 -- first of them (character_reset) and run it again.
 --
@@ -50,7 +53,29 @@ language sql stable security definer set search_path to 'public' as $$
     from public.profiles where avatar is not null and public.is_member()
 $$;
 
+/**
+ * Members: show your character in another pose (Settings). Only the pose changes; {ok: false, reason: 'none'} if you
+ * haven't picked a character yet.
+ */
+create or replace function public.character_set_pose(p_pose text)
+returns jsonb
+language plpgsql security definer set search_path to 'public' as $$
+declare me uuid := auth.uid(); v jsonb;
+begin
+  if me is null or not public.is_member() then raise exception 'members_only' using errcode = 'P0001'; end if;
+  if coalesce(p_pose, '') not in ('neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated') then
+    raise exception 'Unknown pose' using errcode = '22023';
+  end if;
+  update public.profiles set avatar = jsonb_set(avatar, '{pose}', to_jsonb(p_pose)), avatar_at = now()
+   where id = me and avatar is not null
+  returning avatar into v;
+  if v is null then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
+  return jsonb_build_object('ok', true, 'chosen', v);
+end $$;
+
 revoke all on function public.character_save(text, text, text) from public, anon;
 grant execute on function public.character_save(text, text, text) to authenticated;
 revoke all on function public.characters_taken() from public, anon;
 grant execute on function public.characters_taken() to authenticated;
+revoke all on function public.character_set_pose(text) from public, anon;
+grant execute on function public.character_set_pose(text) to authenticated;
