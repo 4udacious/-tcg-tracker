@@ -1698,11 +1698,38 @@ test('the roaming legendaries are Articuno, Zapdos and Moltres, each with its ar
         kit: LEGENDS.filter((n) => { const sp = speciesByName(n); return !(sp && ART[sp.id] && ART[sp.id + 'b'] && ART['cry:' + sp.id] && LEGEND_MOVES[n]?.length === 3 && sp.capture === 3) }) }
     })
     assert.deepEqual(r.legends, ['ARTICUNO', 'ZAPDOS', 'MOLTRES'])
-    assert.deepEqual(r.roam, ['ARTICUNO', 'MOLTRES', 'ZAPDOS'], 'the birds roam; the saved Raikou no longer does')
+    assert.deepEqual(r.roam, ['ARTICUNO', 'MOLTRES', 'REGICE', 'REGIROCK', 'REGISTEEL', 'ZAPDOS'], 'the birds (and Hoenn & Sinnoh\'s Regis) roam; the saved Raikou no longer does')
     assert.deepEqual(r.zapdos, [10, 3, true], 'Zapdos as the save left it: its HP and the balls thrown at it')
     assert.ok(r.fresh); assert.deepEqual(r.levels, [40, 40, 40])
     assert.deepEqual(r.box, ['SUICUNE'], 'a dog already caught is still yours')
     assert.deepEqual(r.kit, [], 'each bird has its sprites, cry, three moves and a catch rate of 3')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh\'s roaming legendaries are Regirock, Regice and Registeel, at Lv 50, each with its art, cry and moves; they turn up there only, once Hoenn\'s 8 badges are held', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(1500)
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, picks = (n) => [...new Set(Array.from({ length: n }, (_, i) => v.pickLegend(() => i / n).name))].sort()
+      const out = { hsRoamers: HS_ROAMERS, levels: HS_ROAMERS.map((n) => v.ROAM[n]?.level), roamer: HS_ROAMERS.every((n) => v.ROAM[n]?.roamer),
+        kit: HS_ROAMERS.filter((n) => { const sp = speciesByName(n); return !(sp && ART[sp.id] && ART[sp.id + 'b'] && ART['cry:' + sp.id] && LEGEND_MOVES[n]?.length === 3 && sp.capture === 3) }),
+        kj: { open: v.roamOpen(), picks: picks(30) } }
+      v.setRegion('hs'); out.hs0 = { open: v.roamOpen(), picks: picks(30) }
+      for (let n = 16; n < 23; n++) v.hsBadges.push(n); out.hs7 = v.roamOpen()
+      v.hsBadges.push(23); out.hs8 = v.roamOpen()
+      v.hsBadges.length = 0; v.setRegion('kj')
+      return out
+    })
+    assert.deepEqual(r.hsRoamers, ['REGIROCK', 'REGICE', 'REGISTEEL'])
+    assert.deepEqual(r.levels, [50, 50, 50]); assert.ok(r.roamer)
+    assert.deepEqual(r.kit, [], 'each Regi has its sprites, cry, three moves and a catch rate of 3')
+    assert.deepEqual(r.kj, { open: true, picks: ['ARTICUNO', 'MOLTRES', 'ZAPDOS'] }, 'Kanto and Johto: the birds, never a Regi')
+    assert.deepEqual(r.hs0.picks, ['REGICE', 'REGIROCK', 'REGISTEEL'], 'Hoenn and Sinnoh: the Regis, never a bird')
+    assert.equal(r.hs0.open, false, 'not before any Hoenn badge'); assert.equal(r.hs7, false, 'nor with 7')
+    assert.equal(r.hs8, true, 'with all 8 of Hoenn\'s badges, they roam')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

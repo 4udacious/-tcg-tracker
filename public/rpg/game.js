@@ -6858,6 +6858,11 @@ Object.assign(TEAM_UP, {
  * to three times it after eight (LEGEND_WEAR, legendWear()). Like its HP, the
  * count carries over to whoever meets it next. Knocked out or caught, a fresh
  * one (full HP, new IVs and nature, no balls thrown) starts roaming in its place.
+ *
+ * Hoenn and Sinnoh have their own: Regirock, Regice and Registeel
+ * (HS_ROAMERS), at Lv 50, the same way. They roam only there, and only once
+ * you hold Hoenn's 8 badges (HS_ROAM_BADGES), when the cap is 55: below that
+ * they'd be far over the region's level caps. The birds stay in Kanto and Johto.
  */
 const LEGEND_LEVEL = 40
 const LEGEND_TURNS = 4      // the turns a roaming legendary attacks for before it flees
@@ -6866,7 +6871,14 @@ const LEGEND_WEAR = { per: 0.25, max: 3 }   // the catch rate grows by `per` for
 const legendWear = (m) => m.roamer ? Math.min(LEGEND_WEAR.max, 1 + LEGEND_WEAR.per * (m.balls ?? 0)) : 1
 const LEGEND_RATE = 0.04   // the share of wild encounters that turn out to be a roaming legendary
 const LEGENDS = ['ARTICUNO', 'ZAPDOS', 'MOLTRES']
+const HS_ROAMERS = ['REGIROCK', 'REGICE', 'REGISTEEL']   // Hoenn and Sinnoh's roaming legendaries
+const HS_LEGEND_LEVEL = 50
+const HS_ROAM_BADGES = 8   // Hoenn's badges it takes before the Regis turn up
+const ROAMERS = [...LEGENDS, ...HS_ROAMERS]
 const LEGEND_MOVES = {
+  REGIROCK: [S_('STONE EDGE', 'rock', 75, 'phys', 'thud'), S_('ROCK SLIDE', 'rock', 65, 'phys', 'thud', { ranged: true }), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
+  REGICE: [S_('ICE BEAM', 'ice', 75, 'spec', 'whoosh', { ranged: true }), S_('THUNDERBOLT', 'electric', 65, 'spec', 'zap', { ranged: true }), L_('BLIZZARD', 'ice', 65, 'spec', 'wave', 'whoosh')],
+  REGISTEEL: [S_('FLASH CANNON', 'steel', 75, 'spec', 'zap', { ranged: true }), S_('IRON HEAD', 'steel', 70, 'phys', 'thud'), L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake')],
   ARTICUNO: [S_('ICE BEAM', 'ice', 75, 'spec', 'whoosh', { ranged: true }), S_('AIR SLASH', 'flying', 65, 'spec', 'whoosh', { ranged: true }), L_('BLIZZARD', 'ice', 65, 'spec', 'wave', 'whoosh')],
   ZAPDOS: [S_('THUNDERBOLT', 'electric', 75, 'spec', 'zap', { ranged: true }), S_('DRILL PECK', 'flying', 70, 'phys', 'whoosh'), L_('DISCHARGE', 'electric', 60, 'spec', 'current', 'zap')],
   MOLTRES: [S_('FLAMETHROWER', 'fire', 75, 'spec', 'whoosh', { ranged: true }), S_('AIR SLASH', 'flying', 65, 'spec', 'whoosh', { ranged: true }), L_('HEAT WAVE', 'fire', 65, 'spec', 'wave', 'whoosh')],
@@ -12325,7 +12337,7 @@ async function run(id) {
   /** Every fully evolved Pokémon the daily challenge can field (no legendaries), by name. */
   function dailyFinals() {
     const finals = new Map()
-    for (const sp of [...DATA.wild, ...DATA.trainer]) { const f = finalForm(sp.name), s = speciesByName(f); if (s && ART[s.id] && (HS_LIVE || !HS_NEW_SPECIES.has(f)) && !LEGENDS.includes(f) && !['MEWTWO', 'RAIKOU', 'ENTEI', 'SUICUNE'].includes(f)) finals.set(f, s) }
+    for (const sp of [...DATA.wild, ...DATA.trainer]) { const f = finalForm(sp.name), s = speciesByName(f); if (s && ART[s.id] && (HS_LIVE || !HS_NEW_SPECIES.has(f)) && !ROAMERS.includes(f) && !['MEWTWO', 'RAIKOU', 'ENTEI', 'SUICUNE'].includes(f)) finals.set(f, s) }
     return finals
   }
   /**
@@ -13013,11 +13025,15 @@ async function run(id) {
   const OTHERS = ['MAYA', 'SAM', 'JO']
   /** One of each legendary, roaming. A fresh one replaces any that's knocked out or caught. */
   const ROAM = {}
-  const spawnLegend = (name) => { const m = individual(speciesByName(name), LEGEND_LEVEL, rand); m.roamer = true; ROAM[name] = m; renderRoamers(); return m }
-  const pickLegend = (r = flavor) => ROAM[LEGENDS[Math.floor(r() * LEGENDS.length)]]
+  const spawnLegend = (name) => { const m = individual(speciesByName(name), HS_ROAMERS.includes(name) ? HS_LEGEND_LEVEL : LEGEND_LEVEL, rand); m.roamer = true; ROAM[name] = m; renderRoamers(); return m }
+  /** The ones roaming where you are: the Regis in Hoenn and Sinnoh, the birds in Kanto and Johto. */
+  const roamHere = () => (inHS() ? HS_ROAMERS : LEGENDS)
+  /** Whether they turn up for you here: the Regis once you hold Hoenn's 8 badges. */
+  const roamOpen = () => !inHS() || hsBadges.length >= HS_ROAM_BADGES
+  const pickLegend = (r = flavor) => { const l = roamHere(); return ROAM[l[Math.floor(r() * l.length)]] }
   const pct = (m) => Math.round(m.hp / m.stats.hp * 100)
   /** The testing panel's line: each one's HP as it stands. */
-  function renderRoamers() { const el = $('roamers'); if (el) el.innerHTML = LEGENDS.filter((n) => ROAM[n]).map((n) => `${n} <b>${pct(ROAM[n])}%</b>${ROAM[n].balls ? ` (${ROAM[n].balls} balls)` : ''}`).join(' · ') }
+  function renderRoamers() { const el = $('roamers'); if (el) el.innerHTML = ROAMERS.filter((n) => ROAM[n]).map((n) => `${n} <b>${pct(ROAM[n])}%</b>${ROAM[n].balls ? ` (${ROAM[n].balls} balls)` : ''}`).join(' · ') }
   /**
    * After a legendary battle, for any trainer: a fresh one if it was knocked
    * out or caught, otherwise it keeps its HP for whoever meets it next.
@@ -13176,7 +13192,7 @@ async function run(id) {
     const { enc } = rollTap(name, streams[name], forced)
     const found = !enc && forced === undefined ? rollFind() : null
     if (found) feed(`<b>${name}</b> found ${findText(found)} by the machine.`)
-    if (enc === 'wild' && streams[name]() < LEGEND_RATE) return otherLegend(name, streams[name])
+    if (enc === 'wild' && streams[name]() < LEGEND_RATE && roamOpen()) return otherLegend(name, streams[name])
     if (enc === 'wild') { const w = wildFrom(name, streams[name]); return feed(`<b>${name}</b> tapped: a wild <b>${w.name}</b> jumped out <small>(${seedOf(name).m.code}'s pool)</small>.`) }
     if (enc) return feed(`<b>${name}</b> tapped: ${ENC_TEXT[enc]}.`)
     if (machine.state !== 'in') return feed(`<b>${name}</b> tapped: ${machine.state === 'out' ? 'sold out' : 'under maintenance'}.`)
@@ -15294,8 +15310,8 @@ async function run(id) {
     await anim($(state === 'maint' ? 'maint' : 'attractRows'), [0, -4, 4, -3, 3, 0].map((v) => ({ transform: `translateX(${v}px)` })), { duration: 360 }).finished
     const b = bangOn($('home'), 150, 160); await W(560); b.remove()
     // Now and then, one of the roaming legendaries instead: the shared one, HP and all.
-    // Johto's roaming legendaries stay in Kanto and Johto (they're far over Hoenn's caps).
-    const roamer = legend || (!demoPlan && !inHS() && flavor() < LEGEND_RATE) ? pickLegend() : null
+    // The birds roam Kanto and Johto; the Regis, Hoenn and Sinnoh, once you hold Hoenn's 8 badges (roamOpen()).
+    const roamer = legend || (!demoPlan && roamOpen() && flavor() < LEGEND_RATE) ? pickLegend() : null
     const species = demoPlan ? DATA.wild.find((w) => w.name === demoPlan.wild) : window.__forceWild ? speciesByName(window.__forceWild) : wildFrom(YOU)   // from your seed's pool this week (__forceWild: testing only)
     const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
     if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < DIFFICULTY_SHINY[difficultyMode()] / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
@@ -15804,7 +15820,7 @@ async function run(id) {
   fit(); await W(200)
   if (MODE === 'duo') { await duoDemo(); if (live()) start(); return }
   if (MODE === 'gym') { await gymDemo(); if (live()) start(); return }
-  for (const n of LEGENDS) spawnLegend(n)
+  for (const n of ROAMERS) spawnLegend(n)
   // Before any interaction: the idle screen, and no toolbar yet.
   showLayer('home'); renderHome('idle'); showTools(false)
   $('feedList').innerHTML = ''; $('feed').hidden = true   // a fresh run: nobody else at the machine yet
@@ -16021,7 +16037,7 @@ async function run(id) {
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
     storyGap = { taps: 0, who: null, ...s.storyGap }
     // Only today's roamers: a save from when Raikou, Entei and Suicune roamed starts the birds fresh.
-    for (const [n, m] of Object.entries(s.roam ?? {})) if (LEGENDS.includes(n)) ROAM[n] = m
+    for (const [n, m] of Object.entries(s.roam ?? {})) if (ROAMERS.includes(n)) ROAM[n] = m
     weekShift = s.weekShift ?? 0; Object.assign(reports, s.reports ?? {})
     // Hoenn and Sinnoh: where you were (Kanto and Johto, if the region isn't open to this save), and its progress.
     hsStarted = !!s.hsStarted; hsBadges.splice(0, hsBadges.length, ...(Array.isArray(s.hsBadges) ? s.hsBadges : []))
@@ -16099,7 +16115,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
