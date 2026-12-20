@@ -1,4 +1,4 @@
-// The battle game in a real browser: a Potion on the bench, Herb's first story battle, and the Pokémon Center's free and paid heals, played. Alex's friendly battle in Hoenn.
+// The battle game in a real browser: a Potion on the bench, Herb's first story battle, and the Pokémon Center's free and paid heals, played. Alex's friendly battle in Hoenn. Silver after Wallace.
 // Part of `npm run test:rpg` (see game.test.mjs).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -308,6 +308,51 @@ test('the orientation teaches the battle tactics: Alex explains guard, calls a h
       [/That's their stun/, 'the stun bar'], [/Stunned!/, 'a stun'], [/my notes on guard/, 'the gift']]) assert.ok(has(re), `the orientation: ${what} (${r.said.slice(-6).join(' | ')})`)
     for (const p of ['HEAVY! DODGE IT', 'STUNNED!']) assert.ok(r.pops.includes(p), `and the pop: ${p} (${r.pops.join(' | ')}; around: ${r.said.slice(Math.max(0, r.said.findIndex((l) => /a heavy blow\./.test(l)) - 3), r.said.findIndex((l) => /a heavy blow\./.test(l)) + 6).join(' | ')})`)
     assert.deepEqual({ disc: r.disc, notes: r.notes, done: r.done, due: r.due }, { disc: 1, notes: 1, done: true, due: false }, 'the lesson\'s gift, and no lesson at the machine')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Silver after Wallace: Hoenn\'s Champion keeps the ticket for him, the ladder hides him, and beating him spends it', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const v = window.__vvm
+      v.setFame({ at: Date.now(), team: [] }); v.setRegion('hs'); v.setHsStarted(true); v.setRival(7)
+      for (let n = 16; n < 24; n++) if (!v.hsBadges.includes(n)) v.hsBadges.push(n)
+      Object.assign(v.hs, { hoenn: true, hoennStep: 0 }); v.hs.rival.step = 99
+      HOENN_ELITE.at(-1).team = ['WEAVILE']; delete HOENN_ELITE.at(-1).alts   // a short battle: this is about the ladder
+      const m = individual(speciesByName('GARCHOMP'), 62, Math.random); Object.assign(m.stats, { hp: 3000, atk: 900, spa: 900, def: 900, spd: 900, spe: 900 }); m.hp = 3000
+      v.party.splice(0, 9, m)
+      v.bag[v.leagueKey()] = 1; v.renderTools()
+      window.__seen = []
+      new MutationObserver(() => window.__seen.push(document.getElementById('vsImg').getAttribute('src'))).observe(document.getElementById('vsImg'), { attributes: true, attributeFilter: ['src'] })
+    })
+    await page.evaluate(() => document.getElementById('home').click())
+    for (let i = 0; i < 20 && !(await page.$('#sheetBody [data-tab]')); i++) {
+      await page.waitForTimeout(400)
+      await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
+    }
+    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
+    await page.dispatchEvent('#sheetBody [data-item="summon:hoenn"]', 'click'); await page.waitForTimeout(300)
+    const ladder = await page.textContent('#sheetBody')
+    assert.match(ladder, /SIDNEY.*PHOEBE.*GLACIA.*DRAKE.*WALLACE.*\?\?\?/s, 'the ladder shows all six, the last a mystery')
+    assert.doesNotMatch(ladder, /SILVER/, 'nothing names him before he turns up')
+    assert.match(ladder, /CHALLENGE \?\?\?/, 'already Champion: the mystery challenger is next')
+    assert.match(ladder, /battle 6 of 6/)
+    if (process.env.RPG_SHOTS) await page.screenshot({ path: `${process.env.RPG_SHOTS}/silver-ladder.png` })
+    await page.dispatchEvent('#sheetBody [data-elite="hoenn"]', 'click')
+    if (process.env.RPG_SHOTS) { await page.waitForTimeout(2200); await page.screenshot({ path: `${process.env.RPG_SHOTS}/silver-vs.png` }) }
+    let fought = false
+    for (let i = 0; i < 60 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
+    assert.ok(fought, 'Silver came out')
+    if (process.env.RPG_SHOTS) { await page.waitForTimeout(2500); await page.screenshot({ path: `${process.env.RPG_SHOTS}/silver-battle.png` }) }
+    for (let i = 0; i < 700; i++) { await bot.step(); if (!(await bot.inBattle()) && (await bot.atHome())) break }
+    const r = await page.evaluate(() => ({ hs: { hoenn: window.__vvm.hs.hoenn, silver: window.__vvm.hs.silver }, league: window.__vvm.leagueNow(), ticket: window.__vvm.bag['summon:hoenn'] ?? 0,
+      seen: [...new Set(window.__seen)], save: window.__vvm.saveData()?.hs?.silver }))
+    assert.ok(r.seen.includes('/rpg/a/gym-silver-vs.jpg'), `his VS picture (${r.seen.join(' ')})`)
+    assert.deepEqual(r, { ...r, hs: { hoenn: true, silver: true }, league: null, ticket: 0, save: true }, 'won: Silver beaten, the ticket spent, and saved')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
