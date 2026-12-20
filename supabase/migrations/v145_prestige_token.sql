@@ -12,5 +12,5 @@
 -- Safe to re-run: an admin's later edits to price or rate are kept.
 
 insert into public.vvm_supplies (key, kind, name, description, token_price, appearance_rate, is_active, sort_order, max_per_checkout, daily_limit) values
-  ('prestige_token', 'item', 'Prestige Token', 'A strong Pokémon starts again for Hoenn & Sinnoh: down to the bottom of your level range, every IV +10', 5.00, 2, true, 98, 1, 1)
+  ('prestige_token', 'item', 'Prestige Token', 'A strong Pokémon starts again for Hoenn & Sinnoh: down to the bottom of your level range, every IV +10 to 30', 5.00, 2, true, 98, 1, 1)
 on conflict (key) do nothing;
