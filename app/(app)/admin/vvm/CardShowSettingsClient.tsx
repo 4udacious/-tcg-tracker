@@ -74,7 +74,7 @@ export default function CardShowSettingsClient({ settings }: { settings: CardSho
         <div>
           <h2 className="font-display font-semibold">Card show</h2>
           <p className="text-xs text-muted">Members rent a table for a week and sell singles, slabs and sealed product from it, or trade from their binder. Four dealers (Herb &amp; Paul, Brian, Mika, Grant) lay out fresh stock each morning.</p>
-          <p className="text-xs text-muted mt-1">{open ? 'Open: members see it on the VVM page.' : 'Closed: hidden from members. Admins still see it, and can rent a table and buy to try it out.'}</p>
+          <p className="text-xs text-muted mt-1">{open ? 'Open: members see it on the VVM page once the Hoenn & Sinnoh update is on (Game).' : 'Closed: hidden from members. Admins still see it, and can rent a table and buy to try it out.'}</p>
         </div>
         <button type="button" onClick={() => save(!open)} disabled={saving}
           className={`shrink-0 h-9 px-3 rounded-lg text-sm font-medium ${open ? 'bg-emerald-600 text-white' : 'border border-card-border'}`}>
