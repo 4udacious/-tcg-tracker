@@ -350,3 +350,51 @@ test("Unc, Hoenn and Sinnoh's glitcher, played: at the machine after two Hoenn b
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, and beating him spends it', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const v = window.__vvm
+      v.setFame({ at: Date.now(), team: [] }); v.setRegion('hs'); v.setHsStarted(true); v.setRival(7)
+      for (let n = 16; n < 32; n++) if (!v.hsBadges.includes(n)) v.hsBadges.push(n)
+      Object.assign(v.hs, { hoenn: true, silver: true, sinnoh: true, sinnohStep: 0 }); v.hs.rival.step = 99
+      SINNOH_ELITE.at(-1).team = ['GYARADOS']; delete SINNOH_ELITE.at(-1).alts   // a short battle: this is about the ladder
+      const m = individual(speciesByName('GARCHOMP'), 100, Math.random); Object.assign(m.stats, { hp: 3000, atk: 900, spa: 900, def: 900, spd: 900, spe: 900 }); m.hp = 3000
+      v.party.splice(0, 9, m)
+      v.bag[v.leagueKey()] = 1; v.renderTools()
+      window.__seen = []
+      new MutationObserver(() => window.__seen.push(document.getElementById('vsImg').getAttribute('src'))).observe(document.getElementById('vsImg'), { attributes: true, attributeFilter: ['src'] })
+    })
+    await page.evaluate(() => document.getElementById('home').click())
+    for (let i = 0; i < 20 && !(await page.$('#sheetBody [data-tab]')); i++) {
+      await page.waitForTimeout(400)
+      await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
+    }
+    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
+    await page.dispatchEvent('#sheetBody [data-item="summon:sinnoh"]', 'click'); await page.waitForTimeout(300)
+    const ladder = await page.textContent('#sheetBody')
+    assert.match(ladder, /AARON.*BERTHA.*FLINT.*LUCIAN.*CYNTHIA.*\?\?\?/s, 'the ladder shows all six, the last a mystery')
+    assert.doesNotMatch(ladder, /ETHAN/, 'nothing names him before he turns up')
+    assert.match(ladder, /CHALLENGE \?\?\?/, 'already Champion: the mystery challenger is next')
+    assert.match(ladder, /battle 6 of 6/)
+    if (process.env.RPG_SHOTS) await page.screenshot({ path: `${process.env.RPG_SHOTS}/ethan-ladder.png` })
+    await page.dispatchEvent('#sheetBody [data-elite="sinnoh"]', 'click')
+    if (process.env.RPG_SHOTS) { await page.waitForTimeout(2200); await page.screenshot({ path: `${process.env.RPG_SHOTS}/ethan-vs.png` }) }
+    let fought = false
+    for (let i = 0; i < 60 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
+    assert.ok(fought, 'Ethan came out')
+    for (let i = 0; i < 60 && !(await page.evaluate(() => !!window.__battleFoe?.() && !!document.querySelector('#enemy img')?.getAttribute('src'))); i++) await bot.step()
+    const foe = await page.evaluate(() => ({ name: window.__battleFoe?.()?.name, shiny: !!window.__battleFoe?.()?.shiny, src: document.querySelector('#enemy img')?.getAttribute('src') }))
+    assert.deepEqual(foe, { name: 'GYARADOS', shiny: true, src: '/rpg/a/shiny/130.gif' }, 'his red Gyarados: shiny, with its shiny sprite')
+    if (process.env.RPG_SHOTS) { await page.waitForTimeout(2500); await page.screenshot({ path: `${process.env.RPG_SHOTS}/ethan-gyarados.png` }) }
+    for (let i = 0; i < 700; i++) { await bot.step(); if (!(await bot.inBattle()) && (await bot.atHome())) break }
+    const r = await page.evaluate(() => ({ hs: { sinnoh: window.__vvm.hs.sinnoh, ethan: window.__vvm.hs.ethan }, league: window.__vvm.leagueNow(), ticket: window.__vvm.bag['summon:sinnoh'] ?? 0,
+      seen: [...new Set(window.__seen)], save: window.__vvm.saveData()?.hs?.ethan }))
+    assert.ok(r.seen.includes('/rpg/a/gym-ethan-vs.jpg'), `his VS picture (${r.seen.join(' ')})`)
+    assert.deepEqual(r, { ...r, hs: { sinnoh: true, ethan: true }, league: null, ticket: 0, save: true }, 'won: Ethan beaten, the ticket spent, and saved')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
