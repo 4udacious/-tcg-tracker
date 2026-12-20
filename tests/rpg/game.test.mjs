@@ -1053,7 +1053,7 @@ test('held items: each has its art and its numbers; given and swapped from the B
   } finally { await g.close() }
 })
 
-test('Prestige Token: one on reaching Hoenn & Sinnoh and one per badge; a Pokémon above the range drops to its bottom with every IV +10, once; none while the update is off', async () => {
+test('Prestige Token: one per Hoenn & Sinnoh badge, friendly battle with Alex and glitch battle with Unc; a Pokémon above the range drops to its bottom with every IV +10 to 30, once; none while the update is off', async () => {
   const g = await openGame()
   try {
     const { page } = g
@@ -1063,11 +1063,13 @@ test('Prestige Token: one on reaching Hoenn & Sinnoh and one per badge; a Pokém
       const levels = [at(0), at(1), at(3), at(8), at(8, true), at(9, true), at(16, true), at(16, true, true)]
       const want = [10, HS_GYM_CAP[0], HS_GYM_CAP[2], HS_GYM_CAP[7], HS_LEAGUE_CAP.hoenn, HS_GYM_CAP[8], HS_GYM_CAP[15], HS_LEAGUE_CAP.sinnoh]
       at(2); v.setHsStarted(true); delete v.bag.prestige
-      const got = [v.catchUpPrestige(), v.catchUpPrestige(), v.bag.prestige, v.prestigeGot]
+      const arrived = v.catchUpPrestige()   // reaching Hoenn brings none now, only the wins
+      v.setHsRival(1); v.setStory('UNC', 1)
+      const got = [arrived, v.catchUpPrestige(), v.catchUpPrestige(), v.bag.prestige, v.prestigeGot]
       return { levels, want, got }
     })
     assert.deepEqual(r.levels, r.want, 'the bottom of the range: the cap before the one you\'re working towards')
-    assert.deepEqual(r.got, [3, 0, 3, 3], 'one for arriving and one for each of 2 badges, handed over once')
+    assert.deepEqual(r.got, [2, 2, 0, 4, 4], 'one for each of 2 badges, then one for Alex\'s first friendly battle and one for Unc\'s first glitch battle, each handed over once')
 
     // The Bag: a Lv 60 Charizard in the Box and a Lv 9 Pidgey in the party (2 badges: down to Lv 19).
     await page.evaluate(() => {
@@ -1083,7 +1085,7 @@ test('Prestige Token: one on reaching Hoenn & Sinnoh and one per badge; a Pokém
     await page.dispatchEvent('#sheetBody [data-prestige]', 'click'); await page.waitForTimeout(150)
     const st = await page.evaluate(() => { const c = window.__vvm.box[0]; return { name: c.name, level: c.level, ivs: c.ivs, prestige: c.prestige, hp: c.hp === c.stats.hp, stats: JSON.stringify(c.stats) === JSON.stringify(statsAt(c, 19)), bag: window.__vvm.bag.prestige, toast: document.querySelector('#sheetBody .toast')?.textContent } })
     assert.deepEqual([st.name, st.level, st.prestige, st.hp, st.stats, st.bag], ['CHARIZARD', 19, 1, true, true, 1], 'Lv 19, its stats with it, still a Charizard, one token spent')
-    assert.equal(st.ivs.atk, 31, '28 + 10 stops at 31'); assert.equal(st.ivs.hp, 26, '16 + 10')
+    assert.equal(st.ivs.atk, 31, '28 + 10 or more stops at 31'); assert.ok(st.ivs.hp >= 26 && st.ivs.hp <= 31, `16 + 10 to 30: ${st.ivs.hp}`)
     assert.match(st.toast, /Lv 60 → 19/)
     await page.evaluate(() => { window.__vvm.box[0].level = 40 })
     await page.dispatchEvent('#sheetBody [data-back]', 'click'); await page.waitForTimeout(150)
@@ -3161,6 +3163,10 @@ test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped
       const gh = v.ghostOf(m), back = v.ghostMon(gh), bad = v.ghostMon({ id: 99999, name: 'NOPE', level: 5 })
       return { gh, same: JSON.stringify(back.stats) === JSON.stringify(m.stats), level: back.level, nature: back.nature[0], moves: (back.ghostMoves ?? []).map((x) => x.name), equipped: movesOf(m), bad,
         clamp: v.ghostMon({ ...gh, level: 500, ivs: { hp: 99, atk: -4 } }).level, max: v.GHOST_MAX,
+        // Scaled to you: a Lv 9 Pidgey party (team level 9, under the first gym's cap) meets a Lv 42 + Lv 38 ghost.
+        scaled: (() => { const p = individual(speciesByName('PIDGEY'), 9, Math.random); p.hp = p.stats.hp; v.party.splice(0, v.party.length, p)
+          const t = v.ghostScale([v.ghostMon(gh), v.ghostMon({ ...gh, level: 38 })]); return [t.map((x) => x.level), t.every((x) => x.hp === x.stats.hp && JSON.stringify(x.stats) === JSON.stringify(statsAt(x, x.level))), v.teamLevel ? null : null] })(),
+        tokens: v.GHOST_TOKENS,
         own: v.ghostIntro({ key: 'k', intro: ['  Hi\tthere  ', '', 'x'.repeat(90), 'third'] }), def: v.ghostIntro({ key: 'k' }), def2: v.ghostIntro({ key: 'k', intro: ['   '] }), defs: v.GHOST_INTROS }
     })
     assert.equal(r.max, 4, 'four at most')
@@ -3170,6 +3176,8 @@ test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped
     assert.ok(r.moves.length && r.moves.every((n) => r.equipped.includes(n)), `its own equipped attacks (${r.moves})`)
     assert.equal(r.bad, null, 'not a Pokémon: left out')
     assert.equal(r.clamp, 100, 'levels capped')
+    assert.deepEqual(r.scaled.slice(0, 2), [[9, 5], true], 'scaled to your team: its ace at your level, the rest keeping their gap, stats with them')
+    assert.equal(r.tokens, '0.75', 'a win pays like an everyday trainer')
     assert.deepEqual(r.own, ['Hi there', 'x'.repeat(70)], 'a player\'s own intro: tidied, two lines, 70 characters each')
     assert.ok(r.defs.some((d) => JSON.stringify(d) === JSON.stringify(r.def)), 'none written: one of the defaults')
     assert.deepEqual(r.def2, r.def, 'blank lines count as none, and a ghost keeps the same default')
