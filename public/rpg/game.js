@@ -11175,15 +11175,15 @@ async function run(id) {
       const m = s.mon
       return `<div class="row"><span>${m.name}${s.owner?.ally ? `<em class="own">${s.owner.short}</em>` : ''}</span><span class="lv">Lv${m.level}</span></div>` +
         `<div class="hpl"><b>HP</b><div class="hpb"><i style="width:${m.hp / m.stats.hp * 100}%;background:${hpColor(m.hp / m.stats.hp * 100)}"></i></div></div>` +
-        (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div>` : '') +
-        (s.side === 'p' && !s.owner?.ally ? '<div class="gd2"><i style="width:100%"></i></div>' : s.side === 'e' ? '<div class="sd2"><i></i></div>' : '') + `<div class="tags"></div>`
+        (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="expl"><b>EXP</b><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div></div>` : '') +
+        (s.side === 'p' && !s.owner?.ally ? '<div class="gd2" title="Guard: parries spend it; empty, it breaks"><b>GD</b><span><i style="width:100%"></i></span></div>' : s.side === 'e' ? '<div class="sd2" title="Stun: full, it\'s stunned"><b>ST</b><span><i></i></span></div>' : '') + `<div class="tags"></div>`
     }
     /* Guard (your two) and stun (theirs), as in 1v1: see GUARD and STUN. Never in the demos, nor for a partner's Pokémon. */
     function paintBar(s) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
-      if (g) { g.firstElementChild.style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
-      if (f) { f.firstElementChild.style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
+      if (g) { g.querySelector('i').style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
+      if (f) { f.querySelector('i').style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
     function spendGuardDuo(T, cost) {
@@ -11198,7 +11198,7 @@ async function run(id) {
     function mendGuardDuo(T, n) {
       if (demo || !HS_LIVE || T.side !== 'p' || T.ally) return
       const t = S(T.mon); t.guard = Math.min(GUARD.max, (t.broken ? 0 : t.guard ?? GUARD.max) + n); t.broken = false
-      pop('GUARD ▲', T.c.x, T.c.y - 96, 'blue small'); paintBar(T)
+      pop('GUARD ▲', T.c.x, T.c.y - 96, 'violet small'); paintBar(T)
     }
     /** Fill a foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
     function addStunDuo(F, n, theirs) {
@@ -14077,7 +14077,7 @@ async function run(id) {
     function mendGuard(n) {
       if (demo || !HS_LIVE) return
       const g = ST(me); g.guard = Math.min(GUARD.max, (g.broken ? 0 : g.guard ?? GUARD.max) + n); g.broken = false
-      pop('GUARD ▲', C.p.x, C.p.y - 96, 'blue small'); paintBars()
+      pop('GUARD ▲', C.p.x, C.p.y - 96, 'violet small'); paintBars()
     }
     /** Fill the foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
     function addStun(n, theirs) {
