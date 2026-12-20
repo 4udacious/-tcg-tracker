@@ -2585,6 +2585,33 @@ test('trainers and wild Pokémon keep pace with you only up to a few levels belo
   } finally { await g.close() }
 })
 
+test('wild Pokémon and trainers are set around your team\'s average level, not just your lead', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, mk = (lv) => individual(speciesByName('PIKACHU'), lv, Math.random)
+      const range = (f) => { let lo = 99, hi = 0; for (let i = 0; i < 60; i++) { const l = f(); lo = Math.min(lo, l); hi = Math.max(hi, l) } return [lo, hi] }
+      // A Lv 10 lead with two Lv 4s behind it: the team's average is 6.
+      v.party.splice(0, 9, mk(10), mk(4), mk(4))
+      const out = { wild: range(() => v.wildLevel(speciesByName('PIDGEY'))) }
+      // A fainted lead still counts toward the average.
+      v.party[0].hp = 0; out.wildFainted = range(() => v.wildLevel(speciesByName('PIDGEY')))
+      // Part of the Hoenn & Sinnoh update: while it's off, your lead's level as before (the Lv 4 in front, the Lv 10 fainted).
+      v.party.splice(0, 9, mk(4), mk(10)); v.party[1].hp = 0
+      v.setHsLive(false); out.wildOff = range(() => v.wildLevel(speciesByName('PIDGEY'))); v.setHsLive(true)
+      out.wildOn = range(() => v.wildLevel(speciesByName('PIDGEY')))   // on: the average, 7
+      return out
+    })
+    assert.ok(r.wild[0] >= 3 && r.wild[1] <= 6, `wild levels follow the team's average of 6, not the Lv 10 lead (${r.wild})`)
+    assert.ok(r.wildFainted[0] >= 3 && r.wildFainted[1] <= 6, `a fainted Pokémon still counts toward the average (${r.wildFainted})`)
+    assert.ok(r.wildOff[0] >= 2 && r.wildOff[1] <= 4, `with the Hoenn & Sinnoh update off, wild levels follow your lead (${r.wildOff})`)
+    assert.ok(r.wildOn[0] >= 4 && r.wildOn[1] <= 7, `with it on, the team's average (${r.wildOn})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('boxes: an old save fills Box 1 then 2, and you can switch boxes, sort, move one across and deposit', async () => {
   const g = await openGame()
   try {
