@@ -640,7 +640,7 @@ const CHART = {
 }
 const gameMult = (type, def) => def.reduce((m, t) => m * (CHART[type]?.[t] ?? 1), 1)
 function soften(m) {
-  if (m === 0) return 0.5
+  if (m === 0) return HS_LIVE ? 0 : 0.5   // an immunity: none at all with the Hoenn & Sinnoh update, half before it
   if (m >= 4) return 2
   if (m >= 2) return 1.5
   if (m <= 0.25) return 0.5
@@ -3380,8 +3380,9 @@ SONGS.rival3 = { file: null, loop: true, bpm: 172, div: 4, chordLen: 16, vol: 0.
  *     octave bass, claps and a tambourine;
  *   - a breakdown of wah, congas, cowbell and the bass riff, swelling into a
  *     riser; then the riff again, a flute on it and the strings scooping in.
- * Until the region has a rival of their own, it plays only from the music
- * picker.
+ * It plays in Alex's first two friendly Hoenn battles (HS_RIVALS); the
+ * third to fifth have its darker second, SONGS.rivalHS2, and the sixth and
+ * seventh, in Sinnoh, the darkest, SONGS.rivalHS3.
  * 160 bpm, sixteenth-note grid, 16 steps a bar: a 3 s intro, then a 42 s loop.
  */
 const RIVAL_HS_CHORDS = 'Em7 Em7 A7 A7 Em7 Em7 C7 B7#9'.split(' ')
@@ -3429,6 +3430,140 @@ SONGS.rivalHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
     { // The riff again: a flute on it, the brass an octave under, the strings scooping in on two and four
       ...RIVAL_HS_A, leadDouble: 'flute', leadDoubleOct: 0, leadDoubleVel: 0.5, doubles: [['brass', -1, 0.4]], stabs: '....^.......^..v', stabInst: 'violins', perc: [RIVAL_HS_CONGAS, RIVAL_HS_TAMB],
       drums: RIVAL_HS_GROOVE.repeat(7) + 'K.hhS.hgSSSSTTtt' },
+  ] }
+
+/*
+ * The Hoenn & Sinnoh rival's middle battles (the third to the fifth, once
+ * Gastly is a Gengar): SONGS.rivalHS2, the first one's car chase after dark. As
+ * SONGS.rival2 is to SONGS.rival: the same key (E minor), the same tempo,
+ * the same riff and the same four parts, but something has crept into it.
+ *   - The riff still climbs the blues scale, but what comes back down slides
+ *     chromatically through the flat five and the flat two (B-flat, F) instead
+ *     of the first theme's clean fall; horns and bass in unison as before,
+ *     low strings under them now.
+ *   - The harmony goes minor: A minor where the first had A7, and the
+ *     turnaround falls a tritone, F7 to B7 flat nine, where the first went
+ *     C7 to B7 sharp nine.
+ *   - Intro: timpani and low strings on E and F, the hammered tritone, then
+ *     a run up B7 into the riff.
+ *   - The stalk, in place of the chase: half time, the strings' first line
+ *     from the chase in minor over a choir, low brass under them, bells
+ *     tolling in the gaps, timpani on the downbeats and tremolo creeping in.
+ *     No Rhodes, no claps, no tambourine.
+ *   - The breakdown: no congas this time, a heartbeat kick and the bass riff
+ *     alone, the wah choked down, swelling into the riser.
+ *   - The riff again with everything: violins above, low brass below, string
+ *     tremolo and scoops on two and four.
+ * 160 bpm, sixteenth-note grid, 16 steps a bar: a 6 s intro, then a 42 s loop.
+ */
+const RIVAL_HS2_CHORDS = 'Em Em Am Am Em Em F7 B7b9'.split(' ')
+/** The riff after dark: up the blues scale as before, then a chromatic slide back down through B-flat and F; F7's tritone fall to B7's flat nine. */
+const RIVAL_HS2_RIFF = bars('E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'C6 . . B5 . . Bb5 . A5 . G5 . F5 . E5 .',
+  'A5 . . A5 . . C6 . D6 . Eb6 . E6 . . .', 'F6 . . E6 . . Eb6 . D6 . C6 . Bb5 . A5 .',
+  'E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'C6 . . B5 . . Bb5 . A5 . G5 . F5 . . .',
+  'F6 . . Eb6 . . C6 . A5 . . . F5 . Eb5 .', 'D#5^ . . . . . . . C6 . . . B5 . A5 .')
+/** The bass in unison with the horns, then B's funk bar under the turnaround. */
+const RIVAL_HS2_RIFF_BASS = bars('E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'C3 . . B2 . . Bb2 . A2 . G2 . F2 . E2 .',
+  'A1 . . A1 . . C2 . D2 . Eb2 . E2 . . .', 'F2 . . E2 . . Eb2 . D2 . C2 . Bb1 . A1 .',
+  'E2 . . E2 . . G2 . A2 . Bb2 . B2 . . .', 'C3 . . B2 . . Bb2 . A2 . G2 . F2 . E1 .', funk('F1'), funk('B1'))
+const RIVAL_HS2_GROOVE = 'K.hhS.hKK.hhS.oh'
+const RIVAL_HS2_A = { chords: RIVAL_HS2_CHORDS, lead: RIVAL_HS2_RIFF, bass: RIVAL_HS2_RIFF_BASS, drums: RIVAL_HS2_GROOVE.repeat(7) + 'K.hhS.hKK.PPSSSS' }
+/** A bar of the stalk's bass: the root, then twice more, late, like footsteps. */
+const stalk = (n) => `${n} . . . . . . . ${n} . . ${n} . . . .`
+SONGS.rivalHS2 = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
+  leadInst: 'horns', harm: false, bassInst: 'bass', comp: false, glock: false, hats16: false, crash: true, fill: '',
+  wah: 'x.gx..x.x.gx..g.', doubles: [['lowstrings', -1, 0.4]], padInst: 'choir', echo: { lead: 0.12, horn: 0.22 }, leadVel: 1.05, vol: 0.95,
+  intro: { chords: 'Em F Em B7b9'.split(' '), doubles: [['lowstrings', -1, 0.6], ['bells', 1, 0.3]], wah: '', leadInst: 'brass',
+    lead: bars('E4 . . . . . . . . . . . G4 . Bb4 .', 'A4 . . . . . . . . . . . . . . .',
+      'E4! - E4! - F4! - E4! - Bb4 . . . . . . .', 'B4~ . . . . . . . D#5 . F#5 . A5 . C6 .'),
+    bass: bars('E1 . . . . . . . . . . . . . . .', 'F1 . . . . . . . . . . . . . . .', 'E1 . . . . . . . . . . . . . . .', 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
+    drums: 'P...............' + 'P...............' + 'K.K.K.K.P.......' + 'PPPPPPPPSSSSSSSS' },
+  sections: [
+    RIVAL_HS2_A,
+    { // The stalk: half time, the chase's string line in minor over a choir, low brass under it, bells in the gaps, timpani, tremolo creeping in
+      chords: 'Am Fmaj7 Dm7 Bb7 Am F F#m7b5 B7#9'.split(' '), leadInst: 'violins', doubles: [['brass', -1, 0.4]], harm: true, harmInst: 'strings',
+      counter: bars(REST16, '- - - - - - - - - - - - E6 . . .', REST16, '- - - - F6 . . . D6 . . . - - - -',
+        REST16, '- - - - - - - - - - - - E6 . . .', REST16, REST16), counterInst: 'bells', counterVel: 0.6,
+      wah: '', trem: '. . . . x x x x'.split(' '), bassInst: 'lowstrings', perc: 'P...............',
+      lead: bars('C6 . . . . . . . E6 . . . D6 . C6 .', 'B5 . . . A5 . . . E5 . . . A5 . C6 .',
+        'A5 . . . . . . . C6 . . . F6 . . .', 'D6^ . . . . . . . . . . . Ab5 . Bb5 .',
+        'A6 . . . . . . . G6 . . . E6 . C6 .', 'C6 . . . . . . . F6 . . . A6 . . .',
+        'A6 . . . . . F#6 . E6 . . . C6 . A5 .', 'D#6~ . . . . . . . D6 . B5 . A5 . F#5 .'),
+      bass: bars(stalk('A1'), stalk('F1'), stalk('D2'), stalk('Bb1'), stalk('A1'), stalk('F1'), stalk('F#1'), 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
+      drums: 'K.h.h.h.S.h.h.h.'.repeat(7) + 'K.h.S.h.TTttSSSS' },
+    { // Breakdown: a heartbeat kick, the bass riff alone, the wah choked down, swelling into a riser; the horns climb back in
+      chords: 'Em Em Em B7b9'.split(' '), wah: 'g...g...g...gxgx', dyn: [0.65, 1], riser: 1, doubles: [],
+      lead: bars(REST16, REST16, REST16, 'B4 . . B4 . . D5 . E5 . F5 . A5 . B5 .'),
+      bass: [...RIVAL_HS2_RIFF_BASS.slice(0, 32), ...RIVAL_HS2_RIFF_BASS.slice(0, 16), ...bars('B1 . . B1 . . D2 . E2 . F2 . A2 . B2 .')],
+      drums: 'K..K....K..K....'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
+    { // The riff again with everything: violins above, low brass and low strings below, tremolo, the strings scooping in on two and four
+      ...RIVAL_HS2_A, doubles: [['violins', 1, 0.25], ['brass', -1, 0.4], ['lowstrings', -1, 0.35]], trem: 'x x x x x x x x'.split(' '),
+      stabs: '....^.......^..v', stabInst: 'violins',
+      drums: RIVAL_HS2_GROOVE.repeat(7) + 'K.hhS.hKSSSSTTtt' },
+  ] }
+
+/*
+ * The Hoenn & Sinnoh rival's last battles in Sinnoh (the sixth, after all
+ * eight Sinnoh badges, and the seventh, once you're its Champion):
+ * SONGS.rivalHS3, darker again. The first theme was a car chase, the second
+ * the same chase after dark; this is where it ends up. Still E minor, still
+ * the riff, but slower and heavier, and nothing bright is left.
+ *   - The riff on low brass and an overdriven guitar, the bass with it, the
+ *     drums driving underneath. Its first half is the second theme's (up the
+ *     blues scale, the chromatic slide back down); where the second went up
+ *     to A minor, this one sinks a major third to C minor and slides there
+ *     too, and the turnaround's F reaches up to B, the tritone, before B7
+ *     flat nine.
+ *   - Intro: an organ and a choir hold E minor while the bells toll the riff's
+ *     first notes at a quarter of their speed, timpani under them, then the
+ *     hammered tritone.
+ *   - The descent: half time, the bass falling by semitones from E to C (as
+ *     the Kanto rival's darker theme did), an organ and the choir singing the
+ *     second theme's stalking line, sighing from C down to B, the strings
+ *     shaking under its second half.
+ *   - The heartbeat: the second theme's breakdown slowed to a pulse, the bass
+ *     riff and the choir alone, the bells answering, swelling into a riser.
+ *   - The riff once more an octave up, brass, violins, choir and guitar
+ *     together, tremolo throughout.
+ * 152 bpm, sixteenth-note grid, 16 steps a bar: a 6 s intro, then a 44 s loop.
+ */
+const RIVAL_HS3_CHORDS = 'Em Em Cm Cm Em Em F B7b9'.split(' ')
+/** The riff in the end: the second theme's first half, then down a third to C minor and the same slide there; F up to B, then B7's flat nine. */
+const RIVAL_HS3_RIFF = [...RIVAL_HS2_RIFF.slice(0, 32), ...bars('C5 . . C5 . . Eb5 . F5 . Gb5 . G5 . . .', 'Ab5 . . G5 . . Gb5 . F5 . Eb5 . Db5 . C5 .',
+  'E5 . . E5 . . G5 . A5 . Bb5 . B5 . . .', 'C6 . . B5 . . Bb5 . A5 . G5 . F5 . . .',
+  'F5 . . F5 . . Ab5 . B5 . . . C6 . B5 .', 'D#5^ . . . . . . . C6 . . . B5 . A5 .')]
+/** The bass with the riff, then a hammered tritone and B under the turnaround. */
+const RIVAL_HS3_RIFF_BASS = [...transpose(RIVAL_HS3_RIFF.slice(0, 96), -36), ...bars('F1 . . F1 . . Ab1 . B1 . . . C2 . B1 .', 'B1 . . B1 . . B1 . B1 . B1 . B1 . B1 .')]
+const RIVAL_HS3_DRIVE = 'K.hKS.hKK.hKS.KK'
+const RIVAL_HS3_A = { chords: RIVAL_HS3_CHORDS, lead: RIVAL_HS3_RIFF, bass: RIVAL_HS3_RIFF_BASS, drums: RIVAL_HS3_DRIVE.repeat(7) + 'K.hKS.hKPPPPSSSS' }
+SONGS.rivalHS3 = { file: null, loop: true, bpm: 152, div: 4, chordLen: 16,
+  leadInst: 'brass', harm: false, bassInst: 'bass', power: true, comp: false, glock: false, hats16: false, crash: true, fill: '',
+  doubles: [['brass', -1, 0.5], ['lowstrings', -1, 0.4]], padInst: 'organ', echo: { lead: 0.12, horn: 0.2 }, vol: 0.95,
+  intro: { chords: 'Em Em Em B7b9'.split(' '), leadInst: 'bells', leadVel: 1.1, doubles: [['choir', -1, 0.5]], padInst: 'choir', power: false,
+    lead: bars('E5 . . . . . . . . . . . E5 . . .', '. . . . . . . . G5 . . . . . . .', 'A5 . . . . . . . Bb5 . . . . . . .',
+      'B4! - B4! - F5! - B4! - D#5 . F#5 . A5 . C6 .'),
+    bass: bars('E1 . . . . . . . . . . . . . . .', 'E1 . . . . . . . . . . . . . . .', 'E1 . . . . . . . . . . . . . . .', 'B1! - B1! - F1! - B1! - B1 . B1 . B1 . B1 .'),
+    drums: 'P...............' + 'P.......P.......' + 'P...P...P...P...' + 'K.K.K.K.PPPPSSSS' },
+  sections: [
+    RIVAL_HS3_A,
+    { // The descent: half time, the bass falling by semitones, organ and choir on the second theme's stalking line, tremolo under its second half
+      chords: 'Em D#dim Em7 C#m7b5 Cmaj7 Am F#m7b5 B7b9'.split(' '), leadInst: 'organ', leadVel: 1.1, doubles: [['choir', 0, 0.55], ['lowstrings', -1, 0.35]],
+      padInst: 'strings', bassInst: 'lowstrings', power: false, trem: '. . . . x x x x'.split(' '), perc: 'P...............',
+      lead: bars('C6 . . . . . . B5 . . . . . . . .', 'A5 . . . . . . . F#5 . . . . . . .',
+        'G5 . . . . . . . B5 . . . D6 . . .', 'E6 . . . . . . . G5 . . . . . . .',
+        'B5 . . . . . . . G5 . . . E5 . . .', 'C6 . . . . . . . E6 . . . A6 . . .',
+        'A6 . . . . . . . F#6 . . . E6 . C6 .', 'D#6~ . . . . . . . C6 . B5 . A5 . F#5 .'),
+      bass: bars(stalk('E2'), stalk('D#2'), stalk('D2'), stalk('C#2'), stalk('C2'), stalk('A1'), stalk('F#1'), 'B1 . . . . . . . B1 . B1 . B1 . B1 .'),
+      drums: 'K.......S.......'.repeat(7) + 'K.......TTttSSSS' },
+    { // The heartbeat: the bass riff and the choir alone, the bells answering, swelling into a riser
+      chords: 'Em Em Em B7b9'.split(' '), leadInst: 'bells', leadVel: 0.9, doubles: [], padInst: 'choir', power: false, dyn: [0.6, 1], riser: 1,
+      lead: bars('- - - - - - - - - - - - E6 . . .', '- - - - - - - - - - - - Bb5 . . .', '- - - - - - - - - - - - E6 . . .', 'B4 . . B4 . . D5 . E5 . F5 . A5 . B5 .'),
+      bass: [...RIVAL_HS3_RIFF_BASS.slice(0, 32), ...RIVAL_HS3_RIFF_BASS.slice(0, 16), ...bars('B1 . . B1 . . D2 . E2 . F2 . A2 . B2 .')],
+      drums: 'K..K............'.repeat(3) + 'S.S.S.S.SSSSSSSS' },
+    { // The riff once more, an octave up: brass, violins, choir and guitar together, tremolo throughout
+      ...RIVAL_HS3_A, lead: transpose(RIVAL_HS3_RIFF, 12), leadVel: 0.95, doubles: [['violins', 0, 0.3], ['brass', -1, 0.5], ['choir', -1, 0.35], ['lowstrings', -2, 0.35]],
+      trem: 'x x x x x x x x'.split(' '),
+      drums: RIVAL_HS3_DRIVE.repeat(7) + 'K.hKSSSSTTttPPPP' },
   ] }
 
 /*
@@ -4200,7 +4335,7 @@ function foeStatusMove(m, r, hard = false, works = () => true) {
   if (STATUS2_BY_TYPE[t]) options.push([STATUS2_BY_TYPE[t], false])
   if (t === 'normal') options.push([r() < 0.5 ? 'GROWL' : 'TAIL WHIP', false])
   options.push([statusOf(m), true])
-  const ok = options.filter(([n]) => works(n))
+  const ok = options.filter(([n]) => works(n) && (HS_LIVE || !HS_NEW_MOVES.has(n)))   // (none of the Hoenn & Sinnoh update's moves while it's off)
   return (ok.find(([, sure], i) => sure || i === ok.length - 1 || r() < 0.5) ?? [null])[0]
 }
 /**
@@ -4227,7 +4362,7 @@ function moveWorks(name, user, target, S, field = {}) {
       const room = Object.entries(mv.stages).some(([k, by]) => (by > 0 ? (who[k] ?? 0) < 4 : (who[k] ?? 0) > -4))
       return room && (mv.target === 'foe' || user.hp > user.stats.hp / 2)   // no setting up when it's about to faint
     }
-    case 'weather': return field.weather !== mv.weather
+    case 'weather': return field.weather !== mv.weather && !weatherChip(mv.weather, user)   // no sandstorm from a foe it would hurt
     case 'screen': return !field[mv.screen]
     default: return true
   }
@@ -4255,6 +4390,9 @@ const volTags = (t) => [t.conf && 'CONF', t.seeded && 'SEED', t.drowsy && 'DROWS
  *    isn't just blocked: twice the damage it would have done goes back.
  *  · RAIN DANCE / SUNNY DAY: 5 turns. Rain: Water ×1.5, Fire ×0.5. Sun: the
  *    other way round.
+ *  · SANDSTORM / HAIL: 5 turns. At the end of each turn every Pokémon out
+ *    loses 1/16 of its HP, unless it's Rock, Ground or Steel (sand) or Ice
+ *    (hail). In a sandstorm Rock types also take special hits at 2/3.
  *  · REFLECT / LIGHT SCREEN: 5 turns of half damage from physical (special)
  *    moves on the user's side.
  *  · TAUNT: for 3 turns the target can only attack.
@@ -4275,6 +4413,8 @@ Object.assign(SUPPORT, {
   'MIRROR COAT':  { type: 'psychic', target: 'self', effect: 'counter', cat: 'spec', prio: 4, cost: 1, sub: 'parried special hits: 2× back', solo: 'parry spec: 2× back' },
   'RAIN DANCE':   { type: 'water', target: 'self', effect: 'weather', weather: 'rain', prio: 0, cost: 1, sub: 'rain 5 turns: Water ▲ Fire ▼', solo: 'rain, 5 turns' },
   'SUNNY DAY':    { type: 'fire', target: 'self', effect: 'weather', weather: 'sun', prio: 0, cost: 1, sub: 'sun 5 turns: Fire ▲ Water ▼', solo: 'sun, 5 turns' },
+  SANDSTORM:      { type: 'rock', target: 'self', effect: 'weather', weather: 'sand', prio: 0, cost: 1, sub: 'sand 5 turns: hurts all but Rock/Ground/Steel', solo: 'sandstorm, 5 turns' },
+  HAIL:           { type: 'ice', target: 'self', effect: 'weather', weather: 'hail', prio: 0, cost: 1, sub: 'hail 5 turns: hurts all but Ice', solo: 'hail, 5 turns' },
   REFLECT:        { type: 'psychic', target: 'side', effect: 'screen', screen: 'reflect', prio: 0, cost: 1, sub: 'physical damage ½ · 5 turns', solo: 'phys ½, 5 turns' },
   'LIGHT SCREEN': { type: 'psychic', target: 'side', effect: 'screen', screen: 'light', prio: 0, cost: 1, sub: 'special damage ½ · 5 turns', solo: 'spec ½, 5 turns' },
   TAUNT:          { type: 'dark', target: 'foe', effect: 'taunt', prio: 0, cost: 1, sub: 'foe can only attack · 3 turns', solo: 'attacks only, 3 turns' },
@@ -4289,10 +4429,11 @@ Object.assign(DISC_RULES, {
   'IRON DEFENSE': { types: ['steel', 'rock', 'ground', 'bug'] }, 'BULK UP': { types: ['fighting', 'normal', 'dragon', 'dark'] }, 'CALM MIND': { types: ['psychic', 'fairy', 'ghost', 'water', 'ice'] },
   AGILITY: { types: ['electric', 'flying', 'psychic', 'dragon', 'water', 'bug'] }, GROWL: { all: true }, 'TAIL WHIP': { all: true }, SCREECH: { all: true }, PROTECT: { all: true },
   DETECT: { types: ['fighting', 'normal', 'flying', 'dark'] }, COUNTER: { types: ['fighting', 'normal'] }, 'MIRROR COAT': { types: ['psychic', 'water', 'fairy'] },
-  'RAIN DANCE': { all: true }, 'SUNNY DAY': { all: true }, REFLECT: { types: ['psychic', 'fairy', 'steel', 'electric', 'normal'] }, 'LIGHT SCREEN': { types: ['psychic', 'fairy', 'steel', 'electric', 'ice'] },
+  'RAIN DANCE': { all: true }, 'SUNNY DAY': { all: true }, SANDSTORM: { types: ['rock', 'ground', 'steel', 'dragon', 'normal'] }, HAIL: { types: ['ice', 'water', 'normal'] }, REFLECT: { types: ['psychic', 'fairy', 'steel', 'electric', 'normal'] }, 'LIGHT SCREEN': { types: ['psychic', 'fairy', 'steel', 'electric', 'ice'] },
   TAUNT: { types: ['dark', 'poison', 'fighting', 'ghost', 'flying'] },
 })
-DISC_POOL.push('SWORDS DANCE', 'NASTY PLOT', 'CALM MIND', 'PROTECT', 'RAIN DANCE', 'SUNNY DAY', 'REFLECT', 'LIGHT SCREEN', 'TAUNT', 'SCREECH')
+DISC_POOL.push('SWORDS DANCE', 'NASTY PLOT', 'CALM MIND', 'PROTECT', 'RAIN DANCE', 'SUNNY DAY', 'SANDSTORM', 'HAIL', 'REFLECT', 'LIGHT SCREEN', 'TAUNT', 'SCREECH')
+HS_NEW_MOVES.add('SANDSTORM').add('HAIL')   // they come with the Hoenn & Sinnoh update (HS_LIVE): no discs, and no foe uses them, while it's off
 /*
  * Signature moves, learned by species (SPECIES_MOVES) rather than by type.
  *  · METRONOME: a random move from the whole game, for free.
@@ -4368,12 +4509,19 @@ DISC_POOL.push('REST', 'KNOCK OFF')
 /** Wild ones that teleport away: a chance each turn they're free to. */
 const TELEPORTERS = new Set(['ABRA', 'KADABRA', 'ALAKAZAM'])
 const TELEPORT_CHANCE = 0.35
-Object.assign(FOE_STATUS_BY_SPECIES, { KADABRA: 'TELEPORT', ALAKAZAM: 'TELEPORT', SABLEYE: 'MEAN LOOK', MURKROW: 'TAUNT', GENGAR: 'CURSE', GYARADOS: 'DRAGON DANCE', SCYTHER: 'SWORDS DANCE', PSYDUCK: 'AMNESIA', GHOLDENGO: 'NASTY PLOT' })
+Object.assign(FOE_STATUS_BY_SPECIES, { KADABRA: 'TELEPORT', ALAKAZAM: 'TELEPORT', SABLEYE: 'MEAN LOOK', MURKROW: 'TAUNT', GENGAR: 'CURSE', GYARADOS: 'DRAGON DANCE', SCYTHER: 'SWORDS DANCE',
+  TYRANITAR: 'SANDSTORM', PUPITAR: 'SANDSTORM', HIPPOWDON: 'SANDSTORM', HIPPOPOTAS: 'SANDSTORM', PILOSWINE: 'HAIL', DEWGONG: 'HAIL', CLOYSTER: 'HAIL', PSYDUCK: 'AMNESIA', GHOLDENGO: 'NASTY PLOT' })
 /** "ATK▲2", "DEF▼" and the rest, for the HUD. */
 const statTags = (t) => [['atk', 'ATK'], ['spa', 'SP.A'], ['def', 'DEF'], ['spd', 'SP.D'], ['spe', 'SPE']].filter(([k]) => t[k]).map(([k, l]) => `${l}${t[k] > 0 ? '▲' : '▼'}${Math.abs(t[k]) > 1 ? Math.abs(t[k]) : ''}`)
-/** Weather on a move's damage. */
-const weatherMult = (w, type) => (w === 'rain' ? (type === 'water' ? 1.5 : type === 'fire' ? 0.5 : 1) : w === 'sun' ? (type === 'fire' ? 1.5 : type === 'water' ? 0.5 : 1) : 1)
-const WEATHER_TEXT = { rain: ['It started to rain!', 'The rain stopped.', 'RAIN'], sun: ['The sunlight turned harsh!', 'The sunlight faded.', 'SUN'] }
+/** Weather on a move's damage (`def` and `cat` for a sandstorm, which guards Rock types from special hits). */
+const weatherMult = (w, type, def, cat) => (w === 'rain' ? (type === 'water' ? 1.5 : type === 'fire' ? 0.5 : 1) : w === 'sun' ? (type === 'fire' ? 1.5 : type === 'water' ? 0.5 : 1)
+  : w === 'sand' && cat === 'spec' && def?.types.includes('rock') ? 2 / 3 : 1)
+const WEATHER_TEXT = { rain: ['It started to rain!', 'The rain stopped.', 'RAIN'], sun: ['The sunlight turned harsh!', 'The sunlight faded.', 'SUN'],
+  sand: ['A sandstorm kicked up!', 'The sandstorm subsided.', 'SAND', 'is buffeted by the sandstorm!'], hail: ['It started to hail!', 'The hail stopped.', 'HAIL', 'is pelted by hail!'] }
+/** The types a sandstorm or hail doesn't hurt. */
+const WEATHER_SAFE = { sand: ['rock', 'ground', 'steel'], hail: ['ice'] }
+/** What this weather takes from `m` at the end of a turn: 1/16 of its max HP, or 0. */
+const weatherChip = (w, m) => (WEATHER_SAFE[w] && m.hp > 0 && !WEATHER_SAFE[w].some((t) => m.types.includes(t)) && !abilityEva(m, w) && abilityOf(m) !== 'MAGIC GUARD' ? Math.max(1, Math.floor((m.max ?? m.stats.hp) / 16)) : 0)
 const FIELD_EFFECTS = ['stat', 'protect', 'counter', 'weather', 'screen', 'taunt']
 /** How a move with its own `input` is landed, for the Box. */
 const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat' }
@@ -4381,13 +4529,16 @@ const SPECIAL_EFFECTS = ['metronome', 'sketch', 'transform', 'curse', 'rest', 'w
 /** Protect used again straight after: only a third of the time (a ninth the time after that…). */
 const protectWorks = (t, r) => r() < 1 / 3 ** (t.protectRun ?? 0)
 /** Can `m` take this status right now? (Not if it already has one, or its type is immune.) */
-const canTake = (m, st) => !m.status && m.hp > 0 && !STATUS_IMMUNE[st].some((t) => m.types.includes(t))
+const canTake = (m, st) => !m.status && m.hp > 0 && !STATUS_IMMUNE[st].some((t) => m.types.includes(t)) && !abilityBlocksStatus(m, st)
 /** After a landed hit: the status it inflicts, if its chance comes up. */
-function statusFromHit(def, mv, r) { const e = STATUS_ON_HIT[mv.name]; return e && canTake(def, e[0]) && (window.__forceStatusHit || r() < e[1]) ? e[0] : null }   // __forceStatusHit: testing only
+function statusFromHit(def, mv, r, att = null) {   // __forceStatusHit: testing only
+  const e = STATUS_ON_HIT[mv.name]
+  return e && canTake(def, e[0]) && (window.__forceStatusHit || r() < e[1] * (abilityOf(att) === 'SERENE GRACE' ? 2 : 1)) ? e[0] : null
+}
 /** At a Pokémon's turn: 'thaw', 'frozen', 'para', 'asleep', 'wake' or null ('frozen', 'para' and 'asleep' lose the turn). */
 function statusAtAction(m, r) {
   if (m.status === 'frz') { if (r() < 0.2) { m.status = null; return 'thaw' } return 'frozen' }
-  if (m.status === 'slp') { if ((m.sleep ?? 0) > 0) { m.sleep--; return 'asleep' } m.status = null; return 'wake' }
+  if (m.status === 'slp') { if ((m.sleep ?? 0) > 0) { m.sleep -= abilityOf(m) === 'EARLY BIRD' ? 2 : 1; if (m.sleep >= 0) return 'asleep' } m.status = null; return 'wake' }
   return m.status === 'par' && r() < 0.25 ? 'para' : null
 }
 const STATUS_TEXT = { thaw: 'thawed out!', frozen: 'is frozen solid!', para: "is paralyzed! It can't move!", asleep: 'is fast asleep.', wake: 'woke up!' }
@@ -4396,7 +4547,7 @@ const STATUS_GOT = { par: 'is paralyzed! It may be unable to move!', frz: 'was f
 function setStatus(m, st, r) { delete m.restful; m.status = st; if (st === 'slp') m.sleep = 1 + Math.floor(r() * 3); if (st === 'tox') m.toxN = 0 }
 /** End of turn: the HP a burn or poison takes (bad poison counts up each turn). */
 function statusTick(m) {
-  if (m.hp <= 0) return 0
+  if (m.hp <= 0 || abilityOf(m) === 'MAGIC GUARD') return 0
   if (m.status === 'tox') { m.toxN = Math.min(15, (m.toxN ?? 0) + 1); return Math.max(1, Math.floor(m.stats.hp * m.toxN / 16)) }
   return m.status === 'brn' || m.status === 'psn' ? Math.max(1, Math.floor(m.stats.hp / (m.status === 'brn' ? 16 : 8))) : 0
 }
@@ -4850,6 +5001,177 @@ Object.assign(FLINCH, { 'THUNDER FANG': 0.1, 'ICE FANG': 0.1, 'DRAGON RUSH': 0.2
 const wonderGuard = (def, mv) => (def.name === 'SHEDINJA' && gameMult(mv.type, def.types) < 2 ? 0.25 : 1)
 /** Eruption and Water Spout: full power at full HP, down to 20 as it runs out. */
 const spoutPower = (m) => Math.max(20, Math.round(110 * Math.max(0, m.hp) / m.stats.hp))
+/*
+ * Abilities (the Hoenn & Sinnoh update: only with HS_LIVE). Every species has
+ * one, as in the Gen 3 and 4 games: its first regular ability that does
+ * something here. ABILITY_TEXT says what each does (the stats page shows it).
+ * This game has no immunities (soften: an immune type takes half), so an
+ * ability that takes a type in (Levitate, the absorbers) does the same: half,
+ * with its extra on top. Off in the Watch demos and Alex's lesson (abilitiesOff).
+ */
+const ABILITY_SPECIES = {
+  'LEVITATE': 'AZELF, BALTOY, BRONZONG, BRONZOR, CARNIVINE, CHIMECHO, CHINGLING, CLAYDOL, CRESSELIA, DUSKULL, FLYGON, GASTLY, GENGAR, HAUNTER, KOFFING, LATIAS, LATIOS, LUNATONE, MESPRIT, MISDREAVUS, MISMAGIUS, ROTOM, SOLROCK, UNOWN, UXIE, VIBRAVA, WEEZING',
+  'OVERGROW': 'BAYLEEF, BULBASAUR, CHESNAUGHT, CHESPIN, CHIKORITA, DARTRIX, DECIDUEYE, FLORAGATO, GROOKEY, GROTLE, GROVYLE, IVYSAUR, MEGANIUM, MEOWSCARADA, QUILLADIN, RILLABOOM, ROWLET, SCEPTILE, SERPERIOR, SERVINE, SNIVY, SPRIGATITO, THWACKEY, TORTERRA, TREECKO, TURTWIG, VENUSAUR',
+  'TORRENT': 'BLASTOISE, BRIONNE, CROCONAW, DEWOTT, DRIZZILE, EMPOLEON, FERALIGATR, FROAKIE, FROGADIER, GRENINJA, INTELEON, MARSHTOMP, MUDKIP, OSHAWOTT, PIPLUP, POPPLIO, PRIMARINA, PRINPLUP, QUAQUAVAL, QUAXLY, QUAXWELL, SAMUROTT, SOBBLE, SQUIRTLE, SWAMPERT, TOTODILE, WARTORTLE',
+  'BLAZE': 'BLAZIKEN, BRAIXEN, CHARIZARD, CHARMANDER, CHARMELEON, CHIMCHAR, CINDERACE, COMBUSKEN, CROCALOR, CYNDAQUIL, DELPHOX, EMBOAR, FENNEKIN, FUECOCO, INCINEROAR, INFERNAPE, LITTEN, MONFERNO, PIGNITE, QUILAVA, RABOOT, SCORBUNNY, SKELEDIRGE, TEPIG, TORCHIC, TORRACAT, TYPHLOSION',
+  'SWIFT SWIM': 'BUIZEL, FEEBAS, FINNEON, FLOATZEL, GOLDEEN, GOREBYSS, HORSEA, HUNTAIL, KABUTO, KABUTOPS, KINGDRA, LOMBRE, LOTAD, LUDICOLO, LUMINEON, LUVDISC, MAGIKARP, MANTINE, MANTYKE, OMANYTE, OMASTAR, RELICANTH, SEAKING, SURSKIT',
+  'CHLOROPHYLL': 'BELLOSSOM, BELLSPROUT, CHERUBI, EXEGGCUTE, EXEGGUTOR, GLOOM, HOPPIP, JUMPLUFF, NUZLEAF, ODDISH, SEEDOT, SHIFTRY, SKIPLOOM, SUNFLORA, SUNKERN, TANGELA, TANGROWTH, TROPIUS, VICTREEBEL, VILEPLUME, WEEPINBELL',
+  'INTIMIDATE': 'ARBOK, ARCANINE, EKANS, GRANBULL, GROWLITHE, GYARADOS, HITMONTOP, LUXIO, LUXRAY, MASQUERAIN, MIGHTYENA, SALAMENCE, SHINX, SNUBBULL, STANTLER, STARAPTOR, STARAVIA, TAUROS',
+  'KEEN EYE': 'CHATOT, FARFETCH\'D, FEAROW, FURRET, HITMONCHAN, PATRAT, PELIPPER, PIDGEOT, PIDGEOTTO, PIDGEY, SABLEYE, SENTRET, SKARMORY, SPEAROW, STARLY, WATCHOG, WINGULL',
+  'STURDY': 'AGGRON, ARON, BASTIODON, BONSLY, DONPHAN, FORRETRESS, LAIRON, MAGNEMITE, MAGNETON, MAGNEZONE, NOSEPASS, PINECO, PROBOPASS, SHIELDON, SHUCKLE, SUDOWOODO',
+  'THICK FAT': 'AZUMARILL, AZURILL, DEWGONG, GRUMPIG, HARIYAMA, MAKUHITA, MARILL, MILTANK, MUNCHLAX, PURUGLY, SEALEO, SEEL, SPHEAL, SPOINK, WALREIN',
+  'INNER FOCUS': 'ABRA, ALAKAZAM, CROBAT, DRAGONITE, GIRAFARIG, GLALIE, GOLBAT, KADABRA, LUCARIO, RIOLU, SNEASEL, SNORUNT, ZUBAT',
+  'NATURAL CURE': 'ALTARIA, BLISSEY, BUDEW, CHANSEY, CORSOLA, HAPPINY, ROSELIA, ROSERADE, SHAYMIN, STARMIE, STARYU, SWABLU',
+  'SWARM': 'ARIADOS, BEAUTIFLY, BEEDRILL, HERACROSS, KRICKETUNE, LEDIAN, LEDYBA, MOTHIM, SCIZOR, SCYTHER, SPINARAK, VOLBEAT',
+  'OBLIVIOUS': 'BARBOACH, ILLUMISE, JYNX, MAMOSWINE, NUMEL, PILOSWINE, SLOWBRO, SLOWKING, SLOWPOKE, SMOOCHUM, SWINUB, WHISCASH',
+  'CLEAR BODY': 'BELDUM, DRAGAPULT, DRAKLOAK, DREEPY, METAGROSS, METANG, REGICE, REGIROCK, REGISTEEL, TENTACOOL, TENTACRUEL',
+  'ROCK HEAD': 'AERODACTYL, BAGON, CUBONE, GEODUDE, GOLEM, GRAVELER, MAROWAK, ONIX, SHELGON, STEELIX',
+  'STATIC': 'AMPHAROS, ELECTABUZZ, ELECTRIKE, ELEKID, FLAAFFY, MANECTRIC, MAREEP, PICHU, PIKACHU, RAICHU',
+  'SHED SKIN': 'BURMY, CASCOON, DRAGONAIR, DRATINI, KAKUNA, KRICKETOT, METAPOD, PUPITAR, SEVIPER, SILCOON',
+  'GUTS': 'LARVITAR, MACHAMP, MACHOKE, MACHOP, RATICATE, RATTATA, SWELLOW, TAILLOW, TYROGUE, URSARING',
+  'SAND VEIL': 'CACNEA, CACTURNE, DIGLETT, DUGTRIO, GABITE, GARCHOMP, GIBLE, SANDSHREW, SANDSLASH',
+  'HYPER CUTTER': 'CORPHISH, CRAWDAUNT, GLIGAR, GLISCOR, KINGLER, KRABBY, MAWILE, PINSIR, TRAPINCH',
+  'INSOMNIA': 'BANETTE, DROWZEE, HONCHKROW, HOOTHOOT, HYPNO, MURKROW, NOCTOWL, SHUPPET',
+  'WATER ABSORB': 'LAPRAS, POLITOED, POLIWAG, POLIWHIRL, POLIWRATH, QUAGSIRE, VAPOREON, WOOPER',
+  'POISON POINT': 'NIDOKING, NIDOQUEEN, NIDORAN♀, NIDORAN♂, NIDORINA, NIDORINO, QWILFISH, SEADRA',
+  'EARLY BIRD': 'DODRIO, DODUO, HOUNDOOM, HOUNDOUR, KANGASKHAN, NATU, XATU',
+  'SOUNDPROOF': 'ELECTRODE, EXPLOUD, LOUDRED, MIME JR., MR. MIME, VOLTORB, WHISMUR',
+  'LIMBER': 'DITTO, GLAMEOW, HITMONLEE, LIEPARD, PERSIAN, PURRLOIN',
+  'FLASH FIRE': 'FLAREON, HEATRAN, NINETALES, PONYTA, RAPIDASH, VULPIX',
+  'STENCH': 'GARBODOR, GRIMER, MUK, SKUNTANK, STUNKY, TRUBBISH',
+  'SHIELD DUST': 'CATERPIE, DUSTOX, VENOMOTH, WEEDLE, WURMPLE',
+  'SERENE GRACE': 'DUNSPARCE, JIRACHI, TOGEKISS, TOGEPI, TOGETIC',
+  'TECHNICIAN': 'AMBIPOM, CINCCINO, MEOWTH, MINCCINO',
+  'BATTLE ARMOR': 'ANORITH, ARMALDO, DRAPION, SKORUPI',
+  'EFFECT SPORE': 'BRELOOM, PARAS, PARASECT, SHROOMISH',
+  'VITAL SPIRIT': 'DELIBIRD, MANKEY, PRIMEAPE, VIGOROTH',
+  'OWN TEMPO': 'LICKILICKY, LICKITUNG, SMEARGLE, SPINDA',
+  'COMPOUND EYES': 'BUTTERFREE, NINCADA, VENONAT',
+  'MAGMA ARMOR': 'CAMERUPT, MAGCARGO, SLUGMA',
+  'VOLT ABSORB': 'CHINCHOU, JOLTEON, LANTURN',
+  'SHELL ARMOR': 'CLAMPERL, CLOYSTER, SHELLDER',
+  'MAGIC GUARD': 'CLEFABLE, CLEFAIRY, CLEFFA',
+  'SAND STREAM': 'HIPPOPOTAS, HIPPOWDON, TYRANITAR',
+  'FLAME BODY': 'MAGBY, MAGMAR, MAGMORTAR',
+  'SPEED BOOST': 'NINJASK, YANMA, YANMEGA',
+  'LIGHTNING ROD': 'RHYDON, RHYHORN, RHYPERIOR',
+  'SNOW WARNING': 'ABOMASNOW, SNOVER',
+  'SIMPLE': 'BIBAREL, BIDOOF',
+  'ROUGH SKIN': 'CARVANHA, SHARPEDO',
+  'MOLD BREAKER': 'CRANIDOS, RAMPARDOS',
+  'DRY SKIN': 'CROAGUNK, TOXICROAK',
+  'ADAPTABILITY': 'EEVEE, PORYGON-Z',
+  'SNOW CLOAK': 'FROSLASS, GLACEON',
+  'STORM DRAIN': 'GASTRODON, SHELLOS',
+  'LIQUID OOZE': 'GULPIN, SWALOT',
+  'HYDRATION': 'MANAPHY, PHIONE',
+  'PURE POWER': 'MEDICHAM, MEDITITE',
+  'QUICK FEET': 'POOCHYENA, TEDDIURSA',
+  'DOWNLOAD': 'PORYGON, PORYGON2',
+  'TRUANT': 'SLAKING, SLAKOTH',
+  'IMMUNITY': 'SNORLAX, ZANGOOSE',
+  'WATER VEIL': 'WAILMER, WAILORD',
+  'MOTOR DRIVE': 'ELECTIVIRE',
+  'DROUGHT': 'GROUDON',
+  'DRIZZLE': 'KYOGRE',
+  'MARVEL SCALE': 'MILOTIC',
+  'WONDER GUARD': 'SHEDINJA',
+  'WHITE SMOKE': 'TORKOAL',
+}
+const ABILITY_OF = {}
+for (const [a, list] of Object.entries(ABILITY_SPECIES)) for (const n of list.split(', ')) ABILITY_OF[n] = a
+const ABILITY_TEXT = {
+  OVERGROW: 'Grass moves ×1.5 at a third of its HP or less.', BLAZE: 'Fire moves ×1.5 at a third of its HP or less.',
+  TORRENT: 'Water moves ×1.5 at a third of its HP or less.', SWARM: 'Bug moves ×1.5 at a third of its HP or less.',
+  LEVITATE: 'Floats: Ground moves do half, like an immunity.', 'SWIFT SWIM': 'Twice as fast in the rain.', CHLOROPHYLL: 'Twice as fast in harsh sunlight.',
+  INTIMIDATE: "Lowers the foe's Attack as it comes out.", STURDY: 'At full HP, a knockout blow leaves it at 1 HP.', 'KEEN EYE': "Its accuracy can't be lowered.",
+  'THICK FAT': 'Fire and Ice moves do half to it.', 'INNER FOCUS': "It can't be made to flinch.", GUTS: 'With a status, its physical moves ×1.5 (a burn no longer halves them).',
+  'NATURAL CURE': 'Its status heals when it switches out.', STATIC: 'A hit that touches it may paralyze the attacker (30%).',
+  'SHED SKIN': 'A third of the time, it sheds its status at the end of a turn.', 'CLEAR BODY': "The foe can't lower its stats.",
+  'POISON POINT': 'A hit that touches it may poison the attacker (30%).', 'SAND VEIL': 'Harder to hit in a sandstorm, and the sand doesn\'t hurt it.',
+  'OWN TEMPO': "It can't be confused.", 'FLASH FIRE': 'Fire moves do half to it and fire it up: its own Fire moves ×1.5.', INSOMNIA: "It can't fall asleep.",
+  'WATER ABSORB': 'Water moves do half to it and restore a quarter of its HP.', 'HYPER CUTTER': "The foe can't lower its Attack.",
+  TECHNICIAN: 'Moves of 60 power or less ×1.5.', 'SERENE GRACE': "Its moves' extra effects come twice as often.", LIMBER: "It can't be paralyzed.",
+  HYDRATION: 'In the rain, its status heals at the end of a turn.', 'SNOW CLOAK': "Harder to hit in hail, and the hail doesn't hurt it.",
+  'FLAME BODY': 'A hit that touches it may burn the attacker (30%).', 'EFFECT SPORE': 'A hit that touches it may poison, paralyze or put the attacker to sleep (30%).',
+  'VITAL SPIRIT': "It can't fall asleep.", 'WATER VEIL': "It can't be burned.", 'EARLY BIRD': 'It wakes up twice as fast.',
+  'DRY SKIN': 'Water moves do half to it and restore a quarter of its HP; Fire moves do ×1.25.', 'MAGMA ARMOR': "It can't be frozen.",
+  'MOLD BREAKER': "Its moves ignore the target's ability.", 'MOTOR DRIVE': 'Electric moves do half to it and raise its Speed.',
+  'LIGHTNING ROD': 'Electric moves do half to it and raise its Sp. Atk.', 'STORM DRAIN': 'Water moves do half to it and raise its Sp. Atk.',
+  IMMUNITY: "It can't be poisoned.", 'VOLT ABSORB': 'Electric moves do half to it and restore a quarter of its HP.',
+  'WHITE SMOKE': "The foe can't lower its stats.", 'ROUGH SKIN': 'A hit that touches it hurts the attacker (1/8 of its HP).',
+  'MARVEL SCALE': 'With a status, physical moves do a third less to it.', 'ROCK HEAD': 'No recoil from its moves.',
+  'LIQUID OOZE': 'Draining it hurts the drainer instead.', 'MAGIC GUARD': 'Only attacks hurt it: no poison, burn, weather or recoil.',
+  'SPEED BOOST': 'Its Speed rises at the end of every turn.', SIMPLE: 'Its stat changes count double.', ADAPTABILITY: 'Its same-type moves ×2 instead of ×1.5.',
+  'QUICK FEET': 'With a status, ×1.5 Speed (and paralysis no longer slows it).', DOWNLOAD: "Raises its Attack or Sp. Atk as it comes out, whichever hits the foe's weaker defence.",
+  'PURE POWER': 'Its physical moves ×2.', TRUANT: 'It loafs around every other turn.', DRIZZLE: 'Summons rain as it comes out.', DROUGHT: 'Summons harsh sunlight as it comes out.',
+  'SAND STREAM': 'Whips up a sandstorm as it comes out.', 'SNOW WARNING': 'Summons hail as it comes out.', 'WONDER GUARD': 'Only super-effective moves really hurt it.',
+  'SHELL ARMOR': "It can't take a critical hit.", 'BATTLE ARMOR': "It can't take a critical hit.", STENCH: 'Its hits may make the target flinch (10%).',
+  OBLIVIOUS: "It can't be taunted.", 'SHIELD DUST': "Moves' extra effects (a burn, a flinch...) never happen to it.", 'COMPOUND EYES': 'Better accuracy: your rings on it are easier to land (and its own are harder to read).',
+  SOUNDPROOF: 'Sound moves do half to it, and sound status moves fail.',
+}
+let abilitiesOff = false
+/** `m`'s ability, or null (none, or the update off). A transformed Pokémon keeps its own. */
+const abilityOf = (m) => (HS_LIVE && !abilitiesOff && m ? ABILITY_OF[m.name] ?? null : null)
+/** The ability for its stats page, when it has one (and the update is on). */
+const abilityLine = (m) => { const a = HS_LIVE ? ABILITY_OF[m?.name] : null; return a ? { name: a, text: ABILITY_TEXT[a] } : null }
+/** Its ability, as a row on a stats page (nothing with none). */
+const abilityRow = (m) => { const a = abilityLine(m); return a ? `<div class="svab"><span class="lbl">Ability</span><b>${a.name}</b><small>${esc(a.text)}</small></div>` : '' }
+/** `def`'s ability as `att`'s move meets it: none if `att` has Mold Breaker. */
+const abilityVs = (att, def) => (abilityOf(att) === 'MOLD BREAKER' ? null : abilityOf(def))
+const PINCH_TYPE = { OVERGROW: 'grass', BLAZE: 'fire', TORRENT: 'water', SWARM: 'bug' }
+/** Abilities that take a type in: [its type, what it does after: heal a quarter, fire up, or a stat it raises]. */
+const TAKES_IN = { LEVITATE: ['ground'], 'FLASH FIRE': ['fire', 'fire'], 'WATER ABSORB': ['water', 'heal'], 'VOLT ABSORB': ['electric', 'heal'], 'DRY SKIN': ['water', 'heal'],
+  'MOTOR DRIVE': ['electric', 'spe'], 'LIGHTNING ROD': ['electric', 'spa'], 'STORM DRAIN': ['water', 'spa'] }
+const SOUND_MOVES = new Set(['GROWL', 'ROAR', 'SING', 'SUPERSONIC', 'SCREECH', 'SNORE', 'UPROAR', 'HYPER VOICE', 'METAL SOUND', 'GRASS WHISTLE', 'BUG BUZZ', 'CHATTER', 'PERISH SONG', 'ROUND', 'BOOMBURST', 'DISARMING VOICE', 'SPARKLING ARIA', 'ECHOED VOICE', 'SNARL'])
+/** What `def`'s ability does with `mv` landing on it: the TAKES_IN entry ('sound' for Soundproof), or null. */
+const takesIn = (att, def, mv) => { const d = abilityVs(att, def); return TAKES_IN[d]?.[0] === mv.type ? TAKES_IN[d] : d === 'SOUNDPROOF' && SOUND_MOVES.has(mv.name) ? ['sound'] : null }
+/** Status each ability keeps off. */
+const ABILITY_IMMUNE = { LIMBER: ['par'], INSOMNIA: ['slp'], 'VITAL SPIRIT': ['slp'], IMMUNITY: ['psn', 'tox'], 'WATER VEIL': ['brn'], 'MAGMA ARMOR': ['frz'] }
+const abilityBlocksStatus = (m, st) => !!ABILITY_IMMUNE[abilityOf(m)]?.includes(st)
+/** Flash Fire fired up, this battle (reset as each battle starts). */
+let flashFired = new Set()
+/**
+ * What the abilities on both sides do to a hit of `mv` from `att` on `def` in
+ * weather `w`: `eff`, the type multiplier before soften() (0 for a type taken
+ * in), and `mult`, everything else (a pinch ability, Guts, Thick Fat...).
+ */
+function abilityHit(att, def, mv, w) {
+  const a = abilityOf(att), d = abilityVs(att, def), phys = mv.cat !== 'spec'
+  let eff = gameMult(mv.type, def.types), mult = 1
+  if (takesIn(att, def, mv)) eff = 0
+  else if (eff === 0 && mv.cost === 0) eff = 0.25   // a free (0 PP) move still nicks a type immune to it (half), or a Ghost would take your Tackle and your PP
+  if (PINCH_TYPE[a] === mv.type && att.hp <= (att.max ?? att.stats.hp) / 3) mult *= 1.5
+  if (a === 'PURE POWER' && phys) mult *= 2
+  if (a === 'GUTS' && phys && att.status) mult *= att.status === 'brn' ? 3 : 1.5   // ×1.5, and undoing the burn's half
+  if (a === 'TECHNICIAN' && (mv.power ?? 0) <= 60) mult *= 1.5
+  if (a === 'ADAPTABILITY' && att.types.includes(mv.type)) mult *= 4 / 3   // ×2 in all, with the ×1.5 for its type
+  if (a === 'FLASH FIRE' && mv.type === 'fire' && flashFired.has(att)) mult *= 1.5
+  if (d === 'THICK FAT' && (mv.type === 'fire' || mv.type === 'ice')) mult *= 0.5
+  if (d === 'DRY SKIN' && mv.type === 'fire') mult *= 1.25
+  if (d === 'MARVEL SCALE' && phys && def.status) mult /= 1.5
+  return { eff, mult }
+}
+/** Speed stages its ability adds in weather `w` (Swift Swim, Chlorophyll: ×2; Quick Feet: ×1.5). */
+const abilitySpeed = (m, w) => { const a = abilityOf(m); return (a === 'SWIFT SWIM' && w === 'rain') || (a === 'CHLOROPHYLL' && w === 'sun') ? 2 : a === 'QUICK FEET' && m.status ? 1 : 0 }
+/** Evasion stages its ability adds (Sand Veil, Snow Cloak) in weather `w`. */
+const abilityEva = (m, w) => { const a = abilityOf(m); return (a === 'SAND VEIL' && w === 'sand') || (a === 'SNOW CLOAK' && w === 'hail') ? 1 : 0 }
+/** Accuracy stages its ability adds (Compound Eyes). */
+const abilityAcc = (m) => (abilityOf(m) === 'COMPOUND EYES' ? 1 : 0)
+/** The weather its ability brings as it comes out. */
+const ABILITY_WEATHER = { DRIZZLE: 'rain', DROUGHT: 'sun', 'SAND STREAM': 'sand', 'SNOW WARNING': 'hail' }
+/** Can a foe's move lower `m`'s `key`? (Clear Body, White Smoke: none; Hyper Cutter: Attack; Keen Eye: accuracy.) */
+const abilityKeeps = (m, key) => { const a = abilityOf(m); return a === 'CLEAR BODY' || a === 'WHITE SMOKE' || (a === 'HYPER CUTTER' && key === 'atk') || (a === 'KEEN EYE' && key === 'acc') }
+/** A contact hit (a physical strike, not ranged): what the target's ability does back to the attacker, or null. */
+function contactBack(att, def, mv, r) {
+  if (mv.cat === 'spec' || mv.ranged || mv.kind === 'low' || att.hp <= 0) return null
+  const d = abilityOf(def)
+  if (d === 'ROUGH SKIN') return { hurt: Math.max(1, Math.floor((att.max ?? att.stats.hp) / 8)) }
+  const st = { STATIC: 'par', 'FLAME BODY': 'brn', 'POISON POINT': 'psn', 'EFFECT SPORE': ['psn', 'par', 'slp'][Math.floor(r() * 3)] }[d]
+  return st && r() < 0.3 ? { status: st } : null
+}
+/** Download: the stat it raises against `foe` (whichever of the foe's defences is lower). */
+const downloadStat = (foe) => (foe.stats.def < foe.stats.spd ? 'atk' : 'spa')
 /* Their support moves: heals, and stat moves of their own. */
 const HS_SUPPORT = {
   ROOST:          { type: 'flying', target: 'self', effect: 'heal', amount: 0.5, prio: 0, cost: 1, sub: 'heals self 50%', solo: 'heal 50%' },
@@ -6617,11 +6939,11 @@ const RIVAL_BATTLES = [
     intro: ["You noticed. Porygon's different now. I installed the UPGRADE.", "Friends? We were. Now you're just the number I have to beat."],
     outro: ["...That doesn't make sense. The numbers were on my side.", "I'll find what's missing. Whatever it takes."],
     gloat: ["The upgrade works. You don't.", "Go home. The machine's mine today."] },
-  { due: (p) => p.kanto >= 1, low: 52, min: 54, restores: 1, tellRate: 0.45, tokens: '8.00', team: ['STARMIE', 'ROTOM', 'ARCANINE', 'MAGNEZONE', 'TYRANITAR', 'PORYGON2'],
+  { due: (p) => p.kanto >= 1, low: 52, min: 54, restores: 1, tellRate: 0.5, ringFast: 0.95, tokens: '8.00', team: ['STARMIE', 'ROTOM', 'ARCANINE', 'MAGNEZONE', 'TYRANITAR', 'PORYGON2'],
     intro: ['Champion. And? Lance was a pushover for me.', "I won't let you or those Team Unemployed freaks hog all the Kanto machines."],
     outro: ['…Stay out of my way, scalper.', "I won't let you bully the trainers here too."],
     gloat: ['Champion of what, exactly?', 'Go back to your badges.'] },
-  { due: (p) => p.kanto >= 7, low: 64, min: 66, hold: null, restores: 1, tellRate: 0.65, ivs: 31, ringFast: 0.88, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
+  { due: (p) => p.kanto >= 7, low: 64, min: 66, hold: null, restores: 1, tellRate: 0.6, ivs: 31, ringFast: 1, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
     intro: ["You're better off vending with Paul and Herb. Do you even like Pokémon?", "Porygon-Z and I rewrote everything since last time. Let's see if it was enough."],
     outro: ["I won't let the other trainers down…", "There's one more thing. Something I found in a lab outside Cerulean. Next time, the last time."],
     gloat: ['Go back to Johto.', 'Come back when you can actually beat us.'] },
@@ -6789,6 +7111,7 @@ const STORY_ACE_MOVES = {
   GHOLDENGO: [{ name: 'MAKE IT RAIN', type: 'steel', power: 30, cat: 'spec', hits: 3, kind: 'strike', ranged: true, fx: 'coins', snd: 'coin' },
     S_('SHADOW BALL', 'ghost', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('FLASH CANNON', 'steel', 65, 'spec', 'zap', { ranged: true })],
   HIPPOWDON: [L_('EARTHQUAKE', 'ground', 70, 'phys', 'quake', 'quake'), S_('CRUNCH', 'dark', 60, 'phys', 'crunch'), S_('STONE EDGE', 'rock', 65, 'phys', 'thud', { ranged: true })],
+  HONCHKROW: [S_('NIGHT SLASH', 'dark', 70, 'phys', 'whoosh'), S_('BRAVE BIRD', 'flying', 75, 'phys', 'whoosh'), S_('SUCKER PUNCH', 'dark', 45, 'phys', 'crunch', { fast: true })],
 }
 const STORY = {
   HERB: { T: HERB, color: '#eab308',
@@ -6798,7 +7121,7 @@ const STORY = {
         intro: ['Shh. Watch this. Tap, tap, hold... free pack.', "I glitch 'em out and sell 'em at the card show for triple. Beat it, chief."],
         outro: ['Okay, okay. You caught me.', "Take a pack back. Keep it quiet. My card-show table's looking thin now."],
         gloat: ['The glitch stays between us, yeah?', 'See you at the card show. Bring cash.'] },
-      { due: (p) => p.johto >= 6, low: 30, min: 34, restores: 1, tellRate: 0.06, ringFast: 0.86, ivs: 22, tokens: '4.00', team: ['ROTOM', 'SABLEYE', 'LIEPARD', 'PERSIAN', 'GHOLDENGO'],
+      { due: (p) => p.johto >= 6, low: 30, min: 34, restores: 1, tellRate: 0.06, ringFast: 1, ivs: 18, tokens: '4.00', team: ['ROTOM', 'SABLEYE', 'LIEPARD', 'PERSIAN', 'GHOLDENGO'],
         intro: ['Remember Gimmighoul? It ate enough glitched coins to evolve.', 'And Rotom gets inside the machine now. It spits out whatever I point at.'],
         outro: ["Rotom, out of the machine. We're blown.", "...Here. That's one less pack on my table this weekend."],
         gloat: ['The machine likes me better. Facts.', 'Three tables at the Goldenrod card show. Come buy something.'] },
@@ -6833,15 +7156,60 @@ const STORY = {
         outro: ["...Okay. I'm done. I'll unjam them all.", 'Take the pack. And maybe the forty boxes. Mom says they have to go.'],
         gloat: ['Basement is safe. For now.', "Come back stronger. I'll save you a box. Full price."] },
     ] },
+  /*
+   * Unc, Hoenn and Sinnoh's glitcher (`hs`: only there, with the update on):
+   * the card-show vendor stocks Unc's Deal Palace from the machines. His
+   * Magnemite sticks to the coin mech and scrambles the screen; Murkrow
+   * picks up whatever drops. Six battles, three in each region, between
+   * Alex's friendly ones: after 2, 5 and 7 Hoenn badges, then 2, 5 and 7
+   * Sinnoh badges (`after`: Hoenn & Sinnoh badges in all). Magnemite grows
+   * into Magnezone at Sinnoh's magnetic field, Murkrow into Honchkrow (his
+   * ace, with a stronger set from the second battle), and the stock keeps
+   * growing: Kecleon minds the table, Bronzong rings up the sales, Purugly,
+   * Sableye, then Weavile and Spiritomb in Sinnoh. His glitches get worse
+   * battle by battle (`glitch`, the screen-tear level), and each battle is
+   * a few levels over the cap the badge before it left (HS_GYM_CAP).
+   */
+  UNC: { T: UNC, color: '#d97706', hs: true, title: "GLITCHER · UNC'S DEAL PALACE",
+    scenes: ['city', 'arcade', 'factory', 'indoors_2', 'distortion', 'distortion'], themes: ['gymHS', 'gymHS', 'eliteHS', 'gymHS', 'eliteHS', 'eliteHS'],
+    glitch: [0, 0.6, 1.2, 1.8, 2.4, 3],
+    again: ['Nephew. You came back.', "Same table, same price. One battle."],
+    battles: [
+      { after: 2, low: 20, min: 24, restores: 1, tellRate: 0.5, ringFast: 0.76, ivs: 24, tokens: '3.00', team: ['GLAMEOW', 'MAGNEMITE', 'MURKROW'],
+        intro: ["Nephew! Don't mind the screen. Magnemite sticks to the coin slot and it all goes fuzzy.", 'Then the packs fall out, and Murkrow brings them to my table. Business.'],
+        outro: ['Okay, okay. Magnemite, off the machine.', "Here, take one back. Family discount. Don't tell your aunt."],
+        gloat: ["Unc's Deal Palace is open for business.", "Table forty-two. Bring cash, nephew."] },
+      { after: 5, low: 34, min: 38, restores: 2, tellRate: 0.5, ringFast: 0.76, ivs: 26, tokens: '5.00', team: ['KECLEON', 'BRONZOR', 'MAGNETON', 'PURUGLY', 'HONCHKROW'],
+        intro: ['Three Magnemite now. One machine never stood a chance.', 'And Murkrow made boss. Honchkrow runs the floor while I run the till.'],
+        outro: ["Honchkrow, we're closing up.", "...Take a pack back. That's my best seller gone."],
+        gloat: ['Sold! To the man in the sunglasses.', 'Next show, I want a bigger booth.'] },
+      { after: 7, low: 45, min: 49, restores: 2, tellRate: 0.6, ringFast: 0.7, ivs: 28, tokens: '7.00', team: ['SABLEYE', 'KECLEON', 'BRONZONG', 'MAGNETON', 'PURUGLY', 'HONCHKROW'],
+        intro: ["Lilycove's got the biggest card show in Hoenn. Guess whose table is front and centre.", "Every pack on it came out of a machine that just went fuzzy. Let's do business."],
+        outro: ["That's the Lilycove show done for me.", "Here. Take one back. Unc's heading north. Sinnoh's got machines too."],
+        gloat: ['Old school beats new school.', "Lilycove show's Saturday. You'll be paying full price."] },
+      { after: 10, low: 66, min: 70, restores: 2, tellRate: 0.65, ringFast: 0.68, ivs: 30, tokens: '9.00', team: ['SABLEYE', 'KECLEON', 'BRONZONG', 'MAGNEZONE', 'PURUGLY', 'HONCHKROW'],
+        intro: ["Nephew! Small world. Turns out Magneton gets an upgrade up here.", "Magnezone doesn't just fuzz the screen. It rewrites it."],
+        outro: ['Sinnoh machines bite back, huh.', "Take a pack. Unc's still got stock in the van."],
+        gloat: ["That's a no-deal, nephew.", 'Better luck at the Jubilife show.'] },
+      { after: 13, low: 69, min: 73, restores: 3, tellRate: 0.6, ringFast: 0.74, ivs: 27, tokens: '11.00', team: ['SPIRITOMB', 'WEAVILE', 'BRONZONG', 'MAGNEZONE', 'PURUGLY', 'HONCHKROW'],
+        intro: ['I found a keystone in the van. Spiritomb came with it. Now the machines hum at night.', "Weavile does the night shift. Unc's Deal Palace never closes."],
+        outro: ["I'm marking everything down.", 'Including my confidence. Here, a pack. On the house.'],
+        gloat: ["Unc's still got it!", 'Tell your friends. Table forty-two.'] },
+      { after: 15, low: 75, min: 79, restores: 3, tellRate: 0.65, ringFast: 0.72, ivs: 28, tokens: '14.00', team: ['SPIRITOMB', 'WEAVILE', 'BRONZONG', 'MAGNEZONE', 'PURUGLY', 'HONCHKROW'],
+        intro: ["Thirty years of card shows, and this is the big one: Sinnoh's last of the year.", 'Every machine from Jubilife to Snowpoint is fuzzing for me tonight. Let\'s settle up, nephew.'],
+        last: ['Honchkrow. Been with me since the very first fuzzy screen.', 'Collect, boss.'],
+        outro: ["...That's it. Unc's retiring from the glitch business.", "Take the pack. Take the folding chair too. I'm going legit. Mostly."],
+        gloat: ["That's what experience looks like.", "Come back when you're ready. Unc'll save you a seat."] },
+    ] },
 }
-/** Each step's scene and battle theme: the glitching gets worse as it goes. */
+/** Each step's scene and battle theme: the glitching gets worse as it goes (a glitcher's own `scenes` and `themes`, else these). */
 const STORY_SCENES = ['arcade', 'factory', 'distortion', 'distortion']
 const STORY_THEMES = ['gym', 'gym', 'elite', 'elite']
-/** Herb or Paul (`who`) as the battle needs them for their battle n (0-3). */
+/** Herb, Paul or Unc (`who`) as the battle needs them for their battle n. */
 function storyTrainer(who, n) {
   const S = STORY[who], B = S.battles[n], T = S.T
-  return { ...T, ...B, story: who, step: n, full: T.full, title: 'SCALPER', role: 'SCALPER', hard: true, strong: n > 0,
-    tellRate: B.tellRate ?? 0.3, ringFast: B.ringFast ?? 0.86, ivs: B.ivs ?? 20, scene: STORY_SCENES[n], theme: STORY_THEMES[n], color: S.color,
+  return { ...T, ...B, story: who, step: n, glitch: S.glitch?.[n] ?? n, full: T.full, title: S.title ?? 'SCALPER', role: 'SCALPER', hard: true, strong: n > 0,
+    tellRate: B.tellRate ?? 0.3, ringFast: B.ringFast ?? 0.86, ivs: B.ivs ?? 20, scene: (S.scenes ?? STORY_SCENES)[n], theme: (S.themes ?? STORY_THEMES)[n], color: S.color,
     movesFor: (f) => (n > 0 && f.name === B.team.at(-1) ? STORY_ACE_MOVES[f.name] : null) }
 }
 /* The scalpers, the first time: they size you up before Alex steps in. */
@@ -7493,7 +7861,7 @@ const GYMS = [
     intro: ["I'm Bugsy! I study bug Pokémon, and I've got notes on every one of yours.", "Let's see if my research holds up. Ready?"],
     outro: ["Huh! That's going straight in my notebook.", 'You earned it. Here, take the HIVE BADGE.'],
     gloat: ['My research says I win this one!', 'Keep studying. You were close.'] },
-  { short: 'WHITNEY', full: 'GYM LEADER WHITNEY', city: 'GOLDENROD CITY', type: 'normal', badge: 'PLAIN', color: '#f9a8d4', scene: 'hall', low: 17, min: 21,
+  { short: 'WHITNEY', full: 'GYM LEADER WHITNEY', city: 'GOLDENROD CITY', type: 'normal', badge: 'PLAIN', color: '#f9a8d4', scene: 'hall', low: 17, min: 21, restores: 0,   // (no Full Restore: with abilities she sat at about 50%, aim 65%)
     team: ['CLEFABLE', 'AMBIPOM', 'LICKILICKY', 'MILTANK'],
     intro: ["I'm Whitney! Isn't my Miltank the cutest?", "Don't let that fool you, though. We play to win!"],
     outro: ["No fair! You weren't supposed to win!", "...Ugh, fine. Here's the PLAIN BADGE. Don't gloat."],
@@ -7909,9 +8277,9 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast:
 // Each one's tells, ring speed, IV floor and Full Restores, tuned with tests/rpg/sim.mjs to about 2 wins in 3
 // for an average player (each Champion about 1 in 3). [tellRate, ringFast, ivs, restores]
 const HS_TUNE = {
-  ROXANNE: [0.35, 0.82], BRAWLY: [0.6, 1.1, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.45, 0.85], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.58, 31, 2], JUAN: [0.6, 0.68, 31],
+  ROXANNE: [0.35, 0.82], BRAWLY: [0.65, 0.95, 0, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.65, 0.66, 31, 2], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.44, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5],
-  ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.5, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
+  ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.58, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
   CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3],
 }
 for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) {
@@ -8077,10 +8445,10 @@ const teamFor = (L, r = Math.random) => { const all = [L.team, ...(L.alts ?? [])
 const GAP = { johto: 3, elite: 4, kanto: 6, kantoElite: 7, red: 8 }
 const JOHTO_TELL = [0.11, 0.4, 0.35, 0.23, 0.31, 0.03, 0.48, 0.33]
 const JOHTO_RING = [0.9, 0.9, 0.96, 0.9, 0.98, 0.93, 0.74, 0.92]
-const KANTO_TELL = [0.66, 0.6, 0.63, 0.7, 0.7, 0.69, 0.7, 0.64]
+const KANTO_TELL = [0.66, 0.6, 0.63, 0.7, 0.7, 0.69, 0.7, 0.5]
 // Tells stop at 0.7 (more and nearly every attack is a trick); past that, a leader's IVs are at least 31 instead of 20.
 const IV31 = ['LT. SURGE', 'JANINE', 'SABRINA', 'BLAINE', 'BLUE', 'KAREN', 'RED']
-const KANTO_RING = [0.73, 0.68, 0.69, 0.62, 0.57, 0.71, 0.56, 0.8]
+const KANTO_RING = [0.73, 0.68, 0.69, 0.62, 0.57, 0.71, 0.56, 0.95]
 GYMS.forEach((L, i) => Object.assign(L, i < 8
   ? { gap: GAP.johto, tellRate: JOHTO_TELL[i], ringFast: JOHTO_RING[i], strong: i >= 3 }
   : { gap: GAP.kanto, tellRate: KANTO_TELL[i - 8], ringFast: KANTO_RING[i - 8] }))
@@ -8187,7 +8555,7 @@ const PAIRS = [
   // The Elite Fours.
   { id: 'will_karen', a: 'elite_will', b: 'elite_karen', lift: 0.07 },
   { id: 'koga_bruno', a: 'elite_koga', b: 'elite_bruno', lift: 0.09 },
-  { id: 'lorelei_agatha', a: 'kanto_lorelei', b: 'kanto_agatha', lift: 0.02 },
+  { id: 'lorelei_agatha', a: 'kanto_lorelei', b: 'kanto_agatha', lift: -0.02 },
   { id: 'bruno_lance', a: 'kanto_bruno', b: 'kanto_lance', lift: -0.07 },   // -0.04 before held items
   // Family, and the last word.
   { id: 'lance_clair', a: 'elite_lance', b: 'gym_7', top: true, lift: -0.18 },
@@ -8203,7 +8571,7 @@ const PAIRS = [
   { id: 'fantina_byron', a: 'gym_28', b: 'gym_29', lift: 0.04 },
   { id: 'candice_volkner', a: 'gym_30', b: 'gym_31' },
   // Their Elite Fours.
-  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.1 },
+  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.04 },
   { id: 'glacia_drake', a: 'hoenn_glacia', b: 'hoenn_drake', lift: -0.06 },
   { id: 'aaron_bertha', a: 'sinnoh_aaron', b: 'sinnoh_bertha', lift: 0.1 },
   { id: 'flint_lucian', a: 'sinnoh_flint', b: 'sinnoh_lucian', lift: 0.05 },
@@ -8519,11 +8887,13 @@ async function run(id) {
   // On a tap: once the orientation and the lesson (or trainer battles being off, so no lesson) are behind you.
   const lookDue = () => lookReady() && tutorialDone && (lessonDone || !modeOn('trainers'))
   const rivalDue = () => rivalStep < RIVAL_BATTLES.length && rivalWait <= 0 && gapClear('ALEX') && RIVAL_BATTLES[rivalStep].due(rivalProgress(badges, champion, redBeaten))
-  // Herb's and Paul's glitcher battles (STORY), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
-  const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false } }
+  // The glitchers' battles (STORY: Herb, Paul, Unc), each kept like Alex's: the next battle, taps until a rematch, and whether you lost the last.
+  const story = { HERB: { step: 0, wait: 0, lost: false }, PAUL: { step: 0, wait: 0, lost: false }, UNC: { step: 0, wait: 0, lost: false } }
+  /** A glitcher's battle B is due: Herb's and Paul's by Johto and Kanto progress; Unc's (`hs`) in Hoenn & Sinnoh, by its badges there. */
+  const glitchDue = (S, B) => (S.hs ? HS_LIVE && inHS() && hsStarted && hsBadges.length >= B.after : B.due(rivalProgress(badges, champion, redBeaten)))
   /** Whose glitcher battle is waiting at the machine, if anyone's: the one with the lower floor first. */
   const storyDue = () => Object.keys(STORY).map((who) => ({ who, s: story[who], B: STORY[who].battles[story[who].step] }))
-    .filter(({ who, s, B }) => B && s.wait <= 0 && gapClear(who) && B.due(rivalProgress(badges, champion, redBeaten))).sort((a, b) => a.B.min - b.B.min)[0]?.who ?? null
+    .filter(({ who, s, B }) => B && s.wait <= 0 && gapClear(who) && glitchDue(STORY[who], B)).sort((a, b) => a.B.min - b.B.min)[0]?.who ?? null
   let pendingSummon = null   // a summon chosen in the Bag, to fight once the sheet closes
   const cart = new Map()   // the machine's cart: shelf key -> how many
   let pendingEvoItem = false   // an evolution item used in the Bag: the evolution plays once the sheet closes
@@ -9376,6 +9746,7 @@ async function run(id) {
         <div class="types">${m.types.map((t) => `<span style="background:${TYPE_COL[t]}">${t}</span>`).join('')}</div>
         ${hpBar(m)}</div></div>
       <div class="svnat"><b>${nat}</b> nature${up ? `: <em class="up">${STAT_LABEL[up]} +10%</em>, <em class="dn">${STAT_LABEL[dn]} −10%</em>` : ': no stat changes'} · IV total <b>${ivTotal(m)}</b>/186 · starts battles with <b>${startPP(m)} PP</b>${startPP(m) > 1 ? ' (quick nature)' : ''}</div>
+      ${abilityRow(m)}
       <div class="svexp"><span>EXP</span><div><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div><b>${m.exp ?? 0}/${expToNext(m.level)}</b><small>to Lv ${m.level + 1}</small></div>
       <table class="svt"><tr><th></th><th>Stat</th><th>IV</th><th></th></tr>${rows}</table>
       ${evoText(m) ? `<p class="note">Evolves: ${evoText(m)}</p>` : ''}
@@ -9600,6 +9971,7 @@ async function run(id) {
       <div class="svhead"><img src="${spr(m)}" alt=""><div><div class="nm"><b>${m.name}${m.shiny ? '<span class="shiny" title="Shiny">★</span>' : ''}${m.prestige ? '<span class="prestige" title="Prestiged">✦</span>' : ''}</b> <span>Lv ${m.level}</span></div>
         <div class="types">${m.types.map((t) => `<span style="background:${TYPE_COL[t]}">${t}</span>`).join('')}</div>${hpBar(m)}</div></div>
       <div class="svnat"><b>${m.nature[0]}</b> nature${m.nature[1] ? `: <em class="up">${STAT_LABEL[m.nature[1]]} +10%</em>, <em class="dn">${STAT_LABEL[m.nature[2]]} −10%</em>` : ': no stat changes'} · IV total <b>${ivTotal(m)}</b>/186</div>
+      ${abilityRow(m)}
       <table class="svt"><tr><th></th><th>Stat</th><th>IV</th><th></th></tr>${statRows(m)}</table>
       ${sameSpecies(m)}
       ${box.includes(m) ? `<div class="lbl">In BOX ${boxOf(m) + 1} <span>move it to another box</span></div><div class="boxtabs">${Array.from({ length: boxCount() }, (_, b) => { const c = boxFill(b)
@@ -10649,6 +11021,7 @@ async function run(id) {
       tunedTeam([...(o.foes ?? []), ...(o.bench ?? [])].map((x) => x.mon), tune.k.lv)
       o = { ...o, trainers: o.trainers.map((T) => as.get(T)), foes: o.foes.map(re), bench: o.bench?.map(re) }
     }
+    abilitiesOff = !!(demo || o.tips); flashFired = new Set()   // abilities: not in the Watch demos or the tutorial's double battle
     const fit = party.filter((m) => m.hp > 0)
     try { res = await duoBattleCore(o); return res } finally { restoreForms(); MOVE_LOG.send('duo', res?.result); Sound.musicReport(); if (tune && res) difficultyAfter(tune.key, res.result, fit) }
   }
@@ -10753,6 +11126,7 @@ async function run(id) {
       await say(`${s.mon.name} restored a little HP`, 'using its SHELL BELL!', 220)
     }
     async function sashLine(s) { heldSpent.add(s.mon); sfx('clang'); await say(`${s.mon.name} hung on`, 'using its FOCUS SASH!', 300) }
+    let entered = false   // the first ones out: their abilities work once everyone's on the field
     async function enter(side, i, mon, owner = null) {
       const at = DUO_AT[side][i]
       const el = mk(`mon duo ${side}${i}`, '<img alt="">')
@@ -10768,6 +11142,7 @@ async function run(id) {
       // In for good: drop the load-time opacity 0, or the next effect that cancels this sprite's animations would hide it again.
       el.style.opacity = ''; el.getAnimations().forEach((x) => x.cancel())
       anim(s.hud, [{ transform: `translateX(${side === 'p' ? 180 : -180}px)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 260 })
+      if (entered) await duoEntry(s)
       return s
     }
     const alive = (side) => sides[side].slots.filter((s) => s && s.mon.hp > 0)
@@ -10796,6 +11171,7 @@ async function run(id) {
     await say(`Go! ${firstTwo.map((m) => m.name).join(' and ')}!`, '', 80)
     for (let i = 0; i < firstTwo.length; i++) await enter('p', i, firstTwo[i])
     for (const [j, a] of allies.entries()) { await say(...sentOut(a.owner, a.mon), 80); await enter('p', firstTwo.length + j, a.mon, a.owner) }
+    entered = true; for (const s of [...alive('e'), ...alive('p')]) await duoEntry(s)
     // The shared pool starts with what each of yours brings: 1, or 2 for a quick nature.
     setDPP(firstTwo.reduce((n, m) => n + startPP(m), 0), true)
 
@@ -10806,16 +11182,50 @@ async function run(id) {
     watchBalls(eRow, pRow, () => ({ enemy: foeTeam, enemyOut: alive('e').map((s) => s.mon), mine: party, mineOut: alive('p').filter((s) => !s.ally).map((s) => s.mon) }), () => eRow.isConnected)
 
     /* ── damage, with stages and Helping Hand ── */
+    /* Abilities (abilityOf): the badge as one works, as a Pokémon comes out, after a hit, at the end of a turn. */
+    function duoPop(s) { pop(abilityOf(s.mon), s.c.x, s.c.y - 96, 'blue small') }
+    async function duoStage(s, key, by) {
+      if (by < 0 && abilityKeeps(s.mon, key)) { duoPop(s); return say(`${s.mon.name}'s ${abilityOf(s.mon)}`, `keeps its ${STAGE_WORD[key]} from falling!`, 250) }
+      if (abilityOf(s.mon) === 'SIMPLE') by *= 2
+      const t = S(s.mon), from = t[key] ?? 0; t[key] = Math.max(-6, Math.min(6, from + by)); tags(s)
+      if (t[key] === from) return say(`${s.mon.name}'s ${STAGE_WORD[key]}`, `won't go any ${by > 0 ? 'higher' : 'lower'}!`, 200)
+      sfx(by > 0 ? 'levelup' : 'flinch'); await say(`${s.mon.name}'s ${STAGE_WORD[key]}`, `${by > 0 ? 'rose' : 'fell'}${Math.abs(by) > 1 ? ' sharply' : ''}!`, 250)
+    }
+    async function duoEntry(s) {
+      const a = abilityOf(s.mon), opp = alive(s.side === 'p' ? 'e' : 'p')
+      if (!a || s.mon.hp <= 0) return
+      if (a === 'INTIMIDATE' && opp.length) { duoPop(s); await say(`${s.mon.name}'s INTIMIDATE!`, '', 220); for (const o of opp) await duoStage(o, 'atk', -1) }
+      else if (ABILITY_WEATHER[a] && weather?.kind !== ABILITY_WEATHER[a]) {
+        const w = ABILITY_WEATHER[a]; duoPop(s); weather = { kind: w, turns: 5 }; $('battleL').dataset.wx = w; sfx('whoosh'); retag()
+        await say(`${s.mon.name}'s ${a}!`, WEATHER_TEXT[w][0], 300)
+      } else if (a === 'DOWNLOAD' && opp.length) { duoPop(s); await say(`${s.mon.name}'s DOWNLOAD!`, '', 220); await duoStage(s, downloadStat(opp[0].mon), 1) }
+    }
+    /** `A`'s move landed on `T` (dealing `dealt`): what `T`'s ability does with it. */
+    async function duoAfterHit(A, T, mv, dealt) {
+      const t = takesIn(A.mon, T.mon, mv)
+      if (t && T.mon.hp > 0) {
+        duoPop(T)
+        if (t[1] === 'heal' && T.mon.hp < T.mon.stats.hp) { sfx('heal'); rise(T.c, '#86efac', 'dot'); await hpTo(T, T.mon.hp + Math.ceil(T.mon.stats.hp / 4)); await say(`${T.mon.name}'s ${abilityOf(T.mon)}`, 'restored its HP!', 250) }
+        else if (t[1] === 'fire' && !flashFired.has(T.mon)) { flashFired.add(T.mon); await say(`${T.mon.name}'s FLASH FIRE`, 'powered up its Fire moves!', 250) }
+        else if (t[1] === 'spe' || t[1] === 'spa') await duoStage(T, t[1], 1)
+      }
+      const back = dealt > 0 && contactBack(A.mon, T.mon, mv, rand)
+      if (back?.hurt && A.mon.hp > 0) { duoPop(T); sfx('hitWeak'); await hpTo(A, A.mon.hp - back.hurt); await say(`${A.mon.name} was hurt by`, `${T.mon.name}'s ROUGH SKIN!`, 250) }
+      else if (back?.status && canTake(A.mon, back.status)) { duoPop(T); await say(`${T.mon.name}'s ${abilityOf(T.mon)}!`, '', 200); await afflict(A, back.status) }
+    }
+    /** Sturdy: `T` at full HP about to faint hangs on at 1. */
+    const sturdyHolds = (A, T, from, to) => to <= 0 && from >= T.mon.stats.hp && abilityVs(A.mon, T.mon) === 'STURDY'
     function dmgOf(att, def, mv, mult) {
       const key = mv.cat === 'spec' ? 'spa' : 'atk', side = slotOf(def)?.side
-      mult *= weatherMult(weather?.kind, mv.type) * (side && sides[side][mv.cat === 'spec' ? 'light' : 'reflect'] ? 0.5 : 1) * heldPower(att, mv)
+      const ab = abilityHit(att, def, mv, weather?.kind)   // abilities: Levitate, Thick Fat, Blaze...
+      mult *= weatherMult(weather?.kind, mv.type, def, mv.cat) * (side && sides[side][mv.cat === 'spec' ? 'light' : 'reflect'] ? 0.5 : 1) * heldPower(att, mv) * ab.mult
       const A = (mv.cat === 'spec' ? att.stats.spa : att.stats.atk) * stageMult(S(att)[key]), D = (mv.cat === 'spec' ? def.stats.spd : def.stats.def) * stageMult(S(def)[mv.cat === 'spec' ? 'spd' : 'def'] ?? 0)
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
-      const stab = att.types.includes(mv.type) ? 1.5 : 1, eff = soften(gameMult(mv.type, def.types))
+      const stab = att.types.includes(mv.type) ? 1.5 : 1, eff = soften(ab.eff)
       const burn = att.status === 'brn' && mv.cat !== 'spec' ? 0.5 : 1
-      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * S(att).boost * burn * wonderGuard(def, mv))), eff }
+      return { dmg: eff === 0 ? 0 : Math.max(1, Math.round(base * stab * eff * mult * S(att).boost * burn * wonderGuard(def, mv))), eff }   // immune: nothing
     }
-    const speed = (s) => s.mon.stats.spe * stageMult(S(s.mon).spe) * (sides[s.side].tailwind ? 2 : 1) * (s.mon.status === 'par' ? 0.5 : 1)
+    const speed = (s) => s.mon.stats.spe * stageMult(S(s.mon).spe + abilitySpeed(s.mon, weather?.kind)) * (sides[s.side].tailwind ? 2 : 1) * (s.mon.status === 'par' && abilityOf(s.mon) !== 'QUICK FEET' ? 0.5 : 1)
     const slotOf = (m) => [...sides.p.slots, ...sides.e.slots].find((x) => x && x.mon === m && !x.gone)
     async function afflict(s, st) {
       if (!s || !st || !canTake(s.mon, st)) return false
@@ -10828,6 +11238,8 @@ async function run(id) {
     async function blockedByStatus(s) {
       const t = S(s.mon)
       if (t.recharge) { t.recharge = false; await say(`${s.mon.name} must`, 'recharge!', 400); return true }
+      if (abilityOf(s.mon) === 'TRUANT') { t.loaf = !t.loaf; if (!t.loaf) { duoPop(s); await say(s.mon.name, 'is loafing around!', 400); return true } }   // Truant: every other turn
+      if (t.flinch && abilityOf(s.mon) === 'INNER FOCUS') t.flinch = false
       if (t.flinch) { t.flinch = false; await say(s.mon.name, "flinched and couldn't move!", 400); return true }
       if (s.side === 'p' && !s.ally && s.mon.status === 'slp' && !s.mon.restful && !demo && (await mashWake(s.c))) { s.mon.status = null; tags(s); await say(s.mon.name, 'woke up!', 300) }
       else {
@@ -11068,13 +11480,14 @@ async function run(id) {
     async function hitOnce(actor, T, mv, planned, label, approach, mult, whiffOnMiss, h = 0, parriers = null) {
       if (S(T.mon).protect) { sfx('clang'); pop('PROTECTED', T.c.x, T.c.y - 70, 'blue'); await say(T.mon.name, 'protected itself!', 250); return null }
       let acc
-      const sr = strikeRing(ringNet(S(actor.mon).acc, S(T.mon).eva)); approach = Math.round(approach * sr.speed)
+      const tEva = (S(T.mon).eva ?? 0) + abilityEva(T.mon, weather?.kind)   // Sand Veil, Snow Cloak
+      const sr = strikeRing(ringNet((S(actor.mon).acc ?? 0) + abilityAcc(actor.mon), tEva)); approach = Math.round(approach * sr.speed)
       if (actor.ally) acc = await autoTap(T.c.x, T.c.y, label, approach)   // a partner hits their own ring
       else {
         await tip('strike')
         panel('pStrike'); $('bStrike').innerHTML = `${label === 'STRIKE' ? 'STRIKE!' : label}<small style="font-size:12px;margin-top:6px">tap as the ring closes</small><span class="key">A</span>`
         const conf = !!S(actor.mon).conf; wobble = conf   // confused: its rings wobble and its windows tighten
-        veil = Math.max(0, S(T.mon).eva ?? 0)   // an evasive target: its rings flicker
+        veil = Math.max(0, tEva)   // an evasive target: its rings flicker
         blind = Math.max(0, -(S(actor.mon).acc ?? 0))   // your accuracy lowered: they're dazzled
         try { acc = await strikeInput(mv, h, T.c.x, T.c.y, label, approach, sr.tight * (conf ? 0.85 : 1), planned) } finally { wobble = false; veil = 0; blind = 0 }
         panel(null)
@@ -11093,18 +11506,24 @@ async function run(id) {
       impactFx(T.c, mv.type, eff > 1 || acc.crit); hitReact(T.el, actor.c, T.c, mv.type, eff > 1 || acc.crit)
       if (eff > 1 || acc.crit) await hitStop(mv.type)
       let to = mv.falseSwipe ? Math.max(1, from - dmg) : from - dmg   // False Swipe never knocks out
-      const sashed = sashHolds(T.mon, from, to, T.mon.stats.hp, heldSpent); if (sashed) to = 1
+      const sturdy = sturdyHolds(actor, T, from, to); if (sturdy) to = 1
+      const sashed = !sturdy && sashHolds(T.mon, from, to, T.mon.stats.hp, heldSpent); if (sashed) to = 1
       await Promise.all([blink(T.el, 2), hpTo(T, to)])
       pop(`-${from - T.mon.hp}`, T.c.x + 30, T.c.y - 30, acc.crit ? 'gold' : '')
+      if (sturdy) { duoPop(T); sfx('clang'); await say(`${T.mon.name} endured the hit`, 'with STURDY!', 300) }
       if (sashed) await sashLine(T)
+      await duoAfterHit(actor, T, mv, from - T.mon.hp)
       await bellRing(actor, from - T.mon.hp); if (T.mon.hp > 0) await heldAfterHurt(T)
       if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
-      if (mv.recoil && actor.mon.hp > 1) { await hpTo(actor, Math.max(1, actor.mon.hp - Math.max(1, Math.round((from - T.mon.hp) * mv.recoil)))); await say(actor.mon.name, 'is damaged by recoil!', 250) }
+      if (mv.recoil && actor.mon.hp > 1 && !['ROCK HEAD', 'MAGIC GUARD'].includes(abilityOf(actor.mon))) { await hpTo(actor, Math.max(1, actor.mon.hp - Math.max(1, Math.round((from - T.mon.hp) * mv.recoil)))); await say(actor.mon.name, 'is damaged by recoil!', 250) }
       if (parried) return { eff, crit: false, label: acc.label, parried }
+      if (eff === 0) return { eff, crit: false, label: acc.label, target: T.mon.name }   // it can't touch it (an immunity): nothing more
       if (!actor.ally && T.side === 'e' && T.mon.hp > 0) addStunDuo(T, stunFromStrike(acc.label, eff, mv.name), false)
       if (T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
-      if (T.mon.hp > 0) await afflict(T, statusFromHit(T.mon, mv, rand))
-      if (T.mon.hp > 0 && FLINCH[mv.name] && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < FLINCH[mv.name]) S(T.mon).flinch = true
+      const shielded = abilityOf(T.mon) === 'SHIELD DUST'   // no extra effects on it
+      if (T.mon.hp > 0 && !shielded) await afflict(T, statusFromHit(T.mon, mv, rand, actor.mon))
+      const flinchOdds = (FLINCH[mv.name] ?? (abilityOf(actor.mon) === 'STENCH' ? 0.1 : 0)) * (abilityOf(actor.mon) === 'SERENE GRACE' ? 2 : 1)
+      if (T.mon.hp > 0 && !shielded && flinchOdds && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < flinchOdds) S(T.mon).flinch = true
       if (accDownOf(mv) && acc.label !== 'MISS' && T.mon.hp > 0) { const t = S(T.mon); if (t.acc > -STAGE_MAX) { t.acc--; tags(T); await say(`${T.mon.name}'s accuracy`, 'fell!', 250) } }
       return { eff, crit: acc.crit, label: acc.label }
     }
@@ -11170,7 +11589,8 @@ async function run(id) {
       if (!actor.ally && !(mv.cost ?? 0) && landed.some((r) => r.label !== 'MISS')) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small') }
       if (landed.some((r) => r.crit)) await say('A critical hit!')
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
-      if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
+      if (!mv.spread && landed.length && landed.at(-1).eff === 0) await say("It doesn't affect", `${landed.at(-1).target ?? 'it'}...`)
+      else if (!mv.spread && landed.length && landed.at(-1).eff < 1) await say("It's not very effective...")
       const dazed = alive('e').find((f) => S(f.mon).stunned)
       if (!actor.ally && alive('e').some((f) => (S(f.mon).stun ?? 0) > 0)) await tip('stunFill')   // the tutorial (TUTORIAL_TIPS)
       if (dazed && !actor.ally) { await tip('stunned'); await hint('stun', `${dazed.mon.name} is stunned!`, "It loses its turn, can't parry, and your hits do ×1.5.") }
@@ -11250,16 +11670,20 @@ async function run(id) {
         impactFx(T.c, mv.type, hit && eff > 1); if (hit) hitReact(T.el, actor.c, T.c, mv.type, eff > 1)
         const from = T.mon.hp
         let to = Math.max(demo ? 1 : 0, from - dmg)
-        const sashed = sashHolds(T.mon, from, to, T.mon.stats.hp, heldSpent); if (sashed) to = 1
+        const sturdy = sturdyHolds(actor, T, from, to); if (sturdy) to = 1
+        const sashed = !sturdy && sashHolds(T.mon, from, to, T.mon.stats.hp, heldSpent); if (sashed) to = 1
         await Promise.all([hit ? blink(T.el, 2) : null, hpTo(T, to)])
         pop(`-${from - T.mon.hp}`, T.c.x + 36, T.c.y - 40, hit ? 'red' : 'red small')
+        if (sturdy) { duoPop(T); sfx('clang'); await say(`${T.mon.name} endured the hit`, 'with STURDY!', 300) }
         if (sashed) await sashLine(T)
+        if (hit) await duoAfterHit(actor, T, mv, from - T.mon.hp)
         await bellRing(actor, from - T.mon.hp); if (T.mon.hp > 0) await heldAfterHurt(T)
         if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
         if (hit && ownPartner) await say(`${T.mon.name} got caught in it!`, '', 200)
         if (hit && T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
-        if (hit && T.mon.hp > 0) await afflict(T, statusFromHit(T.mon, mv, rand))
-        if (hit && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name]) S(T.mon).flinch = true
+        if (eff === 0 && h === 0) await say("It doesn't affect", `${T.mon.name}...`)
+        if (hit && eff > 0 && T.mon.hp > 0 && abilityOf(T.mon) !== 'SHIELD DUST') await afflict(T, statusFromHit(T.mon, mv, rand, actor.mon))
+        if (hit && eff > 0 && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name] && abilityOf(T.mon) !== 'INNER FOCUS') S(T.mon).flinch = true
       }
       if (!auto && !ownPartner && !demo) {
         if (broke) { S(T.mon).broken = false; S(T.mon).guard = GUARD.back; paintBar(T) }   // the broken guard took its hit: back, half full
@@ -11696,7 +12120,7 @@ async function run(id) {
           paintBar(s)
         }
         if (d) { sfx('hitWeak'); await hpTo(s, s.mon.hp - d); await say(s.mon.name, `is hurt by ${s.mon.status === 'brn' ? 'its burn' : 'poison'}!`, 250) }
-        if (s.mon.hp > 0 && t.seeded) {
+        if (s.mon.hp > 0 && t.seeded && abilityOf(s.mon) !== 'MAGIC GUARD') {
           const sap = Math.min(s.mon.hp, Math.max(1, Math.floor(s.mon.stats.hp / 8))), to = t.seeded
           sfx('hitWeak'); await hpTo(s, s.mon.hp - sap)
           if (to.mon.hp > 0 && !to.gone) { rise(to.c, '#86efac', 'dot'); await hpTo(to, to.mon.hp + sap) }
@@ -11705,8 +12129,13 @@ async function run(id) {
         if (s.mon.hp > 0 && t.drowsy && !--t.drowsy) await afflict(s, 'slp')
         if (s.mon.hp > 0 && t.cursed) { sfx('shadow'); await hpTo(s, s.mon.hp - Math.max(1, Math.floor(s.mon.stats.hp / 4))); await say(s.mon.name, 'is afflicted by the curse!', 250) }
         if (s.mon.hp > 0 && t.perish && !--t.perish) { sfx('faint'); await hpTo(s, 0); await say(`${s.mon.name}'s perish count`, 'fell to 0!', 300) }
+        const wx = weather && weatherChip(weather.kind, s.mon)
+        if (wx) { sfx('hitWeak'); await hpTo(s, s.mon.hp - wx); await say(s.mon.name, WEATHER_TEXT[weather.kind][3], 250) }
         if (t.disabled && !--t.disabled.turns) { t.disabled = null; await say(`${s.mon.name} is no longer`, 'disabled.', 250) }
         if (t.taunt && !--t.taunt) await say(`${s.mon.name}'s taunt`, 'wore off.', 250)
+        const ab = s.mon.hp > 0 && abilityOf(s.mon)   // Speed Boost, Shed Skin, Hydration
+        if (ab === 'SPEED BOOST') { duoPop(s); await duoStage(s, 'spe', 1) }
+        else if (s.mon.status && ((ab === 'SHED SKIN' && rand() < 1 / 3) || (ab === 'HYDRATION' && weather?.kind === 'rain'))) { duoPop(s); const was = s.mon.status; s.mon.status = null; delete s.mon.sleep; sfx('heal'); tags(s); await say(`${s.mon.name}'s ${ab}`, `cured it of being ${STATUS_WORD[was]}!`, 250) }
         if (s.mon.hp > 0) await heldAfterHurt(s)
         const lo = leftoversHeal(s.mon, s.mon.stats.hp)
         if (lo) { sfx('heal'); rise(s.c, '#86efac', 'dot'); await hpTo(s, s.mon.hp + lo); await say(`${s.mon.name} restored a little HP`, 'using its LEFTOVERS!', 220) }
@@ -12731,7 +13160,7 @@ async function run(id) {
     tickRest()   // beaten trainers' rest counts down with your taps
     if (rivalWait > 0) rivalWait--   // so does Alex's, after beating you
     if (hs.rival.wait > 0) hs.rival.wait--   // (and in Hoenn)
-    for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and Herb's and Paul's
+    for (const s of Object.values(story)) if (s.wait > 0) s.wait--   // and the glitchers' (Herb, Paul, Unc)
     if (storyGap.taps > 0) storyGap.taps--   // and the gap between story battles
     let { enc, pity } = rollTap(YOU, streams[YOU], 'enc' in force ? force.enc : undefined)
     // A kind of battle that's off (yours, or not live) doesn't jump out: the tap is an empty one.
@@ -12744,7 +13173,7 @@ async function run(id) {
     if (force.enc === 'lesson' || (!('enc' in force) && lessonDue())) { enc = 'lesson'; pity = false }
     // Then, with those behind you and no look picked, Alex with the look picker (lookDue).
     else if (force.enc === 'look' || (!('enc' in force) && lookDue())) { enc = 'look'; pity = false }
-    // If not, a glitcher battle that's due: Herb or Paul caught at the machine.
+    // If not, a glitcher battle that's due: Herb, Paul or (in Hoenn & Sinnoh) Unc caught at the machine.
     let glitcher = force.enc === 'story' ? force.who ?? storyDue() : null
     if (!glitcher && enc !== 'rival' && enc !== 'hsrival' && enc !== 'lesson' && enc !== 'look' && !demo && !('enc' in force) && modeOn('trainers') && party.some(canFight)) glitcher = storyDue()
     if (glitcher) { enc = 'story'; pity = false }
@@ -13265,7 +13694,7 @@ async function run(id) {
     $('sum').innerHTML = `<div class="pic"><img src="${spr(mon)}" style="height:80px" alt=""></div>
       <div class="hd"><b>${mon.name}</b><span class="lv">Lv ${mon.level}</span>
         <div class="types">${mon.types.map((t) => `<span style="background:${TYPE_COL[t]};color:#111">${t}</span>`).join('')}<span class="ivt">IV total <b>${total}</b>/186</span></div>
-        <div class="nat">${natLine}</div></div>
+        <div class="nat">${natLine}</div>${abilityLine(mon) ? `<div class="nat ab">Ability: <b>${abilityLine(mon).name}</b> · ${esc(abilityLine(mon).text)}</div>` : ''}</div>
       <table>${rows}</table><div class="evo">${extra}</div>`
     $('sum').style.display = 'block'
     anim($('sum'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260 })
@@ -13328,6 +13757,7 @@ async function run(id) {
     // The difficulty (foeTune): the trainer tuned, their Pokémon with them. Not in the Watch demos, Alex's lesson, a ghost team (a player's own) or a scripted battle.
     const tune = o.kind === 'trainer' && o.trainer && !o.trainer.ghost && !demo && !o.lesson && !o.plan && !o.planD ? difficultyFor([o.trainer]) : null
     if (tune) { tunedTeam([o.foe, ...(o.roster ?? [])], tune.k.lv); o = { ...o, trainer: tunedTrainer(o.trainer, tune.k) } }
+    abilitiesOff = !!(demo || o.lesson); flashFired = new Set()   // abilities: not in the Watch demos or Alex's lesson
     const fit = party.filter((m) => m.hp > 0)
     try { res = await battleCore(o); return res } finally { if (tune && res) difficultyAfter(tune.key, res.result, fit); restoreForms(); if (o.lesson) MOVE_LOG.reset(); else MOVE_LOG.send(o.kind === 'trainer' ? (o.trainer?.hard ? 'leader' : 'trainer') : o.kind, res?.result); Sound.musicReport() }
   }
@@ -13467,6 +13897,8 @@ async function run(id) {
     async function blockedByStatus(m) {
       const t = ST(m)
       if (t.recharge) { t.recharge = false; await say(`${who(m)} must`, 'recharge!', 400); return true }
+      if (abilityOf(m) === 'TRUANT') { t.loaf = !t.loaf; if (!t.loaf) { abilityPop(m); await say(who(m), 'is loafing around!', 400); return true } }   // Truant: every other turn
+      if (t.flinch && abilityOf(m) === 'INNER FOCUS') t.flinch = false
       if (t.flinch) { t.flinch = false; await say(who(m), "flinched and couldn't move!", 400); return true }
       if (m === me && m.status === 'slp' && !m.restful && !demo && (await mashWake(C.p))) { m.status = null; showTags(); await say(who(m), 'woke up!', 300) }
       else {
@@ -13489,16 +13921,19 @@ async function run(id) {
       if (m.hp <= 0) return
       const t = ST(m), d = statusTick(m)
       if (d) { sfx('hitWeak'); await setHPOf(m, m.hp - d); await say(who(m), `is hurt by ${m.status === 'brn' ? 'its burn' : 'poison'}!`, 300) }
-      if (m.hp > 0 && t.seeded) {
+      if (m.hp > 0 && t.seeded && abilityOf(m) !== 'MAGIC GUARD') {
         const sap = Math.min(m.hp, Math.max(1, Math.floor(m.stats.hp / 8))); sfx('hitWeak'); await setHPOf(m, m.hp - sap)
         if (other.hp > 0) { rise(other === me ? C.p : C.e, '#86efac', 'dot'); await setHPOf(other, other.hp + sap) }
         await say(`${who(m)}'s health is sapped`, 'by LEECH SEED!', 300)
       }
       if (m.hp > 0 && t.drowsy && !--t.drowsy) await afflict(m, 'slp')
-      if (m.hp > 0 && t.cursed) { sfx('shadow'); await setHPOf(m, m.hp - Math.max(1, Math.floor(m.stats.hp / 4))); await say(who(m), 'is afflicted by the curse!', 300) }
+      if (m.hp > 0 && t.cursed && abilityOf(m) !== 'MAGIC GUARD') { sfx('shadow'); await setHPOf(m, m.hp - Math.max(1, Math.floor(m.stats.hp / 4))); await say(who(m), 'is afflicted by the curse!', 300) }
       if (m.hp > 0 && t.perish && !--t.perish) { sfx('faint'); await setHPOf(m, 0); await say(`${who(m)}'s perish count`, 'fell to 0!', 350) }
+      const wx = weather && weatherChip(weather.kind, m)
+      if (wx) { sfx('hitWeak'); await setHPOf(m, m.hp - wx); await say(who(m), WEATHER_TEXT[weather.kind][3], 300) }
       if (t.disabled && !--t.disabled.turns) { t.disabled = null; await say(`${who(m)} is no longer`, 'disabled.', 250) }
       if (t.taunt && !--t.taunt) await say(`${who(m)}'s taunt`, 'wore off.', 250)
+      await endTurnAbility(m)
       if (m.hp > 0) await heldAfterHurt(m)   // a Sitrus Berry after the turn's other hurts (poison, recoil, a counter)
       const lo = leftoversHeal(m, maxOf(m))
       if (lo) { sfx('heal'); rise(spotOf(m), '#86efac', 'dot'); await setHPOf(m, m.hp + lo); await say(`${who(m)} restored a little HP`, 'using its LEFTOVERS!', 250) }
@@ -13527,11 +13962,11 @@ async function run(id) {
         const target = mv.target === 'foe' ? other : user
         if (miss && target !== user) return false
         if (target !== user && ST(target).protect) { await say(who(target), 'protected itself!', 300); return true }
-        for (const [k, by] of Object.entries(mv.stages)) await stage(target, k, by * n, target === foe)
+        for (const [k, by] of Object.entries(mv.stages)) await stage(target, k, by * n, target === foe, target === user)
         // Your guard (GUARD): a DEF boost of yours wins some back; a foe's DEF drop on you wears some off.
         const def = (mv.stages.def ?? 0) * n
         if (target === me && def > 0) mendGuard(GUARD.mend)
-        else if (target === me && def < 0 && !demo && !ST(me).broken) { pop('GUARD ▼', C.p.x, C.p.y - 96, 'red small'); spendGuard(GUARD.chip * -def) }
+        else if (target === me && def < 0 && !demo && HS_LIVE && !ST(me).broken) { pop('GUARD ▼', C.p.x, C.p.y - 96, 'red small'); spendGuard(GUARD.chip * -def) }
         return true
       }
       if (mv.effect === 'protect') {
@@ -13553,6 +13988,7 @@ async function run(id) {
       if (mv.effect === 'taunt') {
         if (miss || ST(other).taunt) return false
         if (ST(other).protect) { await say(who(other), 'protected itself!', 300); return true }
+        if (abilityOf(other) === 'OBLIVIOUS') { abilityPop(other); await say(`${who(other)} is OBLIVIOUS`, 'to the taunt!', 300); return true }
         ST(other).taunt = 3; sfx('flinch'); showTags(); await say(who(other), 'fell for the taunt!', 300); return true
       }
       return false
@@ -13563,10 +13999,12 @@ async function run(id) {
      */
     async function applyStatusMove(mv, target, acc) {
       const t = ST(target), isFoe = target === foe
+      if (abilityOf(target) === 'SOUNDPROOF' && SOUND_MOVES.has(mv.name)) { abilityPop(target); await say(`${who(target)}'s SOUNDPROOF`, 'blocks the sound!', 300); return true }
       if (mv.effect === 'status') return statusLands(mv, acc, rand) && afflict(target, mv.status)
       if (mv.effect === 'confuse' || mv.effect === 'swagger') {
         if (mv.effect === 'swagger' && acc.label !== 'MISS') await stage(target, 'atk', 2, isFoe)
         if (t.conf || !statusLands(mv, acc, rand)) return false
+        if (abilityOf(target) === 'OWN TEMPO') { abilityPop(target); await say(`${who(target)}'s OWN TEMPO`, 'keeps it from being confused!', 300); return true }
         t.conf = 2 + Math.floor(rand() * 3); sfx('shadow'); showTags(); await say(who(target), 'became confused!', 350); return true
       }
       if (mv.effect === 'seed') {
@@ -13668,7 +14106,9 @@ async function run(id) {
       return false
     }
     /** A stage change from a status move (or Mud-Slap), with its line. */
-    async function stage(m, key, by, isFoe) {
+    async function stage(m, key, by, isFoe, self = false) {
+      if (by < 0 && !self && abilityKeeps(m, key)) { abilityPop(m); return say(`${who(m)}'s ${abilityOf(m)}`, `keeps its ${STAGE_WORD[key]} from falling!`, 300) }
+      if (abilityOf(m) === 'SIMPLE') by *= 2
       const t = ST(m), from = t[key] ?? 0, lim = key === 'acc' || key === 'eva' ? STAGE_MAX : 6, hi = lim === 6 && !isFoe ? BOOST_CAP : lim
       t[key] = Math.max(-lim, Math.min(hi, from + by))
       const name = `${isFoe && kind === 'wild' ? 'The wild ' : ''}${m.name}'s ${STAGE_WORD[key]}`
@@ -13728,6 +14168,7 @@ async function run(id) {
       $('phud').style.visibility = 'visible'; anim($('phud'), [{ transform: 'translateX(180px)' }, { transform: 'none' }], { duration: 280 })
     }
     await sendOut(me); setPP(startPP(me)); showTags()   // PP: 1, or 2 for a quick nature
+    await entryAbility(foe); await entryAbility(me)
 
     /** A draining move: the user (its HUD `side` and spot `at`) gets back `amt` HP. */
     async function sapHP(mon, side, at, amt) {
@@ -13736,15 +14177,50 @@ async function run(id) {
       await drain(side, from, mon.hp, max); pop(`+${mon.hp - from}`, at.x + 34, at.y - 40, 'green'); renderTools()
       await say(`${who(mon)} drained`, 'some HP!', 200)
     }
+    /* Abilities (abilityOf): the badge over a Pokémon as one works, and what they do as it comes out, after a hit, and at the end of a turn. */
+    function abilityPop(m) { if (m === me) pop(abilityOf(m), C.p.x, C.p.y - 30, 'blue small'); else pop(abilityOf(m), C.e.x, C.e.y + 40, 'blue small') }   // on its own sprite, clear of the HP boxes
+    async function entryAbility(m) {
+      const a = abilityOf(m), other = m === me ? foe : me
+      if (!a || m.hp <= 0) return
+      if (a === 'INTIMIDATE' && other.hp > 0) { abilityPop(m); await say(`${who(m)}'s INTIMIDATE!`, '', 250); await stage(other, 'atk', -1, other === foe) }
+      else if (ABILITY_WEATHER[a] && weather?.kind !== ABILITY_WEATHER[a]) {
+        const w = ABILITY_WEATHER[a]; abilityPop(m)
+        weather = { kind: w, turns: 5 }; $('battleL').dataset.wx = w; sfx('whoosh'); showTags()
+        await say(`${who(m)}'s ${a}!`, WEATHER_TEXT[w][0], 350)
+      } else if (a === 'DOWNLOAD' && other.hp > 0) { abilityPop(m); await say(`${who(m)}'s DOWNLOAD!`, '', 250); await stage(m, downloadStat(other), 1, m === foe, true) }
+    }
+    /** A move of `att`'s landed on `def` (it dealt `dealt`): what `def`'s ability does with it. */
+    async function afterHitAbility(att, def, mv, dealt) {
+      const t = takesIn(att, def, mv)
+      if (t && def.hp > 0) {
+        abilityPop(def)
+        if (t[1] === 'heal' && def.hp < maxOf(def)) { sfx('heal'); rise(spotOf(def), '#86efac', 'dot'); await setHPOf(def, def.hp + Math.ceil(maxOf(def) / 4)); await say(`${who(def)}'s ${abilityOf(def)}`, 'restored its HP!', 300) }
+        else if (t[1] === 'fire' && !flashFired.has(def)) { flashFired.add(def); await say(`${who(def)}'s FLASH FIRE`, 'powered up its Fire moves!', 300) }
+        else if (t[1] === 'spe' || t[1] === 'spa') await stage(def, t[1], 1, def === foe, true)
+        else await say(`${who(def)}'s ${abilityOf(def)}`, t[0] === 'sound' ? 'blocks the sound!' : 'lifts it clear of the ground!', 250)
+      }
+      const back = dealt > 0 && def.hp >= 0 && contactBack(att, def, mv, rand)
+      if (back?.hurt && att.hp > 0) { abilityPop(def); sfx('hitWeak'); await setHPOf(att, att.hp - back.hurt); await say(`${who(att)} was hurt by`, `${who(def)}'s ROUGH SKIN!`, 300) }
+      else if (back?.status && canTake(att, back.status)) { abilityPop(def); await say(`${who(def)}'s ${abilityOf(def)}!`, '', 200); await afflict(att, back.status) }
+    }
+    /** At the end of `m`'s turn: Speed Boost, Shed Skin, Hydration. */
+    async function endTurnAbility(m) {
+      const a = abilityOf(m); if (!a || m.hp <= 0) return
+      if (a === 'SPEED BOOST') { abilityPop(m); await stage(m, 'spe', 1, m === foe, true) }
+      else if (m.status && ((a === 'SHED SKIN' && rand() < 1 / 3) || (a === 'HYDRATION' && weather?.kind === 'rain'))) {
+        abilityPop(m); const was = m.status; m.status = null; delete m.sleep; sfx('heal'); showTags(); await say(`${who(m)}'s ${a}`, `cured it of being ${STATUS_WORD[was]}!`, 300)
+      }
+    }
     function damage(att, def, mv, mult) {
       const spec = mv.cat === 'spec', guard = scr[def === me ? 'p' : 'e'][spec ? 'light' : 'reflect'] ? 0.5 : 1
-      mult *= weatherMult(weather?.kind, mv.type) * guard * heldPower(att, mv)
+      const ab = abilityHit(att, def, mv, weather?.kind)   // abilities: Levitate, Thick Fat, Blaze...
+      mult *= weatherMult(weather?.kind, mv.type, def, mv.cat) * guard * heldPower(att, mv) * ab.mult
       const A = (spec ? att.stats.spa : att.stats.atk) * stageMult(ST(att)[spec ? 'spa' : 'atk']), D = (spec ? def.stats.spd : def.stats.def) * stageMult(ST(def)[spec ? 'spd' : 'def'] ?? 0)
       const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * mv.power * A / D) / 50) + 2
       const stab = att.types.includes(mv.type) ? 1.5 : 1
-      const eff = soften(gameMult(mv.type, def.types))
+      const eff = soften(ab.eff)
       const burn = att.status === 'brn' && mv.cat !== 'spec' ? 0.5 : 1
-      return { dmg: Math.max(1, Math.round(base * stab * eff * mult * burn * wonderGuard(def, mv))), eff }
+      return { dmg: eff === 0 ? 0 : Math.max(1, Math.round(base * stab * eff * mult * burn * wonderGuard(def, mv))), eff }   // immune: nothing
     }
 
     /* ── menus: one top level, each with its own page ── */
@@ -13825,7 +14301,7 @@ async function run(id) {
     }
 
     async function useMove(name, planned, opts = {}) {
-      let mv = MOVEDEX[name]
+      let mv = { name, ...MOVEDEX[name] }
       const hits = mv.hits ?? 1, plan_ = [].concat(planned ?? []), t = ST(me)
       await announce(`${me.name} used`, `${name}!`, 160)
       if (!opts.free) setPP(pp - mv.cost)
@@ -13839,10 +14315,11 @@ async function run(id) {
       if (mv.knockOff && kind === 'trainer') mv = { ...mv, power: Math.round(mv.power * 1.5) }
       t.lastMove = name
       let landed = 0, crit = false, eff = 1, clean = false, perfectParried = false
-      const sr = strikeRing(ringNet(ST(me).acc, ST(foe).eva))
+      const foeEva = (ST(foe).eva ?? 0) + abilityEva(foe, weather?.kind)   // Sand Veil, Snow Cloak
+      const sr = strikeRing(ringNet((ST(me).acc ?? 0) + abilityAcc(me), foeEva))
       if (ST(me).conf) sr.tight *= 0.85
       wobble = !!ST(me).conf   // confused: its rings wobble
-      veil = Math.max(0, ST(foe).eva ?? 0)   // an evasive foe: its rings flicker
+      veil = Math.max(0, foeEva)   // an evasive foe: its rings flicker
       blind = Math.max(0, -(ST(me).acc ?? 0))   // your accuracy lowered (Flash, Sand Attack...): they're dazzled
       try {
         for (let h = 0; h < hits && foe.hp > 0; h++) {
@@ -13861,28 +14338,37 @@ async function run(id) {
           await strikeFx(mv, C.p, C.e, $('player'), h > 0)
           if (parried) { anim($('enemy'), [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(C.e.x - 20, C.e.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
           if (parried === 'perfect') { perfectParried = true; if (mv.furyCutter) t.fury = -1; continue }   // not a scratch on it, and the run starts over
+          const armored = acc.crit && ['SHELL ARMOR', 'BATTLE ARMOR'].includes(abilityVs(me, foe))   // no critical hit on it: a PERFECT lands as a GREAT
+          if (armored) { acc.crit = false; acc.mult = Math.min(acc.mult, 1.35); abilityPop(foe) }
           const r = damage(me, foe, mv, (parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult) * (stunned ? STUN.mult : 1))
           if (mv.furyCutter && acc.label === 'MISS') t.fury = -1   // a miss starts the run over
           const from = foe.hp; foe.hp = Math.max((demo && kind === 'wild') || mv.falseSwipe || lesson ? 1 : 0, foe.hp - r.dmg)   // False Swipe never knocks out, nor does sparring
-          const sashed = sashHolds(foe, from, foe.hp, foe.max, heldSpent); if (sashed) foe.hp = 1
+          const sturdy = foe.hp <= 0 && from >= foe.max && abilityVs(me, foe) === 'STURDY'; if (sturdy) foe.hp = 1   // Sturdy: from full HP, it hangs on
+          const sashed = !sturdy && sashHolds(foe, from, foe.hp, foe.max, heldSpent); if (sashed) foe.hp = 1
           sfx(r.eff > 1 ? 'hitSuper' : r.eff < 1 ? 'hitWeak' : 'hit')
           if (r.eff > 1 || acc.crit) shake(6, 320)
           impactFx(C.e, mv.type, r.eff > 1 || acc.crit); hitReact($('enemy'), C.p, C.e, mv.type, r.eff > 1 || acc.crit)
           if (r.eff > 1 || acc.crit) await hitStop(mv.type)
           pop(`-${from - foe.hp}`, C.e.x + 34, C.e.y - 30, acc.crit ? 'gold' : '')
           await Promise.all([blink($('enemy'), hits > 1 ? 2 : 3), drain('e', from, foe.hp, foe.max)])
-          if (mv.drain) await sapHP(me, 'p', C.p, Math.round((from - foe.hp) * mv.drain))
-          if (mv.recoil && me.hp > 1) { await setHPOf(me, Math.max(1, me.hp - Math.max(1, Math.round((from - foe.hp) * mv.recoil)))); await say(me.name, 'is damaged by recoil!', 250) }   // it can't knock itself out
+          if (mv.drain && abilityOf(foe) === 'LIQUID OOZE') { abilityPop(foe); await setHPOf(me, me.hp - Math.max(1, Math.round((from - foe.hp) * mv.drain))); await say(`${me.name} sucked up`, 'the LIQUID OOZE!', 300) }
+          else if (mv.drain) await sapHP(me, 'p', C.p, Math.round((from - foe.hp) * mv.drain))
+          if (mv.recoil && me.hp > 1 && !['ROCK HEAD', 'MAGIC GUARD'].includes(abilityOf(me))) { await setHPOf(me, Math.max(1, me.hp - Math.max(1, Math.round((from - foe.hp) * mv.recoil)))); await say(me.name, 'is damaged by recoil!', 250) }   // it can't knock itself out
+          if (sturdy) { abilityPop(foe); sfx('clang'); await say(`${who(foe)} endured the hit`, 'with STURDY!', 350) }
           if (sashed) await sashLine(foe)
+          if (armored) await say(`${who(foe)}'s ${abilityOf(foe)}`, 'blocked the critical hit!', 250)
+          await afterHitAbility(me, foe, mv, from - foe.hp)
           await bellRing(me, from - foe.hp); await heldAfterHurt(foe)
           if (mv.knockOff && restores > 0 && foe.hp > 0) { restores--; sfx('flinch'); await say(`${me.name} knocked away`, `${trainer.short}'s FULL RESTORE!`, 400) }
           if (acc.crit) addBond(me, 2)
           landed++; crit ||= acc.crit; eff = r.eff; if (acc.label !== 'MISS') clean = true
-          if (parried) continue
+          if (parried || r.eff === 0) continue   // parried, or it can't touch it (an immunity): nothing more
           if (foe.hp > 0) addStun(stunFromStrike(acc.label, r.eff, name), false)
           if (foe.hp > 0 && foe.status === 'frz' && mv.type === 'fire') { foe.status = null; showTags(); await say(who(foe), STATUS_TEXT.thaw, 300) }
-          if (foe.hp > 0) await afflict(foe, statusFromHit(foe, { ...mv, name }, rand))
-          if (foe.hp > 0 && FLINCH[name] && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < FLINCH[name]) ST(foe).flinch = true
+          const shielded = abilityOf(foe) === 'SHIELD DUST'   // no extra effects on it
+          if (foe.hp > 0 && !shielded) await afflict(foe, statusFromHit(foe, mv, rand, me))
+          const flinchOdds = (FLINCH[name] ?? (abilityOf(me) === 'STENCH' ? 0.1 : 0)) * (abilityOf(me) === 'SERENE GRACE' ? 2 : 1)
+          if (foe.hp > 0 && !shielded && flinchOdds && (acc.label === 'PERFECT' || acc.label === 'GREAT') && chance() < flinchOdds && abilityOf(foe) !== 'INNER FOCUS') ST(foe).flinch = true
         }
       } finally { wobble = false; veil = 0; blind = 0 }
       // A 0-PP move that lands (any timing but MISS) builds PP: +1 per attack.
@@ -13890,11 +14376,12 @@ async function run(id) {
       if (accDownOf(mv) && clean && foe.hp > 0) await stage(foe, 'acc', -accDownOf(mv), true)
       if (hits > 1) await say(landed === hits ? `Hit ${hits} times — full damage!` : `Hit ${landed} of ${hits} times.`)
       if (mv.recharge) ST(me).recharge = true
-      if (mv.selfDrop && clean && me.hp > 0) for (const [k, by] of Object.entries(mv.selfDrop)) await stage(me, k, by)
-      if (mv.rampage && !crit && !ST(me).conf && me.hp > 0) { ST(me).conf = 2 + Math.floor(rand() * 2); showTags(); await say(me.name, 'became confused from fatigue!', 300) }
+      if (mv.selfDrop && clean && me.hp > 0) for (const [k, by] of Object.entries(mv.selfDrop)) await stage(me, k, by, false, true)
+      if (mv.rampage && !crit && !ST(me).conf && me.hp > 0 && abilityOf(me) !== 'OWN TEMPO') { ST(me).conf = 2 + Math.floor(rand() * 2); showTags(); await say(me.name, 'became confused from fatigue!', 300) }
       if (crit) await say('A critical hit!')
       if (landed && eff > 1) await say("It's super effective!")
-      if (landed && eff < 1) await say("It's not very effective...")
+      if (landed && eff === 0) await say("It doesn't affect", `${who(foe).replace(/^The wild/, 'the wild')}...`)
+      else if (landed && eff < 1) await say("It's not very effective...")
       if (ST(foe).stunned && foe.hp > 0) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "It loses its turn, your hits do ×1.5, and it's easier to catch." : "It loses its turn, can't parry, and your hits do ×1.5.")
       // A hit of it PERFECT parried: the leader's Pokémon counters (LEADER_COUNTER), never for the knockout.
       if (perfectParried && foe.hp > 0 && me.hp > 1) {
@@ -14052,6 +14539,7 @@ async function run(id) {
       await say(`${trainer.short} withdrew`, `${foe.name}!`, 200)
       await anim($('enemy'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.1)' }], { duration: 320 }).finished
       $('enemy').style.visibility = 'hidden'; stg.delete(foe); foe.charged = null
+      if (abilityOf(foe) === 'NATURAL CURE' && foe.status) { foe.status = null; delete foe.sleep }   // Natural Cure: healed on the way out
       roster.splice(roster.indexOf(to), 1); roster.splice(roster.length - 1, 0, foe)
       await sendInFoe(to)
     }
@@ -14067,13 +14555,15 @@ async function run(id) {
       $('enemy').style.visibility = 'visible'; sfx('ball'); flash('#fff', .5, 180)
       cry(foe); await anim($('enemy'), [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 }).finished
       $('ehud').style.visibility = 'visible'; anim($('ehud'), [{ transform: 'translateX(-180px)' }, { transform: 'none' }], { duration: 280 })
+      await entryAbility(foe)
     }
 
     async function switchTo(m) {
       await say(`Come back, ${me.name}!`, '', 200)
       await anim($('player'), [{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(0)', opacity: 0, filter: 'brightness(3) sepia(1) hue-rotate(-50deg)' }], { duration: 320 }).finished
       $('player').getAnimations().forEach((a) => a.cancel()); $('player').style.visibility = 'hidden'
-      stg.delete(me); me = m; faced.add(me); await sendOut(me); showTags()
+      if (abilityOf(me) === 'NATURAL CURE' && me.status) { me.status = null; delete me.sleep }   // Natural Cure: healed on the way out
+      stg.delete(me); me = m; faced.add(me); await sendOut(me); showTags(); await entryAbility(me)
     }
 
     /**
@@ -14193,7 +14683,7 @@ async function run(id) {
       // Your guard broken (GUARD): a leader sees the opening and puts its hardest hit through it, no status move this turn.
       const exposed = !demo && !!trainer?.hard && !!ST(me).broken
       const pickHard = () => {
-        const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(gameMult(m.type, me.types)) * (foe.types.includes(m.type) ? 1.5 : 1)
+        const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
         const ranked = foeMoves.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
         return ranked[exposed || rand() < (trainer?.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]   // `best`: the difficulty's (tunedTrainer)
       }
@@ -14223,7 +14713,7 @@ async function run(id) {
         if (sm.target === 'foe' && ST(me).protect) { await say(who(me), 'protected itself!', 300); return }
         if (sm.effect === 'accDown') await stage(me, 'acc', -1, false)
         else if (sm.effect === 'evaUp') await stage(foe, 'eva', 1, true)
-        else if (!(await applyStatusMove(sm, me, { label: 'GOOD', mult: 1 }))) await say('But it failed!', '', 300)
+        else if (!(await applyStatusMove({ ...sm, name: sn }, me, { label: 'GOOD', mult: 1 }))) await say('But it failed!', '', 300)
         return
       }
       let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, foeMoves[Math.floor(rand() * foeMoves.length)]) : foeMoves[foe.turn++ % foeMoves.length])
@@ -14275,10 +14765,10 @@ async function run(id) {
         const hv = heavy || (!demo && HS_LIVE && rampage > 0 && h === hits - 1)   // a rampage's last hit comes heavy
         const broke = !demo && !!ST(me).broken   // your guard is broken: this one can't be defended
         // Leaders' attacks close faster: less time to react.
-        const dr = defendRing(ringNet(ST(foe).acc, ST(me).eva)); if (ST(me).conf) dr.wide *= CONF_DEFEND
+        const dr = defendRing(ringNet((ST(foe).acc ?? 0) + abilityAcc(foe), (ST(me).eva ?? 0) + abilityEva(me, weather?.kind))); if (ST(me).conf) dr.wide *= CONF_DEFEND
         // Every ring closes at its own speed, after a wind-up of its own: no two attacks share a rhythm.
         const vary = demo ? 1 : paceRoll(pace.speed), windup = demo ? 0 : Math.round(Math.random() * pace.wait)
-        const quick = Math.max(0.7, 1 + 0.08 * ((ST(me).spe ?? 0) - (ST(foe).spe ?? 0)))   // Speed stages: more (or less) time on its rings
+        const quick = Math.max(0.7, 1 + 0.08 * ((ST(me).spe ?? 0) + abilitySpeed(me, weather?.kind) - (ST(foe).spe ?? 0) - abilitySpeed(foe, weather?.kind)))   // Speed stages (and Swift Swim...): more (or less) time on its rings
         const base = released ? 560 : rampage && h ? 400 : mv.fast ? 640 : h === 0 ? 860 : 560   // a released charge and a rampage's follow-ups come fast
         const approach = Math.round(base * (trainer?.hard ? trainer.ringFast ?? 0.8 : 1) * (trainer?.ringMul ?? 1) * dr.speed * vary * quick)   // ringMul: the difficulty's
         // Armed through the wind-up, so tapping early still counts as your press (and misses).
@@ -14308,7 +14798,7 @@ async function run(id) {
         if (kind_ === 'low') lowFx(mv.kind === 'low' ? mv : { ...mv, fx: 'sweep' }, approach, E)
         else if (mv.ranged) anim(E, [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateY(-6px)', offset: .5 }, { transform: 'scale(1)' }], { duration: approach })
         if (mv.ranged && !feint && kind_ !== 'low') incomingFx(mv, C.e, C.p, approach)
-        if (trainer?.story && Math.random() < 0.4 + trainer.step * 0.15) setTimeout(() => { if (live()) glitchFx(trainer.step) }, approach * rnd(0.2, 0.7))   // their machine glitches follow them in
+        if (trainer?.story && Math.random() < 0.4 + trainer.glitch * 0.15) setTimeout(() => { if (live()) glitchFx(trainer.glitch) }, approach * rnd(0.2, 0.7))   // their machine glitches follow them in
         else { const k = approach / (approach + 160); anim(E, [{ transform: 'translate(0,0)' }, { transform: 'translate(12px,-6px)', offset: k * .8 }, { transform: 'translate(-96px,70px)', offset: k }, { transform: 'translate(0,0)' }], { duration: approach + 160, easing: 'ease-in' }) }
         await W(approach + feint); rg.clear()
         if (!first) await W(kind_ === 'low' ? 260 : 230)
@@ -14334,19 +14824,25 @@ async function run(id) {
           if (hit && mv.snd && mv.snd !== 'coin' && mv.snd !== 'shadow') sfx(mv.snd)
           const { dmg, eff } = damage(foe, me, mv, taken * (lesson ? LESSON.hit : 1))
           const from = me.hp; me.hp = Math.max(lesson ? 1 : 0, me.hp - dmg)   // sparring: it never knocks you out
-          const sashed = sashHolds(me, from, me.hp, me.stats.hp, heldSpent); if (sashed) me.hp = 1
+          const sturdy = me.hp <= 0 && from >= me.stats.hp && abilityVs(foe, me) === 'STURDY'; if (sturdy) me.hp = 1   // Sturdy: from full HP, it hangs on
+          const sashed = !sturdy && sashHolds(me, from, me.hp, me.stats.hp, heldSpent); if (sashed) me.hp = 1
           sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); flash('#ef4444', hit ? .25 : .12, 160); buzz(hit ? (eff > 1 ? 60 : 30) : 15)
           impactFx(C.p, mv.type, hit && eff > 1); if (hit) hitReact($('player'), C.e, C.p, mv.type, eff > 1)
           pop(`-${dmg}`, C.p.x + 40, C.p.y - 40, hit ? 'red' : 'red small')
           await Promise.all([hit ? blink($('player')) : null, drain('p', from, me.hp, me.stats.hp)])
-          if (mv.drain) await sapHP(foe, 'e', C.e, Math.round((from - me.hp) * mv.drain))
+          if (mv.drain && abilityOf(me) === 'LIQUID OOZE') { abilityPop(me); await setHPOf(foe, foe.hp - Math.max(1, Math.round((from - me.hp) * mv.drain))); await say(`${who(foe)} sucked up`, 'the LIQUID OOZE!', 300) }
+          else if (mv.drain) await sapHP(foe, 'e', C.e, Math.round((from - me.hp) * mv.drain))
           renderTools()
+          if (sturdy) { abilityPop(me); sfx('clang'); await say(`${me.name} endured the hit`, 'with STURDY!', 350) }
           if (sashed) await sashLine(me)
           await bellRing(foe, from - me.hp)
           if (me.hp <= 0) { panel(null); return }
           await heldAfterHurt(me)
           if (hit && me.status === 'frz' && mv.type === 'fire') { me.status = null; showTags(); await say(who(me), STATUS_TEXT.thaw, 300) }
-          if (hit && !lesson) await afflict(me, statusFromHit(me, mv, rand))
+          if (eff === 0 && h === 0) await say("It doesn't affect", `${me.name}...`)
+          if (hit && eff > 0 && !lesson && abilityOf(me) !== 'SHIELD DUST') await afflict(me, statusFromHit(me, mv, rand, foe))
+          if (hit) await afterHitAbility(foe, me, mv, from - me.hp)
+          if (foe.hp <= 0) { panel(null); return }
         }
         if (broke) { ST(me).broken = false; ST(me).guard = GUARD.back; paintBars() }   // the broken guard took its hit: it's back, half full
         else if (!(r === 'parry' && hv)) spendGuard(guardCost(res, hv))
@@ -14363,7 +14859,7 @@ async function run(id) {
       // A foe's Mud-Slap that got through lowers your accuracy too (it only ever lowered theirs).
       if (accDownOf(mv) && evaded < ringsFaced && me.hp > 0) await stage(me, 'acc', -accDownOf(mv), false)
       if (released) ST(foe).recharge = true
-      if (rampage && foe.hp > 0 && !ST(foe).conf) { ST(foe).conf = 2 + Math.floor(rand() * 2); showTags(); await say(who(foe), 'became confused from fatigue!', 300) }
+      if (rampage && foe.hp > 0 && !ST(foe).conf && abilityOf(foe) !== 'OWN TEMPO') { ST(foe).conf = 2 + Math.floor(rand() * 2); showTags(); await say(who(foe), 'became confused from fatigue!', 300) }
       if (countered && foe.hp > 0) {
         sfx('counter'); pop(`${ST(me).counter === 'phys' ? 'COUNTER' : 'MIRROR COAT'} ×2`, 168, 96, 'orange'); await W(120)
         sparks(C.e.x, C.e.y, '#fdba74', 10); await Promise.all([blink($('enemy')), setHPOf(foe, foe.hp - countered)])
@@ -14495,7 +14991,7 @@ async function run(id) {
           drawParty(true); panel('pParty'); msg0('Send out which Pokémon?', '')
           next = party[+(await choose('pParty', null)).slice(1)]; panel(null)
         }
-        me = next; faced.add(me); await sendOut(me)
+        me = next; faced.add(me); await sendOut(me); await entryAbility(me)
       }
     }
   }
@@ -14922,7 +15418,7 @@ async function run(id) {
     await W(1300)
     await talk(R, hs.rival.lost ? R.again : R.intro)
     vsHide()
-    Sound.music(SONGS.rivalHS ? 'rivalHS' : RIVAL_LOOKS[1].theme)   // the region's rival theme, once the music change is in
+    Sound.music(n >= 5 ? 'rivalHS3' : n >= 2 ? 'rivalHS2' : 'rivalHS')   // the region's rival theme; from the third battle (Gengar's) its darker second, and from the sixth (all of Sinnoh's badges) its darkest
     const team = rivalTeam(R)
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: R })
     if (out.result === 'won') {
@@ -14942,7 +15438,7 @@ async function run(id) {
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
   /**
-   * Herb's or Paul's next glitcher battle (STORY): caught at the machine as
+   * Herb's, Paul's or Unc's next glitcher battle (STORY): caught at the machine as
    * it glitches, the VS splash and their words, then the battle. A win pays
    * tokens, hands back a pack from their card-show stock and moves their
    * story on; a loss brings them back for the same battle a few taps later.

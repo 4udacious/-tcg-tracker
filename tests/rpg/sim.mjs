@@ -49,11 +49,11 @@ const TUNE = { mode: process.env.SIM_MODE ?? 'normal', losses: +(process.env.SIM
  */
 /**
  * Fights with an aim of their own (the rest, the leaders who parry: about 2 in 3, each League's last about 1 in 3): Alex's first battle is the friendly one,
- * the last the hardest in the game. Herb and Paul don't parry: 3 in 4, their first glitcher battles easy (their Pokémon haven't evolved yet), their last 2 in 3.
+ * the last the hardest in the game. Herb, Paul and Unc don't parry: 3 in 4, their first glitcher battles easy (their Pokémon haven't evolved yet), their last 2 in 3.
  * The leaders' aims went down when they began parrying (players asked for more of a challenge).
  */
 // Byron (steel, sturdy and with a wide team) is left a little harder than the other gyms: 55% (Alex, 2026-12-15).
-export const AIMS = { 'ALEX 1': 0.9, 'ALEX 2': 0.5, 'ALEX 3': 0.5, 'ALEX 4': 0.5, 'ALEX 5': 0.5, 'ALEX 6': 0.5, BYRON: 0.55, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.5, 'ALEX HOENN 3': 0.5, 'ALEX HOENN 4': 0.5, 'ALEX HOENN 5': 0.5, 'ALEX HOENN 6': 0.5, 'ALEX HOENN 7': 0.5, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65 }
+export const AIMS = { 'ALEX 1': 0.9, 'ALEX 2': 0.5, 'ALEX 3': 0.5, 'ALEX 4': 0.5, 'ALEX 5': 0.5, 'ALEX 6': 0.5, BYRON: 0.55, 'ALEX HOENN 1': 0.9, 'ALEX HOENN 2': 0.5, 'ALEX HOENN 3': 0.5, 'ALEX HOENN 4': 0.5, 'ALEX HOENN 5': 0.5, 'ALEX HOENN 6': 0.5, 'ALEX HOENN 7': 0.5, 'ALEX 7': 0.15, 'HERB 1': 0.9, 'PAUL 1': 0.9, 'HERB 2': 0.75, 'HERB 3': 0.75, 'PAUL 2': 0.75, 'PAUL 3': 0.75, 'HERB 4': 0.65, 'PAUL 4': 0.65, 'UNC 1': 0.9, 'UNC 2': 0.75, 'UNC 3': 0.75, 'UNC 4': 0.75, 'UNC 5': 0.75, 'UNC 6': 0.65 }
 /** Double battles are meant to be hard: about 1 win in 3 for an average player, the Champions' pairs (`top`) 1 in 4. */
 export const PAIR_AIM = { pair: 0.33, top: 0.25 }
 
@@ -78,7 +78,11 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
    * from habit (`heavyParry`); and a normal one too once your guard's down to `rest`, to win some back.
    */
   let hurt = 0   // what your side lost to their attacks this battle, in your Pokémon's full HP bars
-  const hit = (m, dmg) => { const from = m.hp; m.hp = Math.max(0, m.hp - dmg); hurt += (from - m.hp) / m.stats.hp }
+  const hit = (m, dmg) => { const from = m.hp; m.hp = Math.max(0, m.hp - dmg); if (sturdy(m, from)) m.hp = 1; hurt += (from - m.hp) / m.stats.hp }
+  // Abilities (abilityHit, the game's own; Sturdy; Intimidate as a third off the physical hits of whoever it cut, until it goes; Truant).
+  const sturdy = (m, from) => m.hp <= 0 && from >= m.stats.hp && abilityOf(m) === 'STURDY'
+  const cut = new Set(), intimidate = (by, on) => { if (abilityOf(by) === 'INTIMIDATE' && !abilityKeeps(on, 'atk')) cut.add(on) }
+  const loafs = (m, turn) => abilityOf(m) === 'TRUANT' && turn % 2 === 1
   const guardOf = (map, m) => map.get(m) ?? (map.set(m, { guard: GUARD.max, broken: false }), map.get(m))
   const defend = (g, { low, heavy, approach, fooled }, skill) => {
     const dt = fooled ? 400 : Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach))
@@ -104,13 +108,15 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const damage = (att, def, mv, mult) => {
     const spec = mv.cat === 'spec', A = spec ? att.stats.spa : att.stats.atk, D = spec ? def.stats.spd : def.stats.def
     const base = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * (mv.power ?? 60) * A / D) / 50) + 2
-    return Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(gameMult(mv.type, def.types)) * mult * heldPower(att, mv)))
+    const ab = abilityHit(att, def, mv, null)
+    return ab.eff === 0 ? 0 : Math.max(1, Math.round(base * (att.types.includes(mv.type) ? 1.5 : 1) * soften(ab.eff) * mult * heldPower(att, mv) * ab.mult * (!spec && cut.has(att) ? 2 / 3 : 1)))
   }
   // Held items (giveFoeItems: their ace's type item, a League's Sitrus Berry): HP lost, with a Focus Sash and a Sitrus Berry
   // working as in the game, once a battle (`spent`); Leftovers at the end of a turn. Yours hold nothing here.
   const hurtFoe = (m, d, spent) => {
     const from = m.hp; let to = Math.max(0, from - d)
-    if (sashHolds(m, from, to, m.stats.hp, spent)) { to = 1; spent.add(m) }
+    if (to <= 0 && from >= m.stats.hp && abilityOf(m) === 'STURDY') to = 1
+    else if (sashHolds(m, from, to, m.stats.hp, spent)) { to = 1; spent.add(m) }
     m.hp = to
     const s = sitrusHeal(m, m.stats.hp, spent); if (s) { spent.add(m); m.hp = Math.min(m.stats.hp, m.hp + s) }
   }
@@ -146,15 +152,18 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     const roster = foes.slice(1)
     let me = party[0], foe = foes[0], fm = movesFor(foe, !roster.length), charged = null, conf = 0
     const guards = new Map(), stuns = new Map()
-    const next = (m) => { foe = m; fm = movesFor(foe, !roster.length); charged = null; conf = 0 }
-    const switchIn = () => { me = party.filter((m) => m.hp > 0).sort((a, b) => bestHit(b, foe) - bestHit(a, foe))[0] }
-    const bestHit = (m, f) => Math.max(...m.sim.map((mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(gameMult(mv.type, f.types)) * (m.types.includes(mv.type) ? 1.5 : 1)))
+    const next = (m) => { cut.delete(foe); foe = m; fm = movesFor(foe, !roster.length); charged = null; conf = 0; foeIn = 0; intimidate(foe, me) }
+    const switchIn = () => { cut.delete(me); me = party.filter((m) => m.hp > 0).sort((a, b) => bestHit(b, foe) - bestHit(a, foe))[0]; meIn = 0; intimidate(me, foe) }
+    let foeIn = 0, meIn = 0   // turns each has been out (Truant)
+    cut.clear(); intimidate(foe, me); intimidate(me, foe)
+    const bestHit = (m, f) => Math.max(...m.sim.map((mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(abilityHit(m, f, mv).eff) * (m.types.includes(mv.type) ? 1.5 : 1)))
     for (let turn = 0; turn < 300; turn++) {
       if (turn) tick(guards, stuns)
       // You: a Potion when low, otherwise the hardest-hitting move you have the PP for.
       if (me.hp < me.stats.hp * 0.35 && potions > 0) { potions--; me.hp = Math.min(me.stats.hp, me.hp + Math.ceil(me.stats.hp * ITEMS.potion.heal)) }
+      else if (loafs(me, meIn++)) { /* Truant: loafing around */ }
       else {
-        const score = (mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(gameMult(mv.type, foe.types)) * (me.types.includes(mv.type) ? 1.5 : 1)
+        const score = (mv) => (mv.power ?? 60) * (mv.hits ?? 1) * soften(abilityHit(me, foe, mv).eff) * (me.types.includes(mv.type) ? 1.5 : 1)
         const mv = me.sim.filter((x) => (x.cost ?? 0) <= pp).sort((a, b) => score(b) - score(a))[0] ?? me.sim[0]
         pp -= mv.cost ?? 0
         let clean = false, countered = false
@@ -181,6 +190,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       // Stunned: its turn lost (stunned by your strike), or the stun just ends (stunned during its last attack).
       const st = stunOf(stuns, foe)
       if (st.stunned) { const { skip } = st.stunned; st.stunned = null; st.stun = 0; if (skip) continue }
+      if (loafs(foe, foeIn++)) continue   // Truant
       // Confused (after a rampage): a third of the time it hurts itself instead.
       if (conf && --conf && R() < 1 / 3) { foe.hp = Math.max(0, foe.hp - confusionDmg(foe)); if (foe.hp <= 0) { if (!roster.length) return true; next(roster.shift()) } continue }
       // The toughest leaders pull a Pokémon out of a bad matchup: the game's own rule (switchPick).
@@ -192,7 +202,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       if (restores > 0 && (!roster.length || restores > 1) && foe.hp < foe.stats.hp * 0.35) { restores--; foe.hp = foe.stats.hp; continue }
       const exposed = guardOf(guards, me).broken   // your guard broken: a leader goes for its hardest hit
       if (!charged && !exposed && R() < 0.25 * 0.5) continue   // now and then a stat move instead (left out: its effect)
-      const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(gameMult(m.type, me.types)) * (foe.types.includes(m.type) ? 1.5 : 1)
+      const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
       const ranked = fm.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
       const mv = charged ?? ranked[exposed || R() < (T.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]
       if (mv.charge && charged !== mv) { charged = mv; continue }
@@ -225,6 +235,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   // Your own Earthquake rolling into your partner, who can jump it (no guard or stun in it).
   const jumpTaken = (approach, skill) => takenOf(defendResult({ btn: 'up' }, Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach)), true, 1))
   function duoBattle(skill, crew0, party) {
+    cut.clear()   // (Intimidate is left out of double battles)
     const lv = Math.max(...party.map((m) => m.level)), crew = crew0.map((T) => tunedTrainer(T, K))
     const teams = crew.map((T) => { const t = giveFoeItems(T, tunedTeam(pairTeam(T, lv, R), K.lv), R); t.at(-1).pairAce = true; return t }), spent = new Set()
     const field = teams.map((t, i) => ({ m: t[0], T: crew[i], bench: t.slice(1), charged: null, statused: false }))
@@ -358,7 +369,9 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
     ...RIVAL_BATTLES.map((B, n) => { const T = rivalTrainer(n); return { name: `ALEX ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), last: n === 6, story: true } }),
     // Alex's friendly battles in Hoenn, after Roxanne, Flannery, Juan, Wallace and Crasher Wake: you arrive as at his battles in Johto, a little over the last ace, with the region's Pokémon.
     ...HS_RIVALS.map((B, n) => { const T = hsRivalTrainer(n); return { name: `ALEX HOENN ${n + 1}`, group: 'Alex', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: B.champ === 'sinnoh' ? LEAGUES.sinnoh.members.at(-1) : B.sinnoh ? HS_GYMS[7 + B.sinnoh] : B.champ ? LEAGUES[B.champ].members.at(-1) : HS_GYMS[B.after - 1] } }),
-    ...Object.keys(STORY).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Herb and Paul', T, team: leaderTeam(T, T.ivs, speciesByName), story: true } })),
+    ...Object.keys(STORY).filter((who) => !STORY[who].hs).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Herb and Paul', T, team: leaderTeam(T, T.ivs, speciesByName), story: true } })),
+    // Unc, Hoenn and Sinnoh's glitcher: straight after the badge that makes each battle due, with the region's Pokémon.
+    ...Object.keys(STORY).filter((who) => STORY[who].hs).flatMap((who) => STORY[who].battles.map((B, n) => { const T = storyTrainer(who, n); return { name: `${who} ${n + 1}`, group: 'Unc', T, team: leaderTeam(T, T.ivs, speciesByName), story: true, hs: true, after: HS_GYMS[B.after - 1] } })),
     // Double battles: arriving with your best at the later of the two's ace level.
     ...PAIRS.map((P) => {
       const A = pairMember(P.a), B = pairMember(P.b), hs = [P.a, P.b].some((r) => /^(hoenn|sinnoh)_/.test(r) || (/^gym_/.test(r) && +r.slice(4) >= 16))
