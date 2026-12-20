@@ -89,14 +89,14 @@
    "gain": 1
   },
   "championHS": {
-   "file": "championHS.9df23036.m4a",
-   "mp3": "championHS.8f57e2fe.mp3",
-   "sig": "69114dbf",
+   "file": "championHS.8935a10c.m4a",
+   "mp3": "championHS.8b4e801c.mp3",
+   "sig": "80358d00",
    "rate": 44100,
-   "samples": 2778300,
+   "samples": 6120615,
    "loop": true,
-   "loopStart": 2.727279,
-   "loopEnd": 60,
+   "loopStart": 6.315782,
+   "loopEnd": 135.789456,
    "gain": 1
   },
   "championIntro": {
@@ -111,9 +111,9 @@
    "gain": 1
   },
   "championIntroHS": {
-   "file": "championIntroHS.6888bd4e.m4a",
-   "mp3": "championIntroHS.4320c44f.mp3",
-   "sig": "65bfc795",
+   "file": "championIntroHS.9c24df7c.m4a",
+   "mp3": "championIntroHS.e3d9c6dd.mp3",
+   "sig": "96692e71",
    "rate": 44100,
    "samples": 2203083,
    "loop": true,
