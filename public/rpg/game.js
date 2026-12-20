@@ -4575,7 +4575,7 @@ const WEATHER_SAFE = { sand: ['rock', 'ground', 'steel'], hail: ['ice'] }
 const weatherChip = (w, m) => (WEATHER_SAFE[w] && m.hp > 0 && !WEATHER_SAFE[w].some((t) => m.types.includes(t)) && !abilityEva(m, w) && abilityOf(m) !== 'MAGIC GUARD' ? Math.max(1, Math.floor((m.max ?? m.stats.hp) / 16)) : 0)
 const FIELD_EFFECTS = ['stat', 'protect', 'counter', 'weather', 'screen', 'taunt']
 /** How a move with its own `input` is landed, for the Box. */
-const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat' }
+const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat', vanish: 'tap as its shadow flickers in', pick: 'press the glowing stone', swing: 'stop the needle in the red', dash: 'tap A on the green light', chomp: 'tap as the jaws snap shut', gust: 'tap as each one reaches the target' }
 const SPECIAL_EFFECTS = ['metronome', 'sketch', 'transform', 'curse', 'rest', 'wish', 'disable', 'trap', 'perish', 'baton', 'conversion', 'teleport']
 /** Protect used again straight after: only a third of the time (a ninth the time after that…). */
 const protectWorks = (t, r) => r() < 1 / 3 ** (t.protectRun ?? 0)
@@ -5043,6 +5043,19 @@ const HS_ATTACKS = {
 }
 for (const n of Object.keys(HS_ATTACKS)) if (!MOVEDEX[n] && !SUPPORT[n]) HS_NEW_MOVES.add(n)   // (the ones the game didn't have)
 Object.assign(MOVEDEX, HS_ATTACKS)
+/*
+ * Mini games of their own for Hoenn and Sinnoh's lighter moves, which were all one STRIKE ring (see strikeInput):
+ *   dash   the moves that go first: a racer's start, off the line on the green light
+ *   swing  the elemental punches and Drain Punch: stop a swinging needle in the red
+ *   chomp  the fangs: two bites, tap as the jaws snap shut
+ *   gust   Silver Wind, Magical Leaf and Ominous Wind: catch four motes as they reach the target
+ */
+for (const [input, names] of Object.entries({
+  dash: ['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED'],
+  swing: ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH'],
+  chomp: ['THUNDER FANG', 'ICE FANG', 'POISON FANG'],
+  gust: ['SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND'],
+})) for (const n of names) MOVEDEX[n].input = input
 Object.assign(STATUS_ON_HIT, {
   'THUNDER FANG': ['par', 0.1], 'THUNDER PUNCH': ['par', 0.1], 'ICE FANG': ['frz', 0.1], 'ICE PUNCH': ['frz', 0.1], 'POISON FANG': ['tox', 0.5],
   'FIRE PUNCH': ['brn', 0.1], 'BLAZE KICK': ['brn', 0.1], 'FLARE BLITZ': ['brn', 0.1], SLUDGE: ['psn', 0.3], 'MAGMA STORM': ['brn', 0.2],
@@ -13623,6 +13636,10 @@ async function run(id) {
     if (mv.input === 'track') return trackHold(cx, cy, TRACK.ms, tight)
     if (mv.input === 'vanish') return vanishTap(cx, cy, tight)
     if (mv.input === 'pick') return pickStone(cx, cy, tight)
+    if (mv.input === 'swing') return swingTap(cx, cy, tight)
+    if (mv.input === 'dash') return dashTap(cx, cy, tight)
+    if (mv.input === 'chomp') return chompTap(cx, cy, tight)
+    if (mv.input === 'gust') return gustTap(cx, cy, tight, mv.type)
     return timedTap(planned, cx, cy, label, approach, tight)
   }
   /*
@@ -13672,6 +13689,120 @@ async function run(id) {
     off(); await W(220); panel(null); $('pPad').classList.remove('pick'); for (const st of stones) st.remove()
     const dt = pickT - glowAt
     return grade(pick !== want ? 'MISS' : dt <= 450 * tight ? 'PERFECT' : dt <= 700 * tight ? 'GREAT' : dt <= 950 * tight ? 'GOOD' : 'OK')
+  }
+  /*
+   * The elemental punches and Drain Punch: a power gauge over the target, its needle swinging end to end. Tap A to stop
+   * it in the red middle: the nearer, the harder (PERFECT within 5% of the middle, about the PERFECT of a ring). Three
+   * swings to stop it in, then it's a MISS. Your aim off: a narrower red, and a quicker needle.
+   */
+  const SWING = { pass: 700, perfect: 0.05, great: 0.12, good: 0.2, ok: 0.3, passes: 3 }
+  async function swingTap(cx, cy, tight = 1) {
+    strikeBtn('STOP IT!', 'tap A as the needle hits the red')
+    const W_ = 124, bar = document.createElement('div'); bar.className = 'swing'; bar.style.left = onScreen(cx - W_ / 2, W_) + 'px'; bar.style.top = Math.max(10, cy - 74) + 'px'   // over the target, kept on screen
+    const band = (k) => `left:${(50 - k * 100 * tight).toFixed(1)}%;width:${(2 * k * 100 * tight).toFixed(1)}%`
+    bar.innerHTML = `<div class="band" style="${band(SWING.great)}"></div><div class="red" style="${band(SWING.perfect)}"></div><div class="needle"></div>`
+    fx.appendChild(bar); aimFx(bar)
+    const needle = bar.querySelector('.needle'), PASS = SWING.pass * paceOf(tight), t0 = performance.now() + 250, end = t0 + PASS * SWING.passes
+    const at = (t) => { const x = Math.max(0, t - t0) / PASS % 2; return x < 1 ? x : 2 - x }   // 0 → 1 → 0…
+    let hit = null
+    const off = listen((b, t) => { if (b === 'a' && hit == null && t >= t0 && t <= end) { hit = at(t); bar.classList.add('stop'); sfx('select') } })
+    while (hit == null && performance.now() < end) { needle.style.left = (at(performance.now()) * 100).toFixed(1) + '%'; await W(12) }
+    off(); if (hit != null) needle.style.left = (hit * 100).toFixed(1) + '%'
+    await W(260); panel(null); bar.remove()
+    const d = hit == null ? Infinity : Math.abs(hit - 0.5)
+    return grade(d <= SWING.perfect * tight ? 'PERFECT' : d <= SWING.great * tight ? 'GREAT' : d <= SWING.good * tight ? 'GOOD' : d <= SWING.ok * tight ? 'OK' : 'MISS')
+  }
+  /*
+   * The moves that go first (Aqua Jet, Mach Punch, Extreme Speed…): a racer's start. Three lights over the target turn
+   * red one by one, then, after a wait you can't count, all go green: tap A off the line, the quicker the better
+   * (PERFECT within 0.3 s, as Phantom Force). A tap before the green is a FALSE START, a MISS.
+   */
+  async function dashTap(cx, cy, tight = 1) {
+    strikeBtn('GET SET…', 'tap A the moment the lights go green')
+    const box = document.createElement('div'); box.className = 'lights'; box.style.left = onScreen(cx - 41, 82) + 'px'; box.style.top = Math.max(4, cy - 76) + 'px'
+    box.innerHTML = '<i></i><i></i><i></i>'; fx.appendChild(box); aimFx(box)
+    const t0 = performance.now(), reds = [t0 + 200, t0 + 600, t0 + 1000], goAt = reds[2] + 450 + Math.random() * 1000
+    let first = null
+    const off = listen((b, t) => { if (b === 'a' && first == null) first = t })
+    let lit = 0
+    while (first == null && performance.now() < goAt + 900) {
+      const now = performance.now()
+      while (lit < 3 && now >= reds[lit]) { box.children[lit++].className = 'red'; sfx('select') }
+      if (now >= goAt && !box.classList.contains('go')) { box.classList.add('go'); for (const i of box.children) i.className = 'green'; sfx('perfect') }
+      await W(8)
+    }
+    off(); panel(null)
+    const dt = first == null ? Infinity : first - goAt
+    if (first != null && dt < 0) { box.classList.add('false'); pop('FALSE START', cx, cy - 70, 'red small') }
+    await W(200); box.remove()
+    return grade(dt < 0 ? 'MISS' : dt <= 300 * tight ? 'PERFECT' : dt <= 420 * tight ? 'GREAT' : dt <= 560 * tight ? 'GOOD' : dt <= 750 * tight ? 'OK' : 'MISS')
+  }
+  /*
+   * The fangs (Thunder, Ice and Poison Fang): jaws round the target gape and snap shut, twice, to a steady beat. Tap A
+   * as each bite snaps shut, each graded like a ring (PERFECT within 0.04 s); the two bites together make the strike.
+   */
+  const CHOMP = { first: 1000, beat: 760, pts: { PERFECT: 4, GREAT: 3, GOOD: 2, OK: 1, MISS: 0 } }
+  async function chompTap(cx, cy, tight = 1) {
+    strikeBtn('BITE!', 'tap A as the jaws snap shut · 2 bites')
+    const box = document.createElement('div'); box.className = 'jaws'; box.style.left = onScreen(cx - 46, 92) + 'px'; box.style.top = (cy - 46) + 'px'
+    box.innerHTML = '<div class="jaw up"></div><div class="jaw dn"></div>'; fx.appendChild(box); aimFx(box)
+    const [up, dn] = box.children, beat = CHOMP.beat * paceOf(tight), t0 = performance.now()
+    const shut = [t0 + CHOMP.first * paceOf(tight), t0 + CHOMP.first * paceOf(tight) + beat]
+    box.dataset.at = shut.map((t) => Math.round(t)).join(',')   // when each bite lands (the test bot reads it)
+    const bites = [null, null]
+    const off = listen((b, t) => {
+      if (b !== 'a') return
+      const k = Math.abs(t - shut[0]) <= Math.abs(t - shut[1]) ? 0 : 1
+      if (bites[k]) return
+      bites[k] = accuracy(Math.abs(t - shut[k]) / tight); box.style.setProperty('--bite', bites[k].color); box.classList.add('bit'); sfx('crunch')
+      setTimeout(() => box.classList.remove('bit'), 160)
+    })
+    while (performance.now() < shut[1] + 340) {
+      const now = performance.now(), near = Math.min(...shut.map((s) => Math.abs(now - s)))
+      const gap = now < shut[0] - 520 ? Math.min(1, (now - t0) / 300) : Math.min(1, near / (beat / 2))   // open wide, then shut on each bite
+      up.style.top = (12 - 22 * gap) + 'px'; dn.style.bottom = (12 - 22 * gap) + 'px'
+      await W(12)
+    }
+    off(); await W(120); panel(null); box.remove()
+    const acc = bites.map((x) => x ?? accuracy(Infinity))
+    return byShare(acc.reduce((s, x) => s + CHOMP.pts[x.label], 0) / 8)
+  }
+  /*
+   * Silver Wind, Magical Leaf and Ominous Wind: four motes (silver, leaf green, ghostly violet) blow up from your side one after
+   * another, at uneven gaps, to the target's ring. Tap A as each reaches it (within 0.11 s): how many of the four you
+   * catch, less one for each tap that catches nothing, so mashing doesn't pay.
+   */
+  const GUST = { fly: 650, gaps: [360, 480, 600], win: 110, color: { bug: '#e2e8f0', grass: '#4ade80', ghost: '#a78bfa' } }
+  async function gustTap(cx, cy, tight = 1, type = 'normal') {
+    strikeBtn('CATCH THE WIND', 'tap A as each one reaches the ring · 4')
+    const box = document.createElement('div'); box.className = 'gust'; box.style.left = '0'; box.style.top = '0'; box.style.setProperty('--mote', GUST.color[type] ?? '#f8fafc')
+    const x = onScreen(cx - 20, 40) + 20, sx = Math.max(10, x - 140), sy = cy + 70, fly = GUST.fly * paceOf(tight), win = GUST.win * tight
+    box.innerHTML = `<div class="goal" style="left:${x - 20}px;top:${cy - 20}px"></div>`; fx.appendChild(box)
+    const gaps = [...GUST.gaps, GUST.gaps[Math.floor(Math.random() * 3)]].sort(() => Math.random() - 0.5).slice(0, 3)
+    const t0 = performance.now(), arrive = [t0 + 650 + fly]; for (const g of gaps) arrive.push(arrive.at(-1) + g * paceOf(tight))
+    box.dataset.at = arrive.map((t) => Math.round(t)).join(',')   // when each arrives (the test bot reads it)
+    const motes = arrive.map((_, i) => { const m = document.createElement('i'); m.style.left = sx + 'px'; m.style.top = sy + 'px'; box.appendChild(m); return m })
+    aimFx(box.querySelector('.goal'), ...motes)
+    const got = [false, false, false, false]; let stray = 0
+    const off = listen((b, t) => {
+      if (b !== 'a') return
+      const i = arrive.findIndex((a, k) => !got[k] && Math.abs(t - a) <= win)
+      if (i < 0) { stray++; sfx('flinch'); return }
+      got[i] = true; motes[i].className = 'hit'; sfx('select')
+    })
+    while (performance.now() < arrive[3] + 260) {
+      const now = performance.now()
+      motes.forEach((m, i) => {
+        if (got[i]) return
+        const k = (now - (arrive[i] - fly)) / fly
+        m.style.opacity = k < 0 ? '0' : '1'; const e = Math.max(0, k), w = [-14, 10, -6, 14][i] * Math.sin(e * Math.PI)   // up from your side, each on its own curve
+        m.style.left = (sx + (x - sx) * e - 7 + w) + 'px'; m.style.top = (sy + (cy - sy) * e - 7 - w * 0.6) + 'px'
+        if (now - arrive[i] > win && !m.className) m.className = 'gone'   // missed: it blows on past, dim red
+      })
+      await W(12)
+    }
+    off(); await W(150); panel(null); box.remove()
+    return byShare(Math.max(0, got.filter(Boolean).length - stray) / 4)
   }
   /** A one-off chance roll that never fires in the scripted demo, so the demo plays out the same each time. */
   const chance = demo ? () => 1 : Math.random
@@ -15968,7 +16099,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,

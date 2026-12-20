@@ -42,6 +42,20 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
   const log = []
   let last = ''
 
+  /** The bot's own play of the timed mini games, in the page so it's on time: Hoenn and Sinnoh's punches, fangs and winds. */
+  const play = {
+    /** Stops the punches' needle in the red. */
+    swing: async () => {
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' })), n = document.querySelector('.swing .needle')
+      for (let i = 0; n?.isConnected && i < 1000; i++) { if (Math.abs(parseFloat(n.style.left) - 50) < 2.5) break; await new Promise((r) => setTimeout(r, 3)) }
+      key('keydown'); await new Promise((r) => setTimeout(r, 40)); key('keyup')
+    },
+    /** Taps on each bite of a fang, or as each mote of a wind lands (their times, in the page's clock). */
+    beats: async (ats) => {
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' }))
+      for (const t of ats) { while (performance.now() < t - 6) await new Promise((r) => setTimeout(r, 2)); key('keydown'); await new Promise((r) => setTimeout(r, 30)); key('keyup') }
+    },
+  }
   const bot = {
     /** Moves to prefer, in order, when picking from a menu. */
     want: [],
@@ -56,6 +70,10 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
         const pad = document.getElementById('pPad')
         if (pad && pad.style.display !== 'none' && document.querySelector('.stone')) { const i = [...document.querySelectorAll('.stone')].findIndex((x) => x.classList.contains('glow')); return { pick: i } }
         if (shown(b) && /VANISHED/.test(b.textContent)) return { vanish: true }
+        if (document.querySelector('.swing')) return { swing: true }
+        if (document.querySelector('.lights')) return { dash: true }
+        const at = document.querySelector('.jaws, .gust')?.dataset.at
+        if (at) return { beats: at.split(',').map(Number) }
         if (pad && pad.style.display !== 'none') return { swipe: [...document.querySelectorAll('#padCue i')].filter((i) => !i.className).map((i) => i.textContent) }
         const ring = () => [...document.querySelectorAll('.ring')].map((x) => x.getAnimations()[0]).find((a) => a && a.playState === 'running')
         if (shown(b) && /HOLD B/.test(b.textContent)) { const r = ring(); return { guard: r ? r.effect.getTiming().duration - r.currentTime : 600 } }
@@ -74,6 +92,9 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
       const kb = page.keyboard
       if (st.mash) for (let i = 0; i < 16; i++) { await kb.press('x'); await page.waitForTimeout(40) }
       else if (st.pick != null) { if (st.pick >= 0) await kb.press(['ArrowLeft', 'ArrowUp', 'ArrowRight'][st.pick]) }
+      else if (st.swing) await page.evaluate(play.swing)
+      else if (st.dash) { await page.waitForSelector('.lights.go', { timeout: 4000 }).catch(() => {}); await kb.press('x') }
+      else if (st.beats) await page.evaluate(play.beats, st.beats)
       else if (st.vanish) { await page.waitForSelector('.vanish.show', { timeout: 3000 }).catch(() => {}); await kb.press('x') }
       else if (st.swipe) for (const g of st.swipe) { await kb.press({ '◀': 'ArrowLeft', '▲': 'ArrowUp', '▼': 'ArrowDown', '▶': 'ArrowRight' }[g]); await page.waitForTimeout(120) }
       else if (st.guard != null) { await kb.down('z'); await page.waitForTimeout(Math.max(0, st.guard - 20)); await kb.up('z') }
