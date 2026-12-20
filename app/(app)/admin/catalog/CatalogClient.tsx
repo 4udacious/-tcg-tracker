@@ -25,6 +25,8 @@ export default function CatalogClient({
   const router = useRouter()
   const [, startTransition] = useTransition()
   const [tab, setTab] = useState<Tab>('sets')
+  // Sets and products, one card game at a time ('all' for every game).
+  const [gameTab, setGameTab] = useState<string>('all')
   const toast = useToast()
 
   // Set form state
@@ -152,6 +154,36 @@ export default function CatalogClient({
   const setOptions: SelectOption[] = sets.map((s) => ({ id: s.id, label: s.name }))
   const retailerOptions: SelectOption[] = retailers.map((r) => ({ id: r.id, label: r.name }))
 
+  const gameOfSet = (id: string) => sets.find((x) => x.id === id)?.game ?? 'pokemon'
+  // The games that have a set, each with how many; the add-set form's game follows the tab.
+  const gameTabs = [
+    { id: 'all', label: 'All', count: tab === 'products' ? products.length : sets.length },
+    ...GAMES.filter((g) => sets.some((x) => (x.game ?? 'pokemon') === g.id)).map((g) => ({
+      id: g.id,
+      label: g.label,
+      count: tab === 'products' ? products.filter((p) => gameOfSet(p.set_id) === g.id).length : sets.filter((x) => (x.game ?? 'pokemon') === g.id).length,
+    })),
+  ]
+  const shownSets = gameTab === 'all' ? sets : sets.filter((x) => (x.game ?? 'pokemon') === gameTab)
+  const shownProducts = gameTab === 'all' ? products : products.filter((p) => gameOfSet(p.set_id) === gameTab)
+  function pickGame(id: string) {
+    setGameTab(id)
+    if (id !== 'all') setSetGame(id)
+  }
+  const gameFilter = gameTabs.length > 2 && (
+    <div role="tablist" aria-label="Card game" className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-0.5">
+      {gameTabs.map((g) => (
+        <button key={g.id} role="tab" aria-selected={gameTab === g.id} onClick={() => pickGame(g.id)}
+          className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+            gameTab === g.id ? 'bg-ink text-white border-ink' : 'bg-card border-card-border text-ink hover:border-ink/20'
+          }`}>
+          {g.label}
+          <span className={`ml-1 ${gameTab === g.id ? 'opacity-70' : 'text-muted'}`}>{g.count}</span>
+        </button>
+      ))}
+    </div>
+  )
+
   const tabs: { id: Tab; label: string }[] = [
     { id: 'sets', label: 'Sets' },
     { id: 'products', label: 'Products' },
@@ -178,6 +210,7 @@ export default function CatalogClient({
 
       {tab === 'sets' && (
         <div className="space-y-4">
+          {gameFilter}
           <div className="bg-card border border-card-border rounded-2xl p-4 space-y-3">
             <h3 className="font-semibold text-sm">Add set</h3>
             <input value={setName} onChange={(e) => setSetName(e.target.value)} placeholder="Set name" className="input-field" />
@@ -191,7 +224,7 @@ export default function CatalogClient({
             <button onClick={addSet} className="btn-primary w-full">Add set</button>
           </div>
           <ul className="space-y-2">
-            {sets.map((s) => (
+            {shownSets.map((s) => (
               <li key={s.id} className="bg-card border border-card-border rounded-xl px-4 py-3 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-medium">{s.name}</p>
@@ -208,6 +241,7 @@ export default function CatalogClient({
 
       {tab === 'products' && (
         <div className="space-y-4">
+          {gameFilter}
           <div className="bg-card border border-card-border rounded-2xl p-4 space-y-3">
             <h3 className="font-semibold text-sm">Add product</h3>
             <SearchableSelect label="Set" options={setOptions} value={productSetId} onChange={setProductSetId} placeholder="Pick a set…" />
@@ -224,7 +258,7 @@ export default function CatalogClient({
             <button onClick={addProduct} className="btn-primary w-full">Add product</button>
           </div>
           <ul className="space-y-2">
-            {products.map((p) => {
+            {shownProducts.map((p) => {
               const set = sets.find((s) => s.id === p.set_id)
               const isEditing = editingProductId === p.id
               return (
