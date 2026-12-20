@@ -1,10 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import VvmItemsClient, { type SetItem } from './VvmItemsClient'
+import { type SetItem } from './VvmItemsClient'
+import PacksPanel from './PacksPanel'
 import VvmSuppliesClient, { type SupplyRow } from './VvmSuppliesClient'
 import { isRematch } from './supplies'
-import VvmBoxesClient, { type BoxRow } from './VvmBoxesClient'
+import { type BoxRow } from './VvmBoxesClient'
 import BattlesLiveClient from './BattlesLiveClient'
 import RestockTimeClient from './RestockTimeClient'
 import GameCornerSettingsClient, { type GameCornerSettings } from './GameCornerSettingsClient'
@@ -30,8 +31,9 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-export default async function AdminVvmPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const asked = (await searchParams).tab
+export default async function AdminVvmPage({ searchParams }: { searchParams: Promise<{ tab?: string; game?: string; era?: string }> }) {
+  const params = await searchParams
+  const asked = params.tab
   const tab: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : 'packs'
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -148,8 +150,12 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
         <div className="space-y-8">
           {/* The restock slider (v110); hidden until the settings have its columns. */}
           {restock && <RestockTimeClient minSeconds={restock.min} maxSeconds={restock.max} />}
-          <VvmItemsClient sets={[...bySet.values()]} />
-          <VvmBoxesClient boxes={((boxes as (Omit<BoxRow, 'image_url'> & { image_url?: string | null })[] | null) ?? []).map((b) => ({ ...b, image_url: b.image_url ?? bySet.get(b.set_code)?.image_url ?? null }))} />
+          <PacksPanel
+            sets={[...bySet.values()]}
+            boxes={((boxes as (Omit<BoxRow, 'image_url'> & { image_url?: string | null })[] | null) ?? []).map((b) => ({ ...b, image_url: b.image_url ?? bySet.get(b.set_code)?.image_url ?? null }))}
+            initialGame={params.game}
+            initialEra={params.era}
+          />
         </div>
       )}
       {tab === 'supplies' && <VvmSuppliesClient supplies={supplyRows} />}

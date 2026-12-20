@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -81,145 +80,120 @@ export default function VvmItemsClient({ sets }: { sets: SetItem[] }) {
   }
 
   return (
-    <div className="space-y-4">
+    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {sets.map((s) => {
+        const draft = drafts[s.set_code]
+        const value = draft ?? s.description ?? ''
+        const dirty = draft !== undefined && draft.trim() !== (s.description ?? '')
+        const qDraft = qtyDrafts[s.set_code]
+        const qValue = qDraft ?? (s.totalQuantity == null ? '' : String(s.totalQuantity))
+        const qDirty = qDraft !== undefined &&
+          qDraft.trim() !== (s.totalQuantity == null ? '' : String(s.totalQuantity))
+        const left = s.totalQuantity == null ? null : Math.max(0, s.totalQuantity - s.claimedQuantity)
+        const out = left === 0
+        const open = draft !== undefined
+        return (
+          <li key={s.set_code} className={`bg-card border rounded-2xl p-3 space-y-2.5 ${out ? 'border-red-500/40' : 'border-card-border'}`}>
+            <div className="flex items-start gap-3">
+              <img
+                src={s.image_url}
+                alt=""
+                className="w-10 h-14 object-contain rounded bg-paper shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-sm leading-tight">{s.set_name}</p>
+                <p className="font-mono text-[11px] text-muted">
+                  {s.set_code} · {s.artCount} wrapper{s.artCount === 1 ? '' : 's'}
+                </p>
+                <p className={`font-mono text-[11px] mt-0.5 ${out ? 'text-red-500 font-semibold' : left === null ? 'text-muted' : 'text-ink'}`}>
+                  {left === null ? 'Unlimited' : out ? 'Sold out' : `${left} of ${s.totalQuantity} left`}
+                  {s.claimedQuantity > 0 && <span className="text-muted font-normal"> · {s.claimedQuantity} sold</span>}
+                </p>
+              </div>
+            </div>
 
-      <div className="space-y-1">
-        <h2 className="font-display font-semibold text-base">Machine Items</h2>
-        <p className="text-xs text-muted leading-snug">
-          Shown when a member taps an item in the machine. Raffle ticket
-          descriptions live on the{' '}
-          <Link href="/admin/raffle" className="text-signal font-medium hover:underline">
-            Raffle
-          </Link>{' '}
-          page.
-        </p>
-      </div>
+            {/* ── Inventory ── */}
+            <div className="flex gap-1.5">
+              <input
+                type="number"
+                min={0}
+                value={qValue}
+                onChange={(e) => setQtyDrafts((d) => ({ ...d, [s.set_code]: e.target.value }))}
+                placeholder="Unlimited"
+                aria-label={`Packs of ${s.set_name} in the machine (blank for unlimited)`}
+                title="Packs in the machine. Blank means unlimited."
+                className="min-w-0 flex-1 bg-paper border border-card-border rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-signal placeholder:text-muted"
+              />
+              <button
+                onClick={() => handleSaveQuantity(s.set_code, qValue, false)}
+                disabled={!qDirty || savingQty === s.set_code}
+                className="px-3 text-xs font-medium text-signal border border-signal/30 rounded-lg hover:bg-signal/10 transition-colors disabled:opacity-40"
+              >
+                {savingQty === s.set_code ? '…' : 'Save'}
+              </button>
+              {s.totalQuantity != null && s.claimedQuantity > 0 && (
+                <button
+                  onClick={() => handleSaveQuantity(s.set_code, qValue, true)}
+                  disabled={savingQty === s.set_code}
+                  className="shrink-0 text-xs font-medium text-muted border border-card-border rounded-lg px-2.5 hover:text-ink transition-colors disabled:opacity-40"
+                  title="Set the sold counter back to zero, refilling the machine"
+                >
+                  Restock
+                </button>
+              )}
+            </div>
 
-      {sets.length === 0 ? (
-        <p className="text-sm text-muted">No active packs in the machine.</p>
-      ) : (
-        <ul className="space-y-2">
-          {sets.map((s) => {
-            const draft = drafts[s.set_code]
-            const value = draft ?? s.description ?? ''
-            const dirty = draft !== undefined && draft.trim() !== (s.description ?? '')
-            return (
-              <li key={s.set_code} className="bg-card border border-card-border rounded-2xl p-4 space-y-3">
-                <div className="flex items-start gap-3">
-                  <img
-                    src={s.image_url}
-                    alt=""
-                    className="w-12 h-16 object-contain rounded bg-paper shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm">{s.set_name}</p>
-                    <p className="font-mono text-[11px] text-muted">
-                      {s.set_code} · {s.artCount} wrapper{s.artCount === 1 ? '' : 's'}
-                    </p>
-                    {!s.description && (
-                      <p className="text-[11px] text-muted italic mt-0.5">No description yet</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* ── Inventory ── */}
-                {(() => {
-                  const qDraft = qtyDrafts[s.set_code]
-                  const qValue = qDraft ?? (s.totalQuantity == null ? '' : String(s.totalQuantity))
-                  const qDirty = qDraft !== undefined &&
-                    qDraft.trim() !== (s.totalQuantity == null ? '' : String(s.totalQuantity))
-                  const left = s.totalQuantity == null ? null : Math.max(0, s.totalQuantity - s.claimedQuantity)
-                  const out = left === 0
-                  return (
-                    <div className="rounded-xl border border-card-border bg-paper p-3 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <label className="text-xs font-medium text-ink">Packs in the machine</label>
-                        <span className={`font-mono text-[11px] ${out ? 'text-red-500' : 'text-muted'}`}>
-                          {left === null
-                            ? 'unlimited'
-                            : `${left} of ${s.totalQuantity} left${out ? ' · sold out' : ''}`}
-                        </span>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <input
-                          type="number"
-                          min={0}
-                          value={qValue}
-                          onChange={(e) => setQtyDrafts((d) => ({ ...d, [s.set_code]: e.target.value }))}
-                          placeholder="Unlimited"
-                          className="flex-1 bg-card border border-card-border rounded-lg px-3 py-2 text-sm outline-none focus:border-signal placeholder:text-muted"
-                        />
-                        <button
-                          onClick={() => handleSaveQuantity(s.set_code, qValue, false)}
-                          disabled={!qDirty || savingQty === s.set_code}
-                          className="px-3 text-xs font-medium text-signal border border-signal/30 rounded-lg hover:bg-signal/10 transition-colors disabled:opacity-40"
-                        >
-                          {savingQty === s.set_code ? '…' : 'Save'}
-                        </button>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[11px] text-muted leading-snug">
-                          {s.claimedQuantity > 0
-                            ? `${s.claimedQuantity} sold so far. Blank means unlimited.`
-                            : 'Blank means unlimited.'}
-                        </p>
-                        {s.totalQuantity != null && s.claimedQuantity > 0 && (
-                          <button
-                            onClick={() => handleSaveQuantity(s.set_code, qValue, true)}
-                            disabled={savingQty === s.set_code}
-                            className="shrink-0 text-[11px] font-medium text-muted border border-card-border rounded-lg px-2.5 py-1 hover:text-ink transition-colors disabled:opacity-40"
-                            title="Set the sold counter back to zero, refilling the machine"
-                          >
-                            Restock
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })()}
-
+            {/* ── Description: a line of it, opened to edit ── */}
+            {open ? (
+              <div className="space-y-1.5">
                 <textarea
                   value={value}
                   onChange={(e) => setDrafts((d) => ({ ...d, [s.set_code]: e.target.value }))}
                   rows={3}
                   maxLength={DESCRIPTION_MAX}
+                  autoFocus
                   placeholder="What a shopper sees when they tap this item…"
-                  className="w-full bg-paper border border-card-border rounded-xl px-3 py-2.5 text-sm outline-none focus:border-signal resize-none placeholder:text-muted"
+                  className="w-full bg-paper border border-card-border rounded-xl px-3 py-2 text-sm outline-none focus:border-signal resize-none placeholder:text-muted"
                 />
-
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[10px] text-muted">
                     {value.length}/{DESCRIPTION_MAX}
                   </span>
-                  {dirty && (
-                    <div className="flex gap-1.5">
-                      <button
-                        onClick={() => setDrafts((d) => {
-                          const next = { ...d }
-                          delete next[s.set_code]
-                          return next
-                        })}
-                        className="text-xs font-medium text-muted border border-card-border rounded-lg px-2.5 py-1 hover:text-ink transition-colors"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={() => handleSave(s.set_code, value)}
-                        disabled={saving === s.set_code}
-                        className="text-xs font-medium text-signal border border-signal/30 rounded-lg px-3 py-1 hover:bg-signal/10 transition-colors disabled:opacity-50"
-                      >
-                        {saving === s.set_code ? 'Saving…' : 'Save'}
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={() => setDrafts((d) => {
+                        const next = { ...d }
+                        delete next[s.set_code]
+                        return next
+                      })}
+                      className="text-xs font-medium text-muted border border-card-border rounded-lg px-2.5 py-1 hover:text-ink transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={() => handleSave(s.set_code, value)}
+                      disabled={!dirty || saving === s.set_code}
+                      className="text-xs font-medium text-signal border border-signal/30 rounded-lg px-3 py-1 hover:bg-signal/10 transition-colors disabled:opacity-40"
+                    >
+                      {saving === s.set_code ? 'Saving…' : 'Save'}
+                    </button>
+                  </div>
                 </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setDrafts((d) => ({ ...d, [s.set_code]: s.description ?? '' }))}
+                className="w-full text-left rounded-lg px-2.5 py-1.5 bg-paper border border-transparent hover:border-card-border transition-colors"
+                title="Edit the description"
+              >
+                <span className={`block text-xs leading-snug line-clamp-2 ${s.description ? 'text-ink' : 'text-muted italic'}`}>
+                  {s.description || 'No description yet. Tap to add one.'}
+                </span>
+              </button>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

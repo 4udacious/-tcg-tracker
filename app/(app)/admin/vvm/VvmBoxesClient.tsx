@@ -46,7 +46,7 @@ export default function VvmBoxesClient({ boxes }: { boxes: BoxRow[] }) {
           batch: everyone may buy their box again.
         </p>
       </div>
-      <ul className="space-y-2">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 items-start">
         {boxes.map((b) => (
           <BoxCard key={b.id} box={b} onToast={(m) => toast.show(m)} onSaved={() => startTransition(() => router.refresh())} />
         ))}
