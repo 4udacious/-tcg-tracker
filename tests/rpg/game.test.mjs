@@ -2944,21 +2944,25 @@ test('shiny Pokémon: every shiny sprite loads, and shininess survives evolution
       const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src })
       const broken = []
       for (const id of SHINY_IDS) for (const k of ['s' + id, 's' + id + 'b']) if (!(await img(ART[k]))) broken.push(k)
-      // Every wild species, and everything it evolves into, has its shiny.
-      const evos = DATA.evos ?? {}, reach = new Set(DATA.wild.map((w) => w.name)), q = [...reach]
-      while (q.length) for (const e of evos[q.pop()] ?? []) if (!reach.has(e.to)) { reach.add(e.to); q.push(e.to) }
+      // Every wild species (Kanto and Johto's, Hoenn and Sinnoh's), and everything it evolves into by level, stone or trade, has its shiny.
+      const evos = DATA.evos ?? {}, reach = new Set([...DATA.wild.map((w) => w.name), ...HOENN_SINNOH_WILD]), q = [...reach]
+      while (q.length) { const n = q.pop(); for (const e of [...(evos[n] ?? []), ...(EVO_HOW[n] ?? [])]) if (e.to && !reach.has(e.to)) { reach.add(e.to); q.push(e.to) } }
       const uncovered = [...reach].filter((n) => !SHINY_IDS.has(speciesByName(n).id))
       const m = individual(speciesByName('PIDGEY'), 18, Math.random); m.shiny = true
       const before = spr(m), back = spr(m, true)
       evolveInto(m, 'PIDGEOTTO')
       const plain = individual(speciesByName('PIDGEY'), 5, Math.random)
-      return { broken, uncovered, n: SHINY_IDS.size, before, back, after: spr(m), kept: JSON.parse(JSON.stringify(m)).shiny, plain: spr(plain) }
+      // A Hoenn one, and a shiny Murkrow through the Dusk Stone into Sinnoh's Honchkrow.
+      const zig = individual(speciesByName('ZIGZAGOON'), 10, Math.random); zig.shiny = true
+      const crow = individual(speciesByName('MURKROW'), 30, Math.random); crow.shiny = true; evolveInto(crow, 'HONCHKROW')
+      return { broken, uncovered, n: SHINY_IDS.size, before, back, after: spr(m), kept: JSON.parse(JSON.stringify(m)).shiny, plain: spr(plain), zig: spr(zig), crow: spr(crow, true) }
     })
     assert.deepEqual(r.broken, [], 'every shiny sprite loads')
     assert.deepEqual(r.uncovered, [], 'every Pokémon you can meet wild, or evolve one into, has a shiny')
     assert.ok(r.n >= 200, `${r.n} shiny species`)
     assert.equal(r.before, '/rpg/a/shiny/16.gif'); assert.equal(r.back, '/rpg/a/shiny/16-back.gif')
     assert.equal(r.after, '/rpg/a/shiny/17.gif', 'still shiny after evolving'); assert.equal(r.kept, true, 'and in the save')
+    assert.equal(r.zig, '/rpg/a/shiny/263.gif', 'Hoenn and Sinnoh ones have theirs'); assert.equal(r.crow, '/rpg/a/shiny/430-back.gif', 'and keep it through a stone')
     assert.equal(r.plain, '/rpg/a/16.gif', 'an ordinary one keeps its usual sprite')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
