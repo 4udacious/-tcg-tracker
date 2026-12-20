@@ -162,10 +162,14 @@ test('your aim off (accuracy down, an evasive target, confused) shows on every i
         stones: await look('.stone', () => v.pickStone(220, 74, 0.6)),
         shadow: await look('.vanish', () => v.vanishTap(220, 74, 0.6), () => null, tap),
         arrows: await look('#padCue i', () => v.swipeSeq(3, 300, 0.6)),
+        needle: await look('.swing', () => v.swingTap(220, 74, 0.6), (els) => parseFloat(els[0].querySelector('.red').style.width), tap),
+        lights: await look('.lights', () => v.dashTap(220, 74, 0.6), () => null, tap),
+        jaws: await look('.jaws', () => v.chompTap(220, 74, 0.6)),
+        motes: await look('.gust .goal', () => v.gustTap(220, 74, 0.6, 'grass')),
       })
       v.aim({ blind: 2, veil: 1, wobble: true }); const off = await runs()
       v.aim({}); const plain = await look('.meter', () => v.chargeTap(220, 74), zone, tap)
-      return { off, plain, normalSpan: await look('.track', () => v.trackHold(220, 74, 250), span) }
+      return { off, plain, normalSpan: await look('.track', () => v.trackHold(220, 74, 250), span), normalRed: await look('.swing', () => v.swingTap(220, 74), (els) => parseFloat(els[0].querySelector('.red').style.width), tap) }
     })
     for (const [k, x] of Object.entries(r.off)) {
       assert.ok(x, `${k}: shown`)
@@ -173,6 +177,7 @@ test('your aim off (accuracy down, an evasive target, confused) shows on every i
       assert.equal(x.dazzle, '2', `${k}: dazzled as far as the accuracy fell`); assert.equal(x.veil, '1')
     }
     assert.ok(r.off.charge.extra < r.plain.extra * 0.7, `the gold zone narrower (${r.off.charge.extra}% against ${r.plain.extra}%)`)
+    assert.ok(r.off.needle.extra < r.normalRed.extra * 0.7, `the punches' red narrower (${r.off.needle.extra}% against ${r.normalRed.extra}%)`)
     assert.ok(r.off.track.extra < r.normalSpan.extra * 0.7, `the bright arc narrower (${r.off.track.extra}° against ${r.normalSpan.extra}°)`)
     assert.deepEqual(r.plain.cls, [], 'with your aim true, none of it')
     assert.deepEqual(g.errors, [])
@@ -243,9 +248,13 @@ test('in a 2v2, a move\'s input against the foe on the right stays on screen: th
         stones: await span('.stone', () => v.pickStone(x, y)),
         track: await span('.track', () => v.trackHold(x, y, 300)),
         twin: await span('.ring', () => v.twinTap(x, y, 300, 1)),
+        swing: await span('.swing', () => v.swingTap(x, y), tap),
+        lights: await span('.lights', () => v.dashTap(x, y), tap),
+        jaws: await span('.jaws', () => v.chompTap(x, y)),
+        gust: await span('.gust .goal', () => v.gustTap(x, y)),
       }
     })
-    for (const k of ['charge', 'stones', 'track', 'twin']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
+    for (const k of ['charge', 'stones', 'track', 'twin', 'swing', 'lights', 'jaws', 'gust']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
     assert.ok(r.charge.left > r.x, 'the meter still beside the foe, on its right')
     assert.equal(r.oneOnOne.left, 266, 'against one foe, the meter where it always was')
     assert.deepEqual(g.errors, [])
@@ -2490,6 +2499,49 @@ test('mini-game inputs: streams are tracked, blasts charged, combos swiped, Dig 
     for (const n of ['PLAY ROUGH', 'DYNAMIC PUNCH', 'POISON JAB', 'AIR SLASH', 'MEGAHORN']) assert.equal(r[n], 'swipe', n)
     assert.equal(r.DIG, 'mash'); assert.equal(r.WATERFALL, 'mash'); assert.equal(r['PHANTOM FORCE'], 'vanish'); assert.equal(r['STONE EDGE'], 'pick')
     assert.equal(r['BODY SLAM'], 'ring'); assert.equal(r.CRUNCH, 'ring', 'simpler 2-PP moves keep the plain ring')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('Hoenn and Sinnoh mini games: the moves that go first dash, punches swing, fangs chomp, winds gust; played well they land PERFECT, played badly they miss', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const inputs = await page.evaluate(() => Object.fromEntries(['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED',
+      'FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH', 'THUNDER FANG', 'ICE FANG', 'POISON FANG', 'SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND', 'MUD BOMB'].map((n) => [n, MOVEDEX[n].input ?? 'ring'])))
+    for (const n of ['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED']) assert.equal(inputs[n], 'dash', n)
+    for (const n of ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH']) assert.equal(inputs[n], 'swing', n)
+    for (const n of ['THUNDER FANG', 'ICE FANG', 'POISON FANG']) assert.equal(inputs[n], 'chomp', n)
+    for (const n of ['SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND']) assert.equal(inputs[n], 'gust', n)
+    assert.equal(inputs['MUD BOMB'], 'ring', 'the rest keep the plain ring')
+    const r = await page.evaluate(async () => {
+      document.getElementById('home').style.display = 'none'; document.getElementById('battleL').style.display = 'block'
+      const v = window.__vvm, wait = (ms) => new Promise((res) => setTimeout(res, ms))
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' })), tap = async () => { key('keydown'); await wait(30); key('keyup') }
+      const until = async (f) => { for (let i = 0; i < 2000 && !f(); i++) await wait(2) }
+      const at = (sel) => document.querySelector(sel)?.dataset.at?.split(',').map(Number)
+      const beats = async (sel, off = 0) => { await until(() => at(sel)); for (const t of at(sel)) { await until(() => performance.now() >= t - 4 + off); await tap() } }
+      const out = {}
+      // Punches: stopped in the red; stopped at an end; never stopped.
+      let p = v.swingTap(160, 120); await until(() => { const n = document.querySelector('.swing .needle'); return n && Math.abs(parseFloat(n.style.left) - 50) < 2 }); await tap(); out.swingRed = (await p).label
+      p = v.swingTap(160, 120); await until(() => { const n = document.querySelector('.swing .needle'); return n && parseFloat(n.style.left) > 95 }); await tap(); out.swingEnd = (await p).label
+      out.swingNone = (await v.swingTap(160, 120)).label
+      // Dash: off the line on the green; a false start on the reds.
+      p = v.dashTap(160, 120); await until(() => document.querySelector('.lights.go')); await tap(); out.dashGo = (await p).label
+      p = v.dashTap(160, 120); await until(() => document.querySelector('.lights i.red')); await tap(); out.dashEarly = (await p).label
+      // Fangs: on both bites; a quarter-second late on each.
+      p = v.chompTap(160, 120); await beats('.jaws'); out.chompOn = (await p).label
+      p = v.chompTap(160, 120); await beats('.jaws', 330); out.chompLate = (await p).label
+      // Winds: each mote caught; mashing all the way through.
+      p = v.gustTap(160, 120, 1, 'bug'); await beats('.gust'); out.gustOn = (await p).label
+      p = v.gustTap(160, 120, 1, 'ghost'); let done = false; p.then(() => { done = true }); while (!done) { await tap(); await wait(40) } out.gustMash = (await p).label
+      return out
+    })
+    assert.equal(r.swingRed, 'PERFECT'); assert.equal(r.swingEnd, 'MISS'); assert.equal(r.swingNone, 'MISS')
+    assert.equal(r.dashGo, 'PERFECT'); assert.equal(r.dashEarly, 'MISS', 'a false start')
+    assert.equal(r.chompOn, 'PERFECT'); assert.match(r.chompLate, /OK|MISS/)
+    assert.equal(r.gustOn, 'PERFECT'); assert.equal(r.gustMash, 'MISS', 'mashing through the wind catches nothing')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
