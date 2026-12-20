@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { createClient } from '@/lib/supabase/client'
-import { compareCardNumbers, rarityName } from '@/lib/vending/games'
+import { GAMES, compareCardNumbers, gameOf, rarityName, type Game } from '@/lib/vending/games'
 import ConditionedCard, { RIP_CORNERS, type Condition } from './ConditionedCard'
 import HoloMark, { rarityLabel } from './HoloMark'
-import Slab, { GRADE_LABEL } from './Slab'
+import Slab, { GRADE_LABEL, gradeInk } from './Slab'
 import { SET_NAMES } from './ShowcaseRoom'
 import { num, fmt, money } from './tokens'
 import type { CollectionCard, UnopenedPack, OwnedBox } from './CollectionPanel'
@@ -134,6 +134,10 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: 'grade', label: 'Grade' }, { key: 'newest', label: 'Newest' },
 ]
 
+/** Lists longer than this open on one set instead of everything (see PickGrid). */
+const ALL_AT_ONCE = 60
+type Group = Game | 'sealed'
+
 /** Sealed product first, then cards in the chosen order. `items` come newest first. */
 function sortItems(items: TradeItem[], key: SortKey): TradeItem[] {
   const order = new Map(items.map((i, n) => [keyOf(i), n]))
@@ -233,13 +237,24 @@ export function describe(item: TradeItem) {
 
 /** One card, pack or box. Tapping it opens the full view; the corner check picks it without opening. */
 export function ItemTile({ item, on, onOpen, onCheck, small = false }: { item: TradeItem; on?: boolean; onOpen?: () => void; onCheck?: () => void; small?: boolean }) {
-  const body = item.kind === 'card' ? (
+  const body = item.kind === 'card' && item.grade != null ? (
+    // A graded card sits in a little slab: clear case, dark label with the grade, so it reads apart from raw cards.
+    <>
+      <div className="relative w-full aspect-[245/342] rounded-md bg-gradient-to-b from-slate-100 to-slate-300 dark:from-slate-300/40 dark:to-slate-500/30 ring-1 ring-black/20 dark:ring-white/40 shadow-md">
+        <div className="absolute inset-x-[5%] top-[3%] h-[11%] rounded-sm bg-[#0b1220] flex items-center justify-end gap-[6%] pl-[26%] pr-[6%] overflow-hidden">
+          <span className="text-[7px] sm:text-[9px] font-mono font-semibold tracking-tight sm:tracking-wide text-white/80 truncate min-w-0">{small ? '' : GRADE_LABEL[item.grade] ?? 'GRADED'}</span>
+          <span className="text-[11px] sm:text-xs font-black leading-none" style={{ color: gradeInk(item.grade) }}>{item.grade}</span>
+        </div>
+        <div className="absolute left-[9%] bottom-[3%] w-[82%]">
+          <ConditionedCard src={item.image_url} alt={item.name} condition={item.condition} rarity={item.rarity} className="w-full aspect-[245/342] rounded-sm" />
+        </div>
+      </div>
+      {!small && <HoloMark rarity={item.rarity} setCode={item.image_url} />}
+    </>
+  ) : item.kind === 'card' ? (
     <>
       <ConditionedCard src={item.image_url} alt={item.name} condition={item.condition} rarity={item.rarity} className="w-full aspect-[245/342] rounded" />
       {!small && <HoloMark rarity={item.rarity} setCode={item.image_url} />}
-      {item.grade != null && (
-        <span className="absolute -top-1 -right-1 rounded-full bg-amber-400 text-ink text-[10px] font-bold px-1 shadow">{item.grade}</span>
-      )}
     </>
   ) : (
     <>
@@ -363,24 +378,50 @@ export function PickGrid({ items, picked, onToggle, empty, initialSort = 'set', 
   /** Extra controls under the tabs (quick picks), given the items in view. */
   toolbar?: (shown: TradeItem[], tab: string | null) => ReactNode
 }) {
-  const [filter, setFilter] = useState<string | null>(null)
   const [sort, setSort] = useState<SortKey>(initialSort)
   const [viewAt, setViewAt] = useState<number | null>(null)
-  const tabs = useMemo(() => {
-    const counts = new Map<string, number>()
+  // Cards are grouped by game (Pokémon, One Piece, My Little Pony), then by set. A long list opens on one set
+  // rather than all of it, since every card tile draws its own wear and drawing hundreds at once is slow.
+  const groups = useMemo(() => {
+    const sets = new Map<Group, Map<string, number>>()
     let sealed = 0
     for (const i of items) {
-      if (i.kind === 'card') counts.set(i.set_code, (counts.get(i.set_code) ?? 0) + 1)
-      else sealed++
+      if (i.kind !== 'card') { sealed++; continue }
+      const g = gameOf(i.set_code)
+      const m = sets.get(g) ?? new Map<string, number>()
+      m.set(i.set_code, (m.get(i.set_code) ?? 0) + 1)
+      sets.set(g, m)
     }
-    const sets = [...counts.entries()].map(([code, n]) => ({ code, label: SET_NAMES[code] ?? code, n })).sort((a, b) => a.code.localeCompare(b.code))
-    return sealed > 0 ? [{ code: 'sealed', label: 'Sealed', n: sealed }, ...sets] : sets
+    const out: { id: Group; label: string; n: number; sets: { code: string; label: string; n: number }[] }[] = []
+    for (const { id, label } of GAMES) {
+      const m = sets.get(id)
+      if (!m) continue
+      const list = [...m.entries()].map(([code, n]) => ({ code, label: SET_NAMES[code] ?? code, n })).sort((a, b) => a.code.localeCompare(b.code))
+      out.push({ id, label, n: list.reduce((t, x) => t + x.n, 0), sets: list })
+    }
+    if (sealed > 0) out.push({ id: 'sealed', label: 'Sealed', n: sealed, sets: [] })
+    return out
   }, [items])
-  const shown = useMemo(() => sortItems(filter === null ? items
-    : filter === 'sealed' ? items.filter((i) => i.kind !== 'card')
-    : items.filter((i) => i.kind === 'card' && i.set_code === filter), sort), [items, filter, sort])
+  const big = items.length > ALL_AT_ONCE
+  const first = groups.find((g) => g.id !== 'sealed') ?? groups[0]
+  const [game, setGame] = useState<Group | null>(big ? first?.id ?? null : null)
+  const [set, setSet] = useState<string | null>(big ? first?.sets[0]?.code ?? null : null)
+  // Items can change under the grid (a card put out, a binder reloaded): fall back to a group and set that still exist.
+  const group = groups.find((g) => g.id === game) ?? (big ? first : undefined)
+  const setOn = group?.sets.some((x) => x.code === set) ? set : big ? group?.sets[0]?.code ?? null : null
+  const filter = group?.id === 'sealed' ? 'sealed' : setOn
+  const shown = useMemo(() => sortItems(
+    !group ? items
+    : group.id === 'sealed' ? items.filter((i) => i.kind !== 'card')
+    : setOn ? items.filter((i) => i.kind === 'card' && i.set_code === setOn)
+    : items.filter((i) => i.kind === 'card' && gameOf(i.set_code) === group.id), sort), [items, group, setOn, sort])
+  const pickGroup = (id: Group | null) => {
+    setGame(id)
+    setSet(big ? groups.find((g) => g.id === id)?.sets[0]?.code ?? null : null)
+  }
   if (items.length === 0) return <p className="text-sm text-muted">{empty}</p>
   const chip = (on: boolean) => `shrink-0 text-xs font-medium rounded-lg px-2.5 py-1.5 transition-colors ${on ? 'bg-ink text-white' : 'border border-card-border text-muted hover:text-ink'}`
+  const sub = (on: boolean) => `shrink-0 text-[11px] font-medium rounded-full px-2.5 py-1 transition-colors ${on ? 'bg-signal text-white' : 'bg-paper text-muted hover:text-ink'}`
   const tile = (i: TradeItem, n: number) => (
     <ItemTile item={i} on={picked.has(keyOf(i))} onOpen={() => setViewAt(n)} onCheck={() => onToggle(i)} />
   )
@@ -389,18 +430,40 @@ export function PickGrid({ items, picked, onToggle, empty, initialSort = 'set', 
   const tint = style ? COVERS[style.cover].page : 'transparent'
   return (
     <div className="space-y-2">
-      {tabs.length > 1 && (
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" onClick={() => setFilter(null)} className={chip(filter === null)} aria-pressed={filter === null}>
-            All <span className={filter === null ? 'text-white/60' : ''}>{items.length}</span>
-          </button>
-          {tabs.map((t) => (
-            <button key={t.code} type="button" onClick={() => setFilter(t.code)} className={chip(filter === t.code)} aria-pressed={filter === t.code}>
-              {t.label} <span className={filter === t.code ? 'text-white/60' : ''}>{t.n}</span>
+      {groups.length > 1 && (
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Game">
+          {!big && (
+            <button type="button" onClick={() => pickGroup(null)} className={chip(!group)} aria-pressed={!group}>
+              All <span className={!group ? 'text-white/60' : ''}>{items.length}</span>
+            </button>
+          )}
+          {groups.map((g) => (
+            <button key={g.id} type="button" onClick={() => pickGroup(g.id)} className={chip(group?.id === g.id)} aria-pressed={group?.id === g.id}>
+              {g.label} <span className={group?.id === g.id ? 'text-white/60' : ''}>{g.n}</span>
             </button>
           ))}
         </div>
       )}
+      {(() => {
+        // The sets of the chosen game (or of the only game there is).
+        const g = group ?? (groups.length === 1 ? groups[0] : undefined)
+        if (!g || g.sets.length < (big ? 1 : 2)) return null
+        const whole = !setOn
+        return (
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Set">
+            {!big && (
+              <button type="button" onClick={() => setSet(null)} className={sub(whole)} aria-pressed={whole}>
+                All {groups.length > 1 ? g.label : ''} <span className={whole ? 'text-white/60' : ''}>{g.n}</span>
+              </button>
+            )}
+            {g.sets.map((t) => (
+              <button key={t.code} type="button" onClick={() => { if (!group) setGame(g.id); setSet(t.code) }} className={sub(setOn === t.code)} aria-pressed={setOn === t.code}>
+                {t.label} <span className={setOn === t.code ? 'text-white/60' : ''}>{t.n}</span>
+              </button>
+            ))}
+          </div>
+        )
+      })()}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <label className="inline-flex items-center gap-1.5 text-xs text-muted">
           Sort
