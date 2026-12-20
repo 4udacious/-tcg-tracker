@@ -1991,7 +1991,7 @@ SONGS.elite = { file: null, loop: true, bpm: 172, div: 2, chordLen: 8, leadInst:
 
 /*
  * The trainer battle, second version: SONGS.battleB. Trainer battles pick
- * one of four (SONGS.battle, battleB, battleC, battleD) at random each time. Scalpers at a
+ * between it and SONGS.battle at random in Kanto and Johto (trainerTheme). Scalpers at a
  * vending machine are a street encounter, so this one is cheeky funk rather
  * than another urgent minor theme:
  *   - C Dorian (minor, with a bright raised sixth), on a Cm7-F7 vamp turned
@@ -2040,7 +2040,8 @@ SONGS.battleB = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
 
 
 /*
- * The trainer battle, third version: SONGS.battleC. A straight-ahead rock
+ * The trainer battle, third version: SONGS.battleC, one of Hoenn and Sinnoh's
+ * trainer themes (with battleHSA and battleHSB). A straight-ahead rock
  * theme in E minor, brighter and faster than A, for a trainer who means it:
  *   - an intro of the bass and guitar alone, climbing to B7;
  *   - the theme on brass over palm-muted guitar and an eighth-note drive in
@@ -2104,7 +2105,8 @@ SONGS.battleC = { file: null, loop: true, bpm: 168, div: 4, chordLen: 16,
   ] }
 
 /*
- * The trainer battle, fourth version: SONGS.battleD. The darkest of the
+ * The trainer battle, fourth version: SONGS.battleD, Unc's glitch battles'
+ * theme in Hoenn and Sinnoh (STORY.UNC's themes). The darkest of the
  * four, for a trainer you'd rather not have met: the same driving rock as A,
  * B and C, but in C minor, with the flat second (D-flat) and diminished
  * chords pulling it lower:
@@ -7247,7 +7249,7 @@ const STORY = {
    * a few levels over the cap the badge before it left (HS_GYM_CAP).
    */
   UNC: { T: UNC, color: '#d97706', hs: true, title: "GLITCHER · UNC'S DEAL PALACE",
-    scenes: ['city', 'arcade', 'factory', 'indoors_2', 'distortion', 'distortion'], themes: ['gymHS', 'gymHS', 'eliteHS', 'gymHS', 'eliteHS', 'eliteHS'],
+    scenes: ['city', 'arcade', 'factory', 'indoors_2', 'distortion', 'distortion'], themes: Array(6).fill('battleD'),
     glitch: [0, 0.6, 1.2, 1.8, 2.4, 3],
     again: ['Nephew. You came back.', "Same table, same price. One battle."],
     battles: [
@@ -12253,10 +12255,20 @@ async function run(id) {
    * on deck. 'solo': one scalper with two out at once, or, when they only
    * carry one, a 2-on-1. Either way your first two Pokémon fight.
    */
-  /** Trainer battles play one of four themes, picked at random each time (not from the game's own rolls, which it would shift; the demos keep the first). */
-  // In Hoenn and Sinnoh, the region's own two (battleHSA, battleHSB).
-  const TRAINER_THEMES = ['battle', 'battleB', 'battleC', 'battleD']
-  const trainerTheme = () => (demo ? 'battle' : inHS() ? (Math.random() < 0.5 ? 'battleHSA' : 'battleHSB') : TRAINER_THEMES[Math.floor(Math.random() * TRAINER_THEMES.length)])
+  /**
+   * Trainer battles play a theme picked at random each time (not from the game's own rolls, which it would shift; the demos
+   * keep the first). Kanto and Johto keep their own two, trainer battles A and B. Hoenn and Sinnoh have their own drafted
+   * set: the region's A and B (SONGS.battleHSA, SONGS.battleHSB) and C (SONGS.battleC). Its D (SONGS.battleD) is kept for
+   * Unc's glitch battles (STORY.UNC's themes), and the region's rival has his own (SONGS.rivalHS).
+   */
+  const KJ_TRAINER_THEMES = ['battle', 'battleB']
+  const HS_TRAINER_THEMES = ['battleHSA', 'battleHSB', 'battleC']
+  const trainerTheme = () => {
+    const pool = inHS() ? HS_TRAINER_THEMES : KJ_TRAINER_THEMES
+    return pool[demo ? 0 : Math.floor(Math.random() * pool.length)]
+  }
+  /** Wild battles: the region's own wild theme in Hoenn and Sinnoh (SONGS.wildHS), else the wild battle. */
+  const wildTheme = () => (inHS() && !demo ? 'wildHS' : 'wild')
   async function duoEncounter(demoPlan, variant = 'tag', state = 'in') {
     toolsEnabled(false)
     if (!party.some(canFight)) { $('homeSub').textContent = noFighter('heal your party first'); toolsEnabled(true); return }
@@ -14344,7 +14356,7 @@ async function run(id) {
     C.e = { x: er.x, y: er.y }
 
     if (kind === 'wild') {
-      Sound.music(inHS() && !demo ? 'wildHS' : 'wild')   // Hoenn and Sinnoh's own wild theme there
+      Sound.music(wildTheme())
       $('enemy').style.visibility = 'visible'
       await anim($('enemy'), [{ transform: 'translateX(-230px)', filter: 'brightness(0)' }, { transform: 'none', filter: 'brightness(0)', offset: .75 }, { transform: 'none', filter: 'brightness(1)' }], { duration: 760, easing: 'ease-out' }).finished
       $('enemy').getAnimations().forEach((a) => a.cancel())
@@ -16116,7 +16128,7 @@ async function run(id) {
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
   window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
-    box, trainerTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
+    box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
     lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, lookCatalog,

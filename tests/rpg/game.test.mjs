@@ -747,8 +747,17 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     let st = await tapAs('wild'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     st = await tapAs('scalper'); assert.match(st.home, /\bin\b/); assert.equal(st.battle, 'none')
     assert.deepEqual(await page.evaluate(() => [localStorage.getItem('vvm-wild'), localStorage.getItem('vvm-trainers')]), ['off', 'off'])
-    // Trainer battles pick one of the four trainer themes at random.
-    assert.deepEqual(await page.evaluate(() => [...new Set(Array.from({ length: 60 }, () => window.__vvm.trainerTheme()))].sort()), ['battle', 'battleB', 'battleC', 'battleD'])
+    // Trainer battles pick at random: Kanto and Johto's own A or B; in Hoenn and Sinnoh, the region's A, B or C (D is Unc's).
+    const themes = () => page.evaluate(() => [...new Set(Array.from({ length: 120 }, () => window.__vvm.trainerTheme()))].sort())
+    assert.deepEqual(await themes(), ['battle', 'battleB'])
+    await page.evaluate(() => window.__vvm.setRegion('hs'))
+    assert.deepEqual(await themes(), ['battleC', 'battleHSA', 'battleHSB'])
+    assert.equal(await page.evaluate(() => window.__vvm.wildTheme()), 'wildHS', "the region's own wild theme")
+    await page.evaluate(() => window.__vvm.setRegion('kj'))
+    assert.deepEqual(await themes(), ['battle', 'battleB'], 'back in Kanto and Johto: A or B again')
+    assert.equal(await page.evaluate(() => window.__vvm.wildTheme()), 'wild', 'and the wild battle')
+    // Unc's glitch battles all play trainer battle D, and nobody else's do.
+    assert.deepEqual(await page.evaluate(() => [...new Set(STORY.UNC.themes)]), ['battleD'])
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

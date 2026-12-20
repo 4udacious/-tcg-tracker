@@ -345,7 +345,7 @@ test("Unc, Hoenn and Sinnoh's glitcher, played: at the machine after two Hoenn b
       music: window.__audioLog.filter((e) => e.kind === 'music').map((e) => e.name), save: window.__vvm.saveData()?.story?.UNC?.step }))
     assert.ok(r.seen.includes('/rpg/a/crew-unc-vs.jpg'), `his VS splash (${r.seen.join(' ')})`)
     assert.ok(r.glitches >= 1, 'the screen glitched')
-    assert.ok(r.music.includes('vs') && r.music.includes('gymHS'), `the encounter music, then his battle theme: ${r.music.join(', ')}`)
+    assert.ok(r.music.includes('vs') && r.music.includes('battleD'), `the encounter music, then his battle theme (trainer battle D): ${r.music.join(', ')}`)
     assert.deepEqual([r.unc.step, r.save], [1, 1], 'won: on to his second battle, and saved')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
