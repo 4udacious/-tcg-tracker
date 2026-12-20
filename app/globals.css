@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* dark: follows the app's own theme switch, not the phone's system setting. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
   --ink: #0E1726;
