@@ -8,6 +8,7 @@ import VvmBoxesClient, { type BoxRow } from './VvmBoxesClient'
 import BattlesLiveClient from './BattlesLiveClient'
 import RestockTimeClient from './RestockTimeClient'
 import GameCornerSettingsClient, { type GameCornerSettings } from './GameCornerSettingsClient'
+import CardShowSettingsClient, { type CardShowSettings } from './CardShowSettingsClient'
 import GiftPokemonClient, { type GiftMember, type GiftRow } from './GiftPokemonClient'
 import CrashReportsClient, { type CrashRow } from './CrashReportsClient'
 import MoveUsage, { type MoveRow } from './MoveUsage'
@@ -22,6 +23,7 @@ const TABS = [
   { id: 'rematches', label: 'Rematches' },
   { id: 'game', label: 'Game settings' },
   { id: 'corner', label: 'Game Corner' },
+  { id: 'show', label: 'Card show' },
   { id: 'gifts', label: 'Gifts' },
   { id: 'crashes', label: 'Crash reports' },
   { id: 'moves', label: 'Moves' },
@@ -37,7 +39,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
   const { data: me } = await supabase.from('profiles').select('role').eq('id', user!.id).single()
   if (me?.role !== 'admin') redirect('/admin')
 
-  const [{ data: packs }, { data: info }, { data: supplies }, { data: settings }, { data: boxes }, { data: members }, gifts, crashes, moves, corner, defence] = await Promise.all([
+  const [{ data: packs }, { data: info }, { data: supplies }, { data: settings }, { data: boxes }, { data: members }, gifts, crashes, moves, corner, show, defence] = await Promise.all([
     supabase
       .from('vending_packs')
       .select('set_code, set_name, image_url, sort_order, is_active')
@@ -72,6 +74,8 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
     tab === 'moves' ? supabase.rpc('move_usage_summary', { p_days: 30 }) : Promise.resolve({ data: null, error: null }),
     // The Game Corner's settings (v115), only on its tab; an error (before v115) hides it.
     tab === 'corner' ? supabase.from('game_corner_settings').select('*').single() : Promise.resolve({ data: null, error: null }),
+    // The card show's settings (v128), only on its tab; an error (before v128) hides it.
+    tab === 'show' ? supabase.from('show_settings').select('*').single() : Promise.resolve({ data: null, error: null }),
     // Defence over the last 30 days (v127), on the Moves tab too; an error (before v127) hides it.
     tab === 'moves' ? supabase.rpc('defence_usage_summary', { p_days: 30 }) : Promise.resolve({ data: null, error: null }),
   ])
@@ -163,6 +167,9 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
       {tab === 'corner' && (corner.data
         ? <GameCornerSettingsClient settings={corner.data as GameCornerSettings} />
         : <p className="text-sm text-muted">The Game Corner isn’t set up yet (migration v115).</p>)}
+      {tab === 'show' && (show.data
+        ? <CardShowSettingsClient settings={show.data as CardShowSettings} />
+        : <p className="text-sm text-muted">The card show isn’t set up yet (migration v128).</p>)}
       {tab === 'gifts' && !gifts.error && (
         <GiftPokemonClient
           members={((members as GiftMember[] | null) ?? []).map((m) => ({ user_id: m.user_id, username: m.username, display_name: m.display_name }))}

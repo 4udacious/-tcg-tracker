@@ -9,7 +9,8 @@ import { usePathname } from 'next/navigation'
  *
  *   Feed       /feed                     the community feed
  *   Timers     /timers
- *   VVM        /vending, /game-corner    the machine itself, and the Game Corner
+ *   VVM        /vending, /game-corner,   the machine itself, the Game Corner and the card show
+ *              /card-show
  *   Trainer    /collection, /showcase    what you own (and, next, your party)
  *   Community  /members, /interest, /market
  *
@@ -31,7 +32,7 @@ const tabs = [
   },
   {
     href: '/vending',
-    match: ['/vending', '/game-corner'],
+    match: ['/vending', '/game-corner', '/card-show'],
     label: 'VVM',
     icon: (
       <>
