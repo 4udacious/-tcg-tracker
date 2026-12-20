@@ -7362,9 +7362,9 @@ const LOOK = {
   labels: { neutral: 'Relaxed', annoyed: 'Annoyed', challenge: 'Challenge', battle_won: 'Won', victory: 'Victory!', defeated: 'Defeated' },
 }
 const LOOK_LINES = {
-  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character, their colours and a pose. Choose well: it's for keeps!"],
-  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character, their colours and a pose. Choose well: it's for keeps!"],
-  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it, or your pose, in Settings."],
+  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character and their colours. Choose well: it's for keeps!"],
+  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character and their colours. Choose well: it's for keeps!"],
+  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it, and pick your pose for ghost battles and the card show, in Settings."],
   already: ["Oh, you've already picked your look. I'll leave it as it is."],
   taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
   failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
@@ -15583,9 +15583,10 @@ async function run(id) {
    * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
    */
   async function pickLook(cat) {
-    let ci = 0, pi = 0, po = 0
+    // Only the character and their colours here: the pose (for ghost battles and the card show) is picked in Settings.
+    let ci = 0, pi = 0
     const st = $('lookSt'), strip = $('lookStrip'), fig = $('lookFig')
-    const pal = () => cat[ci].palettes[pi], pose = () => LOOK.poses[po]
+    const pal = () => cat[ci].palettes[pi], pose = () => 'neutral'
     // Colourways are one member's each (v138): someone else's is shown, greyed and TAKEN, but can't be chosen.
     const free = (c, y) => lookFree(c.id, y.slug), anyFree = (c) => c.palettes.some((y) => free(c, y))
     ci = Math.max(0, cat.findIndex(anyFree)); pi = Math.max(0, cat[ci].palettes.findIndex((y) => free(cat[ci], y)))
@@ -15598,7 +15599,7 @@ async function run(id) {
       for (const [k, v] of [['--fh', on.h], ['--fb', on.b], ['--mh', met.h], ['--mb', met.b]]) fig.style.setProperty(k, `${v}px`)
       fig.style.setProperty('--mid', c.mid ?? 0.5)
       $('lookHead').src = lookSrc(c.id, p.slug, pose(), true)
-      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())}${free(c, p) ? '' : ' (TAKEN)'} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
+      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())}${free(c, p) ? '' : ' (TAKEN)'} · ${ci + 1} OF ${cat.length}</small>`
       // Each face in the colour picked, where they have one of that name, else their own.
       strip.querySelectorAll('.lface').forEach((b, i) => {
         const x = cat[i], u = lookSrc(x.id, x.palettes.some((y) => y.slug === p.slug) ? p.slug : x.palettes[0].slug, 'neutral', true)
@@ -15607,7 +15608,6 @@ async function run(id) {
       })
       $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}${free(c, y) ? '' : ' taken'}" type="button" data-lp="${i}" aria-label="${esc(y.label)}${free(c, y) ? '' : ', taken'}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
       $('lookSt').classList.toggle('taken', !free(c, p))
-      $('lookPose').innerHTML = `${L.toUpperCase()}<small>POSE ${po + 1} OF ${LOOK.poses.length}</small>`
       if (scroll) { const b = strip.children[ci]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) }
       for (const d of [-1, 1]) { const n = cat[(ci + d + cat.length) % cat.length]; new Image().src = lookSrc(n.id, n.palettes.some((y) => y.slug === p.slug) ? p.slug : n.palettes[0].slug, pose()) }
     }
@@ -15619,13 +15619,12 @@ async function run(id) {
       sfx('move'); draw(scroll)
     }
     const setP = (i) => { const n = cat[ci].palettes.length; pi = (i + n) % n; sfx('move'); draw() }
-    const setPose = (d) => { po = (po + d + LOOK.poses.length) % LOOK.poses.length; sfx('move'); draw() }
-    const help = () => msg0('Pick a face, their colours and a pose.', "It's your picture, and it's for keeps.")
+    const help = () => msg0('Pick a face and their colours.', "It's your picture, and it's for keeps.")
     // Taps are clicks, so a swipe along the faces scrolls them rather than picking one.
     const onTap = (e) => {
       if (MODE !== 'play' || !live()) return
-      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]'), d = e.target.closest('[data-lpose]')
-      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp); else if (d) setPose(+d.dataset.lpose)
+      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]')
+      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp)
     }
     st.classList.remove('met'); st.style.display = 'block'
     panel('pLook'); help(); draw(true)
@@ -15635,7 +15634,7 @@ async function run(id) {
         const b = await waitFor(['a', 'b', 'left', 'right', 'up', 'down'])
         if (b === 'left' || b === 'right') { setC(ci + (b === 'left' ? -1 : 1), true); continue }
         if (b === 'up' || b === 'down') { setP(pi + (b === 'up' ? -1 : 1)); continue }
-        if (b === 'b') { setPose(1); continue }
+        if (b === 'b') continue
         // A: for keeps, so make sure. Not someone else's colours.
         if (!free(cat[ci], pal())) { sfx('thud'); msg0('Someone already has those colours.', 'Pick another colourway or character.'); continue }
         sfx('select'); panel('pLookOk'); msg0("That's you? It's for keeps:", "you can't change it later.")
