@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import VvmGame, { type RecentBuy } from './VvmGame'
+import { gameCornerAccess } from '../game-corner/access'
+import { cardShowAccess } from '../card-show/access'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +20,24 @@ export default async function VendingPage({
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  const { data: recentBuys } = await supabase.rpc('vending_recent_buys', { p_limit: 6 })
+  const [{ data: recentBuys }, corner, show, { data: attractUrls }] = await Promise.all([
+    supabase.rpc('vending_recent_buys', { p_limit: 6 }),
+    gameCornerAccess(supabase, user!.id),   // the Game Corner's card: once it's open, or to admins
+    cardShowAccess(supabase, user!.id),     // and the card show's
+    supabase.rpc('vending_attract_packs', { p_sets: 6 }),   // the idle screen's packs (v120; none before it)
+  ])
 
-  return <VvmGame userId={user!.id} initialBuys={(recentBuys as RecentBuy[] | null) ?? []} />
+  return <VvmGame userId={user!.id} initialBuys={(recentBuys as RecentBuy[] | null) ?? []} gameCorner={corner.visible ? (corner.open ? 'open' : 'admins') : null}
+    cardShow={show.visible ? (show.open ? 'open' : 'admins') : null}
+    attract={attractNames(attractUrls)} />
+}
+
+/**
+ * The machine's idle screen: the packs of the six sets stocked most recently, as their art's names ('/packs/x.webp' is
+ * 'x'). The game finds a small copy of each in /rpg/a/attract. Without any, it shows its own few.
+ */
+function attractNames(urls: unknown): string[] {
+  if (!Array.isArray(urls)) return []
+  const names = urls.map((u) => (typeof u === 'string' ? /^\/packs\/([a-z0-9-]+)\.webp$/.exec(u)?.[1] : undefined))
+  return [...new Set(names.filter((n): n is string => !!n))].slice(0, 40)
 }

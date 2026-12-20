@@ -19,6 +19,8 @@ export type Settings = {
   textSpeed: 'slow' | 'normal' | 'fast'
   /** Whether an announced move waits for a tap or moves on by itself. */
   advance: 'tap' | 'auto'
+  /** The battle game's difficulty (public/rpg/game.js DIFFICULTY): trainers' levels and how sharp they play; Hard doubles shiny odds. */
+  difficulty: 'easy' | 'normal' | 'hard'
   /** Cut animations down: follow the device, or force on or off. */
   reduceMotion: 'system' | 'on' | 'off'
   /** Short vibrations on purchases, reveals and hits, where the phone supports it. */
@@ -32,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.6,
   textSpeed: 'normal',
   advance: 'tap',
+  difficulty: 'normal',
   reduceMotion: 'system',
   haptics: true,
   location: true,

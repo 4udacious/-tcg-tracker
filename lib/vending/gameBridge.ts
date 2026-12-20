@@ -29,6 +29,8 @@ export interface VvmMachine {
   /** Which battles are on for you: always both for admins; for members, what an admin has made live. */
   wild: boolean
   trainers: boolean
+  /** The Hoenn & Sinnoh update (v141): its region, battle tactics, trainers, Pokémon, moves and character picking. Always for admins. */
+  hs: boolean
   /** What a Pokémon Center heal costs after the day's free ones (v79; null before it). */
   heal_price: number | null
   /** How often an empty tap turns up a spare item, 0-1 (v80; null before it). */
@@ -46,6 +48,17 @@ export interface VvmMachine {
   boxes: { box_id: number; name: string; set_name: string | null; packs: number; price: number; image: string | null; quantity: number; max: number }[]
 }
 
+/** One Pokémon of a ghost team (v137), as the game sends it and the server keeps it. */
+export interface GhostMon {
+  id: number
+  name: string
+  level: number
+  shiny: boolean
+  nature: string
+  ivs: Record<'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe', number>
+  moves: string[]
+}
+
 export function makeVvmApi(userId: string) {
   const db = createClient()
   let holding = false
@@ -54,6 +67,13 @@ export function makeVvmApi(userId: string) {
   async function balance() {
     const { data } = await db.rpc('token_breakdown')
     return n(one(data as { total: number } | null)?.total)
+  }
+
+  /** The colourways members have picked (v138), as "CH031/plum_rose". Empty before v138 or on an error. */
+  async function charactersTaken() {
+    const { data, error } = await db.rpc('characters_taken')
+    if (error || !Array.isArray(data)) return [] as string[]
+    return (data as { c?: unknown; p?: unknown }[]).filter((x) => typeof x?.c === 'string' && typeof x?.p === 'string').map((x) => `${x.c}/${x.p}`)
   }
 
   return {
@@ -91,6 +111,7 @@ export function makeVvmApi(userId: string) {
         me: userId, cooldown_until: (me.data as { vending_cooldown_until: string | null } | null)?.vending_cooldown_until ?? null, balance: bal,
         wild: one(battles.data as { wild: boolean } | null)?.wild === true,
         trainers: one(battles.data as { trainers: boolean } | null)?.trainers === true,
+        hs: one(battles.data as { hs?: boolean } | null)?.hs === true,   // false before v141
         heal_price: one(battles.data as { heal_price?: number | null } | null)?.heal_price != null ? n(one(battles.data as { heal_price: number })!.heal_price) : null,
         find_chance: one(battles.data as { find_chance?: number | null } | null)?.find_chance != null ? n(one(battles.data as { find_chance: number })!.find_chance) : null,
         pool_days: one(battles.data as { pool_days?: number | null } | null)?.pool_days != null ? n(one(battles.data as { pool_days: number })!.pool_days) : null,
@@ -233,6 +254,13 @@ export function makeVvmApi(userId: string) {
       await db.rpc('battle_record_moves', { p_kind: kind, p_won: won, p_moves: moves })
     },
     /**
+     * A battle's defence, for balancing guard, heavy blows and stun (v127): your rings and how they went, guard breaks
+     * and stuns. Before v127 the call just fails.
+     */
+    async recordDefence(kind: string, won: boolean, def: Record<string, number>) {
+      await db.rpc('battle_record_defence', { p_kind: kind, p_won: won, p_def: def })
+    },
+    /**
      * A won rematch's tokens (v93): the server's amount for one of the rematch
      * tickets you've taken into the game, outside the daily cap. 'no_ticket'
      * when none is owed (the game then pays through awardTokens).
@@ -252,6 +280,51 @@ export function makeVvmApi(userId: string) {
       const { data } = await db.rpc('battle_award_double')
       const r = one(data as { ok: boolean; reason: string; awarded: number; balance: number } | null)
       return r ? { ...r, awarded: n(r.awarded), balance: n(r.balance) } : { ok: false, reason: 'error', awarded: 0, balance: await balance() }
+    },
+    /**
+     * Your ghost team for today (v137): the first four of your party, for
+     * other members to battle. One a day: 'already_today' (not ok) comes back
+     * with the one that's up. 'error' before v137.
+     */
+    async submitGhost(team: GhostMon[]) {
+      const { data, error } = await db.rpc('ghost_team_submit', { p_team: team })
+      const r = one(data as { ok: boolean; reason: string; day: string | null; team: GhostMon[] | null } | null)
+      return r ?? { ok: false, reason: error?.message ?? 'error', day: null, team: null }
+    },
+    /** Other members' ghost teams to battle (v137): today's, then yesterday's, each with its player's character (`look`, v136; null if they haven't picked) and the intro they wrote in Settings (`intro`; null for the game's defaults). Null on an error (before v137). */
+    async ghostTeams(): Promise<{ key: string; name: string; day: string; team: GhostMon[]; look: { c: string; p: string } | null; intro: string[] | null }[] | null> {
+      const { data, error } = await db.rpc('ghost_teams_today', { p_limit: 8 })
+      if (error) return null
+      type R = { ghost: string; name: string; day: string; team: GhostMon[]; look: { c?: unknown; p?: unknown } | null; intro?: unknown }
+      return ((data as R[] | null) ?? []).map((g) => ({ key: g.ghost, name: g.name, day: g.day, team: g.team,
+        look: typeof g.look?.c === 'string' && typeof g.look?.p === 'string' ? { c: g.look.c, p: g.look.p } : null,
+        intro: Array.isArray(g.intro) && g.intro.length ? g.intro.filter((l): l is string => typeof l === 'string').slice(0, 2) : null }))
+    },
+    /**
+     * Your character (v136), picked once with Alex (the game's LOOK): the one you have as stored, or null for none yet
+     * (one no longer in the catalog still counts: it's been picked). Null overall when the account can't keep one
+     * (before v136, or an error), and the game doesn't offer the pick.
+     */
+    async character() {
+      const { data, error } = await db.from('profiles').select('avatar').eq('id', userId).single()
+      if (error) return null
+      const a = (data as { avatar: unknown } | null)?.avatar
+      return { chosen: a && typeof a === 'object' ? (JSON.parse(JSON.stringify(a)) as Record<string, unknown>) : null, taken: await charactersTaken() }
+    },
+    /**
+     * The colourways other members have picked (v138: one member each), as "CH031/plum_rose": the picker greys them
+     * out and they're not everyday trainers. Empty before v138 or on an error.
+     */
+    charactersTaken,
+    /**
+     * Picks your character, for keeps. 'already_chosen' if you have one (picked on another device, say): it comes back
+     * in `chosen`. 'taken' if another member has that colourway (v138). 'error' if it couldn't be saved.
+     */
+    async chooseCharacter(c: string, p: string, pose: string) {
+      const { data, error } = await db.rpc('character_save', { p_character: c, p_palette: p, p_pose: pose })
+      const r = data as { ok: boolean; reason?: string; chosen: unknown } | null
+      if (error || !r) return { ok: false, reason: 'error', chosen: null }
+      return { ok: !!r.ok, reason: r.reason ?? (r.ok ? 'ok' : 'error'), chosen: r.chosen && typeof r.chosen === 'object' ? (JSON.parse(JSON.stringify(r.chosen)) as Record<string, unknown>) : null }
     },
     /** Real tokens into the earned bucket (capped per day). */
     async awardTokens(amount: number, source: string) {

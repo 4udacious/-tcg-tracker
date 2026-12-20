@@ -7,9 +7,12 @@ import { isRematch } from './supplies'
 import VvmBoxesClient, { type BoxRow } from './VvmBoxesClient'
 import BattlesLiveClient from './BattlesLiveClient'
 import RestockTimeClient from './RestockTimeClient'
+import GameCornerSettingsClient, { type GameCornerSettings } from './GameCornerSettingsClient'
+import CardShowSettingsClient, { type CardShowSettings } from './CardShowSettingsClient'
 import GiftPokemonClient, { type GiftMember, type GiftRow } from './GiftPokemonClient'
 import CrashReportsClient, { type CrashRow } from './CrashReportsClient'
 import MoveUsage, { type MoveRow } from './MoveUsage'
+import DefenceUsage, { type DefenceRow } from './DefenceUsage'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +22,8 @@ const TABS = [
   { id: 'supplies', label: 'Supplies' },
   { id: 'rematches', label: 'Rematches' },
   { id: 'game', label: 'Game settings' },
+  { id: 'corner', label: 'Game Corner' },
+  { id: 'show', label: 'Card show' },
   { id: 'gifts', label: 'Gifts' },
   { id: 'crashes', label: 'Crash reports' },
   { id: 'moves', label: 'Moves' },
@@ -34,7 +39,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
   const { data: me } = await supabase.from('profiles').select('role').eq('id', user!.id).single()
   if (me?.role !== 'admin') redirect('/admin')
 
-  const [{ data: packs }, { data: info }, { data: supplies }, { data: settings }, { data: boxes }, { data: members }, gifts, crashes, moves] = await Promise.all([
+  const [{ data: packs }, { data: info }, { data: supplies }, { data: settings }, { data: boxes }, { data: members }, gifts, crashes, moves, corner, show, defence] = await Promise.all([
     supabase
       .from('vending_packs')
       .select('set_code, set_name, image_url, sort_order, is_active')
@@ -67,6 +72,12 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
       .limit(20),
     // Move usage over the last 30 days (v99), only on the Moves tab; an error (before v99) hides it.
     tab === 'moves' ? supabase.rpc('move_usage_summary', { p_days: 30 }) : Promise.resolve({ data: null, error: null }),
+    // The Game Corner's settings (v115), only on its tab; an error (before v115) hides it.
+    tab === 'corner' ? supabase.from('game_corner_settings').select('*').single() : Promise.resolve({ data: null, error: null }),
+    // The card show's settings (v128), only on its tab; an error (before v128) hides it.
+    tab === 'show' ? supabase.from('show_settings').select('*').single() : Promise.resolve({ data: null, error: null }),
+    // Defence over the last 30 days (v127), on the Moves tab too; an error (before v127) hides it.
+    tab === 'moves' ? supabase.rpc('defence_usage_summary', { p_days: 30 }) : Promise.resolve({ data: null, error: null }),
   ])
 
   type PackRow = { set_code: string | null; set_name: string; image_url: string; sort_order: number }
@@ -147,11 +158,18 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
         <BattlesLiveClient
           wild={!!(settings as { wild_live: boolean } | null)?.wild_live}
           trainers={!!(settings as { battle_rewards_open: boolean } | null)?.battle_rewards_open}
+          hs={(settings as { hs_live?: boolean } | null)?.hs_live ?? null}
           healPrice={(settings as { battle_heal_price?: number | string | null } | null)?.battle_heal_price ?? null}
           findChance={(settings as { battle_find_chance?: number | string | null } | null)?.battle_find_chance ?? null}
           poolDays={(settings as { wild_pool_days?: number | null } | null)?.wild_pool_days ?? null}
         />
       )}
+      {tab === 'corner' && (corner.data
+        ? <GameCornerSettingsClient settings={corner.data as GameCornerSettings} />
+        : <p className="text-sm text-muted">The Game Corner isn’t set up yet (migration v115).</p>)}
+      {tab === 'show' && (show.data
+        ? <CardShowSettingsClient settings={show.data as CardShowSettings} />
+        : <p className="text-sm text-muted">The card show isn’t set up yet (migration v128).</p>)}
       {tab === 'gifts' && !gifts.error && (
         <GiftPokemonClient
           members={((members as GiftMember[] | null) ?? []).map((m) => ({ user_id: m.user_id, username: m.username, display_name: m.display_name }))}
@@ -159,6 +177,7 @@ export default async function AdminVvmPage({ searchParams }: { searchParams: Pro
         />
       )}
       {tab === 'crashes' && !crashes.error && <CrashReportsClient reports={crashRows} />}
+      {tab === 'moves' && !defence.error && <DefenceUsage rows={(defence.data as DefenceRow[] | null) ?? []} />}
       {tab === 'moves' && (moves.error
         ? <p className="text-xs text-muted">Move usage isn&apos;t set up yet (v99).</p>
         : <MoveUsage rows={(moves.data as MoveRow[] | null) ?? []} />)}

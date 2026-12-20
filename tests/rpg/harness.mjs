@@ -24,8 +24,8 @@ function serve() {
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)))
 }
 
-/** Opens the game (`touch`: as a phone, with a touchscreen; `userAgent`: as that browser). Returns the page, the page errors seen so far, a log of what the screen said, and the bot. */
-export async function openGame({ mode, touch = false, userAgent } = {}) {
+/** Opens the game (`touch`: as a phone, with a touchscreen; `userAgent`: as that browser; `lesson`, `look`: with Alex's lesson, and picking your look, as players get them). Returns the page, the page errors seen so far, a log of what the screen said, and the bot. */
+export async function openGame({ mode, touch = false, userAgent, lesson = false, look = false } = {}) {
   const srv = await serve()
   // Audio may play without a click, so the music tests hear real time pass.
   const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--autoplay-policy=no-user-gesture-required'] })
@@ -34,10 +34,28 @@ export async function openGame({ mode, touch = false, userAgent } = {}) {
   page.on('pageerror', (e) => errors.push(e.message))
   const missing = []
   page.on('response', (r) => { if (r.status() >= 400) missing.push(r.url()) })
+  // Alex's lesson (guard, heavy blows, stun) would take the first tap after the tutorial in every test: off unless asked for.
+  if (!lesson) await page.addInitScript(() => { window.__noLesson = true })
+  // So would picking your look with Alex (LOOK), at the end of the tutorial: off unless asked for.
+  if (!look) await page.addInitScript(() => { window.__noLook = true })
   await page.goto(`http://127.0.0.1:${srv.address().port}/rpg/index.html${mode ? `?mode=${mode}` : ''}`)
   const log = []
   let last = ''
 
+  /** The bot's own play of the timed mini games, in the page so it's on time: Hoenn and Sinnoh's punches, fangs and winds. */
+  const play = {
+    /** Stops the punches' needle in the red. */
+    swing: async () => {
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' })), n = document.querySelector('.swing .needle')
+      for (let i = 0; n?.isConnected && i < 1000; i++) { if (Math.abs(parseFloat(n.style.left) - 50) < 2.5) break; await new Promise((r) => setTimeout(r, 3)) }
+      key('keydown'); await new Promise((r) => setTimeout(r, 40)); key('keyup')
+    },
+    /** Taps on each bite of a fang, or as each mote of a wind lands (their times, in the page's clock). */
+    beats: async (ats) => {
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { key: 'x' }))
+      for (const t of ats) { while (performance.now() < t - 6) await new Promise((r) => setTimeout(r, 2)); key('keydown'); await new Promise((r) => setTimeout(r, 30)); key('keyup') }
+    },
+  }
   const bot = {
     /** Moves to prefer, in order, when picking from a menu. */
     want: [],
@@ -52,6 +70,10 @@ export async function openGame({ mode, touch = false, userAgent } = {}) {
         const pad = document.getElementById('pPad')
         if (pad && pad.style.display !== 'none' && document.querySelector('.stone')) { const i = [...document.querySelectorAll('.stone')].findIndex((x) => x.classList.contains('glow')); return { pick: i } }
         if (shown(b) && /VANISHED/.test(b.textContent)) return { vanish: true }
+        if (document.querySelector('.swing')) return { swing: true }
+        if (document.querySelector('.lights')) return { dash: true }
+        const at = document.querySelector('.jaws, .gust')?.dataset.at
+        if (at) return { beats: at.split(',').map(Number) }
         if (pad && pad.style.display !== 'none') return { swipe: [...document.querySelectorAll('#padCue i')].filter((i) => !i.className).map((i) => i.textContent) }
         const ring = () => [...document.querySelectorAll('.ring')].map((x) => x.getAnimations()[0]).find((a) => a && a.playState === 'running')
         if (shown(b) && /HOLD B/.test(b.textContent)) { const r = ring(); return { guard: r ? r.effect.getTiming().duration - r.currentTime : 600 } }
@@ -70,6 +92,9 @@ export async function openGame({ mode, touch = false, userAgent } = {}) {
       const kb = page.keyboard
       if (st.mash) for (let i = 0; i < 16; i++) { await kb.press('x'); await page.waitForTimeout(40) }
       else if (st.pick != null) { if (st.pick >= 0) await kb.press(['ArrowLeft', 'ArrowUp', 'ArrowRight'][st.pick]) }
+      else if (st.swing) await page.evaluate(play.swing)
+      else if (st.dash) { await page.waitForSelector('.lights.go', { timeout: 4000 }).catch(() => {}); await kb.press('x') }
+      else if (st.beats) await page.evaluate(play.beats, st.beats)
       else if (st.vanish) { await page.waitForSelector('.vanish.show', { timeout: 3000 }).catch(() => {}); await kb.press('x') }
       else if (st.swipe) for (const g of st.swipe) { await kb.press({ '◀': 'ArrowLeft', '▲': 'ArrowUp', '▼': 'ArrowDown', '▶': 'ArrowRight' }[g]); await page.waitForTimeout(120) }
       else if (st.guard != null) { await kb.down('z'); await page.waitForTimeout(Math.max(0, st.guard - 20)); await kb.up('z') }

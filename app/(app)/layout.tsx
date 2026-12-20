@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import BottomTabNav from '@/components/BottomTabNav'
-import NotificationBell from '@/components/NotificationBell'
+import NotificationBell, { type ShowUpdate, type TradeUpdate } from '@/components/NotificationBell'
 import UserMenu from '@/components/UserMenu'
 import SettingsApplier from '@/components/SettingsApplier'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -13,10 +13,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect('/login')
 
   const now = new Date().toISOString()
-  const [{ data: profile }, { count: gradesReady }, { count: cleansReady }, { data: announcement }, { data: balance }, { count: marketUnread }, { data: notices }, { data: interestRows }] = await Promise.all([
+  const [{ data: profile }, { count: gradesReady }, { count: cleansReady }, { data: announcement }, { data: balance }, { count: marketUnread }, { data: notices }, { data: interestRows }, { data: tradeRows }, { data: showRows }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('role, display_name, username, name_color, trainer_icons(file)')
+      .select('role, display_name, username, name_color')
       .eq('id', user.id)
       .single(),
     // Grades back from WAPC and not yet opened, for the bell.
@@ -64,12 +64,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       .limit(5),
     // Where you stand on this fortnight's interest check bonus, for the bell.
     supabase.rpc('interest_reward_status'),
+    // Trade offers to you and answers to yours, not yet looked at (v126; none before it).
+    supabase.rpc('trade_updates'),
+    // The card show's news: offers and sales at your table, answers to your offers (v128; none before it).
+    supabase.rpc('show_updates'),
   ])
   const interest = (Array.isArray(interestRows) ? interestRows[0] : interestRows) as
     | { amount: number; period_start: string; period_ends: string; updated: boolean; claimed: boolean } | null
 
   const role = profile?.role ?? 'member'
-  const ti = Array.isArray(profile?.trainer_icons) ? profile.trainer_icons[0] : profile?.trainer_icons
   const tokens = Number(((Array.isArray(balance) ? balance[0] : balance) as { total: number } | null)?.total ?? 0)
 
   return (
@@ -93,13 +96,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               marketUnread={marketUnread ?? 0}
               announcement={announcement?.message ? { id: announcement.id, message: announcement.message } : null}
               notices={(notices ?? []).map((n) => ({ ...n, amount: n.amount == null ? null : Number(n.amount) }))}
+              trades={(Array.isArray(tradeRows) ? tradeRows : []) as TradeUpdate[]}
+              show={(Array.isArray(showRows) ? showRows : []) as ShowUpdate[]}
               interest={interest && Number(interest.amount) > 0 && !interest.claimed
                 ? { amount: Number(interest.amount), period: interest.period_start, ends: interest.period_ends, updated: interest.updated } : null}
             />
             <UserMenu
+              userId={user.id}
               name={profile?.display_name ?? profile?.username ?? ''}
               nameColor={profile?.name_color ?? null}
-              iconFile={ti?.file ?? null}
               role={role}
             />
           </div>

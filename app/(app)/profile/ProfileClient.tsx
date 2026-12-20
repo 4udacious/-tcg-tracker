@@ -1,11 +1,13 @@
 'use client'
 
-import Image from 'next/image'
+import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { checkAchievements } from '@/lib/checkAchievements'
+import MemberPic from '@/components/MemberPic'
 import TrainerIconPicker from '@/components/TrainerIconPicker'
+import { POSE_LABELS, characterById, readChoice } from '@/lib/characters'
 import { useToast } from '@/components/ui/Toast'
 
 interface TrainerIcon {
@@ -22,6 +24,8 @@ interface Profile {
   role: string
   trainer_icon_id: number | null
   trainer_icons: TrainerIcon | TrainerIcon[] | null
+  /** Their character (v136): picked once, with Alex in the battle game. */
+  avatar?: unknown
 }
 
 interface Requirement {
@@ -64,8 +68,10 @@ interface Props {
   profile: Profile | null
   achievements: Achievement[]
   progress: ProgressRow[]
-  trainerIcons: TrainerIcon[]
   tokenBalance: number
+  /** Picking a character is live (the Hoenn & Sinnoh update, v141's hs_live). Until it is, the trainer sprites are the pictures. */
+  charactersLive?: boolean
+  trainerIcons?: TrainerIcon[]
   /** Which tab to open on: the card's "Achievement progress" button asks for achievements. */
   initialTab?: 'profile' | 'achievements'
 }
@@ -133,17 +139,23 @@ function timeAgo(iso: string) {
   return `${days}d ago`
 }
 
-export default function ProfileClient({ userId, profile, achievements, progress, trainerIcons, tokenBalance, initialTab = 'profile' }: Props) {
+export default function ProfileClient({ userId, profile, achievements, progress, tokenBalance, charactersLive = false, trainerIcons = [], initialTab = 'profile' }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<'profile' | 'achievements'>(initialTab)
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '')
   const [saving, setSaving] = useState(false)
   const toast = useToast()
+
+  const showToast = (msg: string, ok: boolean) => toast.show(msg, ok ? 'ok' : 'info')
+  // Before characters are live (and for anyone without one), the trainer sprite picker, as it was.
+  const choice = readChoice(profile?.avatar)
+  const sprites = !charactersLive && !choice
   const initialIcon = one(profile?.trainer_icons ?? null)
   const [trainerIconFile, setTrainerIconFile] = useState<string | null>(initialIcon?.file ?? null)
   const [trainerIconId, setTrainerIconId] = useState<number | null>(profile?.trainer_icon_id ?? null)
-
-  const showToast = (msg: string, ok: boolean) => toast.show(msg, ok ? 'ok' : 'info')
+  const pic = (size: number, alt = '') => sprites
+    ? <MemberPic id={userId} size={size} hasAvatar={false} iconFile={trainerIconFile} photoUrl={profile?.avatar_url} name={profile?.display_name || profile?.username} alt={alt} />
+    : <MemberPic id={userId} size={size} name={profile?.display_name || profile?.username} alt={alt} />
 
   // Safety net: evaluate achievements on profile open so anything already
   // qualified (e.g. via data that predates a trigger) gets granted here.
@@ -219,28 +231,7 @@ export default function ProfileClient({ userId, profile, achievements, progress,
         <section className="space-y-4">
           {/* Avatar + username */}
           <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
-            {trainerIconFile ? (
-              <img
-                src={`/Trainers/${trainerIconFile}`}
-                alt="Trainer avatar"
-                className="w-14 h-14 rounded-full object-contain bg-paper"
-              />
-            ) : profile?.avatar_url ? (
-              <Image
-                src={profile.avatar_url}
-                alt={profile.username}
-                width={56}
-                height={56}
-                className="rounded-full"
-                unoptimized
-              />
-            ) : (
-              <div className="w-14 h-14 rounded-full bg-paper border border-card-border flex items-center justify-center text-muted">
-                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                </svg>
-              </div>
-            )}
+            {pic(56, 'Your picture')}
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-sm truncate">{profile?.username}</p>
               <p className="font-mono text-xs text-muted capitalize">{profile?.role}</p>
@@ -272,8 +263,8 @@ export default function ProfileClient({ userId, profile, achievements, progress,
             </button>
           </div>
 
-          {/* Trainer avatar picker */}
-          {trainerIcons.length > 0 && (
+          {/* Their trainer sprite, until characters are live (charactersLive) */}
+          {sprites && trainerIcons.length > 0 && (
             <div className="bg-card border border-card-border rounded-2xl p-4">
               <TrainerIconPicker
                 icons={trainerIcons}
@@ -283,6 +274,30 @@ export default function ProfileClient({ userId, profile, achievements, progress,
               />
             </div>
           )}
+
+          {/* Their character: picked once, with Alex at the VVM (public/rpg/game.js, LOOK), so it's shown, not changed */}
+          {!sprites && (() => {
+            const ch = choice ? characterById(choice.c) : null
+            const colour = ch?.palettes.find((x) => x.slug === choice?.p)?.label
+            return (
+              <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
+                <MemberPic id={userId} size={64} name={profile?.display_name || profile?.username} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm font-medium text-ink">Your character</p>
+                  {ch && choice ? (
+                    <>
+                      <p className="text-sm text-ink">{ch.name} <span className="text-muted">· {colour} · {POSE_LABELS[choice.pose]}</span></p>
+                      <p className="text-xs text-muted">You picked them with Alex at the VVM. They&rsquo;re yours for keeps.</p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted">
+                      You&rsquo;ll pick your character with Alex at the <Link href="/vending" className="underline hover:text-ink">VVM</Link>, after his battle tutorial. It&rsquo;s for keeps, and it becomes your picture across the app.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
         </section>
       )}
 

@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { createClient } from '@/lib/supabase/server'
 import ShowcaseRoom, { type ShowcaseItem } from '@/app/(app)/vending/ShowcaseRoom'
 import { loadEmblem } from '@/lib/vending/data'
+import MemberPic from '@/components/MemberPic'
 
 function one<T>(v: T | T[] | null | undefined): T | null {
   return Array.isArray(v) ? v[0] ?? null : v ?? null
@@ -29,7 +30,7 @@ export default async function TrainerCard({ id, self = false }: { id: string; se
   const [{ data: profile }, { data: earned }, { data: interests }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, username, display_name, avatar_url, role, name_color, title, trainer_icons(file)')
+      .select('id, username, display_name, role, name_color, title')
       .eq('id', id)
       .single(),
     supabase
@@ -49,7 +50,6 @@ export default async function TrainerCard({ id, self = false }: { id: string; se
 
   if (!profile) notFound()
 
-  const ti = one(profile.trainer_icons as { file: string } | { file: string }[] | null)
   const name = profile.display_name ?? profile.username
 
   type EarnedRow = {
@@ -93,15 +93,7 @@ export default async function TrainerCard({ id, self = false }: { id: string; se
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
-        {ti?.file ? (
-          <img src={`/Trainers/${ti.file}`} alt="" className="w-16 h-16 rounded-full object-contain bg-paper shrink-0" />
-        ) : profile.avatar_url ? (
-          <img src={profile.avatar_url} alt="" className="w-16 h-16 rounded-full object-cover shrink-0" />
-        ) : (
-          <div className="w-16 h-16 rounded-full bg-ink/10 flex items-center justify-center text-2xl font-bold text-muted shrink-0">
-            {name.charAt(0).toUpperCase()}
-          </div>
-        )}
+        <MemberPic id={profile.id} size={64} name={name} />
         <div className="min-w-0">
           <p
             className="font-display font-bold text-lg truncate"

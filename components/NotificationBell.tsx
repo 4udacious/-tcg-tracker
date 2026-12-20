@@ -8,7 +8,7 @@ import { NOTICES_READ_EVENT } from '@/lib/events'
 
 /**
  * Everything waiting on you, in one place: grades back from WAPC, cards back
- * from the cleaners, market activity, the latest market announcement, token
+ * from the cleaners, market activity, trade offers and answers, the card show's news, the latest market announcement, token
  * bonuses from the admins, and this fortnight's interest check bonus (a new
  * period to update your list for, or tokens ready to claim).
  * Replaces the count on the VVM tab and the announcement banner.
@@ -16,6 +16,48 @@ import { NOTICES_READ_EVENT } from '@/lib/events'
 export type MemberNotice = { id: number; kind: string; amount: number | null; message: string | null; created_at: string }
 /** This fortnight's interest check bonus, while it's still to be had: `updated` once your list has been touched this period. */
 export type InterestNotice = { amount: number; period: string; ends: string; updated: boolean }
+/** A trade that needs a look (trade_updates, v126): an offer or counter to you, or an answer to yours. */
+export type TradeUpdate = { offer_id: number; kind: 'offer' | 'counter' | 'accepted' | 'declined' | 'failed' | 'countered'; other_name: string | null; at: string }
+
+/** What happened, in words, and what to do about it. */
+function tradeLine(t: TradeUpdate): [string, string] {
+  const who = t.other_name ?? 'A member'
+  switch (t.kind) {
+    case 'offer': return [`${who} sent you a trade offer`, 'Have a look and accept, counter or decline']
+    case 'counter': return [`${who} countered your trade offer`, 'Their new offer is waiting for you']
+    case 'countered': return [`${who} countered your trade offer`, 'See what they came back with']
+    case 'accepted': return [`${who} accepted your trade`, 'The swap is done: check your collection']
+    case 'declined': return [`${who} declined your trade offer`, 'Nothing changed hands']
+    case 'failed': return [`Your trade with ${who} couldn't go through`, 'Something in it was no longer available']
+  }
+}
+
+/** The card show's news (show_updates, v128): at your table (an offer, a sale, an answer to yours) or at someone else's. */
+export type ShowUpdate = {
+  id: number
+  kind: 'offer' | 'counter' | 'flip' | 'accepted' | 'declined' | 'failed' | 'expired' | 'sold' | 'took_counter' | 'flip_result' | 'passed' | 'closing' | 'closed'
+  other_name: string | null; item: string | null; amount: number | string | null; won: boolean | null; at: string
+}
+const tk = (v: number | string | null) => { const n = Number(v ?? 0); return Number.isInteger(n) ? String(n) : n.toFixed(2) }
+/** What happened at the card show, in words, and where to look: your table, or your offers. */
+function showLine(u: ShowUpdate): [string, string, 'mine' | 'offers'] {
+  const who = u.other_name ?? 'A member', what = u.item ?? 'something'
+  switch (u.kind) {
+    case 'offer': return [`${who} made an offer at your table`, `${Number(u.amount) > 0 ? `${tk(u.amount)} tk for ` : 'A trade for '}${what}`, 'mine']
+    case 'sold': return [`${who} bought ${what}`, `+${tk(u.amount)} tokens, from your card show table`, 'mine']
+    case 'took_counter': return [`${who} took your counter-offer`, `+${tk(u.amount)} tokens for ${what}`, 'mine']
+    case 'flip_result': return [`${who} took your coin flip: ${u.won ? 'heads, you won' : 'tails, they won'}`, `+${tk(u.amount)} tokens for ${what}`, 'mine']
+    case 'passed': return [`${who} passed on your answer`, `For ${what}`, 'mine']
+    case 'closing': return ['Your card show table closes tomorrow', 'Add another week to keep it up', 'mine']
+    case 'closed': return ['Your card show table has closed', 'Everything on it is back in your collection', 'mine']
+    case 'counter': return [`${who} countered your offer`, `They'd take ${tk(u.amount)} tk for ${what}`, 'offers']
+    case 'flip': return [`${who} offered you a coin flip`, `${what}: heads ${tk(u.amount)} tk, tails your offer`, 'offers']
+    case 'accepted': return [`${who} accepted your offer`, `${what} is yours`, 'offers']
+    case 'declined': return [`${who} turned down your offer`, `For ${what}`, 'offers']
+    case 'failed': return [`Your offer for ${what} fell through`, 'It sold or came off the table first', 'offers']
+    case 'expired': return [`Your offer for ${what} ran out`, 'The table closed, or it waited too long', 'offers']
+  }
+}
 
 /** "Ends Nov 14" for a period's last day (period_ends is the day after it). */
 function endsLabel(iso: string) {
@@ -24,13 +66,15 @@ function endsLabel(iso: string) {
 }
 const dismissKey = (period: string) => `interest-notice-dismissed:${period}`
 
-export default function NotificationBell({ grades, cleans, marketUnread, announcement, notices, interest }: {
+export default function NotificationBell({ grades, cleans, marketUnread, announcement, notices, interest, trades = [], show = [] }: {
   grades: number
   cleans: number
   marketUnread: number
   announcement: { id: number; message: string } | null
   notices: MemberNotice[]
   interest: InterestNotice | null
+  trades?: TradeUpdate[]
+  show?: ShowUpdate[]
 }) {
   const router = useRouter()
   const [news, setNews] = useState(announcement)
@@ -71,7 +115,7 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
     setDismissed(true)
   }
 
-  const total = grades + cleans + unread + (news ? 1 : 0) + notices.length + (showInterest ? 1 : 0)
+  const total = grades + cleans + unread + (news ? 1 : 0) + notices.length + (showInterest ? 1 : 0) + trades.length + show.length
 
   function markNewsRead() {
     if (!news) return
@@ -149,14 +193,46 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
               <span className="block text-xs text-muted">See how they came out</span>
             </MenuLink>
           )}
+          {trades.slice(0, 5).map((t) => {
+            const [line, sub] = tradeLine(t)
+            return (
+              <MenuLink key={`trade-${t.offer_id}-${t.kind}`} href="/trades" onSelect={close}
+                icon={<span className="w-5 h-5 rounded-full bg-violet-500 text-white text-[11px] font-bold flex items-center justify-center" aria-hidden>⇄</span>}>
+                {line}
+                <span className="block text-xs text-muted">{sub}</span>
+              </MenuLink>
+            )
+          })}
+          {trades.length > 5 && (
+            <MenuLink href="/trades" onSelect={close}
+              icon={<span className="w-5 h-5 rounded-full bg-violet-500 text-white text-[10px] font-bold flex items-center justify-center" aria-hidden>+{trades.length - 5}</span>}>
+              {`${trades.length - 5} more trade update${trades.length - 5 === 1 ? '' : 's'}`}
+            </MenuLink>
+          )}
+          {show.slice(0, 5).map((u) => {
+            const [line, sub, view] = showLine(u)
+            return (
+              <MenuLink key={`show-${u.id}`} href={`/card-show?view=${view}`} onSelect={close}
+                icon={<span className={`w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center ${u.kind === 'sold' || u.kind === 'took_counter' || u.kind === 'flip_result' ? 'bg-emerald-600' : 'bg-blue-700'}`} aria-hidden>{u.kind === 'flip' || u.kind === 'flip_result' ? '¢' : '$'}</span>}>
+                {line}
+                <span className="block text-xs text-muted">{sub}</span>
+              </MenuLink>
+            )
+          })}
+          {show.length > 5 && (
+            <MenuLink href="/card-show?view=mine" onSelect={close}
+              icon={<span className="w-5 h-5 rounded-full bg-blue-700 text-white text-[10px] font-bold flex items-center justify-center" aria-hidden>+{show.length - 5}</span>}>
+              {`${show.length - 5} more from the card show`}
+            </MenuLink>
+          )}
           {unread > 0 && (
             <MenuLink href="/market" onSelect={close} icon={<span className="w-5 h-5 rounded-full bg-signal text-white text-[10px] font-bold flex items-center justify-center">{unread > 9 ? '9+' : unread}</span>}>
               {unread === 1 ? 'A market update' : `${unread} market updates`}
-              <span className="block text-xs text-muted">Sales, bids and outbids</span>
+              <span className="block text-xs text-muted">Sales, bids on your listings and outbids</span>
             </MenuLink>
           )}
           {total > 0 && <MenuDivider />}
-          <p className="px-3 pb-2 pt-1 text-[11px] text-muted">Grades, cleaning, the market, bonuses and the interest check post here as they happen.</p>
+          <p className="px-3 pb-2 pt-1 text-[11px] text-muted">Grades, cleaning, the market, trades, the card show, bonuses and the interest check post here as they happen.</p>
         </>
       )}
     </Menu>

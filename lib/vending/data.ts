@@ -16,6 +16,7 @@ const SET_NAMES: Record<string, string> = {
   base3: 'Fossil',
   base4: 'Base Set 2',
   base5: 'Team Rocket',
+  base6: 'Legendary Collection',
   gym1: 'Gym Heroes',
   gym2: 'Gym Challenge',
   neo1: 'Neo Genesis',
@@ -24,7 +25,14 @@ const SET_NAMES: Record<string, string> = {
   neo4: 'Neo Destiny',
   ecard1: 'Expedition',
   ecard2: 'Aquapolis',
+  ecard3: 'Skyridge',
   ex1: 'EX Ruby & Sapphire',
+  ex2: 'EX Sandstorm',
+  ex3: 'EX Dragon',
+  // Topps Chrome (v143).
+  tc1: 'Topps Chrome Series 1',
+  tc2: 'Topps Chrome Series 2',
+  cd97: 'Carddass 1997',
   // One Piece Card Game (v96).
   op01: 'Romance Dawn',
   op02: 'Paramount War',
@@ -32,6 +40,15 @@ const SET_NAMES: Record<string, string> = {
   op04: 'Kingdoms of Intrigue',
   op05: 'Awakening of the New Era',
   op06: 'Wings of the Captain',
+  op07: '500 Years in the Future',
+  op08: 'Two Legends',
+  op09: 'Emperors in the New World',
+  op10: 'Royal Blood',
+  eb01: 'Memorial Collection',
+  eb02: 'Anime 25th Collection',
+  eb03: 'Heroines Edition',
+  // My Little Pony Trading Card Game (v147).
+  mlp01: 'Fantasy Wonderland',
   si1: 'Southern Islands',
 }
 
@@ -54,6 +71,25 @@ async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
+/**
+ * Your things on your card show table while it's up (v128): locked there, so the collection's lists leave them
+ * out, as they do what's listed on the Market. Asked once per request, however many lists want it; nothing before
+ * v128.
+ */
+type OnShow = { cards: Set<number>; packs: Set<number>; boxes: Set<number> }
+const onShowCache = new WeakMap<SupabaseClient, Promise<OnShow>>()
+function onShow(supabase: SupabaseClient): Promise<OnShow> {
+  let p = onShowCache.get(supabase)
+  if (!p) {
+    p = Promise.resolve(supabase.rpc('show_locked_ids')).then(({ data, error }) => {
+      const d = (error ? null : data) as { cards?: number[]; packs?: number[]; boxes?: number[] } | null
+      return { cards: new Set(d?.cards ?? []), packs: new Set(d?.packs ?? []), boxes: new Set(d?.boxes ?? []) }
+    }, () => ({ cards: new Set<number>(), packs: new Set<number>(), boxes: new Set<number>() }))
+    onShowCache.set(supabase, p)
+  }
+  return p
+}
+
 /** Your token balance and how it splits into allowance (expires) and earned (kept). */
 export async function loadBalance(supabase: SupabaseClient) {
   const { data } = await supabase.rpc('token_breakdown')
@@ -61,34 +97,35 @@ export async function loadBalance(supabase: SupabaseClient) {
   return { total: Number(bd?.total ?? 0), allowance: Number(bd?.allowance ?? 0), earned: Number(bd?.earned ?? 0) }
 }
 
-/** Unopened packs, not listed on the market. */
+/** Unopened packs, not listed on the market (or out on your card show table). */
 export async function loadPacks(supabase: SupabaseClient, userId: string): Promise<UnopenedPack[]> {
-  const { data } = await supabase
+  const [{ data }, shown] = await Promise.all([supabase
     .from('user_packs')
-    .select('id, acquired_at, vending_packs(set_name, pack_name, image_url)')
+    .select('id, acquired_at, vending_packs(set_code, set_name, pack_name, image_url)')
     .eq('user_id', userId)
     .is('opened_at', null)
     .is('market_listing_id', null)
-    .order('acquired_at')
-  type PackRow = { id: number; acquired_at: string; vending_packs: { set_name: string; pack_name: string; image_url: string } | { set_name: string; pack_name: string; image_url: string }[] | null }
-  return ((data as PackRow[] | null) ?? []).map((r) => {
+    .order('acquired_at'), onShow(supabase)])
+  type Pack = { set_code: string | null; set_name: string; pack_name: string; image_url: string }
+  type PackRow = { id: number; acquired_at: string; vending_packs: Pack | Pack[] | null }
+  return ((data as PackRow[] | null) ?? []).filter((r) => !shown.packs.has(r.id)).map((r) => {
     const p = one(r.vending_packs)
-    return { id: r.id, set_name: p?.set_name ?? '', pack_name: p?.pack_name ?? '', image_url: p?.image_url ?? '', acquired_at: r.acquired_at }
+    return { id: r.id, set_code: p?.set_code ?? null, set_name: p?.set_name ?? '', pack_name: p?.pack_name ?? '', image_url: p?.image_url ?? '', acquired_at: r.acquired_at }
   })
 }
 
-/** Sealed booster boxes, not listed on the market (empty before v63). */
+/** Sealed booster boxes, not listed on the market or out on your card show table (empty before v63). */
 export async function loadBoxes(supabase: SupabaseClient, userId: string): Promise<OwnedBox[]> {
-  const { data } = await supabase
+  const [{ data }, shown] = await Promise.all([supabase
     .from('user_boxes')
     .select('id, packs, acquired_at, vending_boxes(name, image_url, set_code)')
     .eq('user_id', userId)
     .is('opened_at', null)
     .is('market_listing_id', null)
-    .order('acquired_at')
+    .order('acquired_at'), onShow(supabase)])
   type B = { name: string; image_url: string | null; set_code: string }
   type Row = { id: number; packs: number; acquired_at: string; vending_boxes: B | B[] | null }
-  return ((data as Row[] | null) ?? []).map((r) => {
+  return ((data as Row[] | null) ?? []).filter((r) => !shown.boxes.has(r.id)).map((r) => {
     const b = one(r.vending_boxes)
     return { id: r.id, packs: r.packs, acquired_at: r.acquired_at, name: b?.name ?? 'Booster Box', image_url: b?.image_url ?? null, set_code: b?.set_code ?? '' }
   })
@@ -97,22 +134,35 @@ export async function loadBoxes(supabase: SupabaseClient, userId: string): Promi
 /**
  * Your cards, grouped under each card with every copy's own condition (two
  * copies of one card have different condition, so they cannot be collapsed
- * before they reach the client). Listed copies are left out.
+ * before they reach the client). Listed copies, and those out on your card show table, are left out.
  */
 export async function loadCards(supabase: SupabaseClient, userId: string): Promise<CollectionCard[]> {
-  const data = await allRows<unknown>((from, to) => supabase
+  const shownP = onShow(supabase)
+  const rows = (cardCols: string) => allRows<unknown>((from, to) => supabase
     .from('user_cards')
     .select('id, center_x, center_y, corners, edges, surface, border_wear, wear_seed, ' +
             'crease, holes, rips, cleaning_started_at, cleaning_ready_at, times_cleaned, ' +
             'grading_started_at, grading_ready_at, graded_at, grade, ' +
-            'vending_cards!inner(id, set_code, number, name, rarity, image_url)')
+            `vending_cards!inner(${cardCols})`)
     .eq('user_id', userId)
     .is('market_listing_id', null)
     .order('acquired_at')
     .order('id')
     .range(from, to))
+  const CARD = 'id, set_code, number, name, rarity, image_url'
+  let data: unknown[]
+  try {
+    // A card's kind and types (v133) are for the binder's filters.
+    data = await rows(`${CARD}, kind, types`)
+  } catch {
+    // Before v133 there are no such columns: the binder just has no card-type filter.
+    data = await rows(CARD)
+  }
 
-  type Card = { id: number; set_code: string; number: string; name: string; rarity: string; image_url: string }
+  type Card = {
+    id: number; set_code: string; number: string; name: string; rarity: string; image_url: string
+    kind?: string | null; types?: string[] | null
+  }
   type CopyRow = {
     id: number
     center_x: number; center_y: number
@@ -124,13 +174,18 @@ export async function loadCards(supabase: SupabaseClient, userId: string): Promi
     vending_cards: Card | Card[] | null
   }
 
+  const shown = await shownP
   const cardMap = new Map<number, CollectionCard>()
   for (const row of data as CopyRow[]) {
+    if (shown.cards.has(row.id)) continue
     const c = one(row.vending_cards)
     if (!c) continue
     let entry = cardMap.get(c.id)
     if (!entry) {
-      entry = { card_id: c.id, set_code: c.set_code, number: c.number, name: c.name, rarity: c.rarity, image_url: c.image_url, copies: [] }
+      entry = {
+        card_id: c.id, set_code: c.set_code, number: c.number, name: c.name, rarity: c.rarity, image_url: c.image_url,
+        kind: c.kind ?? null, types: c.types ?? null, copies: [],
+      }
       cardMap.set(c.id, entry)
     }
     const { vending_cards: _, ...copy } = row
