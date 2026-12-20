@@ -51,7 +51,7 @@ export default function Offers({ offers, busy, onAnswer, onFlip, onCancel, onOpe
               <div className="space-y-1.5">
                 <p className="text-xs"><span className="font-medium">{host}</span> offers a coin flip: heads <span className="font-mono font-semibold">{fmt(o.flip_tokens)} tk</span>, tails your <span className="font-mono font-semibold">{fmt(tokens)} tk</span>.</p>
                 <div className="flex gap-1.5">
-                  <button type="button" disabled={busy} onClick={() => onFlip(o)} className="flex-1 min-h-10 rounded-lg bg-amber-400 text-ink text-xs font-bold">Flip for it</button>
+                  <button type="button" disabled={busy} onClick={() => onFlip(o)} className="flex-1 min-h-10 rounded-lg bg-amber-400 text-[#0E1726] text-xs font-bold">Flip for it</button>
                   <button type="button" disabled={busy} onClick={() => onAnswer(o, false)} className="min-h-10 px-3 rounded-lg border border-card-border text-xs text-muted">Pass</button>
                 </div>
               </div>

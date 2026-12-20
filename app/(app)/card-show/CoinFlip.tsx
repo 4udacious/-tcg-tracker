@@ -88,14 +88,14 @@ export default function CoinFlip({ heads, tails, seller, faces = [], onFlip, onC
             {result.line && (
               <div className="flex items-start gap-2 text-left">
                 {faces.slice(0, 1).map((f) => <img key={f} src={f} alt="" className="w-9 h-9 rounded-lg object-cover shrink-0" />)}
-                <p className="rounded-xl rounded-tl-sm bg-white text-ink text-xs leading-snug px-2.5 py-1.5">{result.line[0]} {result.line[1]}</p>
+                <p className="rounded-xl rounded-tl-sm bg-white text-[#0E1726] text-xs leading-snug px-2.5 py-1.5">{result.line[0]} {result.line[1]}</p>
               </div>
             )}
             <button type="button" onClick={() => onClose(true)} className="w-full min-h-11 rounded-xl bg-signal text-white text-sm font-semibold">Done</button>
           </div>
         ) : (
           <div className="space-y-2">
-            <button type="button" onClick={flip} disabled={phase !== 'ready'} className="w-full min-h-11 rounded-xl bg-amber-400 text-ink text-sm font-bold disabled:opacity-60">
+            <button type="button" onClick={flip} disabled={phase !== 'ready'} className="w-full min-h-11 rounded-xl bg-amber-400 text-[#0E1726] text-sm font-bold disabled:opacity-60">
               {phase === 'flipping' ? 'Flipping…' : 'Flip the coin'}
             </button>
             {phase === 'ready' && <button type="button" onClick={() => onClose(false)} className="w-full min-h-10 rounded-xl text-sm text-white/70">Not now</button>}

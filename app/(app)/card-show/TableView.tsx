@@ -35,7 +35,7 @@ export function HostFaces({ t, size = 48 }: { t: { faces: string[]; avatar_url: 
 function PriceTag({ price, held }: { price: number | null; held: Listing['held'] }) {
   return (
     <span className={`mt-1 block text-center font-mono text-[11px] font-semibold rounded-md px-1 py-0.5 ${
-      held === 'mine' ? 'bg-emerald-500 text-white' : price == null ? 'bg-white/85 text-ink/70 italic' : 'bg-amber-300 text-ink'}`}>
+      held === 'mine' ? 'bg-emerald-500 text-white' : price == null ? 'bg-white/85 text-[#0E1726]/70 italic' : 'bg-amber-300 text-[#0E1726]'}`}>
       {held === 'mine' ? 'In your cart' : price == null ? 'Offers' : `${fmt(price)} tk`}
     </span>
   )
@@ -98,7 +98,7 @@ export function Showcase({ kind, listings, onOpen, empty, children }: {
 /** A dealer's or member's words, in a bubble beside them. */
 export function Bubble({ lines, dark = false }: { lines: string[]; dark?: boolean }) {
   return (
-    <p className={`relative rounded-2xl rounded-tl-sm px-3 py-2 text-xs leading-snug shadow-sm ${dark ? 'bg-white text-ink' : 'bg-card border border-card-border'}`}>
+    <p className={`relative rounded-2xl rounded-tl-sm px-3 py-2 text-xs leading-snug shadow-sm ${dark ? 'bg-white text-[#0E1726]' : 'bg-card border border-card-border'}`}>
       {lines.filter(Boolean).join(' ')}
     </p>
   )
@@ -196,7 +196,7 @@ export default function TableView({ table, now, onBack, onHold, onUnhold, onOffe
                     {l.held === 'mine' && (
                       <button type="button" onClick={() => onUnhold(l)} className="min-h-11 px-5 rounded-xl bg-white/10 text-white border border-white/20 text-sm font-semibold">Take out of cart</button>
                     )}
-                    <button type="button" onClick={() => { setView(null); onOffer([l], []) }} className="min-h-11 px-5 rounded-xl bg-white text-ink text-sm font-semibold">Make an offer</button>
+                    <button type="button" onClick={() => { setView(null); onOffer([l], []) }} className="min-h-11 px-5 rounded-xl bg-white text-[#0E1726] text-sm font-semibold">Make an offer</button>
                   </div>
                 )}
               </div>

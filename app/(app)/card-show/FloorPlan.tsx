@@ -54,13 +54,13 @@ function BoothTop({ t, n, busy, onOpen, small = false }: { t: TableCard; n: numb
           )}
         </span>
         {out > 0 && (
-          <span className="absolute -bottom-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-ink font-mono text-[9px] font-bold flex items-center justify-center shadow ring-1 ring-black/20" aria-hidden>
+          <span className="absolute -bottom-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[#0E1726] font-mono text-[9px] font-bold flex items-center justify-center shadow ring-1 ring-black/20" aria-hidden>
             {out}
           </span>
         )}
       </span>
       {/* The name plate. */}
-      <span className={`mt-1.5 max-w-full rounded-md px-1.5 py-0.5 text-center ring-1 ${t.mine ? 'bg-amber-300 text-ink ring-amber-200' : 'bg-black/55 text-white ring-white/15'}`}>
+      <span className={`mt-1.5 max-w-full rounded-md px-1.5 py-0.5 text-center ring-1 ${t.mine ? 'bg-amber-300 text-[#0E1726] ring-amber-200' : 'bg-black/55 text-white ring-white/15'}`}>
         <span className="block text-[10px] font-semibold truncate leading-tight">{t.mine ? 'Your table' : t.name}</span>
         <span className={`block font-mono text-[8px] leading-tight truncate ${t.mine ? 'text-ink/70' : 'text-white/60'}`}>#{n} · {t.host}</span>
       </span>
@@ -78,7 +78,7 @@ export default function FloorPlan({ tables, busy, onOpen }: { tables: TableCard[
       <style>{'@keyframes fp-walk{0%{top:100%}100%{top:-4%}}@media (prefers-reduced-motion: reduce){.fp-walk{animation:none!important;display:none}}'}</style>
       {/* The back wall, and its sign. */}
       <div className="relative h-9 flex items-center justify-center" style={{ background: 'linear-gradient(180deg,#0a0f1e,#111a2e)' }}>
-        <span className="rounded-sm bg-amber-300 px-2 py-0.5 font-display font-black text-[11px] tracking-[0.2em] text-ink shadow">DEALERS</span>
+        <span className="rounded-sm bg-amber-300 px-2 py-0.5 font-display font-black text-[11px] tracking-[0.2em] text-[#0E1726] shadow">DEALERS</span>
       </div>
       <div className="relative px-3 pt-3 pb-4">
         {/* The aisle down the middle, people walking it. */}

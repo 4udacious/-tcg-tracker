@@ -334,7 +334,7 @@ export function DealerSays({ a, balance, onClose, onRetry, onFlip }: { a: Dealer
         <div className="space-y-1.5">
           {short && <p className="text-xs text-signal">You need {fmt(a.flipTokens)} tokens to flip: if it&apos;s heads, that&apos;s what you pay.</p>}
           <div className="flex gap-2">
-            <button type="button" disabled={short} onClick={onFlip} className="flex-1 min-h-11 rounded-xl bg-amber-400 text-ink text-sm font-bold disabled:opacity-40">Flip for it</button>
+            <button type="button" disabled={short} onClick={onFlip} className="flex-1 min-h-11 rounded-xl bg-amber-400 text-[#0E1726] text-sm font-bold disabled:opacity-40">Flip for it</button>
             <button type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl border border-card-border text-sm">No thanks</button>
           </div>
         </div>
