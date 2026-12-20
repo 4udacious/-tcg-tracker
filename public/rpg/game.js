@@ -7894,6 +7894,7 @@ const WILD_SCENES = ['plain', 'meadow', 'beach', 'marsh', 'water', 'puddles', 'f
 const SCALPER_SCENES = [...WILD_SCENES, 'city', 'indoors_1', 'indoors_2', 'indoors_3', 'aaron', 'bertha', 'flint', 'lucian', 'cynthia', 'distortion', 'tower', 'factory', 'arcade', 'castle', 'hall']
 function timeOfDay() { const h = new Date().getHours(); return h >= 17 && h < 20 ? 'evening' : h >= 20 || h < 4 ? 'night' : 'day' }
 function setScene(list, roll = Math.random) {
+  $('ts').classList.remove('blank')   // (lookScene's blank stage, if it was up)
   $('scene').src = ART[`bg:${list[Math.floor(roll() * list.length)]}_${timeOfDay()}`]
   // Dawn (4-7 am) has no scenes of its own: the day ones, warmed and a touch dim.
   const h = new Date().getHours(); $('scene').style.filter = h >= 4 && h < 7 ? 'sepia(.3) saturate(1.25) hue-rotate(-15deg) brightness(.92)' : ''
@@ -15362,6 +15363,7 @@ async function run(id) {
     // without tapping out and back in (a battle at the machine doesn't hold it). Not while scalpers are camping it.
     const hold = state === 'in' && !blocked ? await holdMachine(state) : { waiting: false, refused: null }
     await fadeThrough(async () => {
+      $('ts').classList.remove('blank')
       for (const w of ['enemy', 'player']) { $(w).getAnimations().forEach((a) => a.cancel()); $(w).style.visibility = 'hidden' }
       ;['ehud', 'phud'].forEach((h) => { $(h).style.visibility = 'hidden' })
       fx.innerHTML = ''; panel(null); msg0('', '')
@@ -15511,11 +15513,13 @@ async function run(id) {
       await say("And ALEX'S NOTES,", 'a key item, for another round.', 700)
     } else { await talk(T, LESSON_LINES.bye); await trainerOff() }
     // Then your look (LOOK), if you haven't picked one.
-    if (lookReady()) { await trainerOn(ALEX); await lookScene(LOOK_LINES.intro, 'win') }
+    if (lookReady()) await lookScene(LOOK_LINES.intro, 'win')
     // The other story characters keep their distance a while, as after a rival battle.
     storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: 'ALEX' }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
+  /** Alex for the look scene: his first Hoenn look once Hoenn and Sinnoh are open, his usual one before. */
+  const lookAlex = () => (hsUnlocked() ? { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body } : ALEX)
   /** The characters to pick your look from (LOOK): public/characters/catalog.json, read once. Null if it can't be. */
   async function lookCatalog() {
     lookCat ??= await fetch('/characters/catalog.json').then((r) => (r.ok ? r.json() : null)).then((j) => (Array.isArray(j?.characters) && j.characters.length ? j.characters : null)).catch(() => null)
@@ -15530,15 +15534,19 @@ async function run(id) {
   }
   /**
    * Alex has you pick your look (LOOK), for keeps: after the orientation, after his lesson, or on a tap
-   * (lookEncounter). He's on the field when it starts: he says why, steps aside for the picker, then sees you in it
-   * and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
+   * (lookEncounter). It plays on a blank stage, not over the battle that just ended (the field fades out, and
+   * setScene or backToMachine bring it back), with Alex in his first Hoenn look once Hoenn and Sinnoh are open.
+   * He says why, steps aside for the picker, then sees you in it and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
    * He's off the field when it ends. `music`: a song for the picker (the orientation's victory song carries on).
    */
   async function lookScene(lines, music = null) {
     const cat = await lookCatalog()
-    if (!cat) { await trainerOff(); return false }
+    if (!cat) { if ($('trainer').style.display === 'block') await trainerOff(); return false }
     for (const c of cat.slice(0, 3)) new Image().src = lookSrc(c.id, c.palettes[0].slug, 'neutral')   // the first few, while he talks
-    await talk(ALEX, lines); await trainerOff()
+    const A = lookAlex()
+    if (!$('ts').classList.contains('blank')) await fadeThrough(async () => { $('ts').classList.add('blank'); $('trainer').style.display = 'none' })
+    if ($('trainer').style.display !== 'block') await trainerOn(A)
+    await talk(A, lines); await trainerOff()
     if (music) Sound.music(music)
     let choice, r
     for (;;) {
@@ -15547,15 +15555,15 @@ async function run(id) {
       if (r.reason !== 'taken') break
       // Someone got there first (v138): Alex says so, and it's back to the picker without them.
       lookTaken.add(`${choice.c}/${choice.p}`)
-      await trainerOn(ALEX); await talk(ALEX, LOOK_LINES.taken); await trainerOff()
+      await trainerOn(A); await talk(A, LOOK_LINES.taken); await trainerOff()
     }
     if (r.ok) look = choice
     else if (r.reason === 'already_chosen') look = lookOf(r.chosen) ?? choice
     // He sees you in it, you on the far side and him on yours. If it didn't save, you're not shown.
     const st = $('lookSt')
     if (r.ok) st.classList.add('met'); else st.style.display = 'none'
-    await trainerOn(ALEX)
-    await talk(ALEX, r.ok ? LOOK_LINES.done : r.reason === 'already_chosen' ? LOOK_LINES.already : LOOK_LINES.failed)
+    await trainerOn(A)
+    await talk(A, r.ok ? LOOK_LINES.done : r.reason === 'already_chosen' ? LOOK_LINES.already : LOOK_LINES.failed)
     await trainerOff()
     st.style.display = 'none'; st.classList.remove('met')
     saveGame()
@@ -15565,8 +15573,7 @@ async function run(id) {
   async function lookEncounter(state = 'in') {
     toolsEnabled(false)
     Sound.music('rivalTalk')
-    await wipeTrainer(async () => { setScene([RIVAL_LOOKS[1].scene]); showLayer('battle') })
-    await trainerOn(ALEX)
+    await wipeTrainer(async () => { setScene([RIVAL_LOOKS[1].scene]); showLayer('battle'); $('ts').classList.add('blank') })
     await lookScene(LOOK_LINES.late, 'win')
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }

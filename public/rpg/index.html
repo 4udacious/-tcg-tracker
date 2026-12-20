@@ -595,6 +595,9 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .ibtn.hot { transform: translateY(2px); box-shadow: none; filter: brightness(1.15); }
 
 /* Battle scene: a 256x192 Platinum background + platforms, shown at x1.25. */
+/* lookScene's blank stage: no battle behind Alex and the look picker, only a plain backdrop. */
+.ts.blank { background: radial-gradient(ellipse at 50% 75%, #334155, #0f172a 75%); }
+.ts.blank .scene, .ts.blank #enemy, .ts.blank #player, .ts.blank .hud, .ts.blank .balls, .ts.blank #fx { visibility: hidden !important; }
 .ts .scene { position: absolute; left: 0; top: 0; width: 320px; height: 240px; image-rendering: pixelated; z-index: 0; }
 
 
@@ -1455,6 +1458,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=e1ec0217d4"></script>
+<script src="/rpg/game.js?v=fb7b8e908f"></script>
 </body>
 </html>
