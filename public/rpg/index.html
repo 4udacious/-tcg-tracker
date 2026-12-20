@@ -312,6 +312,15 @@ body.hs .tool .n { background: #2563eb; }
 .showcase .slot { position: absolute; bottom: 74px; transform-origin: 50% 100%; transition: transform .25s, filter .25s; }
 .showcase .slot img { display: block; image-rendering: pixelated; }
 .showcase .slot.dim { filter: brightness(.45) saturate(.6); transform: scale(.82); }
+/* The starters' loading screen (loadStarters), until every sprite is ready to show. */
+.showcase .sload { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(ellipse at 50% 45%, #1e293b, #0f172a); color: #fff; }
+.showcase .sload[hidden] { display: none; }
+.showcase .sload b { font-size: 14px; letter-spacing: .16em; }
+.showcase .sload small { font-size: 10px; color: #94a3b8; letter-spacing: .08em; }
+.showcase .sload .lbar { width: 180px; height: 8px; border-radius: 4px; background: #1e293b; border: 1px solid #334155; overflow: hidden; }
+.showcase .sload .lbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fde047, #f59e0b); transition: width .15s; }
+.showcase .sload .ball { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #0f172a; background: linear-gradient(#ef4444 0 46%, #0f172a 46% 54%, #f8fafc 54%); box-shadow: 0 0 0 2px #475569; animation: sSpin .9s linear infinite; }
+@keyframes sSpin { to { transform: rotate(360deg); } }
 .showcase .stagep { position: absolute; left: 30px; right: 30px; top: 150px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #8a8aa6, #4a4a60); }
 /* Your look (LOOK), picked once with Alex: the character standing on the upper screen with their round picture, and
    below, every character's face in a strip to tap or swipe through, their colours, the pose, and A to choose. Then
@@ -357,7 +366,9 @@ body.hs .tool .n { background: #2563eb; }
 .sum .types .ivt { margin-left: auto; background: none; padding: 0; font-size: 10px; color: #cbd5e1; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .sum .types span { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .05em; }
 .sum .nat { margin-top: 5px; font-size: 10px; color: #e2e8f0; line-height: 1.3; }
-.sum .nat.ab { color: #bfdbfe; } .sum .nat.ab b { color: #fff; }
+.sum .ab { position: absolute; left: 10px; right: 10px; top: 105px; font-size: 10px; line-height: 12px; color: #bfdbfe; }
+.sum .ab b { color: #fff; font-size: 10px; letter-spacing: .03em; }
+.sum.hasab td { line-height: 12px; }
 .sum .nat em { font-style: normal; color: #fca5a5; } .sum .nat i { font-style: normal; color: #93c5fd; }
 .sum .evo { position: absolute; left: 10px; right: 10px; bottom: 5px; font-size: 9.5px; color: #94a3b8; line-height: 11px; max-height: 23px; overflow: hidden; }
 .sum table { position: absolute; left: 8px; width: 304px; top: 100px; border-collapse: collapse; font-size: 11px; }
@@ -1332,6 +1343,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               </div>
               <div class="showcase" id="showcase">
                 <div class="stagep"></div>
+                <div class="sload" id="sLoad" hidden><div class="ball"></div><b>LOADING STARTERS</b><div class="lbar"><i></i></div><small></small></div>
                 <div class="region" id="regionName">KANTO<small>CHOOSE YOUR PARTNER</small></div>
                 <div class="slot" id="slot0"><img alt=""></div>
                 <div class="slot" id="slot1"><img alt=""></div>
@@ -1443,6 +1455,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=54aa8cef34"></script>
+<script src="/rpg/game.js?v=e1ec0217d4"></script>
 </body>
 </html>

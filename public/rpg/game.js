@@ -13965,13 +13965,17 @@ async function run(id) {
       return `<tr><td class="k ${cls}">${STAT_LABEL[k]}${mark}</td><td class="v">${mon.stats[k]}</td><td class="bar"><div><i style="width:${pct}%;background:${col}"></i></div></td><td class="iv">IV <b>${mon.ivs[k]}</b>/31</td></tr>`
     }).join('')
     const total = STAT_KEYS.reduce((s, k) => s + mon.ivs[k], 0)
+    const ab = abilityLine(mon)
     const natLine = up ? `<b>${nat}</b> nature: <em>${STAT_LABEL[up]} +10%</em>, <i>${STAT_LABEL[dn]} −10%</i>` : `<b>${nat}</b> nature: no stat changes`
     $('sum').innerHTML = `<div class="pic"><img src="${spr(mon)}" style="height:80px" alt=""></div>
       <div class="hd"><b>${mon.name}</b><span class="lv">Lv ${mon.level}</span>
         <div class="types">${mon.types.map((t) => `<span style="background:${TYPE_COL[t]};color:#111">${t}</span>`).join('')}<span class="ivt">IV total <b>${total}</b>/186</span></div>
-        <div class="nat">${natLine}</div>${abilityLine(mon) ? `<div class="nat ab">Ability: <b>${abilityLine(mon).name}</b> · ${esc(abilityLine(mon).text)}</div>` : ''}</div>
-      <table>${rows}</table><div class="evo">${extra}</div>`
+        <div class="nat">${natLine}</div></div>
+      ${ab ? `<div class="ab">Ability: <b>${ab.name}</b> · ${esc(ab.text)}</div>` : ''}<table>${rows}</table><div class="evo">${extra}</div>`
+    $('sum').classList.toggle('hasab', !!ab)
     $('sum').style.display = 'block'
+    // The ability gets its own full-width line under the picture, and the stats start below it (a long one wraps to two lines).
+    if (ab) { const a = $('sum').querySelector('.ab'); $('sum').querySelector('table').style.top = (a.offsetTop + a.offsetHeight + 2) + 'px' }
     anim($('sum'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260 })
   }
   async function summary(mon, extra, line1, line2) {
@@ -15837,11 +15841,33 @@ async function run(id) {
   }
 
   /* ══════════ starter pick ══════════ */
+  /**
+   * Every starter's sprite, loaded (and decoded) before the pick shows, behind a loading screen, so none of them
+   * pops in late as you flip through the regions on a slow connection. It gives up waiting after 12 s.
+   */
+  const starterImgs = []
+  async function loadStarters() {
+    const srcs = DATA.starters.map((m) => spr(m)), el = $('sLoad'), bar = el.querySelector('i'), num = el.querySelector('small')
+    let done = 0
+    const tick = () => { bar.style.width = (done / srcs.length * 100) + '%'; num.textContent = `${done} / ${srcs.length}` }
+    const one = (src) => new Promise((res) => {
+      const img = new Image(), fin = () => { done++; tick(); res() }
+      img.onload = () => (img.decode ? img.decode().catch(() => {}).then(fin) : fin()); img.onerror = fin
+      img.src = src; starterImgs.push(img)   // kept, so the browser keeps them decoded
+    })
+    const all = Promise.all(srcs.map(one))
+    // Already in the cache (a second pick): no flash of the loading screen.
+    if (await Promise.race([all.then(() => true), new Promise((r) => setTimeout(() => r(false), 120))])) return
+    tick(); el.hidden = false; panel(null); msg0('Loading the starters…', 'One moment.')
+    await Promise.race([all, new Promise((r) => setTimeout(r, 12000))])
+    el.hidden = true
+  }
   async function pickStarter(first = 0) {
     Sound.music('win')
     let region = first, sel = 1
     const S = (r) => DATA.starters.filter((s) => s.region === r)
     $('showcase').style.display = 'block'
+    await loadStarters()
     // One region at a time: ◀ the name ▶, rather than nine three-letter tabs too small to read or tap.
     $('chips').innerHTML = `<button class="chip arrow" data-step="-1" aria-label="Previous region">◀</button><span class="rlabel" id="rlabel" aria-live="polite"></span><button class="chip arrow" data-step="1" aria-label="Next region">▶</button>`
     function draw() {
