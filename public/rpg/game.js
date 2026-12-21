@@ -15619,7 +15619,7 @@ async function run(id) {
       sfx('move'); draw(scroll)
     }
     const setP = (i) => { const n = cat[ci].palettes.length; pi = (i + n) % n; sfx('move'); draw() }
-    const help = () => msg0('Pick a face and their colours.', "It's your picture, and it's for keeps.")
+    const help = () => msg0('Choose an avatar and their color scheme.', 'Your selection will be locked to others.')
     // Taps are clicks, so a swipe along the faces scrolls them rather than picking one.
     const onTap = (e) => {
       if (MODE !== 'play' || !live()) return
