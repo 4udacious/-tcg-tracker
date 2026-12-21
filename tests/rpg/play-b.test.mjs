@@ -289,7 +289,7 @@ test('guard, heavy blows and stun, played: a red ring dodged fills the stun bar 
   } finally { await g.close() }
 })
 
-test('your look: after the orientation Alex has you pick a character and colours (the pose is in Settings), for keeps (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
+test('your look: after the orientation Alex has you pick a character and colours (no pose: the game picks it), for keeps (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
   const g = await openGame({ look: true })
   try {
     const { page, bot } = g
@@ -307,7 +307,7 @@ test('your look: after the orientation Alex has you pick a character and colours
       name: document.getElementById('lookName').textContent, fig: document.getElementById('lookFig').getAttribute('src') }))
     assert.ok(first.faces >= 20 && first.cols === 4, `every character's face, and four colours (${first.faces}, ${first.cols})`)
     assert.match(first.fig, /^\/characters\/CH001\/original\/neutral\.webp$/, 'the first character, in their own colours, relaxed')
-    assert.equal(await page.locator('#pLook [data-lpose]').count(), 0, 'no pose to pick here: that is in Settings')
+    assert.equal(await page.locator('#pLook [data-lpose]').count(), 0, 'no pose to pick: the game picks it')
     // The sixth character, their third colours.
     await page.click('#lookStrip [data-lc="5"]')
     await page.click('#lookCols [data-lp="2"]')
@@ -321,7 +321,7 @@ test('your look: after the orientation Alex has you pick a character and colours
     // (The game saves as the orientation ends, a moment after the machine is back on screen.)
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('vvm-save') ?? '{}').look, null, { timeout: 8000 }).catch(() => {})
     const r = await page.evaluate(() => ({ look: window.__vvm.look, due: window.__vvm.lookDue(), said: [...window.__said], saved: JSON.parse(localStorage.getItem('vvm-save') ?? '{}').look, notes: window.__vvm.bag.notes ?? 0 }))
-    assert.deepEqual(r.look, { ...want, pose: 'neutral' }, 'your look, relaxed until they pick a pose in Settings')
+    assert.deepEqual(r.look, { ...want, pose: 'neutral' }, 'your look, relaxed (its pose in the app)')
     assert.deepEqual(r.saved, r.look, 'kept in the save')
     assert.equal(r.notes, 1, "his notes came first, as before")
     const has = (re) => r.said.some((l) => re.test(l))
@@ -373,6 +373,11 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
       for (const x of window.__vvm.ghostList) { x.look = { c: c.id, p: p.slug }; x.intro = ['Hello from my ghost team!'] }
       return `/characters/${c.id}/${p.slug}/challenge.webp`
     })
+    // Every pose the ghost stands on the field in.
+    await page.evaluate(() => {
+      const img = document.querySelector('#trainer img'); window.__poses = []
+      new MutationObserver(() => { const k = new URL(img.src).pathname.split('/').pop(); if (window.__poses.at(-1) !== k) window.__poses.push(k) }).observe(img, { attributes: true, attributeFilter: ['src'] })
+    })
     // A tap that meets a ghost.
     for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
     await page.selectOption('#nextTap', 'ghost'); await page.evaluate(() => document.activeElement?.blur())
@@ -388,6 +393,11 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
     const won = g.log.some((l) => /You beat (MAYA|SAM|JO)'s ghost team/.test(l))
     if (won) assert.equal(r.beat.keys.length, 1, 'won: that ghost is beaten for today, and won\'t turn up again today')
     else assert.ok(g.log.some((l) => /ghost team won/.test(l)), 'lost: the ghost says so')
+    // In battle they stand in their Challenge pose; after it, Defeated if you won and Victory if they did.
+    const poses = await page.evaluate(() => window.__poses)
+    assert.equal(poses[0], 'challenge.webp', `in battle, the Challenge pose (${poses})`)
+    assert.ok(poses.slice(0, -1).every((k) => k === 'challenge.webp'), `only the Challenge pose until the end (${poses})`)
+    assert.equal(poses.at(-1), won ? 'defeated.webp' : 'victory.webp', `then ${won ? 'Defeated' : 'Victory'} (${poses})`)
     assert.ok(r.saved, 'the ghosts you\'ve beaten are in the save')
     assert.deepEqual(g.missing.filter((u) => /characters/.test(u)), [], 'every picture was there')
     assert.deepEqual(g.errors, [])

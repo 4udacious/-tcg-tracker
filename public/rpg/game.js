@@ -7388,7 +7388,7 @@ const LOOK = {
 const LOOK_LINES = {
   intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character and their colours. Choose well: it's for keeps!"],
   late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character and their colours. Choose well: it's for keeps!"],
-  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it in Settings.", "Your pose for ghost battles and the card show is in Settings too."],
+  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it in Settings."],
   already: ["Oh, you've already picked your look. I'll leave it as it is."],
   taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
   failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
@@ -12702,7 +12702,10 @@ async function run(id) {
     if (!team.length || !party.some((m) => m.hp > 0)) return
     // They look like their player: the character and colourway they picked (LOOK). Someone who hasn't picked one yet
     // borrows an everyday trainer's look.
+    // On the field they're in their Challenge pose (drawn characters only: a crew look's VS art is a card, not a figure),
+    // Defeated when you beat them and Victory when they beat you (Alex, 2026-12-21).
     const own = lookOf(g.look), look = own ? drawnArt(own.c, own.p) : CREW[hashStr(g.key) % CREW.length]
+    if (own) look.body = look.vs
     const T = { ...look, short: g.name, full: g.name, role: 'GHOST TEAM', title: 'GHOST TEAM', smart: true, blunder: 0, easy: false, ghost: true, tokens: GHOST_TOKENS,
       movesFor: (f) => f.ghostMoves ?? null }
     toolsEnabled(false); $('dailyBar').hidden = true
@@ -12724,13 +12727,16 @@ async function run(id) {
       if (ghostBeat.day !== day) ghostBeat = { day, keys: [] }
       if (!ghostBeat.keys.includes(g.key)) ghostBeat.keys.push(g.key)
       Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
-      await say(`You beat ${g.name}'s ghost team!`, 'A new one goes up tomorrow.', 900)
+      await trainerOn(T, 'down'); await say(`You beat ${g.name}'s ghost team!`, 'A new one goes up tomorrow.', 900); await trainerOff()
       await out.exp?.()
       await payTokens(T.tokens, 'trainer', 'The VVM is free!')   // like an everyday trainer
       feed(`<b>You</b> beat ${esc(g.name)}'s ghost team.`)
       renderTools()
     } else if (out.result === 'lost') {
-      await say(`${g.name}'s ghost team won.`, 'Heal up and try again.', 900)
+      // Their Pokémon steps aside, so they stand in its place for the Victory pose.
+      const E = $('enemy'), fade = anim(E, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); await fade.finished
+      await trainerOn(T, 'win'); await say(`${g.name}'s ghost team won.`, 'Heal up and try again.', 900); await trainerOff()
+      fade.cancel()
     }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
@@ -15649,7 +15655,7 @@ async function run(id) {
    * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
    */
   async function pickLook(cat) {
-    // Only the character and their colours here: the pose (for ghost battles and the card show) is picked in Settings.
+    // Only the character and their colours here: the game picks the pose (in ghost battles, Challenge, Victory or Defeated).
     let ci = 0, pi = 0
     const st = $('lookSt'), strip = $('lookStrip'), fig = $('lookFig')
     const pal = () => cat[ci].palettes[pi], pose = () => 'neutral'
