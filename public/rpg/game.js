@@ -9131,7 +9131,18 @@ async function run(id) {
 
   function cap(tag, text) { $('cap').innerHTML = `<b>${tag}</b><p>${text}</p>` }
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
-  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk', 'pDiff']) $(p).style.display = p === name ? 'block' : 'none' }
+  function panel(name) {
+    for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk', 'pDiff']) $(p).style.display = p === name ? 'block' : 'none'
+    if (name === 'pFight') fitMoveNames()
+  }
+  /** Shrink a long move name (WATER SHURIKEN) until it fits its button on one line. */
+  function fitMoveNames() {
+    for (const el of $('pFight').querySelectorAll('.mn')) {
+      el.style.fontSize = ''
+      const room = el.clientWidth, need = el.scrollWidth
+      if (room && need > room) el.style.fontSize = `${Math.max(8, Math.floor(150 * room / need) / 10)}px`
+    }
+  }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
   function lockDefend(mon, broken = false) {
     const on = !!mon && (cantDefend(mon) || broken)
@@ -11455,7 +11466,7 @@ async function run(id) {
         if (!n) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const m = moveInfo(n), noAlly = (m.target === 'ally' && !ally) || (m.kind === 'support' && !!S(s.mon).taunt)
         const sub = m.kind === 'support' ? (S(s.mon).taunt ? 'taunted' : m.sub) : m.spread ? `${m.spread === 'all' ? 'ALL · hits partner' : 'BOTH FOES'} · PP ${m.cost}` : `${m.type.toUpperCase()}${m.hits ? ` · ${m.hits} HITS` : ''}${m.prio ? ' · FIRST' : ''} · ${m.cost ? `PP ${m.cost}` : '+1 PP'}`
-        return `<button class="btn fm${i} t-${m.type}${m.kind === 'support' ? ' sup' : ''}${m.cost > budget || noAlly ? ' off' : ''}" data-act="m${i}">${n}<small>${sub}</small></button>`
+        return `<button class="btn fm${i} t-${m.type}${m.kind === 'support' ? ' sup' : ''}${m.cost > budget || noAlly ? ' off' : ''}" data-act="m${i}"><b class="mn">${n}</b><small>${sub}</small></button>`
       }).join('') + `<button class="btn fback t-run" data-act="back">◀ BACK · PP is shared by both</button>`
     }
     function drawTargets(list) {
@@ -14600,9 +14611,9 @@ async function run(id) {
       $('pFight').innerHTML = [0, 1, 2, 3].map((i) => {
         const n = ms[i]; if (!n) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const m = moveInfo(n)
-        if (m.kind === 'support') return m.solo ? `<button class="btn fm${i} t-${m.type} sup${m.cost > pp || ST(me).taunt ? ' off' : ''}" data-act="m${i}">${n}<small>${ST(me).taunt ? 'taunted' : m.solo} · PP ${m.cost}</small></button>`
-          : `<button class="btn fm${i} t-${m.type} sup off" data-act="m${i}">${n}<small>2v2 only</small></button>`
-        return `<button class="btn fm${i} t-${m.type}${m.cost > pp ? ' off' : ''}" data-act="m${i}">${n}<small>${m.type.toUpperCase()}${m.hits ? ` · ${m.hits} HITS` : ''}${m.prio ? ' · FIRST' : ''} · ${m.cost ? `PP ${m.cost}` : '+1 PP'}</small></button>`
+        if (m.kind === 'support') return m.solo ? `<button class="btn fm${i} t-${m.type} sup${m.cost > pp || ST(me).taunt ? ' off' : ''}" data-act="m${i}"><b class="mn">${n}</b><small>${ST(me).taunt ? 'taunted' : m.solo} · PP ${m.cost}</small></button>`
+          : `<button class="btn fm${i} t-${m.type} sup off" data-act="m${i}"><b class="mn">${n}</b><small>2v2 only</small></button>`
+        return `<button class="btn fm${i} t-${m.type}${m.cost > pp ? ' off' : ''}" data-act="m${i}"><b class="mn">${n}</b><small>${m.type.toUpperCase()}${m.hits ? ` · ${m.hits} HITS` : ''}${m.prio ? ' · FIRST' : ''} · ${m.cost ? `PP ${m.cost}` : '+1 PP'}</small></button>`
       }).join('') + `<button class="btn fback t-run" data-act="back">◀ BACK</button>`
     }
     function drawBag() {
