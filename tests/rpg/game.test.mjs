@@ -2842,6 +2842,34 @@ test('gym rematches: every leader comes back fully evolved, at your level', asyn
   } finally { await g.close() }
 })
 
+test('Hoenn & Sinnoh gym leader rematches: on the machine in Hoenn & Sinnoh only, once beaten, at the cap there', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(500)
+    const r = await page.evaluate(() => {
+      const v = window.__vvm, m = individual(speciesByName('CHARMANDER'), 60, Math.random); m.hp = m.stats.hp; v.party.splice(0, 9, m)
+      const ids = v.rematchFoes().filter((f) => f.hs).map((f) => f.id)
+      const locked = () => Object.fromEntries(['rematch_gym_16', 'rematch_gym_17', 'rematch_gym_0'].map((k) => [k, v.supLocked(k)]))
+      v.badges.push(0); v.setHsStarted(true)
+      const kj = locked()                                   // in Kanto & Johto: no Hoenn ticket, even once Roxanne's beaten
+      v.hsBadges.push(16); const kjBeaten = locked()
+      v.setRegion('hs'); const hs = locked()                // in Hoenn & Sinnoh: Roxanne's (beaten), not Brawly's (not yet)
+      const cap = v.hsCap(), team = v.rematchTeam(HS_GYMS[0]).map((x) => x.level)
+      v.setHsLive(false); const off = { foes: v.rematchFoes().filter((f) => f.hs).length, locked: v.supLocked('rematch_gym_16') }
+      return { ids, kj, kjBeaten, hs, cap, ace: Math.max(...team), off, talk: HS_GYMS.every((L) => REMATCH_TALK['gym_' + L.gym]?.intro?.length && REMATCH_TALK['gym_' + L.gym].outro.length && REMATCH_TALK['gym_' + L.gym].gloat.length) }
+    })
+    assert.deepEqual(r.ids, Array.from({ length: 16 }, (_, i) => `gym_${16 + i}`), 'a ticket for each of the 16 Hoenn and Sinnoh Gym Leaders')
+    assert.ok(r.talk, 'each has their own rematch words')
+    assert.deepEqual(r.kj, { rematch_gym_16: true, rematch_gym_17: true, rematch_gym_0: false }, 'Kanto & Johto\'s machine: Falkner\'s, not Roxanne\'s')
+    assert.equal(r.kjBeaten.rematch_gym_16, true, 'not even once Roxanne\'s beaten: Hoenn and Sinnoh\'s are sold there only')
+    assert.deepEqual(r.hs, { rematch_gym_16: false, rematch_gym_17: true, rematch_gym_0: false }, 'Hoenn & Sinnoh\'s machine: Roxanne\'s once beaten, not Brawly\'s')
+    assert.ok(r.ace <= r.cap, `Roxanne's rematch ace is at most the level cap there (${r.ace}, cap ${r.cap})`)
+    assert.deepEqual(r.off, { foes: 0, locked: true }, 'with the update off, none at all')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('double battles: every pair is two you can beat, three each at their strongest, a ticket the server knows', async () => {
   const g = await openGame()
   try {

@@ -6911,6 +6911,23 @@ const REMATCH_TALK = {
   gym_13: { intro: ['I knew you would come. I knew you would buy that ticket.', 'I even knew which Pokémon you would lead with. Shall we confirm it?'], outro: ['I saw this ending too. I simply hoped I was wrong.', 'Your strength is beyond my visions.'], gloat: ['As foreseen.', 'You will come back. I have seen that too.'] },
   gym_14: { intro: ['Hah! A rematch! My fire still burns hot!', 'Quiz time: what melts a Champion? My new team, that is!'], outro: ['Hah! I\'m burned out!', 'You answered that quiz perfectly.'], gloat: ['Hah! Hot hot hot!', 'Wrong answer, Champion!'] },
   gym_15: { intro: ["So you've come back to Viridian. Smell ya later? Not yet.", "I've built a new team since you took the EARTH BADGE. This time I'm ready."], outro: ['Tch. I hate that you keep getting stronger.', "Fine. You're the best. For now."], gloat: ["Hah! Told you I'd be ready!", 'Smell ya later, Champion!'] },
+  // Hoenn and Sinnoh's Gym Leaders (HS_GYMS: gym 16 to 31).
+  gym_16: { intro: ['Welcome back. Class is in session again.', "I've rewritten my lesson plan on rock types since you took the STONE BADGE. Pop quiz!"], outro: ['Full marks. Again.', "I'll have to add you to the Trainers' School syllabus."], gloat: ["A failing grade this time, I'm afraid.", 'Review your notes and come back.'] },
+  gym_17: { intro: ['Yo! The swell brought you back to Dewford!', "My crew's been training on the biggest waves of the season. Let's ride!"], outro: ['Whoa! Totally wiped out again!', "You're the real deal. Hang loose!"], gloat: ['Ha! Caught the perfect wave this time!', 'Paddle back out whenever you like.'] },
+  gym_18: { intro: ['Wahahahah! You came back for another jolt, eh?', "I've rewired the whole of Mauville since then. Full power!"], outro: ['Wahahahah! Shocked twice!', 'You keep the lights on in this town, you know that?'], gloat: ['Wahahahah! Overloaded!', 'Come back once you\'ve recharged.'] },
+  gym_19: { intro: ["You're back! I've been practising every day since you beat me.", "Grandpa says my fire burns hotter now. Let's find out!"], outro: ["Ugh! I still tried too hard, didn't I?", 'Next time, I swear, my fire will catch you.'], gloat: ['Ha! Told you I was getting better!', 'Cool off and come back for another round.'] },
+  gym_20: { intro: ['So you came back to Petalburg.', "I've trained my team as a father trains his children: strictly, but with heart. Show me how you've grown."], outro: ["You've grown far beyond what I expected.", "I'm proud to have battled you twice."], gloat: ["Strength isn't everything. Remember that.", 'Train with patience, and come back.'] },
+  gym_21: { intro: ['The winds of Fortree told me you would return.', 'My birds have learned a new dance. Will you watch it closely?'], outro: ['Again you fly higher than my flock.', 'The skies of Fortree are always open to you.'], gloat: ['My birds caught the updraft this time.', 'Rest your wings and come back.'] },
+  gym_22: { intro: ['"Hehehe... We knew you would come back."', '"Our minds are even more in sync now. Can you keep up with two?"'], outro: ['"Lost again... but our timing was perfect!"', '"Then yours was better. We\'ll train harder, together."'], gloat: ['"Two minds, one win."', '"Come back when you can read both of us."'] },
+  gym_23: { intro: ['Ahahaha, you return. Wallace told me you might.', 'Since our last meeting I have refined every illusion. Behold, a new performance!'], outro: ['Magnificent. Your art has deepened.', 'Sootopolis will remember this performance.'], gloat: ['An encore of mine, this time.', 'Polish your technique, and return to the stage.'] },
+  gym_24: { intro: ['Back from the surface, are you? So am I.', "I've dug out rocks from seams nobody's reached before. Let's see you crack these!"], outro: ['Well, I\'ll be. Struck out again.', 'Back down the mine for me. You keep digging too.'], gloat: ['Bedrock holds firm!', 'Come back with a sharper pick.'] },
+  gym_25: { intro: ['Hey, you came back! My garden grew a ton since our battle.', 'These grass types are in full bloom. Get ready!'], outro: ['Whoa, you trimmed us right back again!', 'Come and see the Old Chateau sometime. Or maybe not...'], gloat: ['Ha! Nature found a way again!', 'Grow some more and come back.'] },
+  gym_26: { intro: ["You're back. I've trained barefoot in the snow since we last fought.", "I'm stronger now. I'm sure of it. Fight me!"], outro: ['...I lost again. But my heart feels lighter.', 'Thank you. I needed this battle.'], gloat: ['Training never lies.', 'Toughen up, and come back. I\'ll be waiting.'] },
+  gym_27: { intro: ['Hahahaha! The masked wrestler is back in the ring!', 'A rematch, eh? Then this time CRASHER WAKE goes all out!'], outro: ['Hah! What a match! You flattened me!', "I'll be back in the ring sooner than you think!"], gloat: ['Hahaha! Swept away by the wave!', 'Come back with sturdier legs, champ!'] },
+  gym_28: { intro: ['Ah, bonjour again! You come back to dance with my ghosts, oui?', 'They have learned a new step. Very spooky. Shall we?'], outro: ['Magnifique! You dance even better now.', 'Hearthome will always welcome you.'], gloat: ['The ghosts, they lead the dance this time!', 'Practise your steps, and come back, oui?'] },
+  gym_29: { intro: ['Bwahahaha! Roark told me you were coming!', 'My steel types are forged twice as hard now. Bring everything!'], outro: ['Bwahahaha! Beaten again, fair and square!', "I'll tell Roark you're still the best."], gloat: ['Bwahaha! Steel holds once more!', 'Forge yourself harder and come back.'] },
+  gym_30: { intro: ["Hi again! I've been working on my focus all winter!", "Diamond dust and total concentration. Let's go!"], outro: ['Wow! Your focus beat mine again!', "I'm going to train even harder. I'll be ready next time!"], gloat: ['Brrr! You lost focus this time!', 'Warm up and try again!'] },
+  gym_31: { intro: ["You're back. Good. Sunyshore's been quiet since you left.", 'Let\'s make this one even better than the last.'], outro: ['...Yeah. That was worth the wait.', 'Thanks. I needed a battle like that.'], gloat: ['Hm. Not quite enough spark this time.', 'Come back and try to make me sweat.'] },
   elite_will: { intro: ['A rematch, outside the Indigo Plateau? How irregular.', 'I have trained my psychic team on every continent since. Prepare yourself.'], outro: ['Even my mind could not read you.', 'I shall continue my training. We will meet again.'], gloat: ['My psychic Pokémon saw every move you made.', 'Come back with a clearer mind.'] },
   elite_koga: { intro: ['Fwahahaha! A ninja accepts every challenge.', 'Poison, illusion, confusion: I have refined them all since we last met.'], outro: ['You saw through every illusion.', 'A true master. I shall return to Fuchsia to train.'], gloat: ['Fwahahaha! The ninja way prevails!', 'Even a Champion can be poisoned.'] },
   elite_bruno: { intro: ['I am Bruno of the Elite Four! I trained with my fighting Pokémon day and night!', 'Again! Let our strength speak!'], outro: ['Hoo hah! A splendid battle!', 'My muscles ache with respect.'], gloat: ['Hoo hah! Strength is everything!', 'Train your body as well as your team!'] },
@@ -9335,7 +9352,7 @@ async function run(id) {
   function supLocked(key) {
     if (key === 'dawn_stone') return !HS_LIVE   // it evolves only Hoenn & Sinnoh's Pokémon: with the update (HS_LIVE)
     if (key === 'prestige_token') return !HS_LIVE || !hsStarted   // for Hoenn & Sinnoh: once you've been there, with the update on
-    if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r || !r.beaten() }
+    if (key.startsWith('rematch_')) { const r = rematchOf(key.slice(8)); return !r || !r.beaten() || (!!r.hs && !inHS()) }   // Hoenn and Sinnoh's leaders: on the machine there only
     if (key.startsWith('double_')) { const p = pairOf(key.slice(7)); return !p || !p.beaten() }
     if (key === 'gym_summon') return !gymOpen()
     if (key === 'elite_ticket') return !leagueNow()
@@ -12681,7 +12698,9 @@ async function run(id) {
   /* ══════════ rematch tickets ══════════ */
   /*
    * A rematch with someone you've beaten: a Gym Leader, a Johto or Kanto
-   * Elite Four member, Red or Alex. Each has a ticket on the machine's shelf
+   * Elite Four member, Red or Alex. Hoenn and Sinnoh's Gym Leaders too (v152),
+   * with the update on, and only on the machine there (Alex, 2026-12-20: their
+   * tickets are left off the shelf in Kanto & Johto, supLocked). Each has a ticket on the machine's shelf
    * (v89: its own supply, 1 token, at random on the shelf everyone shares),
    * only for sale to those who've beaten them (the server checks the battle's
    * milestone; the tile is greyed out first). In the Bag, a ticket challenges
@@ -12703,6 +12722,8 @@ async function run(id) {
       ...ELITE.map((L, j) => ({ id: `elite_${L.short.toLowerCase()}`, T: L, beaten: () => champion || eliteStep > j })),
       ...KANTO_ELITE.map((L, j) => ({ id: `kanto_${L.short.toLowerCase()}`, T: L, beaten: () => redBeaten || kantoStep > j })),
       { id: 'alex', T: alex, beaten: () => rivalStep >= 1 },
+      // Hoenn and Sinnoh's Gym Leaders (gym_16 to gym_31): with the update (HS_LIVE), sold only on the machine there (supLocked).
+      ...(HS_LIVE ? HS_GYMS.map((L) => ({ id: `gym_${L.gym}`, T: L, hs: true, beaten: () => hsBadges.includes(L.gym) })) : []),
     ]
   }
   const rematchOf = (id) => rematchFoes().find((r) => r.id === id) ?? null
@@ -12711,7 +12732,8 @@ async function run(id) {
   const rematchItem = (id) => { const r = rematchOf(id); if (!r) return null
     return (ITEMS[rematchKey(id)] ??= { name: `${r.T.short} REMATCH`, sub: `${r.T.full}: 1v1 or 2v2`, cls: 't-summon', rematch: id }) }
   function rematchTeam(L) {
-    const ace = Math.min(LEVEL_CAP, trainerLevel() + 2), lv = leaderLevels({ ...L, min: ace, low: Math.max(2, ace - 6) })
+    // A Hoenn or Sinnoh leader's ace is at most the level cap there.
+    const ace = Math.min(L.hs ? levelCap() : LEVEL_CAP, trainerLevel() + 2), lv = leaderLevels({ ...L, min: ace, low: Math.max(2, ace - 6) })
     return teamFor(L, rand).map((name, i) => {
       const f = finalForm(name), m = individual(DATA.trainer.find((t) => t.name === f) ?? speciesByName(f), lv[i], rand)
       for (const k of STAT_KEYS) m.ivs[k] = Math.max(25, m.ivs[k])
@@ -16183,7 +16205,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
