@@ -250,8 +250,15 @@ body.hs .tool .n { background: #2563eb; }
 .rps s { grid-column: 1 / -1; text-decoration: none; font-size: 10px; letter-spacing: .04em; color: #e2e8f0; min-height: 12px; }
 .rps.shoot { border-color: #fde047; } .rps.shoot s { color: #fde047; }
 .rps.won { border-color: #22c55e; } .rps.won s { color: #86efac; } .rps.lost { border-color: #ef4444; } .rps.lost s { color: #fca5a5; } .rps.tie s { color: #7dd3fc; }
-#pPad.rps .pad .rpsk { display: flex; flex-direction: column; align-items: center; line-height: 1; font-size: 22px; }
-#pPad.rps .pad .rpsk small { font-size: 9px; margin-top: 2px; letter-spacing: .03em; }
+#pPad.rpspad .pad .rpsk { display: flex; flex-direction: column; align-items: center; line-height: 1; font-size: 22px; }
+#pPad.rpspad .pad .rpsk small { font-size: 9px; margin-top: 2px; letter-spacing: .03em; }
+#pPad.rpspad .pd { display: none; } #pPad.rpspad .pl { left: 44px; } #pPad.rpspad .pu { left: 121px; } #pPad.rpspad .pr { left: 198px; }   /* the three hands, centred */
+#pPad.rpspad .padcue { top: 40px; height: 30px; }
+/* The decision timer: fills through ROCK… PAPER… SCISSORS…, then drains from SHOOT! (yellow) for the moment you have to throw in. */
+.rpsbar { position: absolute; left: 44px; width: 225px; top: 74px; height: 9px; border-radius: 5px; background: rgb(0 0 0 / .4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); overflow: hidden; pointer-events: none; }
+.rpsbar i { display: block; height: 100%; width: 0; background: #94a3b8; border-radius: 5px; }
+.rpsbar.go i { background: linear-gradient(90deg, #ef4444, #fde047 35%); } .rpsbar.done { opacity: .35; }
+.rps .rpsbar { position: static; grid-column: 1 / -1; width: 100%; height: 5px; margin-top: 3px; }
 .track .dot { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 .track.on .dot { background: #fde047; box-shadow: 0 0 12px #fde047; }
 /* The punches: a power gauge, its needle swinging end to end; stop it in the red. */
@@ -1487,6 +1494,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=c7524a9ad1"></script>
+<script src="/rpg/game.js?v=d3978423bb"></script>
 </body>
 </html>

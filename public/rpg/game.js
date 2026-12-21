@@ -14014,10 +14014,12 @@ async function run(id) {
   async function rpsGame(cx, cy, tight = 1, defending = false) {
     const pad = $('pPad'), btns = ['.pl', '.pu', '.pr'].map((s) => pad.querySelector(s)), was = btns.map((b) => b.innerHTML)
     btns.forEach((b, i) => { b.innerHTML = `<span class="rpsk">${RPS.hands[i]}<small>${RPS.words[i]}</small></span>` })
-    const cue = $('padCue'); panel('pPad'); pad.classList.add('pick', 'rps')
+    const cue = $('padCue'); panel('pPad'); pad.classList.add('pick', 'rpspad')
     const box = document.createElement('div'); box.className = 'rps' + (defending ? ' defend' : ''); box.style.left = onScreen(cx - 60, 120) + 'px'; box.style.top = Math.max(4, cy - 92) + 'px'
     box.innerHTML = `<i class="its">${RPS.hands[0]}</i><b>VS</b><i class="mine">${RPS.hands[0]}</i><s></s>`; fx.appendChild(box); aimFx(box)
     const [its, , mine, call] = box.children
+    // The timer: it fills through the count, then, from SHOOT, drains over the moment you have to throw in. One over the buttons, one in the box.
+    const bars = [pad, box].map((p) => { const b = document.createElement('div'); b.className = 'rpsbar'; b.innerHTML = '<i></i>'; p.appendChild(b); return b })
     let out = 'late'
     try {
       const BEAT = RPS.beat * paceOf(tight), t0 = performance.now() + 350, shootAt = t0 + 3 * BEAT, closeAt = shootAt + RPS.window * tight
@@ -14031,9 +14033,11 @@ async function run(id) {
           if (n < 3) { sfx('select'); for (const h of [its, mine]) anim(h, [{ transform: 'translateY(0)' }, { transform: 'translateY(-7px)' }, { transform: 'translateY(0)' }], { duration: BEAT * 0.6 }) }
           else box.classList.add('shoot')
         }
+        const k = now < shootAt ? Math.max(0, (now - t0) / (shootAt - t0)) : Math.max(0, 1 - (now - shootAt) / (closeAt - shootAt))
+        for (const b of bars) { b.classList.toggle('go', now >= shootAt); b.firstChild.style.width = (k * 100).toFixed(1) + '%' }
         await W(12)
       }
-      off()
+      off(); for (const b of bars) b.classList.add('done')
       if (pick == null) { call.textContent = 'TOO SLOW'; box.classList.add('lost'); pop('TOO SLOW', cx, cy - 70, 'red small'); sfx('flinch'); await W(560) }
       else {
         const early = pickT < shootAt
@@ -14047,7 +14051,7 @@ async function run(id) {
         await W(560)
       }
     } finally {
-      await W(200); panel(null); pad.classList.remove('pick', 'rps'); btns.forEach((b, i) => { b.innerHTML = was[i] }); box.remove()
+      await W(200); panel(null); pad.classList.remove('pick', 'rpspad'); btns.forEach((b, i) => { b.innerHTML = was[i] }); for (const b of bars) b.remove(); box.remove()
     }
     return out
   }

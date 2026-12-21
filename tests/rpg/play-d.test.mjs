@@ -457,7 +457,9 @@ test('a foe\'s one-hit KO move, played: a wild Dugtrio\'s Fissure, dodged by bea
       const said = window.__said = [], msg = document.getElementById('msg')
       new MutationObserver(() => { if (said.at(-1) !== msg.textContent) said.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
     })
-    assert.ok(await bot.encounter('wild', 40) || true)
+    assert.ok(await bot.encounter('wild', 0), 'a wild battle started')
+    // Its turns until it has used Fissure (a status move, Sand Attack, can come first now and then), and the throw is done.
+    for (let i = 0; i < 150 && !(await page.evaluate(() => window.__said.some((l) => /FISSURE.*missed|one-hit KO!|failed/.test(l)))); i++) await bot.step()
     const said = await page.evaluate(() => window.__said)
     assert.ok(said.some((l) => /DUGTRIO used.*FISSURE!/.test(l)), `the wild Dugtrio used Fissure: ${said.filter((l) => /used/.test(l)).slice(0, 4).join(' | ')}`)
     assert.ok(said.some((l) => /FISSURE.*missed PIKACHU/.test(l)), `beating its hand, Pikachu dodged it: ${said.filter((l, i) => !(said[i + 1] ?? '').startsWith(l)).join(' | ')}`)
