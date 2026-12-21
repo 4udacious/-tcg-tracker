@@ -6965,9 +6965,16 @@ const ALEX = {
   notes: ['Take these too: my notes on guard, heavy blows and stun, and an IRON DEFENSE disc.', 'Tap the notes in your Bag any time you want to spar with me and Porygon.'],
   lost: ['Ah, they got us this time.', "Heal up and we'll go again. I'm not going anywhere."],
   // Your first trip to Hoenn and Sinnoh.
-  hoenn: ["Hoenn! And Sinnoh's just past it. I wondered when you'd turn up.", 'Heads up: levels start over here. A Pokémon above the level cap sits out until you earn badges.',
+  // With the level cap (hsCap) explained: what it is, what it stops, how it rises, and where to see it.
+  hoenn: (cap) => ["Hoenn! And Sinnoh's just past it. I wondered when you'd turn up.", `Heads up: levels start over here. There's a level cap, Lv ${cap} for now.`,
+    'A Pokémon above it sits out in the Box, and nothing gains EXP past it.', 'Not even a Rare Candy gets you over it.',
+    "Every badge raises it to the next Gym Leader's level.", "It's gone once you're Sinnoh's Champion. Your PARTY screen always shows it.",
     "So you'll want a new partner. Pick one!"],
   hoennPicked: (name) => [`${name}! Good pick.`, "Your old team's still with you. Every badge here raises the cap, and they'll be back in it before you know it."],
+  // Then the difficulty (DIFFICULTY), picked with him (hsDifficulty).
+  difficulty: ['One more thing: trainers out here hit hard. How tough do you want them?', 'Easy, Normal or Hard. Hard brings shiny Pokémon more often!'],
+  difficultyPicked: (mode) => [`${{ easy: 'Easy', normal: 'Normal', hard: 'Hard' }[mode]} it is.${mode === 'hard' ? ' Brave!' : ''}`,
+    'Change it any time in Settings, under Battles → Difficulty. It counts from your next battle.'],
 }
 /*
  * ══════════ Alex, the rival ══════════
@@ -9118,7 +9125,7 @@ async function run(id) {
 
   function cap(tag, text) { $('cap').innerHTML = `<b>${tag}</b><p>${text}</p>` }
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
-  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk']) $(p).style.display = p === name ? 'block' : 'none' }
+  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk', 'pDiff']) $(p).style.display = p === name ? 'block' : 'none' }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
   function lockDefend(mon, broken = false) {
     const on = !!mon && (cantDefend(mon) || broken)
@@ -12487,17 +12494,46 @@ async function run(id) {
     const A = { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body }   // in his Hoenn & Sinnoh look
     Sound.music('vs')
     await wipeTrainer(async () => { setScene(SCALPER_SCENES, sceneRoll); showLayer('battle') })
-    await trainerOn(A); await talk(A, ALEX.hoenn); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoenn(hsCap())); await trainerOff()
     const me = await pickStarter(2)
     party.unshift(me)
     const boxed = boxOverCap(); if (party.length > 6) toBox(party.pop())
     renderTools()
     await summary(me, `A fresh start: Lv ${me.level}, under the Lv ${hsCap()} cap here.`, `${me.name} joined your party!`, 'It leads your party in Hoenn and Sinnoh.')
     if (boxed) { await say(boxedLine(boxed), 'They\'ll be waiting there.', 900); feed(`<b>You</b>: ${boxedLine(boxed)}`) }
-    await trainerOn(A); await talk(A, ALEX.hoennPicked(me.name)); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoennPicked(me.name))
+    await talk(A, ALEX.difficulty)
+    const mode = await hsDifficulty()
+    await talk(A, ALEX.difficultyPicked(mode)); await trainerOff()
     hsStarted = true
     feed(`<b>You</b> picked ${me.name} for Hoenn and Sinnoh.`)
     Sound.stopMusic(); await backToMachine('idle')
+  }
+  /**
+   * Alex has you pick the difficulty (DIFFICULTY) on your first trip to Hoenn and Sinnoh: Easy, Normal or Hard, the
+   * one already set lit. A tap picks; ◀ ▶ and A from the keyboard. It's the same setting as Settings → Battles →
+   * Difficulty (tcg-settings, lib/settings.ts), which the app picks up from the storage event. Returns the mode.
+   */
+  async function hsDifficulty() {
+    const modes = ['easy', 'normal', 'hard']
+    let sel = modes.indexOf(difficultyMode()); if (sel < 0) sel = 1
+    const pd = $('pDiff'), draw = () => pd.querySelectorAll('[data-diff]').forEach((b, i) => b.classList.toggle('sel', i === sel))
+    draw(); panel('pDiff'); msg0('Pick a difficulty.', 'You can change it later in Settings.')
+    let tapped = null
+    const onTap = (e) => { const b = e.target.closest('[data-diff]'); if (!b || MODE !== 'play' || !live()) return; e.preventDefault(); hot(b); tapped = modes.indexOf(b.dataset.diff); press('a'); release('a') }
+    pd.addEventListener('pointerdown', onTap)
+    try {
+      for (;;) {
+        const b = await waitFor(['a', 'left', 'right'])
+        if (b === 'a') { if (tapped != null) sel = tapped; break }
+        sel = (sel + (b === 'left' ? 2 : 1)) % 3; sfx('move'); draw()
+      }
+    } finally { pd.removeEventListener('pointerdown', onTap) }
+    sfx('select'); panel(null); msg0('', '')
+    const mode = modes[sel]
+    try { const st = JSON.parse(localStorage.getItem('tcg-settings') || '{}'); localStorage.setItem('tcg-settings', JSON.stringify({ ...st, difficulty: mode })) } catch {}
+    feed(`<b>You</b> set the difficulty to ${mode.toUpperCase()}.`)
+    return mode
   }
   $('travelBar') && ($('travelBar').onclick = (e) => { e.stopPropagation(); if (MODE !== 'play' || busy || !live()) return; guard(regionTrip)() })
   async function dailyEncounter(state = 'in') {
