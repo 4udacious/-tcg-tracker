@@ -356,3 +356,54 @@ test('Silver after Wallace: Hoenn\'s Champion keeps the ticket for him, the ladd
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('moves that take PP, played: a foe\'s SPITE cuts your PP bar, its EERIE SPELL drains it on a clean hit, and yours steals PP back', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      window.__vvm.setHsLive(true)
+      MOVEDEX['EERIE SPELL'].cost = 0   // affordable whatever Spite and the foe's Eerie Spell leave, so it's used every turn
+      const m = individual(speciesByName('SNORLAX'), 30, Math.random); learnAtLevel(m)
+      m.moves = ['TACKLE', 'EERIE SPELL']; if (!m.learned.includes('EERIE SPELL')) m.learned.push('EERIE SPELL')
+      // Paralyzed: it can't parry, dodge or jump, so the foe's EERIE SPELL lands clean. Hits of 1 or 2, so the foe lives to use it.
+      Object.assign(m.stats, { hp: 3000, atk: 1, spa: 1 }); m.hp = m.stats.hp; m.status = 'par'
+      window.__vvm.party.splice(0, 9, m)
+      window.__forceWild = 'DUSKULL'; window.__forceStatusMove = true; FOE_STATUS_BY_SPECIES.DUSKULL = 'SPITE'; WILD_MOVES.ghost = [EERIE_FOE]
+      // Every line and pop as it appears (a quick pop can come and go between the bot's steps).
+      const seen = window.__seen = [], msg = document.getElementById('msg')
+      new MutationObserver(() => { if (seen.at(-1) !== msg.textContent) seen.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('pop')) seen.push(n.textContent) }).observe(document.getElementById('fx'), { childList: true })
+    })
+    bot.want = ['EERIE SPELL']
+    // Played until all four have happened (the battle itself can go on: the Duskull barely gets scratched).
+    const all = [/DUSKULL used\s*SPITE!/, /SPITE\s*cut your PP by [12]!/, /EERIE SPELL\s*drained\s*1 of your PP!/, /\+1 PP STOLEN/]
+    const foeName = () => page.evaluate(() => window.__battleFoe?.()?.name)
+    for (let tries = 0; tries < 3; tries++) {   // (a roaming legendary can turn up instead: then it's played out, and again)
+      for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+      await page.selectOption('#nextTap', 'wild'); await page.evaluate(() => document.activeElement?.blur())
+      for (let t = 0; t < 5 && !(await bot.inBattle()); t++) { await page.evaluate(() => document.getElementById('home').click()); for (let i = 0; i < 25 && !(await bot.inBattle()); i++) await bot.step() }
+      if ((await foeName()) === 'DUSKULL') break
+      for (let i = 0; i < 300 && (await bot.inBattle()); i++) await bot.step()
+    }
+    assert.equal(await foeName(), 'DUSKULL', 'a wild Duskull battle started')
+    let log = []
+    for (let i = 0; i < 400 && (await bot.inBattle()); i++) { await bot.step(); log = await page.evaluate(() => window.__seen); if (all.every((re) => log.some((l) => re.test(l)))) break }
+    assert.ok(log.some((l) => /DUSKULL used\s*SPITE!/.test(l)), `the Duskull used Spite: ${[...new Set(log.filter((l) => /!$/.test(l)))].slice(0, 14).join(' | ')}`)
+    assert.ok(log.some((l) => /SPITE\s*cut your PP by [12]!/.test(l)), `Spite cut your PP: ${log.filter((l) => /SPITE/.test(l)).slice(0, 3).join(' | ')}`)
+    assert.ok(log.some((l) => /EERIE SPELL\s*drained\s*1 of your PP!/.test(l)), 'its Eerie Spell drained your PP on a clean hit')
+    assert.ok(log.some((l) => /\+1 PP STOLEN/.test(l)), `your Eerie Spell stole PP: ${log.filter((l) => /SNORLAX used|PP/.test(l)).slice(0, 12).join(' | ')}`)
+    // With the update off, nobody learns or uses either.
+    const off = await page.evaluate(() => {
+      window.__vvm.setHsLive(false)
+      const r = { gastly: levelMoves(individual(speciesByName('GASTLY'), 40, Math.random)).some(([, n]) => n === 'SPITE'), strong: strongMoves({ types: ['ghost'] }).some((mv) => mv.ppSteal),
+        foe: foeStatusMove(individual(speciesByName('SHUPPET'), 40, Math.random), () => 0.9, false) }
+      window.__vvm.setHsLive(true)
+      return { ...r, gastlyOn: levelMoves(individual(speciesByName('GASTLY'), 40, Math.random)).some(([, n]) => n === 'SPITE'), strongOn: strongMoves({ types: ['ghost'] }).some((mv) => mv.ppSteal),
+        spiteNoPP: moveWorks('SPITE', individual(speciesByName('SHUPPET'), 40, Math.random), individual(speciesByName('PIKACHU'), 40, Math.random), () => ({}), { pp: 0 }) }
+    })
+    assert.deepEqual(off, { gastly: false, strong: false, foe: off.foe === 'SPITE' ? 'never' : off.foe, gastlyOn: true, strongOn: true, spiteNoPP: false })
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})

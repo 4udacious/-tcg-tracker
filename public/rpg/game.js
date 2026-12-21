@@ -4392,6 +4392,7 @@ function foeStatusMove(m, r, hard = false, works = () => true) {
   if (FOE_STATUS_BY_SPECIES[m.name]) options.push([FOE_STATUS_BY_SPECIES[m.name], true])
   if (hard && STAT_BY_TYPE[t]) options.push([STAT_BY_TYPE[t], false])
   if (STATUS2_BY_TYPE[t]) options.push([STATUS2_BY_TYPE[t], false])
+  if (m.types.includes('ghost')) options.push(['SPITE', false])   // (the Hoenn & Sinnoh update's: your PP bar −2)
   if (t === 'normal') options.push([r() < 0.5 ? 'GROWL' : 'TAIL WHIP', false])
   options.push([statusOf(m), true])
   const ok = options.filter(([n]) => works(n) && (HS_LIVE || !HS_NEW_MOVES.has(n)))   // (none of the Hoenn & Sinnoh update's moves while it's off)
@@ -4423,6 +4424,7 @@ function moveWorks(name, user, target, S, field = {}) {
     }
     case 'weather': return field.weather !== mv.weather && !weatherChip(mv.weather, user)   // no sandstorm from a foe it would hurt
     case 'screen': return !field[mv.screen]
+    case 'spite': return field.pp == null || field.pp > 0   // a foe's: only while you have PP to lose
     default: return true
   }
 }
@@ -4503,6 +4505,8 @@ HS_NEW_MOVES.add('SANDSTORM').add('HAIL')   // they come with the Hoenn & Sinnoh
  *    attack it can use asleep.
  *  · WISH: half the user's max HP, at the end of next turn, to whoever is out.
  *  · DISABLE: the foe can't use its last move for 3 turns.
+ *  · SPITE (Hoenn & Sinnoh): a foe's takes 2 of your PP; yours runs the foe's
+ *    last move out of PP for 2 turns.
  *  · MEAN LOOK: the foe can't flee (a roaming legendary stays put).
  *  · PERISH SONG: every Pokémon on the field faints in 3 turns unless it switches out.
  *  · BATON PASS: switches out, and the next one keeps the stat changes.
@@ -4584,7 +4588,7 @@ const weatherChip = (w, m) => (WEATHER_SAFE[w] && m.hp > 0 && !WEATHER_SAFE[w].s
 const FIELD_EFFECTS = ['stat', 'protect', 'counter', 'weather', 'screen', 'taunt']
 /** How a move with its own `input` is landed, for the Box. */
 const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat', vanish: 'tap as its shadow flickers in', pick: 'press the glowing stone', swing: 'stop the needle in the red', dash: 'tap A on the green light', chomp: 'tap as the jaws snap shut', gust: 'tap as each one reaches the target', rps: 'rock paper scissors: win and it\'s a one-hit KO' }
-const SPECIAL_EFFECTS = ['metronome', 'sketch', 'transform', 'curse', 'rest', 'wish', 'disable', 'trap', 'perish', 'baton', 'conversion', 'teleport']
+const SPECIAL_EFFECTS = ['metronome', 'sketch', 'transform', 'curse', 'rest', 'wish', 'disable', 'trap', 'perish', 'baton', 'conversion', 'teleport', 'spite']
 /** Protect used again straight after: only a third of the time (a ninth the time after that…). */
 const protectWorks = (t, r) => r() < 1 / 3 ** (t.protectRun ?? 0)
 /** Can `m` take this status right now? (Not if it already has one, or its type is immune.) */
@@ -5072,6 +5076,9 @@ const HS_ATTACKS = {
   'CRUSH GRIP':     { type: 'normal', power: 90, cat: 'phys', cost: 3, fx: 'dash', snd: 'crunch', input: 'mash' },
   'MIST BALL':      { type: 'psychic', power: 70, cat: 'spec', cost: 2, fx: 'spray', snd: 'shadow' },
   'LUSTER PURGE':   { type: 'psychic', power: 70, cat: 'spec', cost: 2, fx: 'spray', snd: 'shadow' },
+  // `ppSteal`: a hit that lands takes that much PP. Yours steals it for your PP bar; a foe's, landed on you
+  // clean (not parried, dodged or jumped), takes it from your bar.
+  'EERIE SPELL':    { type: 'psychic', power: 80, cat: 'spec', cost: 3, fx: 'spray', snd: 'shadow', ppSteal: 1, sub: 'steals 1 PP' },
 }
 for (const n of Object.keys(HS_ATTACKS)) if (!MOVEDEX[n] && !SUPPORT[n]) HS_NEW_MOVES.add(n)   // (the ones the game didn't have)
 Object.assign(MOVEDEX, HS_ATTACKS)
@@ -5298,6 +5305,9 @@ const HS_SUPPORT = {
   'FAKE TEARS':   { type: 'dark', target: 'foe', effect: 'stat', stages: { spd: -2 }, prio: 0, cost: 1, sub: "foe's SP.D ▼2", solo: "foe's SP.D ▼2" },
   'METAL SOUND':  { type: 'steel', target: 'foe', effect: 'stat', stages: { spd: -2 }, prio: 0, cost: 1, sub: "foe's SP.D ▼2", solo: "foe's SP.D ▼2" },
   'DARK VOID':    { type: 'dark', target: 'foe', effect: 'status', status: 'slp', chance: 0.6, prio: 0, cost: 2, sub: 'puts the foe to sleep', solo: 'sleep' },
+  // SPITE (specialMove / specialDuo): from a foe, it cuts your PP bar by 2; from you (foes have no PP bar), the foe's
+  // last move runs out of PP and can't be used for 2 turns.
+  SPITE:          { type: 'ghost', target: 'foe', effect: 'spite', prio: 0, cost: 1, sub: "foe's last move out of PP · 2 turns", solo: 'foe move: 0 PP' },
 }
 for (const n of Object.keys(HS_SUPPORT)) if (!MOVEDEX[n] && !SUPPORT[n]) HS_NEW_MOVES.add(n)
 Object.assign(SUPPORT, HS_SUPPORT)
@@ -5318,6 +5328,7 @@ Object.assign(SUPPORT, HS_SUPPORT)
     'EXTREME SPEED': [], 'SUCKER PUNCH': ['ghost', 'poison', 'fighting'], 'AQUA TAIL': ['dragon', 'normal', 'ground'], 'DRAGON RUSH': [],
     'ROOST': [], CHARM: ['normal'], 'FAKE TEARS': ['normal', 'fairy'], 'METAL SOUND': ['electric'], MOONLIGHT: ['dark', 'psychic'],
     'MORNING SUN': ['fire', 'psychic'], SYNTHESIS: [], 'ROCK POLISH': ['steel', 'ground'], 'COSMIC POWER': ['fairy'], 'ACID ARMOR': ['water'],
+    SPITE: ['dark'], 'EERIE SPELL': ['ghost', 'fairy'],
   }
   for (const n of [...Object.keys(HS_ATTACKS), ...Object.keys(HS_SUPPORT)]) {
     if (OWN.includes(n)) { DISC_RULES[n] = { types: [], species: [] }; continue }
@@ -5341,6 +5352,9 @@ for (const [move, names] of Object.entries({
   'HYDRO CANNON': ['BLASTOISE', 'FERALIGATR', 'SWAMPERT', 'EMPOLEON', 'SAMUROTT', 'GRENINJA', 'PRIMARINA', 'INTELEON', 'QUAQUAVAL'],
   'FRENZY PLANT': ['VENUSAUR', 'MEGANIUM', 'SCEPTILE', 'TORTERRA', 'SERPERIOR', 'CHESNAUGHT', 'DECIDUEYE', 'RILLABOOM', 'MEOWSCARADA'],
 })) for (const n of names) (SPECIES_MOVES[n] ??= []).push([65, move])
+/* SPITE, by level as in the games (Gen 4), for the Ghost types that learn it. EERIE SPELL is a disc only. */
+for (const [n, lv] of Object.entries({ GASTLY: 12, HAUNTER: 12, GENGAR: 12, MISDREAVUS: 14, MISMAGIUS: 2, SHUPPET: 16, BANETTE: 16, SPIRITOMB: 2, SABLEYE: 29 }))
+  (SPECIES_MOVES[n] ??= []).push([lv, 'SPITE'])
 // While the Hoenn & Sinnoh update is off (HS_LIVE), none of its new moves are learned by level: they're there to
 // catch up on (catchUpMoves) once it's on.
 {
@@ -6491,6 +6505,8 @@ for (const T of NEW_CREW) {
   const k = T.short.toLowerCase()
   Object.assign(ART, { [T.vs]: `/rpg/a/crew-${k}-vs.jpg`, [T.face]: `/rpg/a/crew-${k}-face.jpg`, [T.body]: `/rpg/a/crew-${k}-body.webp`, [T.down]: `/rpg/a/crew-${k}-down.webp`, [T.faceDown]: `/rpg/a/crew-${k}-facedown.jpg` })
 }
+/* Recropped pictures: ?v= so browsers holding the week-long cached copy fetch the new one. */
+ART[MAX.faceDown] += '?v=2'   // Max's loss portrait, moved down to show his face
 /*
  * The drawn characters (public/characters/catalog.json, the ones members pick their picture from: LOOK) are everyday
  * trainers too, in every colourway nobody has picked: drawnTrainer() dresses MALIK as one of them each time he turns
@@ -8661,6 +8677,9 @@ const LAST_MON = ["It's all up to you, {mon}!", "{mon}, show them why you're my 
  * (the wild sets top out around 40 power, which barely scratches a Lv 55+
  * party). Each set has one move along the ground, to jump.
  */
+/* A strong Psychic or Ghost foe's EERIE SPELL: a hit you don't parry, dodge or jump takes 1 of your PP (`ppSteal`). It
+   comes with the Hoenn & Sinnoh update (`hs`): while that's off, strongMoves and pairMoves leave it out. */
+const EERIE_FOE = S_('EERIE SPELL', 'psychic', 55, 'spec', 'shadow', { ranged: true, ppSteal: 1, hs: true })
 const STRONG_MOVES = {
   normal:   [S_('BODY SLAM', 'normal', 70, 'phys', 'thud'), L_('RAPID SPIN', 'normal', 50, 'phys', 'roll', 'thud'), S_('QUICK ATTACK', 'normal', 40, 'phys', 'whoosh', { fast: true }), S_('HYPER BEAM', 'normal', 90, 'spec', 'zap', { ranged: true, charge: true })],
   fighting: [S_('CROSS CHOP', 'fighting', 75, 'phys', 'thud'), L_('LOW SWEEP', 'fighting', 55, 'phys', 'sweep', 'thud'), S_('MACH PUNCH', 'fighting', 40, 'phys', 'thud', { fast: true })],
@@ -8669,20 +8688,27 @@ const STRONG_MOVES = {
   ground:   [L_('EARTHQUAKE', 'ground', 70, 'phys', 'quake', 'quake'), S_('DIG', 'ground', 65, 'phys', 'thud'), S_('MUD SHOT', 'ground', 55, 'spec', 'whoosh', { ranged: true })],
   rock:     [S_('STONE EDGE', 'rock', 80, 'phys', 'thud'), S_('ROCK SLIDE', 'rock', 65, 'phys', 'thud', { ranged: true }), L_('ROLLOUT', 'rock', 30, 'phys', 'roll', 'thud', { hits: 3 })],
   bug:      [S_('BUG BUZZ', 'bug', 70, 'spec', 'whoosh', { ranged: true }), S_('X-SCISSOR', 'bug', 65, 'phys', 'whoosh'), S_('PIN MISSILE', 'bug', 25, 'phys', 'whoosh', { hits: 3 })],
-  ghost:    [S_('SHADOW BALL', 'ghost', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('SHADOW SNEAK', 'ghost', 40, 'phys', 'shadow', 'shadow', { fast: true }), S_('HEX', 'ghost', 60, 'spec', 'shadow', { ranged: true })],
+  ghost:    [S_('SHADOW BALL', 'ghost', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('SHADOW SNEAK', 'ghost', 40, 'phys', 'shadow', 'shadow', { fast: true }), S_('HEX', 'ghost', 60, 'spec', 'shadow', { ranged: true }), EERIE_FOE],
   steel:    [S_('IRON HEAD', 'steel', 70, 'phys', 'thud'), S_('FLASH CANNON', 'steel', 70, 'spec', 'whoosh', { ranged: true }), L_('BULLDOZE', 'ground', 50, 'phys', 'quake', 'quake')],
   fire:     [S_('FLAMETHROWER', 'fire', 70, 'spec', 'whoosh', { ranged: true }), L_('FLAME WHEEL', 'fire', 50, 'phys', 'roll', 'whoosh'), S_('FIRE FANG', 'fire', 60, 'phys', 'crunch')],
   water:    [L_('SURF', 'water', 65, 'spec', 'wave', 'whoosh'), S_('WATERFALL', 'water', 70, 'phys', 'whoosh'), S_('AQUA JET', 'water', 40, 'phys', 'whoosh', { fast: true })],
   grass:    [S_('ENERGY BALL', 'grass', 70, 'spec', 'whoosh', { ranged: true }), L_('GRASS KNOT', 'grass', 55, 'spec', 'vines', 'thud'), S_('RAZOR LEAF', 'grass', 55, 'phys', 'whoosh', { ranged: true })],
   electric: [S_('THUNDERBOLT', 'electric', 70, 'spec', 'zap', { ranged: true }), L_('DISCHARGE', 'electric', 55, 'spec', 'current', 'zap'), S_('SPARK', 'electric', 55, 'phys', 'zap')],
-  psychic:  [S_('PSYCHIC', 'psychic', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('PSYWAVE', 'psychic', 50, 'spec', 'wave', 'shadow'), S_('PSYBEAM', 'psychic', 55, 'spec', 'shadow', { ranged: true })],
+  psychic:  [S_('PSYCHIC', 'psychic', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('PSYWAVE', 'psychic', 50, 'spec', 'wave', 'shadow'), S_('PSYBEAM', 'psychic', 55, 'spec', 'shadow', { ranged: true }), EERIE_FOE],
   ice:      [S_('ICE BEAM', 'ice', 70, 'spec', 'whoosh', { ranged: true }), S_('ICE SHARD', 'ice', 40, 'phys', 'whoosh', { fast: true }), L_('BULLDOZE', 'ground', 50, 'phys', 'quake', 'quake')],
   dragon:   [S_('DRAGON PULSE', 'dragon', 70, 'spec', 'shadow', { ranged: true }), S_('DRAGON CLAW', 'dragon', 70, 'phys', 'whoosh'), L_('TWISTER', 'dragon', 45, 'spec', 'wave', 'whoosh'), S_('OUTRAGE', 'dragon', 80, 'phys', 'thud', { rampage: true })],
   dark:     [S_('CRUNCH', 'dark', 70, 'phys', 'crunch'), S_('FEINT ATTACK', 'dark', 55, 'phys', 'whoosh'), L_('SUCKER PUNCH', 'dark', 45, 'phys', 'shadow', 'shadow', { fast: true })],
   fairy:    [S_('MOONBLAST', 'fairy', 70, 'spec', 'whoosh', { ranged: true }), S_('DAZZLING GLEAM', 'fairy', 60, 'spec', 'whoosh', { ranged: true }), L_('DRAINING KISS', 'fairy', 45, 'spec', 'wave', 'whoosh', { drain: 0.75 })],
 }
 /** A Kanto leader's Pokémon's moves (not their ace's: that's the leader's `sig`). */
-const strongMoves = (m) => STRONG_MOVES[m.types[0]] ?? STRONG_MOVES.normal
+/** PP lost (SPITE, EERIE SPELL): the PP bar shudders and flashes violet. */
+function ppDrainFx(el) {
+  if (!el) return
+  el.animate([{ transform: 'translateX(0)', filter: 'none' }, { transform: 'translateX(-4px)', filter: 'drop-shadow(0 0 6px #a855f7) saturate(.3)', offset: .25 },
+    { transform: 'translateX(4px)', filter: 'drop-shadow(0 0 6px #a855f7) saturate(.3)', offset: .5 }, { transform: 'translateX(-2px)', offset: .75 }, { transform: 'translateX(0)', filter: 'none' }], { duration: 420 })
+}
+const hsMovesOnly = (list) => (HS_LIVE ? list : list.filter((mv) => !mv.hs))
+const strongMoves = (m) => hsMovesOnly(STRONG_MOVES[m.types[0]] ?? STRONG_MOVES.normal)
 
 /** The last form a species evolves into (by level, stone, cord or Bond), as far as the game has it. */
 function finalForm(name) {
@@ -8817,7 +8843,7 @@ function pairTeam(T, lv, r = Math.random) {
 }
 /** A pair member's attacks: their own Pokémon's, a leader's strong moves of both its types, and the ace's signature moves. */
 function pairMoves(T, m, ace) {
-  const all = [...(T.movesFor?.(m) ?? []), ...(ace && T.sig ? T.sig : []), ...(TRAINER_MOVES[m.name] ?? []), ...m.types.flatMap((t) => STRONG_MOVES[t] ?? [])]
+  const all = [...(T.movesFor?.(m) ?? []), ...(ace && T.sig ? T.sig : []), ...(TRAINER_MOVES[m.name] ?? []), ...m.types.flatMap((t) => hsMovesOnly(STRONG_MOVES[t] ?? []))]
   const seen = new Set()
   return (all.length ? all : WILD_MOVES[m.types[0]] ?? WILD_MOVES.normal).filter((mv) => !seen.has(mv.name) && seen.add(mv.name))
 }
@@ -9171,7 +9197,18 @@ async function run(id) {
 
   function cap(tag, text) { $('cap').innerHTML = `<b>${tag}</b><p>${text}</p>` }
   const pendingEvos = new Set()   // Pokémon that levelled into an evolution this battle
-  function panel(name) { for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk', 'pDiff']) $(p).style.display = p === name ? 'block' : 'none' }
+  function panel(name) {
+    for (const p of ['pPick', 'pNext', 'pMain', 'pFight', 'pBag', 'pParty', 'pDefend', 'pStrike', 'pEvo', 'pPad', 'pLook', 'pLookOk', 'pDiff']) $(p).style.display = p === name ? 'block' : 'none'
+    if (name === 'pFight') fitMoveNames()
+  }
+  /** Shrink a long move name (WATER SHURIKEN) until it fits its button on one line. */
+  function fitMoveNames() {
+    for (const el of $('pFight').querySelectorAll('.mn')) {
+      el.style.fontSize = ''
+      const room = el.clientWidth, need = el.scrollWidth
+      if (room && need > room) el.style.fontSize = `${Math.max(8, Math.floor(150 * room / need) / 10)}px`
+    }
+  }
   /** The defend buttons greyed out while the Pokémon being hit can't defend (asleep, frozen or paralyzed): presses do nothing then. */
   function lockDefend(mon, broken = false) {
     const on = !!mon && (cantDefend(mon) || broken)
@@ -11496,7 +11533,7 @@ async function run(id) {
         if (!n) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const m = moveInfo(n), noAlly = (m.target === 'ally' && !ally) || (m.kind === 'support' && !!S(s.mon).taunt)
         const sub = m.kind === 'support' ? (S(s.mon).taunt ? 'taunted' : m.sub) : m.spread ? `${m.spread === 'all' ? 'ALL · hits partner' : 'BOTH FOES'} · PP ${m.cost}` : `${m.type.toUpperCase()}${m.hits ? ` · ${m.hits} HITS` : ''}${m.prio ? ' · FIRST' : ''} · ${m.cost ? `PP ${m.cost}` : '+1 PP'}`
-        return `<button class="btn fm${i} t-${m.type}${m.kind === 'support' ? ' sup' : ''}${m.cost > budget || noAlly ? ' off' : ''}" data-act="m${i}">${n}<small>${sub}</small></button>`
+        return `<button class="btn fm${i} t-${m.type}${m.kind === 'support' ? ' sup' : ''}${m.cost > budget || noAlly ? ' off' : ''}" data-act="m${i}"><b class="mn">${n}</b><small>${sub}</small></button>`
       }).join('') + `<button class="btn fback t-run" data-act="back">◀ BACK · PP is shared by both</button>`
     }
     function drawTargets(list) {
@@ -11640,10 +11677,10 @@ async function run(id) {
         // Now and then, once per Pokémon: its type's accuracy or evasion move.
         if (!scripted && !s.usedStatus && !S(s.mon).taunt && (window.__forceStatusMove || rand() < 0.1)) {
           // A move that would work on at least one of yours (aimed at one it works on), or on itself; with none, it attacks.
-          const up = alive('p'), works = (n) => (SUPPORT[n]?.target === 'foe' ? up.some((x) => moveWorks(n, s.mon, x.mon, S, { weather: weather?.kind })) : moveWorks(n, s.mon, s.mon, S, { weather: weather?.kind, ...sides.e }))
+          const up = alive('p'), works = (n) => (SUPPORT[n]?.target === 'foe' ? up.some((x) => moveWorks(n, s.mon, x.mon, S, { weather: weather?.kind, pp: x.ally ? 0 : dpp })) : moveWorks(n, s.mon, s.mon, S, { weather: weather?.kind, ...sides.e }))
           const sn = demo ? statusOf(s.mon) : foeStatusMove(s.mon, rand, !!s.owner?.hard, works)
           if (sn) {
-            s.usedStatus = true; const sm = moveInfo(sn), fits = up.filter((x) => demo || moveWorks(sn, s.mon, x.mon, S, { weather: weather?.kind }))
+            s.usedStatus = true; const sm = moveInfo(sn), fits = up.filter((x) => demo || moveWorks(sn, s.mon, x.mon, S, { weather: weather?.kind, pp: x.ally ? 0 : dpp }))
             return { actor: s, move: sm, target: sm.target === 'foe' ? fits[Math.floor(rand() * fits.length)] ?? up[0] : s }
           }
         }
@@ -11794,6 +11831,8 @@ async function run(id) {
       if (actor.side === 'p' && !actor.ally) { MOVE_LOG.use(mv.name); for (const r of results) MOVE_LOG.hit(mv.name, r?.label ?? 'MISS') }   // usage, for balancing
       // A 0-PP move that lands (any timing but MISS) builds PP: +1 per attack (yours, not a partner's).
       if (!actor.ally && !(mv.cost ?? 0) && landed.some((r) => r.label !== 'MISS')) { setDPP(dpp + 1, true); pop('+1 PP', 236, 136, 'blue small') }
+      // EERIE SPELL (`ppSteal`): a hit of yours that lands steals PP for your bar.
+      if (!actor.ally && mv.ppSteal && dpp < 5 && landed.some((r) => r.label !== 'MISS' && r.eff > 0)) { setDPP(dpp + mv.ppSteal, true); pop(`+${mv.ppSteal} PP STOLEN`, 236, 136, 'blue small') }
       if (landed.some((r) => r.crit)) await say('A critical hit!')
       if (!mv.spread && landed.length && landed.at(-1).eff > 1) await say("It's super effective!")
       if (!mv.spread && landed.length && landed.at(-1).eff === 0) await say("It doesn't affect", `${landed.at(-1).target ?? 'it'}...`)
@@ -11891,6 +11930,7 @@ async function run(id) {
         if (eff === 0 && h === 0) await say("It doesn't affect", `${T.mon.name}...`)
         if (hit && eff > 0 && T.mon.hp > 0 && abilityOf(T.mon) !== 'SHIELD DUST') await afflict(T, statusFromHit(T.mon, mv, rand, actor.mon))
         if (hit && eff > 0 && T.mon.hp > 0 && FLINCH[mv.name] && chance() < FLINCH[mv.name] && abilityOf(T.mon) !== 'INNER FOCUS') S(T.mon).flinch = true
+        if (hit && eff > 0 && mv.ppSteal && actor.side === 'e' && !T.ally && dpp > 0) { const lost = Math.min(mv.ppSteal, dpp); setDPP(dpp - lost); ppDrainFx(ppChip); pop(`-${lost} PP`, 236, 136, 'red small'); await say(`${mv.name} drained`, `${lost} of your PP!`, 250) }   // `ppSteal`, on a clean hit (a partner's Pokémon has none of yours)
       }
       if (!auto && !ownPartner && !demo) {
         if (broke) { S(T.mon).broken = false; S(T.mon).guard = GUARD.back; paintBar(T) }   // the broken guard took its hit: back, half full
@@ -12031,6 +12071,16 @@ async function run(id) {
         case 'disable': {
           const ct = T && S(T.mon); if (miss || !ct?.lastMove || ct.disabled) return false
           ct.disabled = { name: ct.lastMove, turns: 3 }; sfx('flinch'); tags(T); await say(`${T.mon.name}'s ${ct.lastMove}`, 'was disabled!', 300); return true
+        }
+        case 'spite': {
+          if (miss || !T) return false
+          if (!mine) {   // your PP bar, cut by 2 (a partner's Pokémon has none of yours to lose)
+            if (T.ally || !dpp) return false
+            const lost = Math.min(2, dpp); setDPP(dpp - lost); sfx('shadow'); ppDrainFx(ppChip)
+            pop(`-${lost} PP`, 236, 136, 'red small'); await say(`${actor.mon.name}'s SPITE`, `cut your PP by ${lost}!`, 350); return true
+          }
+          const ct = S(T.mon); if (!ct.lastMove || ct.disabled) return false   // the foe's last move, out of PP for 2 turns
+          ct.disabled = { name: ct.lastMove, turns: 2 }; sfx('shadow'); tags(T); await say(`${T.mon.name}'s ${ct.lastMove}`, 'ran out of PP!', 300); return true
         }
         case 'perish': {
           for (const x of [...alive('p'), ...alive('e')]) if (!S(x.mon).perish) { S(x.mon).perish = 3; tags(x) }
@@ -14138,6 +14188,8 @@ async function run(id) {
     } else await W(dur)
   }
   let pp = 3
+  /** Where a PP pop goes: just above your PP bar (SPITE, EERIE SPELL), clear of the foe's name. */
+  const ppPopAt = () => { const b = $('ppips').getBoundingClientRect(), f = $('fx').getBoundingClientRect(), k = f.width / ($('fx').offsetWidth || f.width || 1); return [(b.left - f.left + b.width / 2) / k, (b.top - f.top) / k - 22] }
   function setPP(n, gained = false) {
     pp = Math.max(0, Math.min(5, n))
     const pips = [...$('ppips').querySelectorAll('i')]; pips.forEach((p, i) => p.classList.toggle('on', i < pp))
@@ -14561,6 +14613,16 @@ async function run(id) {
           if (miss || !foeLast || ot.disabled) return false
           ot.disabled = { name: foeLast, turns: 3 }; sfx('flinch'); showTags(); await say(`${who(other)}'s ${foeLast}`, 'was disabled!', 350); return true
         }
+        case 'spite': {
+          if (miss) return false
+          if (user === foe) {   // your PP bar, cut by 2
+            if (!pp) return false
+            const lost = Math.min(2, pp); setPP(pp - lost); sfx('shadow'); ppDrainFx($('ppips'))
+            pop(`-${lost} PP`, ...ppPopAt(), 'red small'); await say(`${who(foe)}'s SPITE`, `cut your PP by ${lost}!`, 400); return true
+          }
+          if (!foeLast || ot.disabled) return false   // the foe's last move, out of PP for 2 turns
+          ot.disabled = { name: foeLast, turns: 2 }; sfx('shadow'); showTags(); await say(`${who(other)}'s ${foeLast}`, 'ran out of PP!', 350); return true
+        }
         case 'trap': if (ot.trapped) return false; ot.trapped = true; sfx('shadow'); showTags(); await say(`${who(other)} can no longer`, 'escape!', 350); return true
         case 'perish': {
           for (const m of [me, foe]) if (m.hp > 0 && !ST(m).perish) ST(m).perish = 3
@@ -14732,9 +14794,9 @@ async function run(id) {
       $('pFight').innerHTML = [0, 1, 2, 3].map((i) => {
         const n = ms[i]; if (!n) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const m = moveInfo(n)
-        if (m.kind === 'support') return m.solo ? `<button class="btn fm${i} t-${m.type} sup${m.cost > pp || ST(me).taunt ? ' off' : ''}" data-act="m${i}">${n}<small>${ST(me).taunt ? 'taunted' : m.solo} · PP ${m.cost}</small></button>`
-          : `<button class="btn fm${i} t-${m.type} sup off" data-act="m${i}">${n}<small>2v2 only</small></button>`
-        return `<button class="btn fm${i} t-${m.type}${m.cost > pp ? ' off' : ''}" data-act="m${i}">${n}<small>${m.type.toUpperCase()}${m.hits ? ` · ${m.hits} HITS` : ''}${m.prio ? ' · FIRST' : ''} · ${m.cost ? `PP ${m.cost}` : '+1 PP'}</small></button>`
+        if (m.kind === 'support') return m.solo ? `<button class="btn fm${i} t-${m.type} sup${m.cost > pp || ST(me).taunt ? ' off' : ''}" data-act="m${i}"><b class="mn">${n}</b><small>${ST(me).taunt ? 'taunted' : m.solo} · PP ${m.cost}</small></button>`
+          : `<button class="btn fm${i} t-${m.type} sup off" data-act="m${i}"><b class="mn">${n}</b><small>2v2 only</small></button>`
+        return `<button class="btn fm${i} t-${m.type}${m.cost > pp ? ' off' : ''}" data-act="m${i}"><b class="mn">${n}</b><small>${m.type.toUpperCase()}${m.hits ? ` · ${m.hits} HITS` : ''}${m.prio ? ' · FIRST' : ''} · ${m.cost ? `PP ${m.cost}` : '+1 PP'}</small></button>`
       }).join('') + `<button class="btn fback t-run" data-act="back">◀ BACK</button>`
     }
     function drawBag() {
@@ -14877,6 +14939,8 @@ async function run(id) {
       } finally { wobble = false; veil = 0; blind = 0 }
       // A 0-PP move that lands (any timing but MISS) builds PP: +1 per attack.
       if (mv.cost === 0 && clean) { setPP(pp + 1, true); pop('+1 PP', C.p.x - 30, C.p.y - 96, 'blue small') }
+      // EERIE SPELL (`ppSteal`): a hit that lands steals PP for your bar.
+      if (mv.ppSteal && clean && eff > 0 && pp < 5) { setPP(pp + mv.ppSteal, true); pop(`+${mv.ppSteal} PP STOLEN`, ...ppPopAt(), 'blue small') }
       if (accDownOf(mv) && clean && foe.hp > 0) await stage(foe, 'acc', -accDownOf(mv), true)
       if (hits > 1) await say(landed === hits ? `Hit ${hits} times — full damage!` : `Hit ${landed} of ${hits} times.`)
       if (mv.recharge) ST(me).recharge = true
@@ -15207,7 +15271,7 @@ async function run(id) {
       // Now and then (more often for leaders), once per Pokémon: its type's accuracy or evasion move.
       const statusTurn = !foe.roamer && !exposed && !lesson && !foe.usedStatus && !ST(foe).taunt && (window.__forceStatusMove || rand() < (trainer?.hard ? 0.25 : 0.1))   // __forceStatusMove: testing only
       // Only a move that would do something (moveWorks); with none, it attacks instead and may try again later.
-      const sn = !statusTurn ? null : demo ? statusOf(foe) : foeStatusMove(foe, rand, !!trainer?.hard, (n) => moveWorks(n, foe, me, ST, { weather: weather?.kind, ...scr.e }))
+      const sn = !statusTurn ? null : demo ? statusOf(foe) : foeStatusMove(foe, rand, !!trainer?.hard, (n) => moveWorks(n, foe, me, ST, { weather: weather?.kind, ...scr.e, pp }))
       if (sn) {
         foe.usedStatus = true
         const sm = SUPPORT[sn]
@@ -15350,6 +15414,7 @@ async function run(id) {
           if (hit && me.status === 'frz' && mv.type === 'fire') { me.status = null; showTags(); await say(who(me), STATUS_TEXT.thaw, 300) }
           if (eff === 0 && h === 0) await say("It doesn't affect", `${me.name}...`)
           if (hit && eff > 0 && !lesson && abilityOf(me) !== 'SHIELD DUST') await afflict(me, statusFromHit(me, mv, rand, foe))
+          if (hit && eff > 0 && mv.ppSteal && pp > 0) { const lost = Math.min(mv.ppSteal, pp); setPP(pp - lost); ppDrainFx($('ppips')); pop(`-${lost} PP`, ...ppPopAt(), 'red small'); await say(`${mv.name} drained`, `${lost} of your PP!`, 300) }   // `ppSteal`, on a clean hit
           if (hit) await afterHitAbility(foe, me, mv, from - me.hp)
           if (foe.hp <= 0) { panel(null); return }
         }
