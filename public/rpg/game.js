@@ -6465,6 +6465,8 @@ for (const T of NEW_CREW) {
   const k = T.short.toLowerCase()
   Object.assign(ART, { [T.vs]: `/rpg/a/crew-${k}-vs.jpg`, [T.face]: `/rpg/a/crew-${k}-face.jpg`, [T.body]: `/rpg/a/crew-${k}-body.webp`, [T.down]: `/rpg/a/crew-${k}-down.webp`, [T.faceDown]: `/rpg/a/crew-${k}-facedown.jpg` })
 }
+/* Recropped pictures: ?v= so browsers holding the week-long cached copy fetch the new one. */
+ART[MAX.faceDown] += '?v=2'   // Max's loss portrait, moved down to show his face
 /*
  * The drawn characters (public/characters/catalog.json, the ones members pick their picture from: LOOK) are everyday
  * trainers too, in every colourway nobody has picked: drawnTrainer() dresses MALIK as one of them each time he turns
