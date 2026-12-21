@@ -21,6 +21,17 @@ test('index.html loads game.js at the address of this version (browsers keep eac
   assert.equal(tag, createHash('sha1').update(js).digest('hex').slice(0, 10), 'bump the ?v= tag in index.html to the first 10 hex digits of game.js\'s SHA-1')
 })
 
+test("the dev panel's Music picker names every song by hand, each once (none left for the code to tack on unnamed)", async () => {
+  const html = readFileSync(new URL('../../public/rpg/index.html', import.meta.url), 'utf8')
+  const js = readFileSync(new URL('../../public/rpg/game.js', import.meta.url), 'utf8')
+  const pick = html.slice(html.indexOf('id="musicPick"'), html.indexOf('</select>', html.indexOf('id="musicPick"')))
+  const opts = [...pick.matchAll(/<option value="(\w+)">/g)].map((m) => m[1])
+  assert.equal(new Set(opts).size, opts.length, 'each song once')
+  const songs = Object.keys(JSON.parse(readFileSync(new URL('../../public/rpg/music.json', import.meta.url), 'utf8')).songs)
+  const classics = [...js.matchAll(/^SONGS\.(\w+Classic) =/gm)].map((m) => m[1])
+  assert.deepEqual([...songs, ...classics].filter((n) => !opts.includes(n)), [], 'every rendered song, and every classic version, has an option in index.html')
+})
+
 test("your look (LOOK): every character's pictures are there, the poses are the app's, and Alex's lines fit", async () => {
   const { existsSync } = await import('node:fs')
   const cat = JSON.parse(readFileSync(new URL('../../public/characters/catalog.json', import.meta.url), 'utf8')).characters
