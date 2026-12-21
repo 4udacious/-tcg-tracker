@@ -403,13 +403,16 @@ test('a broken guard goes with the Pokémon that fainted: the next one comes out
         if (el.offsetParent && getComputedStyle(hud).visibility === 'visible') window.__seen.push({ name: document.getElementById('pname').textContent, w: parseFloat(el.style.width), broken: el.parentElement.classList.contains('broken') })
       }, 20)
     })
-    await page.selectOption('#nextTap', 'wild'); await page.evaluate(() => document.activeElement?.blur())
-    let fought = false
-    for (let tries = 0; tries < 5 && !fought; tries++) {
-      await page.evaluate(() => document.getElementById('home').click())
-      for (let i = 0; i < 25 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
+    const foeName = () => page.evaluate(() => window.__battleFoe?.()?.name)
+    for (let tries = 0; tries < 3; tries++) {   // (a roaming legendary can turn up instead: then it's played out, and again)
+      for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+      await page.evaluate(() => { for (const m of window.__vvm.party) m.hp = m.name === 'MACHOP' ? Math.ceil(m.stats.hp / 3) : m.stats.hp; window.__seen = [] })
+      await page.selectOption('#nextTap', 'wild'); await page.evaluate(() => document.activeElement?.blur())
+      for (let t = 0; t < 5 && !(await bot.inBattle()); t++) { await page.evaluate(() => document.getElementById('home').click()); for (let i = 0; i < 25 && !(await bot.inBattle()); i++) await bot.step() }
+      if ((await foeName()) === 'RATTATA') break
+      for (let i = 0; i < 300 && (await bot.inBattle()); i++) await bot.step()
     }
-    assert.ok(fought, 'a wild battle started')
+    assert.equal(await foeName(), 'RATTATA', 'a wild Rattata battle started')
     for (let i = 0; i < 800 && !(await page.evaluate(() => window.__seen.some((s) => s.name === 'GEODUDE'))); i++) await bot.step()
     const seen = await page.evaluate(() => window.__seen)
     assert.ok(seen.some((s) => s.name === 'MACHOP' && s.broken), `Machop's guard broke before it fainted (${JSON.stringify([...new Set(seen.map((s) => `${s.name} ${s.w} ${s.broken}`))])})`)
