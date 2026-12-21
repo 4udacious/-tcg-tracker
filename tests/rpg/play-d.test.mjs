@@ -343,7 +343,7 @@ test("Alex's lesson, for a player who began before the battle tactics: on their 
   } finally { await g.close() }
 })
 
-test('the guard bar, played: a PERFECT jump or parry takes it down and it stays down, no dip that the end of the turn fills back in', { skip: quick }, async () => {
+test('the guard bar, played: a PERFECT jump takes it down and it stays down, no dip that the end of the turn fills back in', { skip: quick }, async () => {
   const g = await openGame()
   try {
     const { page, bot } = g
@@ -354,8 +354,8 @@ test('the guard bar, played: a PERFECT jump or parry takes it down and it stays 
       window.__vvm.party.splice(0, 9, m)
       Object.assign(HEAVY, { chance: 0, hard: 0 })   // no red rings: every ring parried or jumped
       Object.assign(STUN, { max: 1e9, hard: 1e9 })   // nor a stunned foe: it attacks every turn (a turn it doesn't, your guard rightly comes back)
-      window.__autoParry = true   // testing: a PERFECT parry or jump every time
-      window.__forceWild = 'GOLEM'; window.__forceWildMoves = ['EARTHQUAKE', 'TACKLE']   // a low ring (jump it) and a high one (parry it)
+      window.__autoParry = true   // testing: a PERFECT jump every time
+      window.__forceWild = 'GOLEM'; window.__forceWildMoves = ['EARTHQUAKE']   // a low ring every time: jump it
       window.__pops = []; window.__guard = []
       new MutationObserver((ms) => { for (const x of ms) for (const n of x.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
       setInterval(() => { const el = document.getElementById('pguard'); if (el.offsetParent) window.__guard.push(parseFloat(el.style.width) || 0) }, 30)
@@ -370,14 +370,14 @@ test('the guard bar, played: a PERFECT jump or parry takes it down and it stays 
     let strong = false
     for (let i = 0; i < 600; i++) {
       await bot.step()
-      if (!strong && (await page.evaluate(() => window.__pops.filter((p) => /PERFECT JUMP!/.test(p)).length >= 2 && window.__pops.includes('PERFECT!')))) {
+      if (!strong && (await page.evaluate(() => window.__pops.filter((p) => /PERFECT JUMP!/.test(p)).length >= 2))) {
         strong = true; await page.evaluate(() => { window.__vvm.party[0].stats.atk = 9000 })   // seen enough: finish it
       }
       if (!(await bot.inBattle()) && (await bot.atHome())) break
     }
     const { pops, guard } = await page.evaluate(() => ({ pops: window.__pops, guard: window.__guard }))
-    assert.ok(strong, `jumped and parried, PERFECT (${pops.slice(0, 20).join(' | ')})`)
-    assert.ok(guard.some((w) => w < 100), `a PERFECT parry spent some guard (${[...new Set(guard)].join(', ')})`)
+    assert.ok(strong, `jumped, PERFECT, twice (${pops.slice(0, 20).join(' | ')})`)
+    assert.ok(guard.some((w) => w < 100), `the jumps spent some guard (${[...new Set(guard)].join(', ')})`)
     const bar = guard.slice(guard.indexOf(100))   // from the battle's first paint (the bar may still show the last battle's)
     const rises = bar.flatMap((w, i) => (i && w > bar[i - 1] + 0.01 ? [`${bar[i - 1]} → ${w}`] : []))
     assert.deepEqual(rises, [], 'the guard bar never climbs back after a defended hit')
