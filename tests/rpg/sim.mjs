@@ -86,11 +86,11 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const guardOf = (map, m) => map.get(m) ?? (map.set(m, { guard: GUARD.max, broken: false }), map.get(m))
   const defend = (g, { low, heavy, approach, fooled }, skill) => {
     const dt = fooled ? 400 : Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach))
-    if (g.broken) { g.broken = false; g.guard = GUARD.back; return { taken: takenOf({ r: 'miss' }, heavy) * GUARD.broken, evaded: false, stun: 0 } }
+    if (g.broken) { g.broken = false; g.guard = GUARD.back; return { taken: takenOf({ r: 'miss' }, heavy) * GUARD.broken, evaded: false, stun: 0, hit: true } }
     const btn = low ? 'up' : heavy ? (R() < skill.heavyParry ? 'a' : 'b') : g.guard <= skill.rest ? 'b' : 'a'
     const res = defendResult({ btn }, dt, low, 1, heavy), cost = guardCost(res, heavy)
     if (cost) { g.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, g.guard - cost)); if (g.guard <= 0) g.broken = true }
-    return { taken: takenOf(res, heavy), evaded: heavy ? res.r === 'dodge' : res.r === 'parry' || res.r === 'jump', stun: stunFromDefend(res, heavy) }
+    return { taken: takenOf(res, heavy), evaded: heavy ? res.r === 'dodge' : res.r === 'parry' || res.r === 'jump', stun: stunFromDefend(res, heavy), hit: res.r === 'miss' }
   }
   // A foe's stun bar: full, it's stunned (`skip`: it loses its next turn; otherwise it lost the rest of its attack).
   const stunOf = (map, m) => map.get(m) ?? (map.set(m, { stun: 0, stunned: null }), map.get(m))
@@ -181,6 +181,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
         }
         if (countered && foe.hp > 0) me.hp = Math.max(1, me.hp - Math.max(1, Math.round(damage(foe, me, MOVEDEX.TACKLE, 1) * LEADER_COUNTER)))
         if ((mv.cost ?? 0) === 0 && clean) pp = Math.min(5, pp + 1)
+        if (mv.ppSteal && clean) pp = Math.min(5, pp + mv.ppSteal)
       }
       if (foe.hp <= 0) {
         if (!roster.length) return true
@@ -220,6 +221,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
         const d = defend(guardOf(guards, me), { low, heavy: heavy || (rampage > 0 && h === hits - 1), approach, fooled }, skill)
         faced++; if (d.evaded) evaded++
         if (d.taken > 0) hit(me, damage(foe, me, mv, d.taken))
+        if (mv.ppSteal && d.hit) pp = Math.max(0, pp - mv.ppSteal)   // EERIE SPELL: a clean hit takes your PP
         if (me.hp <= 0) break
         if (fill(stuns, foe, T, d.stun, true)) break   // stunned: the rest of its attack is lost
       }
@@ -308,6 +310,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
           if (partner) partner.hp = Math.max(0, partner.hp - damage(a.who, partner, a.mv, 0.75 * jumpTaken(820, skill)))
           if ((a.mv.cost ?? 0) === 0 && clean) pp = Math.min(5, pp + 1)
           pp = Math.max(0, pp - (a.mv.cost ?? 0))
+          if (a.mv.ppSteal && clean) pp = Math.min(5, pp + a.mv.ppSteal)
         } else {
           const mv = a.mv, st = stunOf(stuns, a.who)
           if (st.stunned) { const { skip } = st.stunned; st.stunned = null; st.stun = 0; if (skip) continue }
@@ -324,6 +327,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
             const d = defend(guardOf(guards, t), { low: mv.kind === 'low', heavy: heavy || (!!mv.rampage && h === hits - 1), approach, fooled: false }, skill)
             rings++; if (d.evaded) evaded++
             if (d.taken > 0) hit(t, damage(a.who, t, mv, d.taken * (spread ? 0.75 : 1)))
+            if (mv.ppSteal && d.hit) pp = Math.max(0, pp - mv.ppSteal)   // EERIE SPELL: a clean hit takes your PP
             if (fill(stuns, a.who, a.slot.T, d.stun, true)) break hitting   // stunned: the rest of its attack is lost
           }
           if (rings && evaded === rings) pp = Math.min(5, pp + 1)

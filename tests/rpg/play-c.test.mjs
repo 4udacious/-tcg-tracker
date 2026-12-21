@@ -356,3 +356,40 @@ test('Silver after Wallace: Hoenn\'s Champion keeps the ticket for him, the ladd
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('moves that take PP, played: a foe\'s SPITE cuts your PP bar, its EERIE SPELL drains it on a clean hit, and yours steals PP back', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      window.__vvm.setHsLive(true)
+      MOVEDEX['EERIE SPELL'].cost = 1   // affordable every turn, so it's used again and again
+      const m = individual(speciesByName('SNORLAX'), 30, Math.random); learnAtLevel(m)
+      m.moves = ['TACKLE', 'EERIE SPELL']; if (!m.learned.includes('EERIE SPELL')) m.learned.push('EERIE SPELL')
+      // Paralyzed: it can't parry, dodge or jump, so the foe's EERIE SPELL lands clean. Weak hits, so the foe lives to use it.
+      Object.assign(m.stats, { hp: 3000, atk: Math.ceil(m.stats.atk / 16), spa: Math.ceil(m.stats.spa / 16) }); m.hp = m.stats.hp; m.status = 'par'
+      window.__vvm.party.splice(0, 9, m)
+      window.__forceWild = 'DUSKULL'; window.__forceStatusMove = true; FOE_STATUS_BY_SPECIES.DUSKULL = 'SPITE'; WILD_MOVES.ghost = [EERIE_FOE]
+    })
+    bot.want = ['EERIE SPELL']
+    const from = g.log.length
+    assert.ok(await bot.encounter('wild', 400), 'a wild battle started')
+    const log = g.log.slice(from)
+    assert.ok(log.some((l) => /DUSKULL used\s*SPITE!/.test(l)), 'the Duskull used Spite')
+    assert.ok(log.some((l) => /SPITE\s*cut your PP by [12]!/.test(l)), `Spite cut your PP: ${log.filter((l) => /SPITE/.test(l)).slice(0, 3).join(' | ')}`)
+    assert.ok(log.some((l) => /EERIE SPELL\s*drained\s*1 of your PP!/.test(l)), 'its Eerie Spell drained your PP on a clean hit')
+    assert.ok(log.some((l) => /\+1 PP STOLEN/.test(l)), 'your Eerie Spell stole PP')
+    // With the update off, nobody learns or uses either.
+    const off = await page.evaluate(() => {
+      window.__vvm.setHsLive(false)
+      const r = { gastly: levelMoves(individual(speciesByName('GASTLY'), 40, Math.random)).some(([, n]) => n === 'SPITE'), strong: strongMoves({ types: ['ghost'] }).some((mv) => mv.ppSteal),
+        foe: foeStatusMove(individual(speciesByName('SHUPPET'), 40, Math.random), () => 0.9, false) }
+      window.__vvm.setHsLive(true)
+      return { ...r, gastlyOn: levelMoves(individual(speciesByName('GASTLY'), 40, Math.random)).some(([, n]) => n === 'SPITE'), strongOn: strongMoves({ types: ['ghost'] }).some((mv) => mv.ppSteal),
+        spiteNoPP: moveWorks('SPITE', individual(speciesByName('SHUPPET'), 40, Math.random), individual(speciesByName('PIKACHU'), 40, Math.random), () => ({}), { pp: 0 }) }
+    })
+    assert.deepEqual(off, { gastly: false, strong: false, foe: off.foe === 'SPITE' ? 'never' : off.foe, gastlyOn: true, strongOn: true, spiteNoPP: false })
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
