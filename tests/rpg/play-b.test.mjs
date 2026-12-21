@@ -213,6 +213,7 @@ test('Hoenn and Sinnoh\'s League in play: Roxanne summoned from the Bag for the 
     await play('#sheetBody [data-challenge="16"]')
     const gym = await page.evaluate(() => { const v = window.__vvm; return { hs: [...v.hsBadges], kj: v.badges.length, cap: v.hsCap(), summon: v.bag['summon:16'] ?? 0 } })
     assert.deepEqual(gym, { hs: [16], kj: 0, cap: 19, summon: 0 }, 'the STONE BADGE, the cap up to Lv 19, and Johto\'s badges untouched')
+    assert.match(await page.textContent('#feedList'), /STONE BADGE.*level cap is now Lv 19/, 'Roxanne told you the new cap')
     // The Hoenn League: all eight badges, a ticket, and the ladder from Sidney.
     await page.evaluate(() => { const v = window.__vvm; for (let n = 17; n < 24; n++) v.hsBadges.push(n); v.bag[v.leagueKey()] = 1; v.renderTools() })
     assert.equal(await page.evaluate(() => window.__vvm.leagueKey()), 'summon:hoenn')
