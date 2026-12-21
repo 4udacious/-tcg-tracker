@@ -136,10 +136,10 @@ body.hs .tool .n { background: #2563eb; }
 .pips { display: flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 700; color: #cbd5e1; margin-top: 3px; }
 /* Guard (yours) and stun (theirs): slim bars under HP. Parries spend guard, empty it breaks; full stun stuns. */
 .hpl.gdl, .hpl.sdl { margin-top: 2px; }
-.gdl b, .sdl b { font-size: 7px; line-height: 8px; padding: 0 2px; color: #7dd3fc; }
+.gdl b, .sdl b { font-size: 7px; line-height: 8px; padding: 0 2px; color: #c4b5fd; }   /* guard is violet, EXP blue, stun orange */
 .sdl b { color: #fdba74; }
 .hpb.gdb, .hpb.sdb { height: 4px; }
-.gdb i { background: #38bdf8; transition: width .25s ease-out; }
+.gdb i { background: #a78bfa; transition: width .25s ease-out; }
 .gdb.low i { background: #f59e0b; }
 .gdb.broken { border-color: #ef4444; animation: guardBroken .5s steps(2) infinite; }
 @keyframes guardBroken { 50% { background: #7f1d1d; } }
@@ -158,7 +158,7 @@ body.hs .tool .n { background: #2563eb; }
 .glyph { position: absolute; transform: translateX(-50%); font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; white-space: nowrap; }
 .pop { position: absolute; transform: translateX(-50%); font-weight: 700; font-size: 18px; color: #fff; white-space: nowrap; letter-spacing: .03em;
   text-shadow: 2px 0 #1f2937, -2px 0 #1f2937, 0 2px #1f2937, 0 -2px #1f2937, 2px 2px #1f2937, -2px -2px #1f2937, 2px -2px #1f2937, -2px 2px #1f2937; }
-.pop.gold { color: #fde047; } .pop.blue { color: #7dd3fc; } .pop.green { color: #86efac; } .pop.orange { color: #fdba74; } .pop.red { color: #fca5a5; } .pop.small { font-size: 13px; }
+.pop.gold { color: #fde047; } .pop.blue { color: #7dd3fc; } .pop.violet { color: #c4b5fd; } .pop.green { color: #86efac; } .pop.orange { color: #fdba74; } .pop.red { color: #fca5a5; } .pop.small { font-size: 13px; }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 
 /* VS splash */
@@ -617,16 +617,16 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .mon.duo.choosing img { animation: choosing .7s ease-in-out infinite; filter: drop-shadow(0 0 6px #fde047); }
 @keyframes choosing { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .mon.duo.choosing img { animation: none; } }
-.hud.dh { z-index: 3; width: 150px; height: 36px; padding: 2px 10px 0 12px; }
-.hud.dh.e0 { left: -4px; top: 6px; border-radius: 0 10px 10px 0; } .hud.dh.e1 { left: -4px; top: 46px; border-radius: 0 10px 10px 0; }
-.hud.dh.p0 { left: 174px; top: 158px; width: 150px; height: 38px; border-radius: 10px 0 0 10px; } .hud.dh.p1 { left: 174px; top: 200px; width: 150px; height: 38px; border-radius: 10px 0 0 10px; }
+.hud.dh { z-index: 3; width: 150px; height: 40px; padding: 2px 10px 0 12px; }   /* 40: a row under HP for the GD / ST bar */
+.hud.dh.e0 { left: -4px; top: 6px; border-radius: 0 10px 10px 0; } .hud.dh.e1 { left: -4px; top: 50px; border-radius: 0 10px 10px 0; }
+.hud.dh.p0 { left: 174px; top: 144px; width: 150px; height: 48px; border-radius: 10px 0 0 10px; } .hud.dh.p1 { left: 174px; top: 194px; width: 150px; height: 48px; border-radius: 10px 0 0 10px; }
 .hud.dh .row { font-size: 12px; } .hud.dh .lv { font-size: 10px; }
-.hud.dh .hpl { margin-top: 2px; } .hud.dh .hpb { height: 6px; }
+.hud.dh .hpl { margin-top: 2px; } .hud.dh .hpb { height: 6px; } .hud.dh .hpl b { line-height: 10px; }
 .hud.dh.p0 .hpl, .hud.dh.p1 .hpl { margin-right: 42px; }
 .hud.dh .dhn { position: absolute; right: 8px; top: 17px; font-size: 10px; font-weight: 700; color: #e2e8f0; }
 .hud.dh .tags { position: absolute; left: 12px; bottom: 1px; display: flex; gap: 3px; }
 .hud.dh .tags span { font-size: 7.5px; font-weight: 800; letter-spacing: .04em; padding: 0 3px; border-radius: 3px; background: #f59e0b; color: #1f1300; line-height: 11px; }
-.dpp { position: absolute; z-index: 3; left: 174px; top: 140px; padding: 2px 8px; border-radius: 8px 0 0 8px; width: 150px; background: rgba(17,21,31,.85); color: #cbd5e1; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 3px; }
+.dpp { position: absolute; z-index: 3; left: 174px; top: 126px; padding: 2px 8px; border-radius: 8px 0 0 8px; width: 150px; background: rgba(17,21,31,.85); color: #cbd5e1; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 3px; }
 .dpp i { width: 8px; height: 8px; border-radius: 2px; background: #11151f; border: 1px solid #64748b; }
 .dpp i.on { background: #60a5fa; border-color: #93c5fd; }
 .uparrow { position: absolute; width: 14px; height: 16px; background: #f87171; clip-path: polygon(50% 0, 100% 50%, 70% 50%, 70% 100%, 30% 100%, 30% 50%, 0 50%); filter: drop-shadow(0 0 4px #ef4444); pointer-events: none; }
@@ -656,19 +656,24 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 #pFight.six .btn.sup::after { bottom: auto; top: 3px; font-size: 7px; padding: 0 3px; }
 
 /* ── EXP: in the 2v2 player HUDs, and on the stat page ── */
-.hud.dh .exp { position: absolute; left: 12px; right: 8px; bottom: 0; height: 3px; margin: 0; }
-/* 2v2: guard (yours) and stun (theirs) as hairlines along the bottom of each box. */
-/* Guard (yours) and stun (theirs): a hairline right under the HP bar, as long as it (the name row is a little shorter to make room). */
+/* EXP: its own labelled row under GD, in blue. */
+.hud.dh .expl { position: absolute; left: 12px; right: 52px; top: 37px; height: 7px; display: flex; align-items: center; gap: 4px; }
+.hud.dh .expl b { width: 18px; text-align: center; font-size: 6.5px; line-height: 7px; font-weight: 800; letter-spacing: .02em; border-radius: 2px; background: #11151f; color: #93c5fd; }
+.hud.dh .exp { position: relative; flex: 1; height: 4px; margin: 0; border-radius: 2px; background: #11151f; }
+/* 2v2: guard (yours) and stun (theirs) on a row of their own under the HP bar, each with its own label (GD in violet, ST in orange) so they can't be mistaken for each other or for EXP. */
 .hud.dh .row { line-height: 14px; }
-.hud.dh .gd2, .hud.dh .sd2 { position: absolute; left: 34px; top: 29px; height: 2px; border-radius: 2px; background: #334155; overflow: hidden; }
-.hud.dh .gd2 { right: 52px; } .hud.dh .sd2 { right: 10px; height: 3px; }
-.hud.dh .gd2 i, .hud.dh .sd2 i { display: block; height: 100%; transition: width .25s ease-out; }
-.hud.dh .gd2 i { background: #38bdf8; } .hud.dh .gd2.low i { background: #f59e0b; } .hud.dh .gd2.broken { box-shadow: 0 0 0 1px #ef4444; animation: guardBroken .5s steps(2) infinite; }
+.hud.dh .gd2, .hud.dh .sd2 { position: absolute; left: 12px; top: 29px; height: 7px; display: flex; align-items: center; gap: 4px; }
+.hud.dh .gd2 { right: 52px; } .hud.dh .sd2 { right: 10px; }
+.hud.dh .gd2 b, .hud.dh .sd2 b { width: 18px; text-align: center; font-size: 6.5px; line-height: 7px; font-weight: 800; letter-spacing: .04em; border-radius: 2px; background: #11151f; }
+.hud.dh .gd2 b { color: #c4b5fd; } .hud.dh .sd2 b { color: #fdba74; }
+.hud.dh .gd2 span, .hud.dh .sd2 span { position: relative; flex: 1; height: 4px; border-radius: 2px; background: #11151f; overflow: hidden; }
+.hud.dh .gd2 i, .hud.dh .sd2 i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .25s ease-out; }
+.hud.dh .gd2 i { background: #a78bfa; } .hud.dh .gd2.low i { background: #f59e0b; } .hud.dh .gd2.broken span { box-shadow: 0 0 0 1px #ef4444; animation: guardBroken .5s steps(2) infinite; }
 .hud.dh .sd2 i { width: 0; background: #f97316; } .hud.dh .sd2.stunned i { background: #fde047; box-shadow: 0 0 6px #fde047; animation: stunGlow .5s ease-in-out infinite alternate; }
 /* No guard or stun bars while the Hoenn & Sinnoh update, which brings the battle tactics, is off (HS_LIVE in game.js). */
 body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gdl, body.notactics .hpl.sdl { display: none; }
 .hud.dh .exp i { width: 0; }
-.hud.dh .tags { top: -8px; bottom: auto; }   /* pills sitting on the top edge, clear of the HP bar */
+.hud.dh .tags { top: -7px; bottom: auto; left: auto; right: 10px; }   /* pills on the top edge at the right, clear of the HP bar and of the GD / ST labels of the box above */
 .svexp { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; }
 .svexp span { font-weight: 800; color: #2563eb; }
 .svexp div { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -676,6 +681,11 @@ body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gd
 .svexp b { font: 600 11px ui-monospace, monospace; } .svexp small { color: var(--muted); font-size: 11px; }
 /* 1v1 EXP bar: it was a 3px dark line squeezed under the PP pips; now a clear blue bar with room of its own. */
 .phud { top: 144px; height: 84px; }   /* 84: room for the guard bar under HP */
+/* PP sits on the HP number's line (left of it), so the labelled EXP row fits inside the box. */
+.phud .pips.pp { margin-top: -13px; width: max-content; }
+.phud .expl { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.phud .expl b { font-size: 7px; line-height: 8px; font-weight: 700; padding: 0 2px; border-radius: 3px; background: #11151f; color: #93c5fd; }
+.phud .expl .exp { flex: 1; margin-top: 0; }
 .phud .exp { height: 5px; margin-top: 4px; background: #0b1020; border: 1px solid #1e3a8a; border-radius: 3px; }
 .phud .exp i { background: linear-gradient(#93c5fd, #2563eb); }
 
@@ -942,8 +952,8 @@ body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gd
 /* The enemy HP box: name, HP, and the stun bar under it. */
 .ehud { height: 58px; }
 .ts .balls.pbs { right: 2px; top: 137px; }
-.ts .balls.ebs.duo { left: 8px; top: 86px; }
-.ts .balls.pbs.duo { right: 2px; left: auto; top: 123px; }
+.ts .balls.ebs.duo { left: 8px; top: 94px; }
+.ts .balls.pbs.duo { right: 2px; left: auto; top: 107px; }
 .ts .balls i { position: relative; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #0b0e15;
   background: linear-gradient(#ef4444 0 42%, #0b0e15 42% 58%, #f8fafc 58%); }
 .ts .balls i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #f8fafc; border: 1px solid #0b0e15; }
@@ -1338,7 +1348,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
                 <div class="hpl gdl" title="Guard: parries spend it; empty, it breaks"><b>GD</b><div class="hpb gdb"><i id="pguard"></i></div></div>
                 <div class="hpn" id="pnum">21/21</div>
                 <div class="pips pp" id="ppips">PP <i></i><i></i><i></i><i></i><i></i></div>
-                <div class="exp"><i id="pexp"></i></div>
+                <div class="expl"><b>EXP</b><div class="exp"><i id="pexp"></i></div></div>
                 <div class="tags" id="ptags"></div>
               </div>
               <div class="showcase" id="showcase">
@@ -1454,6 +1464,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=91b994f278"></script>
+<script src="/rpg/game.js?v=01d0e39062"></script>
 </body>
 </html>
