@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect('/login')
 
   const now = new Date().toISOString()
-  const [{ data: profile }, { count: gradesReady }, { count: cleansReady }, { data: announcement }, { data: balance }, { count: marketUnread }, { data: notices }, { data: interestRows }, { data: tradeRows }, { data: showRows }] = await Promise.all([
+  const [{ data: profile }, { count: gradesReady }, { count: cleansReady }, { data: announcement }, { data: balance }, { data: notices }, { data: interestRows }, { data: tradeRows }, { data: showRows }] = await Promise.all([
     supabase
       .from('profiles')
       .select('role, display_name, username, name_color')
@@ -47,13 +47,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       .maybeSingle(),
     // Your token balance, for the chip in the header.
     supabase.rpc('token_breakdown'),
-    // Unread market activity (sales, bids, outbids); the announcement is counted separately.
-    supabase
-      .from('market_notices')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .neq('kind', 'announcement')
-      .is('read_at', null),
     // Unread notes from the admins (token bonuses so far), newest first.
     supabase
       .from('member_notices')
@@ -93,7 +86,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <NotificationBell
               grades={gradesReady ?? 0}
               cleans={cleansReady ?? 0}
-              marketUnread={marketUnread ?? 0}
               announcement={announcement?.message ? { id: announcement.id, message: announcement.message } : null}
               notices={(notices ?? []).map((n) => ({ ...n, amount: n.amount == null ? null : Number(n.amount) }))}
               trades={(Array.isArray(tradeRows) ? tradeRows : []) as TradeUpdate[]}
