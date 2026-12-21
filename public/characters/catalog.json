@@ -782,6 +782,21 @@
       "stand": 0.9727,
       "foot": 0.0195,
       "mid": 0.48
+    },
+    {
+      "id": "CH034",
+      "name": "Conan",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        }
+      ],
+      "aspect": 0.6699,
+      "height": 1.02,
+      "stand": 0.9785,
+      "foot": 0.0098,
+      "mid": 0.5146
     }
   ]
 }

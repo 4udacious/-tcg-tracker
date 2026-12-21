@@ -90,7 +90,8 @@ export default function VvmSuppliesClient({ supplies, show = 'supplies' }: { sup
           <p className="text-xs text-muted leading-snug">
             One ticket per Gym Leader, Elite Four member, Red and Alex ({on} of {singles.length} on).
             On the shelf at random like any supply, and only for sale to members who have
-            beaten that opponent. A member holds one ticket per opponent at a time: another for the same
+            beaten that opponent. Hoenn &amp; Sinnoh&apos;s Gym Leaders (v152) are sold only on the machine in
+            Hoenn &amp; Sinnoh, once the update is on. A member holds one ticket per opponent at a time: another for the same
             leader once it&apos;s used. A won rematch pays its tokens even past the daily battle
             limit. <b>Appearance rate</b> applies from the next restock; purchase limits
             straight away.

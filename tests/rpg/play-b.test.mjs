@@ -289,7 +289,7 @@ test('guard, heavy blows and stun, played: a red ring dodged fills the stun bar 
   } finally { await g.close() }
 })
 
-test('your look: after the orientation Alex has you pick a character, colours and a pose, for keeps (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
+test('your look: after the orientation Alex has you pick a character and colours (the pose is in Settings), for keeps (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
   const g = await openGame({ look: true })
   try {
     const { page, bot } = g
@@ -307,12 +307,12 @@ test('your look: after the orientation Alex has you pick a character, colours an
       name: document.getElementById('lookName').textContent, fig: document.getElementById('lookFig').getAttribute('src') }))
     assert.ok(first.faces >= 20 && first.cols === 4, `every character's face, and four colours (${first.faces}, ${first.cols})`)
     assert.match(first.fig, /^\/characters\/CH001\/original\/neutral\.webp$/, 'the first character, in their own colours, relaxed')
-    // The sixth character, their third colours, the Victory! pose (four along).
+    assert.equal(await page.locator('#pLook [data-lpose]').count(), 0, 'no pose to pick here: that is in Settings')
+    // The sixth character, their third colours.
     await page.click('#lookStrip [data-lc="5"]')
     await page.click('#lookCols [data-lp="2"]')
-    for (let i = 0; i < 4; i++) await page.click('#pLook [data-lpose="1"]')
     const want = await page.evaluate(async () => { const cat = (await (await fetch('/characters/catalog.json')).json()).characters; return { c: cat[5].id, p: cat[5].palettes[2].slug } })
-    assert.equal(await page.getAttribute('#lookFig', 'src'), `/characters/${want.c}/${want.p}/victory.webp`, 'the figure follows the taps')
+    assert.equal(await page.getAttribute('#lookFig', 'src'), `/characters/${want.c}/${want.p}/neutral.webp`, 'the figure follows the taps')
     // A: are you sure? B: not yet, back to looking. Then A, A.
     await page.keyboard.press('x'); assert.ok(await shown('pLookOk'), 'asked to be sure, since it\'s for keeps')
     await page.keyboard.press('z'); assert.ok(await shown('pLook'), 'NOT YET: back to the picker')
@@ -321,7 +321,7 @@ test('your look: after the orientation Alex has you pick a character, colours an
     // (The game saves as the orientation ends, a moment after the machine is back on screen.)
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('vvm-save') ?? '{}').look, null, { timeout: 8000 }).catch(() => {})
     const r = await page.evaluate(() => ({ look: window.__vvm.look, due: window.__vvm.lookDue(), said: [...window.__said], saved: JSON.parse(localStorage.getItem('vvm-save') ?? '{}').look, notes: window.__vvm.bag.notes ?? 0 }))
-    assert.deepEqual(r.look, { ...want, pose: 'victory' }, 'your look')
+    assert.deepEqual(r.look, { ...want, pose: 'neutral' }, 'your look, relaxed until they pick a pose in Settings')
     assert.deepEqual(r.saved, r.look, 'kept in the save')
     assert.equal(r.notes, 1, "his notes came first, as before")
     const has = (re) => r.said.some((l) => re.test(l))
