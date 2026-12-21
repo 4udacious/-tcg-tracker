@@ -14018,11 +14018,13 @@ async function run(id) {
     const box = document.createElement('div'); box.className = 'rps' + (defending ? ' defend' : ''); box.style.left = onScreen(cx - 60, 120) + 'px'; box.style.top = Math.max(4, cy - 92) + 'px'
     box.innerHTML = `<i class="its">${RPS.hands[0]}</i><b>VS</b><i class="mine">${RPS.hands[0]}</i><s></s>`; fx.appendChild(box); aimFx(box)
     const [its, , mine, call] = box.children
-    // The timer: it fills through the count, then, from SHOOT, drains over the moment you have to throw in. One over the buttons, one in the box.
-    const bars = [pad, box].map((p) => { const b = document.createElement('div'); b.className = 'rpsbar'; b.innerHTML = '<i></i>'; p.appendChild(b); return b })
-    let out = 'late'
+    let out = 'late', bars = []
     try {
       const BEAT = RPS.beat * paceOf(tight), t0 = performance.now() + 350, shootAt = t0 + 3 * BEAT, closeAt = shootAt + RPS.window * tight
+      // The timer: one bar that fills end to end, through the count and on into its last, segmented section, the moment
+      // to throw in (from SHOOT until it's full). One over the buttons, one in the box.
+      const zone = ((closeAt - shootAt) / (closeAt - t0) * 100).toFixed(1)
+      bars = [pad, box].map((p) => { const b = document.createElement('div'); b.className = 'rpsbar'; b.innerHTML = `<b style="width:${zone}%"></b><i></i>`; p.appendChild(b); return b })
       let pick = null, pickT = 0, said = -1
       const off = listen((b, t) => { const i = RPS.keys.indexOf(b); if (i >= 0 && pick == null) { pick = i; pickT = t; sfx('select') } })
       while (pick == null && performance.now() < closeAt) {
@@ -14033,8 +14035,8 @@ async function run(id) {
           if (n < 3) { sfx('select'); for (const h of [its, mine]) anim(h, [{ transform: 'translateY(0)' }, { transform: 'translateY(-7px)' }, { transform: 'translateY(0)' }], { duration: BEAT * 0.6 }) }
           else box.classList.add('shoot')
         }
-        const k = now < shootAt ? Math.max(0, (now - t0) / (shootAt - t0)) : Math.max(0, 1 - (now - shootAt) / (closeAt - shootAt))
-        for (const b of bars) { b.classList.toggle('go', now >= shootAt); b.firstChild.style.width = (k * 100).toFixed(1) + '%' }
+        const k = Math.min(1, Math.max(0, (now - t0) / (closeAt - t0)))
+        for (const b of bars) { b.classList.toggle('go', now >= shootAt); b.lastChild.style.width = (k * 100).toFixed(1) + '%' }
         await W(12)
       }
       off(); for (const b of bars) b.classList.add('done')
