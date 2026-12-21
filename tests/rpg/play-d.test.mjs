@@ -208,6 +208,7 @@ test('Hoenn and Sinnoh, played: opened by the Hall of Fame, a trip there with a 
     for (let i = 0; i < 200 && !(await page.evaluate(() => window.__vvm.hsStarted && getComputedStyle(document.getElementById('home')).display !== 'none' && document.getElementById('battleL').style.display !== 'block')); i++) await bot.step()
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('tcg-settings'))), { textSpeed: 'fast', difficulty: 'hard' }, 'saved to Settings, the rest kept')
     assert.match((await page.evaluate(() => window.__talked.join(' | '))), /Hard it is\..*Change it any time in Settings, under Battles → Difficulty/, 'and reminded where to change it')
+    assert.match((await page.evaluate(() => window.__talked.join(' | '))), /There's a level cap, Lv 15 for now\..*nothing gains EXP past it.*Every badge raises it/, 'Alex explains the level cap')
     await page.evaluate(() => localStorage.setItem('tcg-settings', JSON.stringify({ textSpeed: 'fast' })))
     await page.waitForFunction(() => window.__vvm.saveData()?.region === 'hs', null, { timeout: 60000 }).catch(() => {})
     const r = await page.evaluate(() => {

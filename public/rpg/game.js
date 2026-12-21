@@ -6965,11 +6965,14 @@ const ALEX = {
   notes: ['Take these too: my notes on guard, heavy blows and stun, and an IRON DEFENSE disc.', 'Tap the notes in your Bag any time you want to spar with me and Porygon.'],
   lost: ['Ah, they got us this time.', "Heal up and we'll go again. I'm not going anywhere."],
   // Your first trip to Hoenn and Sinnoh.
-  hoenn: ["Hoenn! And Sinnoh's just past it. I wondered when you'd turn up.", 'Heads up: levels start over here. A Pokémon above the level cap sits out until you earn badges.',
+  // With the level cap (hsCap) explained: what it is, what it stops, how it rises, and where to see it.
+  hoenn: (cap) => ["Hoenn! And Sinnoh's just past it. I wondered when you'd turn up.", `Heads up: levels start over here. There's a level cap, Lv ${cap} for now.`,
+    'A Pokémon above it sits out in the Box, and nothing gains EXP past it.', 'Not even a Rare Candy gets you over it.',
+    "Every badge raises it to the next Gym Leader's level.", "It's gone once you're Sinnoh's Champion. Your PARTY screen always shows it.",
     "So you'll want a new partner. Pick one!"],
   hoennPicked: (name) => [`${name}! Good pick.`, "Your old team's still with you. Every badge here raises the cap, and they'll be back in it before you know it."],
   // Then the difficulty (DIFFICULTY), picked with him (hsDifficulty).
-  difficulty: ['One more thing: trainers out here hit hard. How tough do you want them?', 'Easy, Normal or Hard. Hard brings shiny Pokémon twice as often!'],
+  difficulty: ['One more thing: trainers out here hit hard. How tough do you want them?', 'Easy, Normal or Hard. Hard brings shiny Pokémon more often!'],
   difficultyPicked: (mode) => [`${{ easy: 'Easy', normal: 'Normal', hard: 'Hard' }[mode]} it is.${mode === 'hard' ? ' Brave!' : ''}`,
     'Change it any time in Settings, under Battles → Difficulty. It counts from your next battle.'],
 }
@@ -12488,7 +12491,7 @@ async function run(id) {
     const A = { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body }   // in his Hoenn & Sinnoh look
     Sound.music('vs')
     await wipeTrainer(async () => { setScene(SCALPER_SCENES, sceneRoll); showLayer('battle') })
-    await trainerOn(A); await talk(A, ALEX.hoenn); await trainerOff()
+    await trainerOn(A); await talk(A, ALEX.hoenn(hsCap())); await trainerOff()
     const me = await pickStarter(2)
     party.unshift(me)
     const boxed = boxOverCap(); if (party.length > 6) toBox(party.pop())
