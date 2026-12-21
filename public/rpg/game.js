@@ -9827,7 +9827,8 @@ async function run(id) {
     const has = (g) => (g.gym >= 16 ? hsBadges : badges).includes(g.gym)
     const caseFor = (region, label) => { const gs = [...GYMS, ...HS_GYMS].filter((g) => g.region === region), got = gs.filter(has).length
       return `<div class="badgecase"><b>${label} ${got}/${gs.length}</b><span>${gs.map((g) => `<img class="${has(g) ? 'on' : ''}" src="${badgeArt(g.badge)}" alt="${g.badge} BADGE" title="${g.badge} BADGE (${g.short})">`).join('')}</span></div>` }
-    const caseRow = caseFor('johto', 'JOHTO') + (champion ? caseFor('kanto', 'KANTO') : '') +   // Kanto shows once it's unlocked
+    // In the app, the badge case is on your trainer card (components/BattleBadgeCase.tsx, v153); played on its own, it stays here.
+    const caseRow = APP.on ? '' : caseFor('johto', 'JOHTO') + (champion ? caseFor('kanto', 'KANTO') : '') +   // Kanto shows once it's unlocked
       (hsStarted ? caseFor('hoenn', 'HOENN') : '') + (hs.hoenn ? caseFor('sinnoh', 'SINNOH') : '') +   // and Hoenn and Sinnoh as you get there
       (fame ? `<div class="badgecase champ fame"><b>HALL OF FAME</b><span>${fame.team.map((m) => `<img class="on" src="${spr(m)}" alt="${m.name}" title="${m.name} Lv ${m.level}">`).join('')}</span></div>` : '')
     const free = freeHealsLeft(), canPay = wallet + 1e-9 >= healPrice, price = `${healPrice.toFixed(2)} tk`
