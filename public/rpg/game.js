@@ -4140,6 +4140,12 @@ function guardCost({ r, perfect }, heavy = false) {
   if (heavy) return r === 'parry' ? Infinity : r === 'dodge' ? -GUARD.dodge : 0
   return r === 'parry' ? (perfect ? GUARD.perfect : GUARD.parry) : r === 'jump' ? (perfect ? GUARD.perfectJump : GUARD.jump) : r === 'dodge' ? -GUARD.dodge : 0
 }
+/**
+ * The guard bar as drawn. The end of the turn gives back GUARD.regen, so once a defended hit has
+ * spent some this turn (`lent`), the bar already shows it, instead of dropping and then climbing
+ * back at the turn's end. Only the drawing: the guard itself, and when it breaks, are as before.
+ */
+const guardShown = (g, lent) => g.broken ? 0 : Math.min(GUARD.max, (g.guard ?? GUARD.max) + (lent ? GUARD.regen : 0))
 /** How much a defended hit fills the attacker's stun bar. */
 function stunFromDefend({ r, perfect }, heavy = false) {
   if (!HS_LIVE) return 0
@@ -11207,16 +11213,18 @@ async function run(id) {
         (s.side === 'p' && !s.owner?.ally ? '<div class="gd2" title="Guard: parries spend it; empty, it breaks"><b>GD</b><span><i style="width:100%"></i></span></div>' : s.side === 'e' ? '<div class="sd2" title="Stun: full, it\'s stunned"><b>ST</b><span><i></i></span></div>' : '') + `<div class="tags"></div>`
     }
     /* Guard (your two) and stun (theirs), as in 1v1: see GUARD and STUN. Never in the demos, nor for a partner's Pokémon. */
+    const guardLent = new Set()   // as 1v1's: whose guard spent some this turn (guardShown)
     function paintBar(s) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
-      if (g) { g.querySelector('i').style.width = (t.broken ? 0 : (t.guard ?? GUARD.max) / GUARD.max * 100) + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
+      if (g) { g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
       if (f) { f.querySelector('i').style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
     function spendGuardDuo(T, cost) {
       if (demo || !HS_LIVE || !cost) return   // (HS_LIVE: no battle tactics while the update is off)
       const t = S(T.mon)
+      if (cost > 0) guardLent.add(t)
       t.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, (t.guard ?? GUARD.max) - cost))
       if (t.guard > 0) return paintBar(T)
       t.broken = true; MOVE_LOG.guardBreak()
@@ -12262,6 +12270,7 @@ async function run(id) {
         await faints()
         if (!alive('e').length || !alive('p').length) break
       }
+      guardLent.clear()   // the turn's regen comes now, as the bars already show
       for (const s of [...alive('p'), ...alive('e')]) {
         const t = S(s.mon), d = statusTick(s.mon)
         if (!demo) {   // guard comes back, stun drains (GUARD, STUN)
@@ -14128,9 +14137,10 @@ async function run(id) {
     }
     const who = (m) => `${m === foe && kind === 'wild' ? 'The wild ' : ''}${m.name}`
     /* Guard (yours) and stun (theirs), for this battle: see GUARD and STUN. Never in the demos. */
+    let guardLent = null   // whose guard spent some this turn: its bar already shows the turn's regen (guardShown)
     function paintBars() {
       const g = ST(me), f = ST(foe)
-      $('pguard').style.width = (g.broken ? 0 : (g.guard ?? GUARD.max) / GUARD.max * 100) + '%'
+      $('pguard').style.width = guardShown(g, g === guardLent) / GUARD.max * 100 + '%'
       $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry)
       $('estun').style.width = Math.min(100, (f.stun ?? 0) / stunMax(trainer) * 100) + '%'
       $('estun').parentElement.classList.toggle('stunned', !!f.stunned)
@@ -14139,6 +14149,7 @@ async function run(id) {
     function spendGuard(cost) {
       if (demo || !HS_LIVE || !cost) return   // (HS_LIVE: no battle tactics while the update is off)
       const g = ST(me)
+      if (cost > 0) guardLent = g   // the bar shows this turn's GUARD.regen already (guardShown)
       g.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, (g.guard ?? GUARD.max) - cost))
       if (g.guard > 0) return paintBars()
       g.broken = true; MOVE_LOG.guardBreak()
@@ -15322,7 +15333,7 @@ async function run(id) {
       if (me.hp > 0) await foeTurn()   // (it may have hurt itself in confusion and fainted)
       if (fled) return { result: 'fled' }
       await endTurn(me, foe); await endTurn(foe, me); await endField()
-      if (!demo) { const g = ST(me), f = ST(foe); if (!g.broken) g.guard = Math.min(GUARD.max, (g.guard ?? GUARD.max) + GUARD.regen); if (!f.stunned && !L) f.stun = Math.max(0, (f.stun ?? 0) - STUN.decay); paintBars() }   // the lesson's stun doesn't drain
+      if (!demo) { const g = ST(me), f = ST(foe); guardLent = null; if (!g.broken) g.guard = Math.min(GUARD.max, (g.guard ?? GUARD.max) + GUARD.regen); if (!f.stunned && !L) f.stun = Math.max(0, (f.stun ?? 0) - STUN.decay); paintBars() }   // the lesson's stun doesn't drain
       lessonFloor()
       if (foe.hp <= 0) { const r = await foeDown(); if (r) return r }
       if (me.hp <= 0) {
@@ -15454,6 +15465,7 @@ async function run(id) {
     const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
     if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < DIFFICULTY_SHINY[difficultyMode()] / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
     if (!roamer && !demoPlan && HS_LIVE && (window.__forceWildHold || Math.random() < WILD_HOLD_RATE)) foe.item = window.__forceWildHold ?? pickOf(WILD_HOLDS)   // carried, and yours if you catch it; __forceWildHold: testing only
+    if (!roamer && !demoPlan && window.__forceWildMoves) foe.moves = [...window.__forceWildMoves]   // testing only
     if (roamer) { sfx('quake'); $('homeSub').textContent = `a powerful presence... ${roamer.name} burst out!` }
     await wipeWild(async () => { setScene(WILD_SCENES, sceneRoll); showLayer('battle') })
     const out = await battle({ kind: 'wild', foe, plan: demoPlan?.turns, planD: demoPlan?.defend })
