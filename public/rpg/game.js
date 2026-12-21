@@ -7379,9 +7379,9 @@ const LOOK = {
   labels: { neutral: 'Relaxed', annoyed: 'Annoyed', challenge: 'Challenge', battle_won: 'Won', victory: 'Victory!', defeated: 'Defeated' },
 }
 const LOOK_LINES = {
-  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character, their colours and a pose. Choose well: it's for keeps!"],
-  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character, their colours and a pose. Choose well: it's for keeps!"],
-  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it, or your pose, in Settings."],
+  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character and their colours. Choose well: it's for keeps!"],
+  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character and their colours. Choose well: it's for keeps!"],
+  done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it in Settings.", "Your pose for ghost battles and the card show is in Settings too."],
   already: ["Oh, you've already picked your look. I'll leave it as it is."],
   taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
   failed: ["Hm, the machine didn't take that. I'll catch you next time and we'll try again."],
@@ -7911,6 +7911,7 @@ const WILD_SCENES = ['plain', 'meadow', 'beach', 'marsh', 'water', 'puddles', 'f
 const SCALPER_SCENES = [...WILD_SCENES, 'city', 'indoors_1', 'indoors_2', 'indoors_3', 'aaron', 'bertha', 'flint', 'lucian', 'cynthia', 'distortion', 'tower', 'factory', 'arcade', 'castle', 'hall']
 function timeOfDay() { const h = new Date().getHours(); return h >= 17 && h < 20 ? 'evening' : h >= 20 || h < 4 ? 'night' : 'day' }
 function setScene(list, roll = Math.random) {
+  $('ts').classList.remove('blank')   // (lookScene's blank stage, if it was up)
   $('scene').src = ART[`bg:${list[Math.floor(roll() * list.length)]}_${timeOfDay()}`]
   // Dawn (4-7 am) has no scenes of its own: the day ones, warmed and a touch dim.
   const h = new Date().getHours(); $('scene').style.filter = h >= 4 && h < 7 ? 'sepia(.3) saturate(1.25) hue-rotate(-15deg) brightness(.92)' : ''
@@ -13987,13 +13988,17 @@ async function run(id) {
       return `<tr><td class="k ${cls}">${STAT_LABEL[k]}${mark}</td><td class="v">${mon.stats[k]}</td><td class="bar"><div><i style="width:${pct}%;background:${col}"></i></div></td><td class="iv">IV <b>${mon.ivs[k]}</b>/31</td></tr>`
     }).join('')
     const total = STAT_KEYS.reduce((s, k) => s + mon.ivs[k], 0)
+    const ab = abilityLine(mon)
     const natLine = up ? `<b>${nat}</b> nature: <em>${STAT_LABEL[up]} +10%</em>, <i>${STAT_LABEL[dn]} −10%</i>` : `<b>${nat}</b> nature: no stat changes`
     $('sum').innerHTML = `<div class="pic"><img src="${spr(mon)}" style="height:80px" alt=""></div>
       <div class="hd"><b>${mon.name}</b><span class="lv">Lv ${mon.level}</span>
         <div class="types">${mon.types.map((t) => `<span style="background:${TYPE_COL[t]};color:#111">${t}</span>`).join('')}<span class="ivt">IV total <b>${total}</b>/186</span></div>
-        <div class="nat">${natLine}</div>${abilityLine(mon) ? `<div class="nat ab">Ability: <b>${abilityLine(mon).name}</b> · ${esc(abilityLine(mon).text)}</div>` : ''}</div>
-      <table>${rows}</table><div class="evo">${extra}</div>`
+        <div class="nat">${natLine}</div></div>
+      ${ab ? `<div class="ab">Ability: <b>${ab.name}</b> · ${esc(ab.text)}</div>` : ''}<table>${rows}</table><div class="evo">${extra}</div>`
+    $('sum').classList.toggle('hasab', !!ab)
     $('sum').style.display = 'block'
+    // The ability gets its own full-width line under the picture, and the stats start below it (a long one wraps to two lines).
+    if (ab) { const a = $('sum').querySelector('.ab'); $('sum').querySelector('table').style.top = (a.offsetTop + a.offsetHeight + 2) + 'px' }
     anim($('sum'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260 })
   }
   async function summary(mon, extra, line1, line2) {
@@ -15380,6 +15385,7 @@ async function run(id) {
     // without tapping out and back in (a battle at the machine doesn't hold it). Not while scalpers are camping it.
     const hold = state === 'in' && !blocked ? await holdMachine(state) : { waiting: false, refused: null }
     await fadeThrough(async () => {
+      $('ts').classList.remove('blank')
       for (const w of ['enemy', 'player']) { $(w).getAnimations().forEach((a) => a.cancel()); $(w).style.visibility = 'hidden' }
       ;['ehud', 'phud'].forEach((h) => { $(h).style.visibility = 'hidden' })
       fx.innerHTML = ''; panel(null); msg0('', '')
@@ -15529,11 +15535,13 @@ async function run(id) {
       await say("And ALEX'S NOTES,", 'a key item, for another round.', 700)
     } else { await talk(T, LESSON_LINES.bye); await trainerOff() }
     // Then your look (LOOK), if you haven't picked one.
-    if (lookReady()) { await trainerOn(ALEX); await lookScene(LOOK_LINES.intro, 'win') }
+    if (lookReady()) await lookScene(LOOK_LINES.intro, 'win')
     // The other story characters keep their distance a while, as after a rival battle.
     storyGap = { taps: STORY_GAP + Math.floor(flavor() * 5), who: 'ALEX' }
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
+  /** Alex for the look scene: his first Hoenn look once Hoenn and Sinnoh are open, his usual one before. */
+  const lookAlex = () => (hsUnlocked() ? { ...ALEX, vs: ALEX_HS.vs, face: ALEX_HS.face, body: ALEX_HS.body } : ALEX)
   /** The characters to pick your look from (LOOK): public/characters/catalog.json, read once. Null if it can't be. */
   async function lookCatalog() {
     lookCat ??= await fetch('/characters/catalog.json').then((r) => (r.ok ? r.json() : null)).then((j) => (Array.isArray(j?.characters) && j.characters.length ? j.characters : null)).catch(() => null)
@@ -15548,15 +15556,19 @@ async function run(id) {
   }
   /**
    * Alex has you pick your look (LOOK), for keeps: after the orientation, after his lesson, or on a tap
-   * (lookEncounter). He's on the field when it starts: he says why, steps aside for the picker, then sees you in it
-   * and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
+   * (lookEncounter). It plays on a blank stage, not over the battle that just ended (the field fades out, and
+   * setScene or backToMachine bring it back), with Alex in his first Hoenn look once Hoenn and Sinnoh are open.
+   * He says why, steps aside for the picker, then sees you in it and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
    * He's off the field when it ends. `music`: a song for the picker (the orientation's victory song carries on).
    */
   async function lookScene(lines, music = null) {
     const cat = await lookCatalog()
-    if (!cat) { await trainerOff(); return false }
+    if (!cat) { if ($('trainer').style.display === 'block') await trainerOff(); return false }
     for (const c of cat.slice(0, 3)) new Image().src = lookSrc(c.id, c.palettes[0].slug, 'neutral')   // the first few, while he talks
-    await talk(ALEX, lines); await trainerOff()
+    const A = lookAlex()
+    if (!$('ts').classList.contains('blank')) await fadeThrough(async () => { $('ts').classList.add('blank'); $('trainer').style.display = 'none' })
+    if ($('trainer').style.display !== 'block') await trainerOn(A)
+    await talk(A, lines); await trainerOff()
     if (music) Sound.music(music)
     let choice, r
     for (;;) {
@@ -15565,15 +15577,15 @@ async function run(id) {
       if (r.reason !== 'taken') break
       // Someone got there first (v138): Alex says so, and it's back to the picker without them.
       lookTaken.add(`${choice.c}/${choice.p}`)
-      await trainerOn(ALEX); await talk(ALEX, LOOK_LINES.taken); await trainerOff()
+      await trainerOn(A); await talk(A, LOOK_LINES.taken); await trainerOff()
     }
     if (r.ok) look = choice
     else if (r.reason === 'already_chosen') look = lookOf(r.chosen) ?? choice
     // He sees you in it, you on the far side and him on yours. If it didn't save, you're not shown.
     const st = $('lookSt')
     if (r.ok) st.classList.add('met'); else st.style.display = 'none'
-    await trainerOn(ALEX)
-    await talk(ALEX, r.ok ? LOOK_LINES.done : r.reason === 'already_chosen' ? LOOK_LINES.already : LOOK_LINES.failed)
+    await trainerOn(A)
+    await talk(A, r.ok ? LOOK_LINES.done : r.reason === 'already_chosen' ? LOOK_LINES.already : LOOK_LINES.failed)
     await trainerOff()
     st.style.display = 'none'; st.classList.remove('met')
     saveGame()
@@ -15583,8 +15595,7 @@ async function run(id) {
   async function lookEncounter(state = 'in') {
     toolsEnabled(false)
     Sound.music('rivalTalk')
-    await wipeTrainer(async () => { setScene([RIVAL_LOOKS[1].scene]); showLayer('battle') })
-    await trainerOn(ALEX)
+    await wipeTrainer(async () => { setScene([RIVAL_LOOKS[1].scene]); showLayer('battle'); $('ts').classList.add('blank') })
     await lookScene(LOOK_LINES.late, 'win')
     Sound.stopMusic(); saveGame(); await backToMachine(state)
   }
@@ -15594,9 +15605,10 @@ async function run(id) {
    * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
    */
   async function pickLook(cat) {
-    let ci = 0, pi = 0, po = 0
+    // Only the character and their colours here: the pose (for ghost battles and the card show) is picked in Settings.
+    let ci = 0, pi = 0
     const st = $('lookSt'), strip = $('lookStrip'), fig = $('lookFig')
-    const pal = () => cat[ci].palettes[pi], pose = () => LOOK.poses[po]
+    const pal = () => cat[ci].palettes[pi], pose = () => 'neutral'
     // Colourways are one member's each (v138): someone else's is shown, greyed and TAKEN, but can't be chosen.
     const free = (c, y) => lookFree(c.id, y.slug), anyFree = (c) => c.palettes.some((y) => free(c, y))
     ci = Math.max(0, cat.findIndex(anyFree)); pi = Math.max(0, cat[ci].palettes.findIndex((y) => free(cat[ci], y)))
@@ -15609,7 +15621,7 @@ async function run(id) {
       for (const [k, v] of [['--fh', on.h], ['--fb', on.b], ['--mh', met.h], ['--mb', met.b]]) fig.style.setProperty(k, `${v}px`)
       fig.style.setProperty('--mid', c.mid ?? 0.5)
       $('lookHead').src = lookSrc(c.id, p.slug, pose(), true)
-      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())}${free(c, p) ? '' : ' (TAKEN)'} · ${L.toUpperCase()} · ${ci + 1} OF ${cat.length}</small>`
+      $('lookName').innerHTML = `${esc(c.name.toUpperCase())}<small>${esc(p.label.toUpperCase())}${free(c, p) ? '' : ' (TAKEN)'} · ${ci + 1} OF ${cat.length}</small>`
       // Each face in the colour picked, where they have one of that name, else their own.
       strip.querySelectorAll('.lface').forEach((b, i) => {
         const x = cat[i], u = lookSrc(x.id, x.palettes.some((y) => y.slug === p.slug) ? p.slug : x.palettes[0].slug, 'neutral', true)
@@ -15618,7 +15630,6 @@ async function run(id) {
       })
       $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}${free(c, y) ? '' : ' taken'}" type="button" data-lp="${i}" aria-label="${esc(y.label)}${free(c, y) ? '' : ', taken'}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
       $('lookSt').classList.toggle('taken', !free(c, p))
-      $('lookPose').innerHTML = `${L.toUpperCase()}<small>POSE ${po + 1} OF ${LOOK.poses.length}</small>`
       if (scroll) { const b = strip.children[ci]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) }
       for (const d of [-1, 1]) { const n = cat[(ci + d + cat.length) % cat.length]; new Image().src = lookSrc(n.id, n.palettes.some((y) => y.slug === p.slug) ? p.slug : n.palettes[0].slug, pose()) }
     }
@@ -15630,13 +15641,12 @@ async function run(id) {
       sfx('move'); draw(scroll)
     }
     const setP = (i) => { const n = cat[ci].palettes.length; pi = (i + n) % n; sfx('move'); draw() }
-    const setPose = (d) => { po = (po + d + LOOK.poses.length) % LOOK.poses.length; sfx('move'); draw() }
-    const help = () => msg0('Pick a face, their colours and a pose.', "It's your picture, and it's for keeps.")
+    const help = () => msg0('Choose an avatar and their color scheme.', 'Your selection will be locked to others.')
     // Taps are clicks, so a swipe along the faces scrolls them rather than picking one.
     const onTap = (e) => {
       if (MODE !== 'play' || !live()) return
-      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]'), d = e.target.closest('[data-lpose]')
-      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp); else if (d) setPose(+d.dataset.lpose)
+      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]')
+      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp)
     }
     st.classList.remove('met'); st.style.display = 'block'
     panel('pLook'); help(); draw(true)
@@ -15646,7 +15656,7 @@ async function run(id) {
         const b = await waitFor(['a', 'b', 'left', 'right', 'up', 'down'])
         if (b === 'left' || b === 'right') { setC(ci + (b === 'left' ? -1 : 1), true); continue }
         if (b === 'up' || b === 'down') { setP(pi + (b === 'up' ? -1 : 1)); continue }
-        if (b === 'b') { setPose(1); continue }
+        if (b === 'b') continue
         // A: for keeps, so make sure. Not someone else's colours.
         if (!free(cat[ci], pal())) { sfx('thud'); msg0('Someone already has those colours.', 'Pick another colourway or character.'); continue }
         sfx('select'); panel('pLookOk'); msg0("That's you? It's for keeps:", "you can't change it later.")
@@ -15859,11 +15869,33 @@ async function run(id) {
   }
 
   /* ══════════ starter pick ══════════ */
+  /**
+   * Every starter's sprite, loaded (and decoded) before the pick shows, behind a loading screen, so none of them
+   * pops in late as you flip through the regions on a slow connection. It gives up waiting after 12 s.
+   */
+  const starterImgs = []
+  async function loadStarters() {
+    const srcs = DATA.starters.map((m) => spr(m)), el = $('sLoad'), bar = el.querySelector('i'), num = el.querySelector('small')
+    let done = 0
+    const tick = () => { bar.style.width = (done / srcs.length * 100) + '%'; num.textContent = `${done} / ${srcs.length}` }
+    const one = (src) => new Promise((res) => {
+      const img = new Image(), fin = () => { done++; tick(); res() }
+      img.onload = () => (img.decode ? img.decode().catch(() => {}).then(fin) : fin()); img.onerror = fin
+      img.src = src; starterImgs.push(img)   // kept, so the browser keeps them decoded
+    })
+    const all = Promise.all(srcs.map(one))
+    // Already in the cache (a second pick): no flash of the loading screen.
+    if (await Promise.race([all.then(() => true), new Promise((r) => setTimeout(() => r(false), 120))])) return
+    tick(); el.hidden = false; panel(null); msg0('Loading the starters…', 'One moment.')
+    await Promise.race([all, new Promise((r) => setTimeout(r, 12000))])
+    el.hidden = true
+  }
   async function pickStarter(first = 0) {
     Sound.music('win')
     let region = first, sel = 1
     const S = (r) => DATA.starters.filter((s) => s.region === r)
     $('showcase').style.display = 'block'
+    await loadStarters()
     // One region at a time: ◀ the name ▶, rather than nine three-letter tabs too small to read or tap.
     $('chips').innerHTML = `<button class="chip arrow" data-step="-1" aria-label="Previous region">◀</button><span class="rlabel" id="rlabel" aria-live="polite"></span><button class="chip arrow" data-step="1" aria-label="Next region">▶</button>`
     function draw() {
