@@ -312,6 +312,15 @@ body.hs .tool .n { background: #2563eb; }
 .showcase .slot { position: absolute; bottom: 74px; transform-origin: 50% 100%; transition: transform .25s, filter .25s; }
 .showcase .slot img { display: block; image-rendering: pixelated; }
 .showcase .slot.dim { filter: brightness(.45) saturate(.6); transform: scale(.82); }
+/* The starters' loading screen (loadStarters), until every sprite is ready to show. */
+.showcase .sload { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(ellipse at 50% 45%, #1e293b, #0f172a); color: #fff; }
+.showcase .sload[hidden] { display: none; }
+.showcase .sload b { font-size: 14px; letter-spacing: .16em; }
+.showcase .sload small { font-size: 10px; color: #94a3b8; letter-spacing: .08em; }
+.showcase .sload .lbar { width: 180px; height: 8px; border-radius: 4px; background: #1e293b; border: 1px solid #334155; overflow: hidden; }
+.showcase .sload .lbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fde047, #f59e0b); transition: width .15s; }
+.showcase .sload .ball { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #0f172a; background: linear-gradient(#ef4444 0 46%, #0f172a 46% 54%, #f8fafc 54%); box-shadow: 0 0 0 2px #475569; animation: sSpin .9s linear infinite; }
+@keyframes sSpin { to { transform: rotate(360deg); } }
 .showcase .stagep { position: absolute; left: 30px; right: 30px; top: 150px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #8a8aa6, #4a4a60); }
 /* Your look (LOOK), picked once with Alex: the character standing on the upper screen with their round picture, and
    below, every character's face in a strip to tap or swipe through, their colours, the pose, and A to choose. Then
@@ -333,16 +342,13 @@ body.hs .tool .n { background: #2563eb; }
 #pLook .lface { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid #334155; background: #e2e8f0; overflow: hidden; cursor: pointer; }
 #pLook .lface img { display: block; width: 100%; height: 100%; pointer-events: none; }
 #pLook .lface.on { border: 3px solid #fde047; }
-#pLook .lrow { position: absolute; left: 6px; right: 6px; top: 96px; height: 36px; display: flex; gap: 5px; align-items: center; }
+#pLook .lrow { position: absolute; left: 6px; right: 6px; top: 96px; height: 36px; display: flex; gap: 8px; align-items: center; justify-content: center; }   /* the colours (the pose is picked in Settings) */
 #pLook .lcol { width: 34px; height: 34px; border-radius: 9px; }   /* colours are squares, so they don't read as more characters */
 /* Someone else's colours (v138): greyed and crossed, still there to look at. */
 #pLook .lface.taken img { filter: grayscale(1) opacity(.45); }
 #pLook .lcol.taken { position: relative; }
 #pLook .lcol.taken::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 2px solid #ef4444; transform: rotate(-45deg); }
 #lookSt.taken #lookFig { filter: grayscale(1) opacity(.55); }
-#pLook .lpose { flex: 1; display: flex; gap: 4px; align-items: center; margin-left: 4px; }
-#pLook .lpose .chip.arrow { width: 30px; height: 30px; }
-#pLook .lpose .rlabel { flex-direction: column; gap: 1px; font-size: 11px; }
 #pLookOk .btn { top: 56px; height: 72px; width: 151px; text-align: center; padding-top: 16px; font-size: 14px; }
 #pLookOk .lyes { left: 6px; background: linear-gradient(#22c55e, #15803d); }
 #pLookOk .lno { left: 163px; background: linear-gradient(#64748b, #334155); }
@@ -357,7 +363,9 @@ body.hs .tool .n { background: #2563eb; }
 .sum .types .ivt { margin-left: auto; background: none; padding: 0; font-size: 10px; color: #cbd5e1; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .sum .types span { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: .05em; }
 .sum .nat { margin-top: 5px; font-size: 10px; color: #e2e8f0; line-height: 1.3; }
-.sum .nat.ab { color: #bfdbfe; } .sum .nat.ab b { color: #fff; }
+.sum .ab { position: absolute; left: 10px; right: 10px; top: 105px; font-size: 10px; line-height: 12px; color: #bfdbfe; }
+.sum .ab b { color: #fff; font-size: 10px; letter-spacing: .03em; }
+.sum.hasab td { line-height: 12px; }
 .sum .nat em { font-style: normal; color: #fca5a5; } .sum .nat i { font-style: normal; color: #93c5fd; }
 .sum .evo { position: absolute; left: 10px; right: 10px; bottom: 5px; font-size: 9.5px; color: #94a3b8; line-height: 11px; max-height: 23px; overflow: hidden; }
 .sum table { position: absolute; left: 8px; width: 304px; top: 100px; border-collapse: collapse; font-size: 11px; }
@@ -584,6 +592,9 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .ibtn.hot { transform: translateY(2px); box-shadow: none; filter: brightness(1.15); }
 
 /* Battle scene: a 256x192 Platinum background + platforms, shown at x1.25. */
+/* lookScene's blank stage: no battle behind Alex and the look picker, only a plain backdrop. */
+.ts.blank { background: radial-gradient(ellipse at 50% 75%, #334155, #0f172a 75%); }
+.ts.blank .scene, .ts.blank #enemy, .ts.blank #player, .ts.blank .hud, .ts.blank .balls, .ts.blank #fx { visibility: hidden !important; }
 .ts .scene { position: absolute; left: 0; top: 0; width: 320px; height: 240px; image-rendering: pixelated; z-index: 0; }
 
 
@@ -1342,6 +1353,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               </div>
               <div class="showcase" id="showcase">
                 <div class="stagep"></div>
+                <div class="sload" id="sLoad" hidden><div class="ball"></div><b>LOADING STARTERS</b><div class="lbar"><i></i></div><small></small></div>
                 <div class="region" id="regionName">KANTO<small>CHOOSE YOUR PARTNER</small></div>
                 <div class="slot" id="slot0"><img alt=""></div>
                 <div class="slot" id="slot1"><img alt=""></div>
@@ -1352,7 +1364,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
                 <div class="stagep"></div>
                 <div class="region" id="lookName"></div>
                 <img class="lfig" id="lookFig" alt="">
-                <div class="lhead"><img id="lookHead" alt=""><small>YOUR PICTURE</small></div>
+                <div class="lhead"><img id="lookHead" alt=""><small>AVATAR</small></div>
               </div>
               <div class="sum" id="sum"></div>
               <div class="vs" id="vs">
@@ -1374,9 +1386,8 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               </div>
               <div class="panel" id="pLook">
                 <div class="lstrip" id="lookStrip"></div>
-                <div class="lrow"><span id="lookCols" style="display:contents"></span>
-                  <div class="lpose"><button class="chip arrow" data-lpose="-1" aria-label="Previous pose">◀</button><span class="rlabel" id="lookPose" aria-live="polite"></span><button class="chip arrow" data-lpose="1" aria-label="Next pose">▶</button></div></div>
-                <button class="btn bChoose" id="bLook" data-btn="a">THIS IS ME!</button>
+                <div class="lrow"><span id="lookCols" style="display:contents"></span></div>
+                <button class="btn bChoose" id="bLook" data-btn="a">CHOOSE THIS AVATAR</button>
               </div>
               <div class="panel" id="pLookOk">
                 <button class="btn lyes" data-btn="a">YES, THAT'S ME<small>for keeps</small><span class="key">A</span></button>
@@ -1439,7 +1450,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
   <!-- Where your wild Pokémon come from this week. -->
   <div class="poolpanel" id="poolPanel" hidden><div class="phead"><b>WILD POOL</b><span id="poolWhen"></span></div><div class="pwhere" id="poolWhere"></div><div class="pmons" id="poolMons"></div></div>
-  <div class="devlink" id="devlink" hidden><label>Machine (shared): <select id="machineState"><option value="in">Stocked</option><option value="out">Sold out</option><option value="maint">Maintenance</option></select></label> · <label>Your next tap: <select id="nextTap"><option value="">Random</option><option value="none">Nothing</option><option value="find">Nothing, but a find</option><option value="wild">Wild Pokémon</option><option value="legend">Roaming legendary</option><option value="scalper">Trainer (1v1)</option><option value="ghost">Ghost team (1v1)</option><option value="duo">Double battle (2v2)</option><option value="rival">Rival (Alex, next battle)</option><option value="hsrival">Rival (Alex, friendly Hoenn battle)</option><option value="lesson">Lesson (Alex: guard, heavy blows, stun)</option><option value="look">Your look (Alex: pick a character)</option></select></label><br><label>Report a timer at: <select id="reportAt"></select></label> <button id="bReport">Report</button> · <button id="bWeek">Skip to next week</button> · <button id="bLeague">Skip to the League</button> · <button id="bLevel">Level up party</button> · <button id="bNewGame">New game (delete save)</button><br>Roaming: <span id="roamers"></span><br><button id="bTogether">3 trainers tap at once</button> · <button id="bAdmin">Admin: machine items</button> · <label>Music: <select id="musicPick"><option value="">—</option><option value="wild">Wild battle</option><option value="gymIntro">Gym leader intro</option><option value="gymIntroHS">Gym leader intro (Hoenn &amp; Sinnoh)</option><option value="gym">Gym battle</option><option value="gymClassic">Gym battle (classic)</option><option value="gymHS">Gym battle (Hoenn &amp; Sinnoh)</option><option value="e4Will">Elite Four intro: Will</option><option value="e4Koga">Elite Four intro: Koga</option><option value="e4Bruno">Elite Four intro: Bruno</option><option value="e4Karen">Elite Four intro: Karen</option><option value="elite">Elite Four battle</option><option value="eliteClassic">Elite Four battle (classic)</option><option value="championIntro">Champion intro</option><option value="championIntroHS">Champion intro (Hoenn &amp; Sinnoh)</option><option value="champion">Champion battle</option><option value="championHS">Champion battle (Hoenn &amp; Sinnoh)</option><option value="championClassic">Champion battle (classic)</option><option value="e4Lorelei">Kanto Elite Four intro: Lorelei</option><option value="e4Agatha">Kanto Elite Four intro: Agatha</option><option value="e4KantoLance">Kanto Elite Four intro: Lance</option><option value="kantoElite">Kanto Elite Four battle</option><option value="e4IntroHS">Elite Four intro (Hoenn &amp; Sinnoh)</option><option value="eliteHS">Elite Four battle (Hoenn &amp; Sinnoh)</option><option value="red">Red battle</option><option value="rivalTalk">Rival encounter (dialogue)</option><option value="rival">Rival battle (1st)</option><option value="rival2">Rival battle (2nd, darker)</option><option value="rival3">Rival battle (final)</option><option value="rivalHS">Rival battle (Hoenn &amp; Sinnoh, 1st)</option><option value="rivalHS2">Rival battle (Hoenn &amp; Sinnoh, 2nd, darker)</option><option value="rivalHS3">Rival battle (Hoenn &amp; Sinnoh, 3rd, darkest)</option><option value="hallOfFame">Hall of Fame</option><option value="battle">Trainer battle (A)</option><option value="battleClassic">Trainer battle (A, classic)</option><option value="wildClassic">Wild battle (classic)</option><option value="wildHS">Wild battle (Hoenn &amp; Sinnoh)</option><option value="endgame">Endgame challenge battle</option><option value="battleB">Trainer battle (B)</option><option value="battleC">Trainer battle (C)</option><option value="battleD">Trainer battle (D)</option><option value="battleHSA">Trainer battle (Hoenn &amp; Sinnoh, A)</option><option value="battleHSB">Trainer battle (Hoenn &amp; Sinnoh, B)</option><option value="encounter">Encounter</option><option value="win">Win</option></select></label></div>
+  <div class="devlink" id="devlink" hidden><label>Machine (shared): <select id="machineState"><option value="in">Stocked</option><option value="out">Sold out</option><option value="maint">Maintenance</option></select></label> · <label>Your next tap: <select id="nextTap"><option value="">Random</option><option value="none">Nothing</option><option value="find">Nothing, but a find</option><option value="wild">Wild Pokémon</option><option value="legend">Roaming legendary</option><option value="scalper">Trainer (1v1)</option><option value="ghost">Ghost team (1v1)</option><option value="duo">Double battle (2v2)</option><option value="rival">Rival (Alex, next battle)</option><option value="hsrival">Rival (Alex, friendly Hoenn battle)</option><option value="lesson">Lesson (Alex: guard, heavy blows, stun)</option><option value="look">Your look (Alex: pick a character)</option></select></label><br><label>Report a timer at: <select id="reportAt"></select></label> <button id="bReport">Report</button> · <button id="bWeek">Skip to next week</button> · <button id="bLeague">Skip to the League</button> · <button id="bLevel">Level up party</button> · <button id="bNewGame">New game (delete save)</button><br>Roaming: <span id="roamers"></span><br><button id="bTogether">3 trainers tap at once</button> · <button id="bAdmin">Admin: machine items</button> · <label>Music: <select id="musicPick"><option value="">—</option><option value="wild">Wild battle</option><option value="gymIntro">Gym leader intro</option><option value="gymIntroHS">Gym leader intro (Hoenn &amp; Sinnoh)</option><option value="gym">Gym battle</option><option value="gymClassic">Gym battle (classic)</option><option value="gymHS">Gym battle (Hoenn &amp; Sinnoh)</option><option value="e4Will">Elite Four intro: Will</option><option value="e4Koga">Elite Four intro: Koga</option><option value="e4Bruno">Elite Four intro: Bruno</option><option value="e4Karen">Elite Four intro: Karen</option><option value="elite">Elite Four battle</option><option value="eliteClassic">Elite Four battle (classic)</option><option value="championIntro">Champion intro</option><option value="championIntroHS">Champion intro (Hoenn &amp; Sinnoh)</option><option value="champion">Champion battle</option><option value="championHS">Champion battle (Hoenn &amp; Sinnoh)</option><option value="championClassic">Champion battle (classic)</option><option value="e4Lorelei">Kanto Elite Four intro: Lorelei</option><option value="e4Agatha">Kanto Elite Four intro: Agatha</option><option value="e4KantoLance">Kanto Elite Four intro: Lance</option><option value="kantoElite">Kanto Elite Four battle</option><option value="e4IntroHS">Elite Four intro (Hoenn &amp; Sinnoh)</option><option value="eliteHS">Elite Four battle (Hoenn &amp; Sinnoh)</option><option value="red">Red battle</option><option value="rivalTalk">Rival encounter (dialogue)</option><option value="rival">Rival battle (1st)</option><option value="rival2">Rival battle (2nd, darker)</option><option value="rival3">Rival battle (final)</option><option value="rivalHS">Rival battle (Hoenn &amp; Sinnoh, 1st)</option><option value="rivalHS2">Rival battle (Hoenn &amp; Sinnoh, 2nd, darker)</option><option value="rivalHS3">Rival battle (Hoenn &amp; Sinnoh, 3rd, darkest)</option><option value="rematchIntro">Gym leader rematch intro</option><option value="rematch">Gym leader rematch battle</option><option value="hallOfFame">Hall of Fame</option><option value="battle">Trainer battle (A)</option><option value="battleClassic">Trainer battle (A, classic)</option><option value="wildClassic">Wild battle (classic)</option><option value="wildHS">Wild battle (Hoenn &amp; Sinnoh)</option><option value="endgame">Endgame challenge battle</option><option value="battleB">Trainer battle (B)</option><option value="battleC">Trainer battle (C, Hoenn &amp; Sinnoh)</option><option value="battleD">Unc's glitch battle (D)</option><option value="battleHSA">Trainer battle (Hoenn &amp; Sinnoh, A)</option><option value="battleHSB">Trainer battle (Hoenn &amp; Sinnoh, B)</option><option value="vs">VS sting</option><option value="encounter">Encounter</option><option value="win">Win</option><option value="victory">Victory fanfare</option><option value="caught">Caught!</option><option value="evolution">Evolution</option><option value="evolved">Evolved</option><option value="gameCorner">Game Corner</option></select></label></div>
   <div class="feed" id="feed" hidden><b>At the machine</b><ul id="feedList"></ul></div>
 
   <div class="cap" id="cap"><b>DEMO</b><p>Loading…</p></div>
@@ -1453,6 +1464,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=9af68d9bc6"></script>
+<script src="/rpg/game.js?v=4ed2eb7735"></script>
 </body>
 </html>
