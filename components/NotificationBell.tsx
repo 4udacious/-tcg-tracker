@@ -8,7 +8,7 @@ import { NOTICES_READ_EVENT } from '@/lib/events'
 
 /**
  * Everything waiting on you, in one place: grades back from WAPC, cards back
- * from the cleaners, market activity, trade offers and answers, the card show's news, the latest market announcement, token
+ * from the cleaners, trade offers and answers, the card show's news, the latest market announcement, token
  * bonuses from the admins, and this fortnight's interest check bonus (a new
  * period to update your list for, or tokens ready to claim).
  * Replaces the count on the VVM tab and the announcement banner.
@@ -66,10 +66,9 @@ function endsLabel(iso: string) {
 }
 const dismissKey = (period: string) => `interest-notice-dismissed:${period}`
 
-export default function NotificationBell({ grades, cleans, marketUnread, announcement, notices, interest, trades = [], show = [] }: {
+export default function NotificationBell({ grades, cleans, announcement, notices, interest, trades = [], show = [] }: {
   grades: number
   cleans: number
-  marketUnread: number
   announcement: { id: number; message: string } | null
   notices: MemberNotice[]
   interest: InterestNotice | null
@@ -78,9 +77,7 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
 }) {
   const router = useRouter()
   const [news, setNews] = useState(announcement)
-  const [unread, setUnread] = useState(marketUnread)
   useEffect(() => { setNews(announcement) }, [announcement])
-  useEffect(() => { setUnread(marketUnread) }, [marketUnread])
   // Bonuses are marked read as soon as the bell opens, but stay on screen
   // until it closes; the refresh then drops them.
   const marked = useRef(false)
@@ -95,9 +92,9 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
       router.refresh()
     }
   }
-  // The market panel marks notices read when it's opened.
+  // Reading the announcement elsewhere clears it here too.
   useEffect(() => {
-    const read = () => { setUnread(0); setNews(null) }
+    const read = () => setNews(null)
     window.addEventListener(NOTICES_READ_EVENT, read)
     return () => window.removeEventListener(NOTICES_READ_EVENT, read)
   }, [])
@@ -115,7 +112,7 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
     setDismissed(true)
   }
 
-  const total = grades + cleans + unread + (news ? 1 : 0) + notices.length + (showInterest ? 1 : 0) + trades.length + show.length
+  const total = grades + cleans + (news ? 1 : 0) + notices.length + (showInterest ? 1 : 0) + trades.length + show.length
 
   function markNewsRead() {
     if (!news) return
@@ -148,8 +145,6 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
               <p className="text-[10px] font-bold tracking-wide text-signal">MARKET NEWS</p>
               <p className="mt-1 leading-snug">{news.message}</p>
               <div className="mt-2 flex gap-2">
-                <button type="button" onClick={() => { markNewsRead(); close(); router.push('/market') }}
-                  className="min-h-9 px-3 rounded-lg bg-signal text-white text-xs font-semibold">Open the market</button>
                 <button type="button" onClick={markNewsRead} className="min-h-9 px-3 rounded-lg text-xs font-medium text-muted hover:text-ink">Dismiss</button>
               </div>
             </div>
@@ -225,14 +220,8 @@ export default function NotificationBell({ grades, cleans, marketUnread, announc
               {`${show.length - 5} more from the card show`}
             </MenuLink>
           )}
-          {unread > 0 && (
-            <MenuLink href="/market" onSelect={close} icon={<span className="w-5 h-5 rounded-full bg-signal text-white text-[10px] font-bold flex items-center justify-center">{unread > 9 ? '9+' : unread}</span>}>
-              {unread === 1 ? 'A market update' : `${unread} market updates`}
-              <span className="block text-xs text-muted">Sales, bids on your listings and outbids</span>
-            </MenuLink>
-          )}
           {total > 0 && <MenuDivider />}
-          <p className="px-3 pb-2 pt-1 text-[11px] text-muted">Grades, cleaning, the market, trades, the card show, bonuses and the interest check post here as they happen.</p>
+          <p className="px-3 pb-2 pt-1 text-[11px] text-muted">Grades, cleaning, trades, the card show, bonuses and the interest check post here as they happen.</p>
         </>
       )}
     </Menu>
