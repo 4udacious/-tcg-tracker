@@ -8907,14 +8907,17 @@ async function run(id) {
   /** Hoenn and Sinnoh are open to you: Alex beaten for the last time (and the region's gyms are in the game). */
   const hsUnlocked = () => !!fame && HS_LIVE && (HS_GYMS.length > 0 || !!window.__hsOpen)   // HS_LIVE: the update is on   // __hsOpen: testing only
   /** The level cap in Hoenn and Sinnoh: the next challenge's ace. */
-  function hsCap() {
-    const n = hsBadges.length
+  function hsCap() { return hsCapWith(hsBadges.length) }
+  /** hsCap() as it would be with `n` badges (and the Leagues as they are). */
+  function hsCapWith(n) {
     if (n < 8) return HS_GYM_CAP[n]
     if (!hs.hoenn) return HS_LEAGUE_CAP.hoenn
     if (n < 16) return HS_GYM_CAP[n]
     if (!hs.sinnoh) return HS_LEAGUE_CAP.sinnoh
     return LEVEL_CAP
   }
+  /** A Hoenn or Sinnoh Gym Leader's last word after their badge: the level range it opens. */
+  const capLine = (L, was, now) => `With the ${L.badge} BADGE, your Pokémon up to Lv ${now} can battle for you here. The cap was Lv ${was}.`
   /** The highest level that battles (and gains EXP) where you are. */
   const levelCap = () => (inHS() ? hsCap() : LEVEL_CAP)
   /** The level a Prestige Token brings a Pokémon down to: the bottom of your current Hoenn & Sinnoh range (the cap before this one). */
@@ -12907,11 +12910,14 @@ async function run(id) {
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: L, plan: demoPlan?.turns, planD: demoPlan?.defend })
     if (out.result === 'won') {
       Sound.music('victory'); setTimeout(() => { if (live()) Sound.music('win') }, 3450)
-      await trainerOn(L); await talk(L, L.outro); await trainerOff()
+      // A Hoenn or Sinnoh badge lifts the level cap: the leader says how far.
+      const capWas = n >= 16 ? hsCap() : 0, capNow = n >= 16 && !hsBadges.includes(n) ? hsCapWith(hsBadges.length + 1) : capWas
+      await trainerOn(L); await talk(L, capNow > capWas ? [...L.outro, capLine(L, capWas, capNow)] : L.outro); await trainerOff()
       await out.exp?.()
       ;(n >= 16 ? hsBadges : badges).push(n); sfx('levelup'); showBadge(L)
       { const moved = carrySummons(); if (moved) feed(moved) }
       await say(`You got the ${L.badge} BADGE`, `from ${L.short}!`, 1100)
+      if (capNow > capWas) { sfx('click'); await say(`LEVEL CAP: Lv ${capWas} → Lv ${capNow}`, `Your Pokémon up to Lv ${capNow} can battle here.`, 1300); feed(`<b>${L.badge} BADGE</b>: the level cap is now Lv ${capNow}.`) }
       await payMilestone(`gym:${n}`, L.tokens)
       // A Move Disc of the leader's type, and half the time a booster pack.
       const disc = gymDisc(L); bag[discKey(disc)] = (bag[discKey(disc)] ?? 0) + 1
