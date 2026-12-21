@@ -515,6 +515,8 @@ body.hs .tool .n { background: #2563eb; }
 .fm0 { left: 6px; top: 52px; width: 151px; height: 46px; } .fm1 { left: 163px; top: 52px; width: 151px; height: 46px; }
 .fm2 { left: 6px; top: 102px; width: 151px; height: 46px; } .fm3 { left: 163px; top: 102px; width: 151px; height: 46px; }
 .fm0, .fm1, .fm2, .fm3 { padding-top: 5px; }
+/* A move's name stays on one line; fitMoveNames shrinks a long one to fit. */
+.btn .mn { display: block; font: inherit; white-space: nowrap; overflow: hidden; }
 .fback { left: 6px; top: 152px; width: 308px; height: 20px; font-size: 11px; padding: 1px 0 0; text-align: center; border-width: 2px; }
 .t-empty { background: #1f2633; color: #475569; text-shadow: none; box-shadow: none; border-color: #2a3242; cursor: default; }
 .t-party { background: linear-gradient(#34d399, #047857); }
@@ -1475,6 +1477,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=676fcd3ab1"></script>
+<script src="/rpg/game.js?v=1995c6575a"></script>
 </body>
 </html>
