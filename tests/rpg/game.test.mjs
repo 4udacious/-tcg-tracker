@@ -1383,11 +1383,12 @@ test('in the app: the real machine, checkout, packs, sealed boxes and tokens go 
       const btn = document.querySelector('#sheetBody [data-heal]'), text = btn.querySelector('small').textContent, before = v.wallet
       btn.click()
       for (let i = 0; i < 50 && /Paying/.test(document.querySelector('#sheetBody .toast')?.textContent ?? 'Paying'); i++) await new Promise((r) => setTimeout(r, 100))
-      const out = { text, before, after: v.wallet, full: v.party.every((m) => m.hp === m.stats.hp), toast: document.querySelector('#sheetBody .toast').textContent, wallet: document.getElementById('wallet').textContent }
+      const out = { cased: !!document.querySelector('#sheetBody .badgecase'), text, before, after: v.wallet, full: v.party.every((m) => m.hp === m.stats.hp), toast: document.querySelector('#sheetBody .toast').textContent, wallet: document.getElementById('wallet').textContent }
       document.getElementById('sheetClose').click()
       return out
     })
     assert.match(healed.text, /for 0\.75 tk/, "the admin's price, from the machine")
+    assert.equal(healed.cased, false, "in the app the badge case is on the trainer card, not the Party")
     assert.ok(healed.full, 'the paid heal heals the party'); assert.match(healed.toast, /That was 0\.75 tk/)
     assert.equal(Math.round((healed.before - healed.after) * 100) / 100, 0.75, 'the server took the price'); assert.equal(healed.wallet, `${healed.after.toFixed(2)} tk`)
     assert.equal((await page.evaluate(() => window.__calls)).filter((c) => c[0] === 'buyHeal').length, 1)

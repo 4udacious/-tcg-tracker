@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import ShowcaseRoom, { type ShowcaseItem } from '@/app/(app)/vending/ShowcaseRoom'
 import { loadEmblem } from '@/lib/vending/data'
 import MemberPic from '@/components/MemberPic'
+import BattleBadgeCase, { type BattleBadges } from '@/components/BattleBadgeCase'
 
 function one<T>(v: T | T[] | null | undefined): T | null {
   return Array.isArray(v) ? v[0] ?? null : v ?? null
@@ -18,12 +19,15 @@ function one<T>(v: T | T[] | null | undefined): T | null {
 export default async function TrainerCard({ id, self = false }: { id: string; self?: boolean }) {
   const supabase = await createClient()
 
-  const [{ data: showcaseRows }, { data: showcaseCfgRow }, emblem] = await Promise.all([
+  const [{ data: showcaseRows }, { data: showcaseCfgRow }, emblem, { data: battleBadgeRow }] = await Promise.all([
     supabase.rpc('get_showcase', { p_user: id }),
     supabase.from('showcase_settings')
       .select('warmth, brightness, shelf, light_mode, hue').eq('user_id', id).maybeSingle(),
     loadEmblem(supabase, id),
+    // The battle game's badge case (v153); null without a save (or before v153 is run).
+    supabase.rpc('get_battle_badges', { p_user: id }),
   ])
+  const battleBadges = (battleBadgeRow as BattleBadges | null) ?? null
   const showcase = (showcaseRows as ShowcaseItem[] | null) ?? []
   const showcaseCfg = showcaseCfgRow
 
@@ -145,6 +149,14 @@ export default async function TrainerCard({ id, self = false }: { id: string; se
           </div>
         )}
       </section>
+
+      {/* The battle game's gym badges, region by region, and Hall of Fame team. */}
+      {battleBadges && (
+        <section className="space-y-3">
+          <h2 className="font-display font-semibold text-base">Gym badges</h2>
+          <BattleBadgeCase data={battleBadges} />
+        </section>
+      )}
 
       {/* Interest checklist */}
       <section className="space-y-3">
