@@ -14591,6 +14591,7 @@ async function run(id) {
       cry(m); await anim($('player'), [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 }).finished
       $('pname').textContent = m.name; $('plv').textContent = m.level; setHP('p', m.hp, m.stats.hp)
       $('pexp').getAnimations().forEach((a) => a.cancel()); $('pexp').style.width = (m.exp ?? 0) / expToNext(m.level) * 100 + '%'
+      paintBars()   // its own guard: a fresh one, not the bar of whoever fainted (a broken guard showed empty)
       $('phud').style.visibility = 'visible'; anim($('phud'), [{ transform: 'translateX(180px)' }, { transform: 'none' }], { duration: 280 })
     }
     await sendOut(me); setPP(startPP(me)); showTags()   // PP: 1, or 2 for a quick nature
@@ -15421,7 +15422,7 @@ async function run(id) {
           drawParty(true); panel('pParty'); msg0('Send out which Pokémon?', '')
           next = party[+(await choose('pParty', null)).slice(1)]; panel(null)
         }
-        me = next; faced.add(me); await sendOut(me); await entryAbility(me)
+        me = next; faced.add(me); await sendOut(me); showTags(); await entryAbility(me)
       }
     }
   }

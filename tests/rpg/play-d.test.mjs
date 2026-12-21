@@ -384,3 +384,40 @@ test('the guard bar, played: a PERFECT jump takes it down and it stays down, no 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('a broken guard goes with the Pokémon that fainted: the next one comes out with a full GD bar, not an empty one', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const mk = (name) => { const m = individual(speciesByName(name), 5, Math.random); learnAtLevel(m); m.moves = ['TACKLE']; Object.assign(m.stats, { atk: 1, spa: 1 }); m.hp = name === 'MACHOP' ? Math.ceil(m.stats.hp / 3) : m.stats.hp; return m }
+      window.__vvm.party.splice(0, 9, mk('MACHOP'), mk('GEODUDE'))
+      Object.assign(HEAVY, { chance: 0, hard: 0 }); Object.assign(STUN, { max: 1e9, hard: 1e9 })
+      GUARD.perfect = GUARD.max   // the first parry breaks the guard
+      window.__autoParry = true
+      window.__forceWild = 'RATTATA'; window.__forceWildMoves = ['TACKLE']
+      window.__seen = []
+      setInterval(() => {
+        const hud = document.getElementById('phud'), el = document.getElementById('pguard')
+        if (el.offsetParent && getComputedStyle(hud).visibility === 'visible') window.__seen.push({ name: document.getElementById('pname').textContent, w: parseFloat(el.style.width), broken: el.parentElement.classList.contains('broken') })
+      }, 20)
+    })
+    const foeName = () => page.evaluate(() => window.__battleFoe?.()?.name)
+    for (let tries = 0; tries < 3; tries++) {   // (a roaming legendary can turn up instead: then it's played out, and again)
+      for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+      await page.evaluate(() => { for (const m of window.__vvm.party) m.hp = m.name === 'MACHOP' ? Math.ceil(m.stats.hp / 3) : m.stats.hp; window.__seen = [] })
+      await page.selectOption('#nextTap', 'wild'); await page.evaluate(() => document.activeElement?.blur())
+      for (let t = 0; t < 5 && !(await bot.inBattle()); t++) { await page.evaluate(() => document.getElementById('home').click()); for (let i = 0; i < 25 && !(await bot.inBattle()); i++) await bot.step() }
+      if ((await foeName()) === 'RATTATA') break
+      for (let i = 0; i < 300 && (await bot.inBattle()); i++) await bot.step()
+    }
+    assert.equal(await foeName(), 'RATTATA', 'a wild Rattata battle started')
+    for (let i = 0; i < 800 && !(await page.evaluate(() => window.__seen.some((s) => s.name === 'GEODUDE'))); i++) await bot.step()
+    const seen = await page.evaluate(() => window.__seen)
+    assert.ok(seen.some((s) => s.name === 'MACHOP' && s.broken), `Machop's guard broke before it fainted (${JSON.stringify([...new Set(seen.map((s) => `${s.name} ${s.w} ${s.broken}`))])})`)
+    const first = seen.find((s) => s.name === 'GEODUDE')
+    assert.deepEqual(first && { w: first.w, broken: first.broken }, { w: 100, broken: false }, 'Geodude comes out with its own, full guard')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
