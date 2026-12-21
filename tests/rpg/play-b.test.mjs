@@ -376,7 +376,7 @@ test('ghost teams: your first four go up once a day, and other players\' ghosts 
     // Every pose the ghost stands on the field in.
     await page.evaluate(() => {
       const img = document.querySelector('#trainer img'); window.__poses = []
-      new MutationObserver(() => { const k = new URL(img.src).pathname.split('/').pop(); if (window.__poses.at(-1) !== k) window.__poses.push(k) }).observe(img, { attributes: true, attributeFilter: ['src'] })
+      new MutationObserver(() => { const k = (img.getAttribute('src') ?? '').split('?')[0].split('/').pop(); if (k && window.__poses.at(-1) !== k) window.__poses.push(k) }).observe(img, { attributes: true, attributeFilter: ['src'] })
     })
     // A tap that meets a ghost.
     for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
