@@ -75,6 +75,17 @@ export function useSettings(): Settings {
   )
 }
 
+// Another frame on this site changed them: the battle game (public/rpg/game.js) saves the difficulty Alex has you
+// pick on your first trip to Hoenn and Sinnoh. Take it in, so Settings shows it and the next change doesn't undo it.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return
+    try { current = { ...DEFAULT_SETTINGS, ...(e.newValue ? (JSON.parse(e.newValue) as Partial<Settings>) : {}) } } catch { return }
+    loaded = true
+    listeners.forEach((f) => f())
+  })
+}
+
 /** Subscribe outside React; returns the unsubscribe. */
 export function onSettingsChange(f: () => void): () => void {
   listeners.add(f)

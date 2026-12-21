@@ -195,8 +195,20 @@ test('Hoenn and Sinnoh, played: opened by the Hall of Fame, a trip there with a 
     assert.match(await page.textContent('#travelBar'), /to Hoenn & Sinnoh · NEW/, 'Travel shows once the Hall of Fame is in')
     assert.equal(await page.evaluate(() => document.body.classList.contains('hs')), false, 'the usual red machine in Kanto and Johto')
     // The trip: Alex, then a new partner (Hoenn's three shown first).
+    await page.evaluate(() => {
+      localStorage.setItem('tcg-settings', JSON.stringify({ textSpeed: 'fast', difficulty: 'easy' }))
+      window.__talked = []; const say = document.getElementById('say'); new MutationObserver(() => { const t = window.__talked, x = say.textContent; if (x.startsWith(t.at(-1))) t[t.length - 1] = x; else t.push(x) }).observe(say, { childList: true, subtree: true, characterData: true }); window.__talked.push('')
+    })
     await page.dispatchEvent('#travelBar', 'click')
+    // Then the difficulty, with the one already set lit: tap Hard.
+    let lit = null
+    for (let i = 0; i < 200 && lit == null; i++) { await bot.step(); lit = await page.evaluate(() => document.getElementById('pDiff').style.display === 'block' ? document.querySelector('#pDiff .sel')?.dataset.diff : null) }
+    assert.equal(lit, 'easy', 'Alex asks for a difficulty, the one set in Settings lit')
+    await page.dispatchEvent('#pDiff [data-diff="hard"]', 'pointerdown')
     for (let i = 0; i < 200 && !(await page.evaluate(() => window.__vvm.hsStarted && getComputedStyle(document.getElementById('home')).display !== 'none' && document.getElementById('battleL').style.display !== 'block')); i++) await bot.step()
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('tcg-settings'))), { textSpeed: 'fast', difficulty: 'hard' }, 'saved to Settings, the rest kept')
+    assert.match((await page.evaluate(() => window.__talked.join(' | '))), /Hard it is\..*Change it any time in Settings, under Battles → Difficulty/, 'and reminded where to change it')
+    await page.evaluate(() => localStorage.setItem('tcg-settings', JSON.stringify({ textSpeed: 'fast' })))
     await page.waitForFunction(() => window.__vvm.saveData()?.region === 'hs', null, { timeout: 60000 }).catch(() => {})
     const r = await page.evaluate(() => {
       const v = window.__vvm, [lead] = v.party, old = v.box.find((m) => m.name === 'CHARIZARD')
