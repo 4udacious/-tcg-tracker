@@ -13145,10 +13145,10 @@ async function run(id) {
   const ENC_TEXT = { null: 'nothing jumped out', wild: 'a wild Pokémon jumped out', scalper: 'a trainer stopped them', duo: 'a double battle stopped them' }
 
   /*
-   * Wild pools, one per real machine. Each machine's pool is six species
+   * Wild pools, one per real machine. Each machine's pool is ten species
    * drawn from the wild list, picked fresh every week (Monday) from the
    * machine's code and the week, so everyone on that machine sees the same
-   * six and nobody can predict next week's from this week's.
+   * ten and nobody can predict next week's from this week's.
    *
    * A trainer's seed is the machine of their latest timer report. With no
    * reports yet, they're given a random active machine, fixed for the week
@@ -13164,7 +13164,7 @@ async function run(id) {
     { code: 'VVM-152', venue: 'West Commons', city: 'lower level' },
     { code: 'VVM-166', venue: 'Campus Center', city: 'student union' },
   ]
-  const POOL_SIZE = 6
+  const POOL_SIZE = 10
   const hashStr = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
   /*
    * Weeks since the epoch, rolling over at midnight on Monday in Seattle: the
@@ -13189,14 +13189,16 @@ async function run(id) {
   /** ms until the pools next change: midnight in Seattle at the end of this period. */
   const nextRotation = () => { const { day, ms } = seattleNow(); return (poolDays - ((day + 3) % poolDays)) * 864e5 - ms }
   /**
-   * A machine's six species for a week, drawn by rarity (RARITY_WEIGHT): a
-   * rare one is in about 1 machine's pool in 7. The demo keeps its old
-   * even draw, so it plays out the same.
+   * A machine's ten species for a week, drawn by rarity (RARITY_WEIGHT). The
+   * demo keeps its old even draw.
    */
   function poolFor(code, week = thisWeek(), where = region) {
     // Each region draws its own: Kanto and Johto's from DATA.wild, Hoenn and Sinnoh's from theirs (HOENN_SINNOH_WILD).
+    // A few species are on both lists (Riolu, Gible, Bidoof...): Hoenn and Sinnoh's pool leaves out any the same
+    // machine has in Kanto and Johto that week, so the two never share a Pokémon.
     if (where === 'hs' && !demo) {
-      const r = rng(hashStr(`${code}:hs:${week}`)), left = HS_WILD(), out = []
+      const kj = new Set(poolFor(code, week, 'kj'))
+      const r = rng(hashStr(`${code}:hs:${week}`)), left = HS_WILD().filter((w) => !kj.has(w.name)), out = []
       while (out.length < POOL_SIZE && left.length) out.push(left.splice(left.indexOf(weightedPick(left, rarityWeight, r)), 1)[0].name)
       return out
     }
@@ -15947,7 +15949,7 @@ async function run(id) {
     // What happens on a tap is each trainer's own roll.
     // The wild pool: random until you report a timer, then the machine you reported at.
     const eeveeAt = MACHINES.find((m) => poolFor(m.code).includes('EEVEE') && m.code !== seedOf(YOU).m.code) ?? MACHINES[0]
-    cap('WILD POOL', `Each real machine has its own pool of wild Pokémon, six that change every Monday. With no timer reports yet, you're on a random one: ${seedOf(YOU).m.code}.`)
+    cap('WILD POOL', `Each real machine has its own pool of wild Pokémon, ten that change every Monday. With no timer reports yet, you're on a random one: ${seedOf(YOU).m.code}.`)
     await W(3200)
     cap('REPORT', `Report a timer at a machine and your pool moves there. You report one at ${eeveeAt.code}, ${eeveeAt.venue}: its pool this week has EEVEE in it.`)
     reportTimer(YOU, eeveeAt.code); await W(3400)
