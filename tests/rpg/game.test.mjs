@@ -177,6 +177,7 @@ test('your aim off (accuracy down, an evasive target, confused) shows on every i
         lights: await look('.lights', () => v.dashTap(220, 74, 0.6), () => null, tap),
         jaws: await look('.jaws', () => v.chompTap(220, 74, 0.6)),
         motes: await look('.gust .goal', () => v.gustTap(220, 74, 0.6, 'grass')),
+        hands: await look('.rps', () => v.rpsThrow(220, 74, 0.6)),
       })
       v.aim({ blind: 2, veil: 1, wobble: true }); const off = await runs()
       v.aim({}); const plain = await look('.meter', () => v.chargeTap(220, 74), zone, tap)
@@ -263,9 +264,10 @@ test('in a 2v2, a move\'s input against the foe on the right stays on screen: th
         lights: await span('.lights', () => v.dashTap(x, y), tap),
         jaws: await span('.jaws', () => v.chompTap(x, y)),
         gust: await span('.gust .goal', () => v.gustTap(x, y)),
+        rps: await span('.rps', () => v.rpsThrow(x, y)),
       }
     })
-    for (const k of ['charge', 'stones', 'track', 'twin', 'swing', 'lights', 'jaws', 'gust']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
+    for (const k of ['charge', 'stones', 'track', 'twin', 'swing', 'lights', 'jaws', 'gust', 'rps']) assert.ok(r[k] && r[k].left >= 2 && r[k].right <= r.width - 2, `${k}: ${JSON.stringify(r[k])} inside 0-${r.width}`)
     assert.ok(r.charge.left > r.x, 'the meter still beside the foe, on its right')
     assert.equal(r.oneOnOne.left, 266, 'against one foe, the meter where it always was')
     assert.deepEqual(g.errors, [])
@@ -2578,6 +2580,57 @@ test('Hoenn and Sinnoh mini games: the moves that go first dash, punches swing, 
     assert.equal(r.dashGo, 'PERFECT'); assert.equal(r.dashEarly, 'MISS', 'a false start')
     assert.equal(r.chompOn, 'PERFECT'); assert.match(r.chompLate, /OK|MISS/)
     assert.equal(r.gustOn, 'PERFECT'); assert.equal(r.gustMash, 'MISS', 'mashing through the wind catches nothing')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test('one-hit KO moves (Fissure, Horn Drill, Guillotine, Sheer Cold): rock paper scissors; won after SHOOT it KOs, too soon, too late or lost it misses; a higher level, STURDY or an immunity fails', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(async () => {
+      document.getElementById('home').style.display = 'none'; document.getElementById('battleL').style.display = 'block'
+      const v = window.__vvm, wait = (ms) => new Promise((res) => setTimeout(res, ms))
+      const until = async (f) => { for (let i = 0; i < 3000 && !f(); i++) await wait(2) }
+      const press = (k) => { dispatchEvent(new KeyboardEvent('keydown', { key: k })); dispatchEvent(new KeyboardEvent('keyup', { key: k })) }
+      const live = '.rps.shoot:not(.won):not(.lost):not(.tie)'
+      /** One game: its hands (rock 0, paper 1, scissors 2) one per round, yours as `throws` ('early' throws on the count). */
+      const play = async (theirs, throws) => {
+        const R = Math.random; let k = 0; Math.random = () => (theirs[Math.min(k++, theirs.length - 1)] + 0.5) / 3
+        try {
+          const p = v.rpsThrow(160, 120)
+          for (const t of throws) {
+            if (t === 'early') { await until(() => /PAPER/.test(document.querySelector('.rps s')?.textContent ?? '')); press('ArrowUp') }
+            else { await until(() => document.querySelector(live)); press(['ArrowLeft', 'ArrowUp', 'ArrowRight'][t]) }
+            await until(() => document.querySelector('.rps.won, .rps.lost, .rps.tie') || !document.querySelector('.rps'))
+            await until(() => !document.querySelector('.rps.tie') || !document.querySelector('.rps'))
+          }
+          const out = await p; return { label: out.label, ohko: !!out.ohko, why: out.rps ?? null, crit: !!out.crit }
+        } finally { Math.random = R }
+      }
+      const mon = (n, lv) => { const m = individual(speciesByName(n), lv, () => 0.5); m.hp = m.stats.hp; return m }
+      const dug = mon('DUGTRIO', 50), fissure = { name: 'FISSURE', ...MOVEDEX.FISSURE }
+      const learns = (n, mv) => levelMoves(speciesByName(n)).some(([, x]) => x === mv)
+      return {
+        moves: ['FISSURE', 'HORN DRILL', 'GUILLOTINE', 'SHEER COLD'].map((n) => [MOVEDEX[n].input, !!MOVEDEX[n].ohko, MOVEDEX[n].power, MOVEDEX[n].cost]),
+        learners: [learns('DUGTRIO', 'FISSURE'), learns('RHYDON', 'HORN DRILL'), learns('KINGLER', 'GUILLOTINE'), learns('LAPRAS', 'SHEER COLD'), learns('PIKACHU', 'FISSURE')],
+        winner: [v.rpsWinner(1, 0), v.rpsWinner(0, 1), v.rpsWinner(2, 1), v.rpsWinner(0, 2), v.rpsWinner(1, 1)],
+        win: await play([0], [1]), lose: await play([2], [1]), tieThenWin: await play([0, 2], [0, 0]), tieTwice: await play([1, 1], [1, 1]),
+        early: await play([0], ['early']), late: await play([0], []),
+        fails: [ohkoFails(dug, mon('RATTATA', 40), fissure), ohkoFails(dug, mon('RATTATA', 60), fissure), ohkoFails(dug, mon('PIDGEY', 30), fissure),
+          ohkoFails(dug, mon('MAGNEMITE', 30), fissure), ohkoFails(mon('KINGLER', 50), mon('GASTLY', 30), { name: 'GUILLOTINE', ...MOVEDEX.GUILLOTINE })],
+      }
+    })
+    for (const m of r.moves) assert.deepEqual(m, ['rps', true, 0, 3], 'rock paper scissors, a one-hit KO, no power of its own (so no foe or sim ranks it), 3 PP')
+    assert.deepEqual(r.learners, [true, true, true, true, false], 'learned by level by the main games\' learners, and nobody else')
+    assert.deepEqual(r.winner, [1, -1, 1, 1, 0], 'paper covers rock, scissors cut paper, rock blunts scissors')
+    assert.deepEqual(r.win, { label: 'PERFECT', ohko: true, why: null, crit: false }, 'won: a one-hit KO (not a critical hit)')
+    assert.deepEqual(r.lose, { label: 'MISS', ohko: false, why: 'lost', crit: false })
+    assert.equal(r.tieThenWin.ohko, true, 'a tie throws again'); assert.equal(r.tieTwice.why, 'tie', 'but only once')
+    assert.equal(r.early.why, 'early', 'thrown on the count, it reads your hand'); assert.equal(r.early.ohko, false)
+    assert.equal(r.late.why, 'late', 'never thrown: a miss')
+    assert.deepEqual(r.fails, [null, 'level', 'immune', 'sturdy', 'immune'], 'it works on a lower level; not a higher one, a flyer (Fissure), STURDY or a ghost (Guillotine)')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

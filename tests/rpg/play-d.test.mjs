@@ -384,3 +384,26 @@ test('the guard bar, played: a PERFECT jump takes it down and it stays down, no 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('a one-hit KO move, played: Dugtrio\'s Fissure, its rock paper scissors won, knocks out a wild Pokémon at full HP in one', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      MOVEDEX.FISSURE.cost = 0   // there from the first turn
+      const m = individual(speciesByName('DUGTRIO'), 100, Math.random); learnAtLevel(m)
+      m.moves = [m.moves[0], 'FISSURE']; if (!m.learned.includes('FISSURE')) m.learned.push('FISSURE'); Object.assign(m.stats, { hp: 3000 }); m.hp = 3000
+      window.__vvm.party.splice(0, 9, m); window.__forceWild = 'SNORLAX'; window.__forceRps = 0   // it throws rock; the bot, paper
+      const said = window.__said = [], msg = document.getElementById('msg')
+      new MutationObserver(() => { if (said.at(-1) !== msg.textContent) said.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
+    })
+    bot.want = ['FISSURE']
+    assert.ok(await bot.encounter('wild'), 'a wild battle started')
+    const said = await page.evaluate(() => window.__said)
+    assert.ok(said.some((l) => /FISSURE!/.test(l)), 'Fissure was used')
+    assert.ok(said.some((l) => /one-hit KO/.test(l)), `a one-hit KO: ${said.filter((l) => /FISSURE|KO|fainted|failed/.test(l)).slice(0, 5).join(' | ')}`)
+    assert.ok(said.some((l) => /SNORLAX.*fainted/.test(l)), 'the Snorlax fainted')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
