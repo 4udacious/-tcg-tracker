@@ -14007,7 +14007,7 @@ async function run(id) {
    * over your Pokémon): win or draw and it fails; lose and you're knocked out. Either way, throw before SHOOT and the
    * other side reads your hand (a loss); too late and it's a loss too. Your aim off: a quicker count, a shorter moment.
    */
-  const RPS = { beat: 420, window: 800, hands: ['✊', '✋', '✌️'], words: ['ROCK', 'PAPER', 'SCISSORS'], keys: ['left', 'up', 'right'] }
+  const RPS = { beat: 420, window: 800, late: 500, hands: ['✊', '✋', '✌️'], words: ['ROCK', 'PAPER', 'SCISSORS'], keys: ['left', 'up', 'right'] }
   /** Who wins a throw: 1 you, -1 the other side, 0 a draw (paper covers rock, scissors cut paper, rock blunts scissors). */
   const rpsWinner = (mine, its) => [0, 1, -1][(mine - its + 3) % 3]
   /** One throw: 'win', 'tie', 'lost', 'early' (thrown before SHOOT) or 'late' (never thrown). */
@@ -14021,13 +14021,14 @@ async function run(id) {
     let out = 'late', bars = []
     try {
       const BEAT = RPS.beat * paceOf(tight), t0 = performance.now() + 350, shootAt = t0 + 3 * BEAT, closeAt = shootAt + RPS.window * tight
-      // The timer: one bar that fills end to end, through the count and on into its last, segmented section, the moment
-      // to throw in (from SHOOT until it's full). One over the buttons, one in the box.
-      const zone = ((closeAt - shootAt) / (closeAt - t0) * 100).toFixed(1)
-      bars = [pad, box].map((p) => { const b = document.createElement('div'); b.className = 'rpsbar'; b.innerHTML = `<b style="width:${zone}%"></b><i></i>`; p.appendChild(b); return b })
+      // The timer: one bar that fills up end to end over three sections: too early (grey, the count), on time (green,
+      // from SHOOT for the moment you have to throw in) and too late (grey: a throw there, or none, is TOO SLOW). One
+      // over the buttons, one in the box.
+      const endAt = closeAt + RPS.late, span = endAt - t0, pct = (t) => ((t - t0) / span * 100).toFixed(1)
+      bars = [pad, box].map((p) => { const b = document.createElement('div'); b.className = 'rpsbar'; b.innerHTML = `<b style="left:${pct(shootAt)}%;width:${(pct(closeAt) - pct(shootAt)).toFixed(1)}%"></b><i></i>`; p.appendChild(b); return b })
       let pick = null, pickT = 0, said = -1
       const off = listen((b, t) => { const i = RPS.keys.indexOf(b); if (i >= 0 && pick == null) { pick = i; pickT = t; sfx('select') } })
-      while (pick == null && performance.now() < closeAt) {
+      while (pick == null && performance.now() < endAt) {
         const now = performance.now(), n = now < t0 ? -1 : Math.min(3, Math.floor((now - t0) / BEAT))
         if (n !== said && n >= 0) {
           said = n; const word = n < 3 ? `${RPS.words[n]}…` : 'SHOOT!'
@@ -14035,11 +14036,12 @@ async function run(id) {
           if (n < 3) { sfx('select'); for (const h of [its, mine]) anim(h, [{ transform: 'translateY(0)' }, { transform: 'translateY(-7px)' }, { transform: 'translateY(0)' }], { duration: BEAT * 0.6 }) }
           else box.classList.add('shoot')
         }
-        const k = Math.min(1, Math.max(0, (now - t0) / (closeAt - t0)))
-        for (const b of bars) { b.classList.toggle('go', now >= shootAt); b.lastChild.style.width = (k * 100).toFixed(1) + '%' }
+        const k = Math.min(1, Math.max(0, (now - t0) / span))
+        for (const b of bars) b.lastChild.style.width = (k * 100).toFixed(1) + '%'
         await W(12)
       }
       off(); for (const b of bars) b.classList.add('done')
+      if (pick != null && pickT > closeAt) pick = null   // thrown in the late grey: too slow
       if (pick == null) { call.textContent = 'TOO SLOW'; box.classList.add('lost'); pop('TOO SLOW', cx, cy - 70, 'red small'); sfx('flinch'); await W(560) }
       else {
         const early = pickT < shootAt
