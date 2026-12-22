@@ -412,6 +412,12 @@ const BINDERS: Record<string, Binder> = {
   // shaped to the window as Expedition's is. That frame green for the body, kept clear of Skyridge's emerald, with
   // the logo's lime for the foil.
   ex3:   { cover: '/binders/dragon.webp', spine: '#1c2e27', body: '#2f4a3f', foil: '#d9f99d', fit: 'cover', pos: '50% 0%' },
+  // EX Team Magma vs Team Aqua (v156): no binder art yet, so its Sharpedo wrapper stands in. Magma's red down the
+  // spine and Aqua's sea teal for the body, kept clear of EX Ruby & Sapphire's ruby and sapphire, with the logo's gold.
+  ex4:   { cover: '/packs/magma-aqua-sharpedo.webp', spine: '#991b1b', body: '#0f766e', foil: '#fcd34d', fit: 'contain' },
+  // EX Hidden Legends (v156): no binder art yet, so its Metagross wrapper stands in. The wrapper's steel blue, kept
+  // clear of Aquapolis's lighter blue, with the logo's red for the foil.
+  ex5:   { cover: '/packs/hidden-legends-metagross.webp', spine: '#1e293b', body: '#475569', foil: '#fca5a5', fit: 'contain' },
   // The real Southern Islands collection box, which was its binder: the island
   // in a deep-blue sea, framed in orange ferns. Ocean-teal body (kept clear of
   // the Base Set and Neo Genesis blues) with the ferns' orange for the foil.

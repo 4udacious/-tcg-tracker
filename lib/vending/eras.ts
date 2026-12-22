@@ -27,7 +27,7 @@ export const ERAS: Era[] = [
     id: 'wotc', game: 'pkm', name: 'Wizards of the Coast', sub: '1999–2003',
     sets: ['base1', 'base2', 'base3', 'base4', 'base5', 'gym1', 'gym2', 'neo1', 'neo2', 'si1', 'neo3', 'neo4', 'base6', 'ecard1', 'ecard2', 'ecard3'],
   },
-  { id: 'ex', game: 'pkm', name: 'EX', sub: '2003–2007', sets: ['ex1', 'ex2', 'ex3'] },
+  { id: 'ex', game: 'pkm', name: 'EX', sub: '2003–2007', sets: ['ex1', 'ex2', 'ex3', 'ex4', 'ex5'] },
   // Topps's chrome cards of the anime (v143): not the card game, so a shelf of their own.
   { id: 'tc', game: 'pkm', name: 'Topps Chrome', sub: '2000', sets: ['tc1', 'tc2'] },
   // Bandai's Japanese vending-machine cards (v144), not the TCG.

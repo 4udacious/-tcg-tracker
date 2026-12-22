@@ -45,6 +45,7 @@ export const SET_NAMES: Record<string, string> = {
   mlp01: 'Fantasy Wonderland',
   si1: 'Southern Islands',
   ecard1: 'Expedition', ecard2: 'Aquapolis', ecard3: 'Skyridge', ex1: 'EX Ruby & Sapphire', ex2: 'EX Sandstorm', ex3: 'EX Dragon',
+  ex4: 'EX Team Magma vs Team Aqua', ex5: 'EX Hidden Legends',
   tc1: 'Topps Chrome Series 1', tc2: 'Topps Chrome Series 2',
   cd97: 'Carddass 1997',
 }
