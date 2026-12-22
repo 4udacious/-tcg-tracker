@@ -4125,7 +4125,9 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  * leaves the field, so it comes back fresh. Some moves touch it too: one of
  * yours that raises your DEF (Iron Defense, Bulk Up) wins back GUARD.mend and
  * mends a break, Rest refills it, and a foe's that lowers your DEF (Tail Whip,
- * Screech) wears off GUARD.chip a stage.
+ * Screech) wears off GUARD.chip a stage. A foe's rattling blow (RATTLE: Hammer
+ * Arm, Crush Claw...) spends more of it unless you dodge, and Dizzy Punch, landed
+ * clean, dazes it: no GUARD.regen for 2 turns (a mend shakes that off).
  *
  * HEAVY blows: a red ring. One that lands does HEAVY.hit; a dodge takes none
  * of it, and a PERFECT dodge (HEAVY.perfectMs) fills the attacker's stun bar.
@@ -4136,7 +4138,8 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  *
  * STUN: every foe has a stun bar (under its HP). Your PERFECT and GREAT
  * strikes, super-effective hits, PERFECT parries and jumps, and dodged heavy
- * blows fill it; it drains STUN.decay a turn. Full (STUN.max, a leader's
+ * blows fill it, and so do your rattling blows (RATTLE), more; it drains
+ * STUN.decay a turn, but not while your Dizzy Punch has it dazed. Full (STUN.max, a leader's
  * STUN.hard), it's stunned: it can't parry, your hits do STUN.mult, and it
  * loses its next turn. Stunned in the middle of its own attack, it loses the
  * rest of that attack instead, and the stun lasts until its next turn. A
@@ -4168,7 +4171,7 @@ function guardCost({ r, perfect }, heavy = false) {
  * spent some this turn (`lent`), the bar already shows it, instead of dropping and then climbing
  * back at the turn's end. Only the drawing: the guard itself, and when it breaks, are as before.
  */
-const guardShown = (g, lent) => g.broken ? 0 : Math.min(GUARD.max, (g.guard ?? GUARD.max) + (lent ? GUARD.regen : 0))
+const guardShown = (g, lent) => g.broken ? 0 : Math.min(GUARD.max, (g.guard ?? GUARD.max) + (lent && !g.dazed ? GUARD.regen : 0))
 /** How much a defended hit fills the attacker's stun bar. */
 function stunFromDefend({ r, perfect }, heavy = false) {
   if (!HS_LIVE) return 0
@@ -4177,8 +4180,20 @@ function stunFromDefend({ r, perfect }, heavy = false) {
 }
 /** Moves that rattle more than they hurt: each landed hit fills the stun bar this much more (a foe's move list holds copies, so by name). */
 const STUN_MOVES = { 'BRICK BREAK': 20 }
+/*
+ * Moves that wear down guard and stun (Hoenn & Sinnoh's, HS_LIVE), by name, as a foe's move list holds copies:
+ *  · `crush`: one of yours that lands fills the foe's stun bar this much more. A foe's spends this much more of
+ *    your guard when you parry or jump it, or it lands clean; a dodge slips it (rattleGuard).
+ *  · `daze`: one of yours that lands stops the foe's stun bar draining (STUN.decay) for that many turns. A foe's that
+ *    lands clean stops your guard coming back (GUARD.regen) for as long. Both show DAZED; they go with a switch.
+ */
+const RATTLE = { 'ROCK SMASH': { crush: 15 }, 'CRUSH CLAW': { crush: 20 }, 'HAMMER ARM': { crush: 25 }, 'DIZZY PUNCH': { crush: 10, daze: 2 } }
+/** How much more of your guard a foe's move spends, as you defended it (`r`): nothing on a dodge. */
+const rattleGuard = (mv, { r }) => (!HS_LIVE || r === 'dodge' ? 0 : RATTLE[mv?.name]?.crush ?? 0)
+/** For how many turns a move that landed stops the bar it hits from recovering. */
+const dazeOf = (mv) => (HS_LIVE ? RATTLE[mv?.name]?.daze ?? 0 : 0)
 /** How much one of your strikes that lands fills its target's stun bar. */
-const stunFromStrike = (label, eff, name) => !HS_LIVE ? 0 : (label === 'PERFECT' ? STUN.perfect : label === 'GREAT' ? STUN.great : 0) + (eff > 1 ? STUN.superEff : 0) + (STUN_MOVES[name] ?? 0)
+const stunFromStrike = (label, eff, name) => !HS_LIVE ? 0 : (label === 'PERFECT' ? STUN.perfect : label === 'GREAT' ? STUN.great : 0) + (eff > 1 ? STUN.superEff : 0) + (STUN_MOVES[name] ?? 0) + (RATTLE[name]?.crush ?? 0)
 /**
  * How a foe paces its attacks, so you have to watch the ring rather than tap
  * from rhythm: each hit's ring closes at a speed picked from `speed`, after a
@@ -4462,7 +4477,7 @@ const STATUS_CHANCE = 0.75   // for a status move without its own chance
 const statusOdds = (mv, label) => { const [f, cap] = STATUS_TIMING[label] ?? [0, 0]; return Math.min(cap, (mv.chance ?? STATUS_CHANCE) * f) }
 const statusLands = (mv, acc, r) => r() < statusOdds(mv, acc.label)
 /** The per-battle extras (confusion, seed, drowsy, flinch) as HUD tags. */
-const volTags = (t) => [t.conf && 'CONF', t.seeded && 'SEED', t.drowsy && 'DROWSY', t.cursed && 'CURSE', t.perish && `PERISH ${t.perish}`, t.trapped && 'TRAPPED', t.disabled && 'DISABLE'].filter(Boolean)
+const volTags = (t) => [t.dazed && 'DAZED', t.conf && 'CONF', t.seeded && 'SEED', t.drowsy && 'DROWSY', t.cursed && 'CURSE', t.perish && `PERISH ${t.perish}`, t.trapped && 'TRAPPED', t.disabled && 'DISABLE'].filter(Boolean)
 /*
  * Stat moves, Protect, Counter, weather, screens and Taunt. Stages run -6..+6
  * (×2/8 .. ×8/2), a PERFECT doubles a stat move's stages, and switching out
@@ -5102,6 +5117,11 @@ const HS_ATTACKS = {
   // `ppSteal`: a hit that lands takes that much PP. Yours steals it for your PP bar; a foe's, landed on you
   // clean (not parried, dodged or jumped), takes it from your bar.
   'EERIE SPELL':    { type: 'psychic', power: 80, cat: 'spec', cost: 3, fx: 'spray', snd: 'shadow', ppSteal: 1, sub: 'steals 1 PP' },
+  // Blows that rattle (RATTLE): a landed one fills the foe's stun bar more, and DIZZY PUNCH stops it draining.
+  'ROCK SMASH':     { type: 'fighting', power: 40, cat: 'phys', cost: 1, fx: 'dash', snd: 'thud', sub: 'stun +15' },
+  'CRUSH CLAW':     { type: 'normal', power: 75, cat: 'phys', cost: 2, fx: 'slash', snd: 'crunch', input: 'swipe', sub: 'stun +20' },
+  'HAMMER ARM':     { type: 'fighting', power: 90, cat: 'phys', cost: 3, fx: 'dash', snd: 'thud', input: 'mash', sub: 'stun +25' },
+  'DIZZY PUNCH':    { type: 'normal', power: 70, cat: 'phys', cost: 2, fx: 'dash', snd: 'thud', sub: "stun +10 · it won't drain for 2 turns" },
 }
 for (const n of Object.keys(HS_ATTACKS)) if (!MOVEDEX[n] && !SUPPORT[n]) HS_NEW_MOVES.add(n)   // (the ones the game didn't have)
 Object.assign(MOVEDEX, HS_ATTACKS)
@@ -5114,7 +5134,7 @@ Object.assign(MOVEDEX, HS_ATTACKS)
  */
 for (const [input, names] of Object.entries({
   dash: ['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED'],
-  swing: ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH'],
+  swing: ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH', 'DIZZY PUNCH'],
   chomp: ['THUNDER FANG', 'ICE FANG', 'POISON FANG'],
   gust: ['SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND'],
 })) for (const n of names) MOVEDEX[n].input = input
@@ -5352,6 +5372,8 @@ Object.assign(SUPPORT, HS_SUPPORT)
     'ROOST': [], CHARM: ['normal'], 'FAKE TEARS': ['normal', 'fairy'], 'METAL SOUND': ['electric'], MOONLIGHT: ['dark', 'psychic'],
     'MORNING SUN': ['fire', 'psychic'], SYNTHESIS: [], 'ROCK POLISH': ['steel', 'ground'], 'COSMIC POWER': ['fairy'], 'ACID ARMOR': ['water'],
     SPITE: ['dark'], 'EERIE SPELL': ['ghost', 'fairy'],
+    'ROCK SMASH': ['normal', 'rock', 'ground', 'water', 'dragon'], 'CRUSH CLAW': ['ground', 'dark', 'dragon'], 'HAMMER ARM': ['normal', 'ground', 'rock'],
+    'DIZZY PUNCH': ['fighting', 'psychic', 'fairy'],
   }
   for (const n of [...Object.keys(HS_ATTACKS), ...Object.keys(HS_SUPPORT)]) {
     if (OWN.includes(n)) { DISC_RULES[n] = { types: [], species: [] }; continue }
@@ -8703,6 +8725,12 @@ const LAST_MON = ["It's all up to you, {mon}!", "{mon}, show them why you're my 
 /* A strong Psychic or Ghost foe's EERIE SPELL: a hit you don't parry, dodge or jump takes 1 of your PP (`ppSteal`). It
    comes with the Hoenn & Sinnoh update (`hs`): while that's off, strongMoves and pairMoves leave it out. */
 const EERIE_FOE = S_('EERIE SPELL', 'psychic', 55, 'spec', 'shadow', { ranged: true, ppSteal: 1, hs: true })
+/* Blows that wear your guard down (RATTLE): parried, jumped or landed clean, each spends more of it; dodge them instead.
+   DIZZY PUNCH, landed clean, also stops your guard coming back for 2 turns. Hoenn & Sinnoh's too (`hs`). */
+const RATTLE_FOE = {
+  normal: S_('DIZZY PUNCH', 'normal', 50, 'phys', 'thud', { hs: true }), fighting: S_('HAMMER ARM', 'fighting', 55, 'phys', 'thud', { hs: true }),
+  ground: S_('CRUSH CLAW', 'normal', 50, 'phys', 'crunch', { hs: true }), rock: S_('ROCK SMASH', 'fighting', 40, 'phys', 'thud', { hs: true }),
+}
 const STRONG_MOVES = {
   normal:   [S_('BODY SLAM', 'normal', 70, 'phys', 'thud'), L_('RAPID SPIN', 'normal', 50, 'phys', 'roll', 'thud'), S_('QUICK ATTACK', 'normal', 40, 'phys', 'whoosh', { fast: true }), S_('HYPER BEAM', 'normal', 90, 'spec', 'zap', { ranged: true, charge: true })],
   fighting: [S_('CROSS CHOP', 'fighting', 75, 'phys', 'thud'), L_('LOW SWEEP', 'fighting', 55, 'phys', 'sweep', 'thud'), S_('MACH PUNCH', 'fighting', 40, 'phys', 'thud', { fast: true })],
@@ -8723,6 +8751,7 @@ const STRONG_MOVES = {
   dark:     [S_('CRUNCH', 'dark', 70, 'phys', 'crunch'), S_('FEINT ATTACK', 'dark', 55, 'phys', 'whoosh'), L_('SUCKER PUNCH', 'dark', 45, 'phys', 'shadow', 'shadow', { fast: true })],
   fairy:    [S_('MOONBLAST', 'fairy', 70, 'spec', 'whoosh', { ranged: true }), S_('DAZZLING GLEAM', 'fairy', 60, 'spec', 'whoosh', { ranged: true }), L_('DRAINING KISS', 'fairy', 45, 'spec', 'wave', 'whoosh', { drain: 0.75 })],
 }
+for (const [t, mv] of Object.entries(RATTLE_FOE)) STRONG_MOVES[t].push(mv)
 /** A Kanto leader's Pokémon's moves (not their ace's: that's the leader's `sig`). */
 /** PP lost (SPITE, EERIE SPELL): the PP bar shudders and flashes violet. */
 function ppDrainFx(el) {
@@ -10533,6 +10562,7 @@ async function run(id) {
     'VACUUM WAVE': 'waves', SLUDGE: 'lob', 'MUD BOMB': 'lob', 'MIRROR SHOT': 'beam', 'SIGNAL BEAM': 'beam', 'POWER WHIP': 'whip', 'SHADOW FORCE': 'phantom',
     'PSYCHO BOOST': 'psy', 'CROSS POISON': 'xslash', 'MAGICAL LEAF': 'leaves', 'ICE SHARD': 'icicle',
     'FIRE PUNCH': 'punch', 'ICE PUNCH': 'punch', 'THUNDER PUNCH': 'punch', 'DRAIN PUNCH': 'punch', 'MACH PUNCH': 'punch', 'BULLET PUNCH': 'punch',
+    'DIZZY PUNCH': 'punch', 'HAMMER ARM': 'punch', 'ROCK SMASH': 'punch', 'CRUSH CLAW': 'blade',
     'SUCKER PUNCH': 'punch', 'SKY UPPERCUT': 'punch', 'METEOR MASH': 'punch', 'BLAZE KICK': 'punch',
     'THUNDER FANG': 'fang', 'ICE FANG': 'fang', 'POISON FANG': 'fang',
     'LEAF BLADE': 'blade', 'NIGHT SLASH': 'blade', 'SHADOW CLAW': 'blade', 'AERIAL ACE': 'blade', 'AQUA TAIL': 'blade', 'PSYCHO CUT': 'cutter', 'SPACIAL REND': 'rend',
@@ -11319,8 +11349,8 @@ async function run(id) {
     function paintBar(s) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
-      if (g) { g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry) }
-      if (f) { f.querySelector('i').style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned) }
+      if (g) { g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry); g.classList.toggle('dazed', !!t.dazed) }
+      if (f) { f.querySelector('i').style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned); f.classList.toggle('dazed', !!t.dazed) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
     function spendGuardDuo(T, cost) {
@@ -11335,8 +11365,8 @@ async function run(id) {
     /** As 1v1's mendGuard, for one of yours. */
     function mendGuardDuo(T, n) {
       if (demo || !HS_LIVE || T.side !== 'p' || T.ally) return
-      const t = S(T.mon); t.guard = Math.min(GUARD.max, (t.broken ? 0 : t.guard ?? GUARD.max) + n); t.broken = false
-      pop('GUARD ▲', T.c.x, T.c.y - 96, 'violet small'); paintBar(T)
+      const t = S(T.mon); t.guard = Math.min(GUARD.max, (t.broken ? 0 : t.guard ?? GUARD.max) + n); t.broken = false; t.dazed = 0   // and shakes off a daze
+      pop('GUARD ▲', T.c.x, T.c.y - 96, 'violet small'); paintBar(T); tags(T)
     }
     /** Fill a foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
     function addStunDuo(F, n, theirs) {
@@ -11783,6 +11813,7 @@ async function run(id) {
       if (parried) return { eff, crit: false, label: acc.label, parried }
       if (eff === 0) return { eff, crit: false, label: acc.label, target: T.mon.name }   // it can't touch it (an immunity): nothing more
       if (!actor.ally && T.side === 'e' && T.mon.hp > 0) addStunDuo(T, stunFromStrike(acc.label, eff, mv.name), false)
+      if (!actor.ally && !demo && T.side === 'e' && T.mon.hp > 0 && dazeOf(mv) && !S(T.mon).stunned) { S(T.mon).dazed = dazeOf(mv); tags(T); paintBar(T) }   // DIZZY PUNCH: its stun stops draining
       if (T.mon.hp > 0 && T.mon.status === 'frz' && mv.type === 'fire') { T.mon.status = null; tags(T); await say(T.mon.name, STATUS_TEXT.thaw, 250) }
       const shielded = abilityOf(T.mon) === 'SHIELD DUST'   // no extra effects on it
       if (T.mon.hp > 0 && !shielded) await afflict(T, statusFromHit(T.mon, mv, rand, actor.mon))
@@ -11959,7 +11990,12 @@ async function run(id) {
       }
       if (!auto && !ownPartner && !demo) {
         if (broke) { S(T.mon).broken = false; S(T.mon).guard = GUARD.back; paintBar(T) }   // the broken guard took its hit: back, half full
-        else if (!(r === 'parry' && heavy)) spendGuardDuo(T, guardCost(res, heavy))
+        else if (!(r === 'parry' && heavy)) {
+          const crush = rattleGuard(mv, res)   // a blow that rattles (RATTLE): more of its guard
+          if (crush) pop('GUARD ▼', T.c.x - 30, T.c.y - 96, 'red small')
+          spendGuardDuo(T, guardCost(res, heavy) + crush)
+          if (r === 'miss' && dazeOf(mv) && T.mon.hp > 0 && !S(T.mon).broken) { S(T.mon).dazed = dazeOf(mv); tags(T); paintBar(T) }
+        }
         addStunDuo(actor, stunFromDefend(res, heavy), true)
       }
       await W(mv.hits > 1 ? 70 : 160)
@@ -12399,8 +12435,9 @@ async function run(id) {
       for (const s of [...alive('p'), ...alive('e')]) {
         const t = S(s.mon), d = statusTick(s.mon)
         if (!demo) {   // guard comes back, stun drains (GUARD, STUN)
-          if (s.side === 'p' && !s.ally && !t.broken) t.guard = Math.min(GUARD.max, (t.guard ?? GUARD.max) + GUARD.regen)
-          if (s.side === 'e' && !t.stunned) t.stun = Math.max(0, (t.stun ?? 0) - STUN.decay)
+          if (t.dazed) { t.dazed--; tags(s) }   // dazed (RATTLE): its bar stays where it is this turn
+          else if (s.side === 'p' && !s.ally && !t.broken) t.guard = Math.min(GUARD.max, (t.guard ?? GUARD.max) + GUARD.regen)
+          else if (s.side === 'e' && !t.stunned) t.stun = Math.max(0, (t.stun ?? 0) - STUN.decay)
           paintBar(s)
         }
         if (d) { sfx('hitWeak'); await hpTo(s, s.mon.hp - d); await say(s.mon.name, `is hurt by ${s.mon.status === 'brn' ? 'its burn' : 'poison'}!`, 250) }
@@ -14342,6 +14379,7 @@ async function run(id) {
       $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry)
       $('estun').style.width = Math.min(100, (f.stun ?? 0) / stunMax(trainer) * 100) + '%'
       $('estun').parentElement.classList.toggle('stunned', !!f.stunned)
+      $('pguard').parentElement.classList.toggle('dazed', !!g.dazed); $('estun').parentElement.classList.toggle('dazed', !!f.dazed)
     }
     /** After a defended hit: your guard spent or won back. Empty, it breaks (the next hit can't be defended); Infinity breaks it outright. */
     function spendGuard(cost) {
@@ -14356,8 +14394,8 @@ async function run(id) {
     /** Guard won back by a move (Iron Defense, Bulk Up: GUARD.mend; Rest: all of it), mending a break. */
     function mendGuard(n) {
       if (demo || !HS_LIVE) return
-      const g = ST(me); g.guard = Math.min(GUARD.max, (g.broken ? 0 : g.guard ?? GUARD.max) + n); g.broken = false
-      pop('GUARD ▲', C.p.x, C.p.y - 96, 'violet small'); paintBars()
+      const g = ST(me); g.guard = Math.min(GUARD.max, (g.broken ? 0 : g.guard ?? GUARD.max) + n); g.broken = false; g.dazed = 0   // and shakes off a daze
+      pop('GUARD ▲', C.p.x, C.p.y - 96, 'violet small'); showTags()
     }
     /** Fill the foe's stun bar; full, it's stunned. `theirs`: during its own attack. True if it was stunned now. */
     function addStun(n, theirs) {
@@ -14966,6 +15004,7 @@ async function run(id) {
           landed++; crit ||= acc.crit; eff = r.eff; if (acc.label !== 'MISS') clean = true
           if (parried || r.eff === 0) continue   // parried, or it can't touch it (an immunity): nothing more
           if (foe.hp > 0) addStun(stunFromStrike(acc.label, r.eff, name), false)
+          if (foe.hp > 0 && dazeOf(mv) && !ST(foe).stunned && !demo) { ST(foe).dazed = dazeOf(mv); showTags() }   // DIZZY PUNCH: its stun stops draining
           if (foe.hp > 0 && foe.status === 'frz' && mv.type === 'fire') { foe.status = null; showTags(); await say(who(foe), STATUS_TEXT.thaw, 300) }
           const shielded = abilityOf(foe) === 'SHIELD DUST'   // no extra effects on it
           if (foe.hp > 0 && !shielded) await afflict(foe, statusFromHit(foe, mv, rand, me))
@@ -14986,6 +15025,7 @@ async function run(id) {
       if (landed && eff > 1) await say("It's super effective!")
       if (landed && eff === 0) await say("It doesn't affect", `${who(foe).replace(/^The wild/, 'the wild')}...`)
       else if (landed && eff < 1) await say("It's not very effective...")
+      if (ST(foe).dazed && !ST(foe).stunned && foe.hp > 0) await hint('dazedFoe', `${who(foe)} is dazed!`, "Its stun bar won't drain for a while.")
       if (ST(foe).stunned && foe.hp > 0) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "It loses its turn, your hits do ×1.5, and it's easier to catch." : "It loses its turn, can't parry, and your hits do ×1.5.")
       // A hit of it PERFECT parried: the leader's Pokémon counters (LEADER_COUNTER), never for the knockout.
       if (perfectParried && foe.hp > 0 && me.hp > 1) {
@@ -15455,7 +15495,12 @@ async function run(id) {
           if (foe.hp <= 0) { panel(null); return }
         }
         if (broke) { ST(me).broken = false; ST(me).guard = GUARD.back; paintBars() }   // the broken guard took its hit: it's back, half full
-        else if (!(r === 'parry' && hv)) spendGuard(guardCost(res, hv))
+        else if (!(r === 'parry' && hv)) {
+          const crush = demo || lesson ? 0 : rattleGuard(mv, res)   // a blow that rattles (RATTLE): more of your guard
+          if (crush) pop('GUARD ▼', C.p.x - 30, C.p.y - 96, 'red small')
+          spendGuard(guardCost(res, hv) + crush)
+          if (r === 'miss' && !demo && !lesson && dazeOf(mv) && me.hp > 0 && !ST(me).broken) { ST(me).dazed = dazeOf(mv); showTags() }
+        }
         const stunned = addStun(stunFromDefend(res, hv), true)
         await W(hits > 1 ? 80 : 220)
         if (stunned) { if (h < hits - 1) await say(who(foe), 'is stunned! Its attack stops.', 300); break }   // the rest of its attack is lost
@@ -15465,6 +15510,7 @@ async function run(id) {
       if (evaded === ringsFaced) { setPP(pp + 1, true); pop('+1 PP', C.p.x - 30, C.p.y - 96, 'blue small') }
       else if (evaded) pop(`${evaded}/${ringsFaced} — no PP`, C.p.x - 30, C.p.y - 96, 'small')
       if (ST(me).broken) await hint('guard', 'Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")
+      if (ST(me).dazed && me.hp > 0) await hint('dazed', `${me.name} is dazed!`, "Its guard won't come back for a while. Dodge!")
       if (ST(foe).stunned) await hint('stun', `${foe.name} is stunned!`, kind === 'wild' ? "Your hits do ×1.5, and it's easier to catch." : "It can't parry, and your hits do ×1.5.")
       // A foe's Mud-Slap that got through lowers your accuracy too (it only ever lowered theirs).
       if (accDownOf(mv) && evaded < ringsFaced && me.hp > 0) await stage(me, 'acc', -accDownOf(mv), false)
@@ -15585,7 +15631,12 @@ async function run(id) {
       if (me.hp > 0) await foeTurn()   // (it may have hurt itself in confusion and fainted)
       if (fled) return { result: 'fled' }
       await endTurn(me, foe); await endTurn(foe, me); await endField()
-      if (!demo) { const g = ST(me), f = ST(foe); guardLent = null; if (!g.broken) g.guard = Math.min(GUARD.max, (g.guard ?? GUARD.max) + GUARD.regen); if (!f.stunned && !L) f.stun = Math.max(0, (f.stun ?? 0) - STUN.decay); paintBars() }   // the lesson's stun doesn't drain
+      if (!demo) {   // the lesson's stun doesn't drain; dazed (RATTLE), a bar stays where it is for a turn
+        const g = ST(me), f = ST(foe); guardLent = null
+        if (g.dazed) g.dazed--; else if (!g.broken) g.guard = Math.min(GUARD.max, (g.guard ?? GUARD.max) + GUARD.regen)
+        if (f.dazed) f.dazed--; else if (!f.stunned && !L) f.stun = Math.max(0, (f.stun ?? 0) - STUN.decay)
+        paintBars(); showTags()
+      }
       lessonFloor()
       if (foe.hp <= 0) { const r = await foeDown(); if (r) return r }
       if (me.hp <= 0) {

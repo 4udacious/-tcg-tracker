@@ -668,6 +668,15 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
         lesson: (() => { const T = lessonTrainer(); return { parry: T.parry, restores: T.restores, fullHeals: T.fullHeals, tellRate: T.tellRate, stun: stunMax(T), lesson: T.lesson,
           moves: T.movesFor({ name: 'PORYGON' })?.length ?? 0, notes: !!ITEMS.notes?.lesson, lines: Object.values(LESSON_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)) } })(),
         brick: [stunFromStrike('GOOD', 1, 'BRICK BREAK'), stunFromStrike('GOOD', 1, 'KARATE CHOP'), stunFromStrike('PERFECT', 1, 'BRICK BREAK')],
+        // Blows that rattle (RATTLE): yours fill the stun bar more; a foe's wears your guard unless you dodge; Dizzy Punch dazes.
+        rattle: {
+          stun: ['ROCK SMASH', 'CRUSH CLAW', 'HAMMER ARM', 'DIZZY PUNCH'].map((n) => stunFromStrike('GOOD', 1, n)),
+          guard: ['parry', 'jump', 'miss', 'dodge'].map((r) => rattleGuard({ name: 'HAMMER ARM' }, { r })), plain: rattleGuard({ name: 'TACKLE' }, { r: 'miss' }),
+          daze: [dazeOf({ name: 'DIZZY PUNCH' }), dazeOf({ name: 'HAMMER ARM' })],
+          moves: ['ROCK SMASH', 'CRUSH CLAW', 'HAMMER ARM', 'DIZZY PUNCH'].every((n) => MOVEDEX[n] && HS_NEW_MOVES.has(n) && DISC_POOL.includes(n) && moveInfo(n).sub),
+          foes: ['normal', 'fighting', 'ground', 'rock'].every((t) => STRONG_MOVES[t].some((m) => RATTLE[m.name] && m.hs)),
+          shown: [guardShown({ guard: 50 }, true), guardShown({ guard: 50, dazed: 2 }, true)],
+        },
         // A pair's picker (2v2): two foes alike, the second's guard broken.
         exposedPick: (() => {
           const mk = () => { const m = individual(speciesByName('MACHOP'), 30, () => 0.5); m.hp = m.stats.hp; return m }
@@ -708,6 +717,12 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
       { parry: 0, restores: 0, fullHeals: 0, tellRate: 0, lesson: true, notes: true, lines: true }, "Alex's lesson: no parries, Full Restores, Full Heals or tells; his notes a key item; every line fits")
     assert.ok(ls.stun < r.STUN.max && ls.moves > 0, `a small stun bar for the lesson (${ls.stun}), Porygon with its moves`)
     assert.ok(r.brick[0] > 0 && r.brick[1] === 0 && r.brick[2] > r.brick[0], `Brick Break rattles: it fills the stun bar even on a GOOD hit (${r.brick})`)
+    assert.deepEqual(r.rattle.stun, [15, 20, 25, 10], 'Rock Smash, Crush Claw, Hammer Arm and Dizzy Punch fill the stun bar even on a GOOD hit')
+    assert.deepEqual(r.rattle.guard, [25, 25, 25, 0], "a foe's Hammer Arm wears 25 more guard parried, jumped or landed; a dodge slips it")
+    assert.equal(r.rattle.plain, 0, 'other moves wear no extra guard')
+    assert.deepEqual(r.rattle.daze, [2, 0], 'Dizzy Punch dazes for 2 turns')
+    assert.ok(r.rattle.moves && r.rattle.foes, "the four moves are Hoenn & Sinnoh's: discs, with a line each, and in the foes' strong sets (`hs`)")
+    assert.deepEqual(r.rattle.shown, [60, 50], "a dazed guard bar doesn't show the turn's regen")
     assert.ok(r.GUARD.mend > 0 && r.GUARD.chip > 0, 'DEF moves mend the guard; a foe\'s DEF drops chip it')
     assert.deepEqual(r.exposedPick, [true, true], 'a pair goes for the Pokémon whose guard is broken')
     assert.deepEqual(r.log, { rings: 8, perfect: 2, parries: 2, jumps: 1, dodges: 1, misses: 2, heavy: 3, heavy_dodged: 1, heavy_parried: 1, guard_breaks: 1, stuns: 2 },
