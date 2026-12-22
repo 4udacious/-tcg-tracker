@@ -1,8 +1,8 @@
 'use client'
 
 /*
- * The card show's floor, from above: the dealers along the back wall under their sign, members' booths down both
- * sides of the aisle (people walking it), and the entrance at the bottom, where you are. Each booth is its drape,
+ * The card show's floor, from above: the dealers along the back wall, members' booths down both
+ * sides of the aisle (people walking it). Each booth is its drape,
  * its host behind the table (a dealer's face, a member's trainer sprite), a few of the best things lying on the
  * table and a count of what's out, and its name plate. Your own booth is ringed. Tap a booth to walk up to it.
  */
@@ -68,7 +68,7 @@ function BoothTop({ t, n, busy, onOpen, small = false }: { t: TableCard; n: numb
   )
 }
 
-/** The hall from above: the dealers along the back wall, members down the aisle, the way in at the bottom. */
+/** The hall from above: the dealers along the back wall, members down the aisle. */
 export default function FloorPlan({ tables, busy, onOpen }: { tables: TableCard[]; busy: boolean; onOpen: (t: TableCard) => void }) {
   const dealers = tables.filter((t) => t.kind === 'npc')
   const members = tables.filter((t) => t.kind === 'member')
@@ -76,10 +76,8 @@ export default function FloorPlan({ tables, busy, onOpen }: { tables: TableCard[
     <div className="relative rounded-2xl overflow-hidden ring-1 ring-black/40"
       style={{ background: 'radial-gradient(circle at 10px 10px, rgba(255,255,255,.05) 1.5px, transparent 2px) 0 0 / 20px 20px, linear-gradient(180deg,#1d2a44,#141d33)' }}>
       <style>{'@keyframes fp-walk{0%{top:100%}100%{top:-4%}}@media (prefers-reduced-motion: reduce){.fp-walk{animation:none!important;display:none}}'}</style>
-      {/* The back wall, and its sign. */}
-      <div className="relative h-9 flex items-center justify-center" style={{ background: 'linear-gradient(180deg,#0a0f1e,#111a2e)' }}>
-        <span className="rounded-sm bg-amber-300 px-2 py-0.5 font-display font-black text-[11px] tracking-[0.2em] text-[#0E1726] shadow">DEALERS</span>
-      </div>
+      {/* The back wall. */}
+      <div className="h-3" style={{ background: 'linear-gradient(180deg,#0a0f1e,#111a2e)' }} aria-hidden />
       <div className="relative px-3 pt-3 pb-4">
         {/* The aisle down the middle, people walking it. */}
         <span className="absolute left-1/2 top-0 bottom-0 w-12 -translate-x-1/2 pointer-events-none" aria-hidden
@@ -108,14 +106,6 @@ export default function FloorPlan({ tables, busy, onOpen }: { tables: TableCard[
             No members have a table up yet. Rent one under My table, and yours is the first booth here.
           </p>
         )}
-      </div>
-      {/* The way in, and you. */}
-      <div className="relative h-12 flex items-end justify-center pb-1.5" style={{ background: 'linear-gradient(180deg,transparent,rgba(0,0,0,.35))' }} aria-hidden>
-        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-1.5 rounded-t bg-sky-300/50" />
-        <span className="flex flex-col items-center">
-          <span className="rounded-full bg-signal text-white text-[9px] font-bold px-1.5 py-0.5 shadow">YOU</span>
-          <span className="w-0 h-0 border-x-[5px] border-x-transparent border-t-[6px] border-t-signal" />
-        </span>
       </div>
     </div>
   )
