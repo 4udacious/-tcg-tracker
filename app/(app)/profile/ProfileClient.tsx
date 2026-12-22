@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { checkAchievements } from '@/lib/checkAchievements'
 import MemberPic from '@/components/MemberPic'
 import TrainerIconPicker from '@/components/TrainerIconPicker'
-import { POSE_LABELS, characterById, readChoice } from '@/lib/characters'
+import { POSE_LABELS, characterById, readChoice, showsDiscord } from '@/lib/characters'
 import { useToast } from '@/components/ui/Toast'
 
 interface TrainerIcon {
@@ -153,9 +153,25 @@ export default function ProfileClient({ userId, profile, achievements, progress,
   const initialIcon = one(profile?.trainer_icons ?? null)
   const [trainerIconFile, setTrainerIconFile] = useState<string | null>(initialIcon?.file ?? null)
   const [trainerIconId, setTrainerIconId] = useState<number | null>(profile?.trainer_icon_id ?? null)
+  // Their character or their Discord photo as their picture (v155), once they've picked a character. `picAt` is set
+  // when they switch, so the pictures here load again at a new address.
+  const discordPhoto = profile?.avatar_url && /^https:\/\//.test(profile.avatar_url) ? profile.avatar_url : null
+  const [showDiscord, setShowDiscord] = useState(showsDiscord(profile?.avatar))
+  const [picAt, setPicAt] = useState<string | null>(null)
+  const [switching, setSwitching] = useState(false)
+  async function pickShow(discord: boolean) {
+    if (discord === showDiscord || switching) return
+    setSwitching(true)
+    const { data, error } = await createClient().rpc('character_show_discord', { p_discord: discord })
+    setSwitching(false)
+    if (error || !(data as { ok?: boolean } | null)?.ok) return showToast('Couldn\u2019t change your picture.', false)
+    setShowDiscord(discord)
+    setPicAt(new Date().toISOString())
+    router.refresh()
+  }
   const pic = (size: number, alt = '') => sprites
     ? <MemberPic id={userId} size={size} hasAvatar={false} iconFile={trainerIconFile} photoUrl={profile?.avatar_url} name={profile?.display_name || profile?.username} alt={alt} />
-    : <MemberPic id={userId} size={size} name={profile?.display_name || profile?.username} alt={alt} />
+    : <MemberPic id={userId} size={size} hasAvatar={picAt ? true : undefined} avatarAt={picAt} name={profile?.display_name || profile?.username} alt={alt} />
 
   // Safety net: evaluate achievements on profile open so anything already
   // qualified (e.g. via data that predates a trigger) gets granted here.
@@ -281,13 +297,27 @@ export default function ProfileClient({ userId, profile, achievements, progress,
             const colour = ch?.palettes.find((x) => x.slug === choice?.p)?.label
             return (
               <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
-                <MemberPic id={userId} size={64} name={profile?.display_name || profile?.username} />
+                {pic(64)}
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium text-ink">Your character</p>
                   {ch && choice ? (
                     <>
                       <p className="text-sm text-ink">{ch.name} <span className="text-muted">· {colour} · {POSE_LABELS[choice.pose]}</span></p>
                       <p className="text-xs text-muted">You picked them with Alex at the VVM. They&rsquo;re yours for keeps.</p>
+                      {discordPhoto && (
+                        <div className="pt-2 space-y-1">
+                          <p className="text-xs font-medium text-ink">Your picture</p>
+                          <div role="radiogroup" aria-label="Your picture" className="flex gap-1 p-1 rounded-xl bg-paper border border-card-border max-w-xs">
+                            {([[false, 'Character'], [true, 'Discord photo']] as const).map(([v, label]) => (
+                              <button key={label} type="button" role="radio" aria-checked={showDiscord === v} disabled={switching} onClick={() => pickShow(v)}
+                                className={`flex-1 min-h-9 rounded-lg text-xs font-semibold transition-colors ${showDiscord === v ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                          <p className="text-xs text-muted">Shown across the app. Your ghost team in battles always wears your character.</p>
+                        </div>
+                      )}
                     </>
                   ) : (
                     <p className="text-xs text-muted">
