@@ -126,6 +126,22 @@ body.hs .tool .n { background: #2563eb; }
 .phud { left: 160px; top: 160px; width: 166px; height: 64px; border-radius: 12px 0 0 12px; padding: 4px 14px 0 12px; }
 .hud .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
 .hud .lv { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+/* Type icons (typeIcons): beside the name on the field, after the level in the switch list. */
+.tyis { display: inline-flex; gap: 2px; vertical-align: middle; }
+.tyi { display: inline-flex; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35); flex: none; }
+.tyi svg { width: 100%; height: 100%; padding: 2.5px; box-sizing: border-box; overflow: visible; }
+.hud .row .tyis { margin: 0 auto 0 4px; align-self: center; }
+.hud .row .tyi { width: 13px; height: 13px; }
+/* A long name shrinks to leave room for its icons and level (--n: its length, set with the name). */
+.hud .row > span:first-child { white-space: nowrap; font-size: clamp(8px, calc(88px / var(--n, 1)), 14px); }
+.hud.dh .row > span:first-child { font-size: clamp(7px, calc(86px / var(--n, 1)), 12px); }
+.hud .row .lv { white-space: nowrap; }
+.pmon small { white-space: nowrap; }
+#pParty.six .pmon small .hpw { display: none; }
+.hud.dh .row .tyi { width: 11px; height: 11px; } .hud.dh .row .tyi svg { padding: 2px; }
+.pmon small .tyis { margin: -2px 5px 0; }
+.pmon small .tyi { width: 12px; height: 12px; } .pmon small .tyi svg { padding: 2px; }
+#pParty.six .pmon small .tyi { width: 10px; height: 10px; } #pParty.six .pmon small .tyi svg { padding: 1.5px; }
 .hpl { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
 .hpl b { font-size: 9px; color: #fbbf24; font-weight: 700; background: #11151f; border-radius: 3px; padding: 0 3px; }
 .hpb { position: relative; flex: 1; height: 7px; border-radius: 4px; background: #11151f; overflow: hidden; border: 1px solid #0b0e15; }
@@ -1360,7 +1376,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               <div class="mon" id="enemy"><img alt=""></div>
               <div class="mon" id="player"><img alt=""></div>
               <div class="hud ehud" id="ehud">
-                <div class="row"><span id="ename">EEVEE</span><span class="lv">Lv<span id="elv">4</span></span></div>
+                <div class="row"><span id="ename">EEVEE</span><span class="tyis" id="etys"></span><span class="lv">Lv<span id="elv">4</span></span></div>
                 <div class="hpl"><b>HP</b><div class="hpb"><i id="ehp"></i></div></div>
                 <div class="hpl sdl" title="Stun: full, it's stunned"><b>ST</b><div class="hpb sdb"><i id="estun"></i></div></div>
                 <div class="tags" id="etags"></div>
@@ -1369,7 +1385,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               <div class="balls ebs" id="eBalls" hidden></div>
               <div class="balls pbs" id="pBalls" hidden></div>
               <div class="hud phud" id="phud">
-                <div class="row"><span id="pname">FUECOCO</span><span class="lv">Lv<span id="plv">5</span></span></div>
+                <div class="row"><span id="pname">FUECOCO</span><span class="tyis" id="ptys"></span><span class="lv">Lv<span id="plv">5</span></span></div>
                 <div class="hpl"><b>HP</b><div class="hpb"><i id="php"></i></div></div>
                 <div class="hpl gdl" title="Guard: parries spend it; empty, it breaks"><b>GD</b><div class="hpb gdb"><i id="pguard"></i></div></div>
                 <div class="hpn" id="pnum">21/21</div>
@@ -1495,6 +1511,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=7f1a5290a7"></script>
+<script src="/rpg/game.js?v=f6d3880b7a"></script>
 </body>
 </html>
