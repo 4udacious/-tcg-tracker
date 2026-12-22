@@ -4626,6 +4626,29 @@ const weatherChip = (w, m) => (WEATHER_SAFE[w] && m.hp > 0 && !WEATHER_SAFE[w].s
 const FIELD_EFFECTS = ['stat', 'protect', 'counter', 'weather', 'screen', 'taunt']
 /** How a move with its own `input` is landed, for the Box. */
 const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat', vanish: 'tap as its shadow flickers in', pick: 'press the glowing stone', swing: 'stop the needle in the red', dash: 'tap A on the green light', chomp: 'tap as the jaws snap shut', gust: 'tap as each one reaches the target', rps: 'rock paper scissors: win and it\'s a one-hit KO' }
+/*
+ * How-to cards: the first time you use a move with a mini game of its own (its `input`: anything but one STRIKE ring),
+ * or a foe uses a move on you that asks for more than a parry, a dodge or a jump (a one-hit KO move: rock paper scissors
+ * to dodge it), the battle pauses on a card (howTo): the move, how its mini game goes, and a picture of one done right
+ * (public/rpg/a/howto/<key>.webp, taken by `npm run howto:shots`). Once each, kept in the save (`howTo`).
+ */
+const HOWTO = {
+  charge: { game: 'CHARGE UP', steps: ['Hold A to fill the meter beside the target.', 'Let go while the fill is in the gold zone.', 'Hold on past full and the move fizzles.'], caption: 'Let go in the gold zone for a PERFECT.' },
+  mash: { game: 'MASH', steps: ['Tap A as fast as you can.', 'Every tap fills the button a bit more. Fill it before time runs out.'], caption: 'Fill the button to the end for a PERFECT.' },
+  swipe: { game: 'COMBO', steps: ['Arrows show over the pad.', 'Enter them in order with the arrow buttons, before time runs out.', 'One wrong arrow ends the combo.'], caption: 'Each arrow you get right lights up green.' },
+  twin: { game: 'TWO RINGS', steps: ['Two rings close on the target, one just after the other.', 'Tap A as the first closes, then again as the second does.'], caption: 'Tap each ring as it closes on its mark.' },
+  track: { game: 'TRACK IT', steps: ['A dot circles the target while a bright arc drifts the other way.', 'Hold A while the dot is inside the bright arc.', 'Let go when it leaves, and hold again when it comes back.'], caption: 'Hold A while the dot is in the bright arc.' },
+  rhythm: { game: 'SING', steps: ['Two clicks count you in.', 'Then four beats light up one at a time: tap A on each.'], caption: 'Each beat you hit turns green.' },
+  vanish: { game: 'VANISH', steps: ['Your Pokémon vanishes, and you wait.', 'Tap A the moment its shadow flickers in at the target.', 'A faint false flicker can come first: tap on it and you miss.'], caption: 'Tap as soon as the shadow appears.' },
+  pick: { game: 'PICK THE STONE', steps: ['Three stones rise round the target, and one glows.', 'Press its arrow (◀ ▲ ▶) before they fall back down.', 'The wrong stone misses.'], caption: 'Press the arrow of the glowing stone, quickly.' },
+  swing: { game: 'POWER GAUGE', steps: ['A needle swings back and forth across a gauge over the target.', 'Tap A to stop it in the red middle.', 'You get three swings to stop it.'], caption: 'Stop the needle in the red for a PERFECT.' },
+  dash: { game: 'START LIGHTS', steps: ['Three lights over the target turn red one by one.', 'Then, after a wait, they all go green: tap A right then.', 'Tap before the green and it\'s a FALSE START.'], caption: 'Tap the moment the lights go green.' },
+  chomp: { game: 'BITE', steps: ['Jaws round the target open and snap shut, twice, to a steady beat.', 'Tap A as each bite snaps shut.'], caption: 'Tap as the jaws close.' },
+  gust: { game: 'CATCH THE WIND', steps: ['Four motes blow up from your side to the ring on the target.', 'Tap A as each one reaches the ring.', 'A tap that catches nothing costs you one.'], caption: 'Tap as each mote lands in the ring.' },
+  rps: { game: 'ROCK PAPER SCISSORS', steps: ['A count: ROCK… PAPER… SCISSORS… SHOOT!', 'On SHOOT, throw ◀ rock, ▲ paper or ▶ scissors while the timer is green.', 'Win and it\'s a one-hit KO. Lose or draw and the move fails. Throw too soon and it reads your hand.'], caption: 'Throw on SHOOT, and beat its hand.' },
+  rpsDefend: { game: 'ROCK PAPER SCISSORS', foe: true, steps: ['A one-hit KO move! A count over your Pokémon: ROCK… PAPER… SCISSORS… SHOOT!', 'On SHOOT, throw ◀ rock, ▲ paper or ▶ scissors while the timer is green.', 'Win or draw and it misses. Lose, or throw too soon or too late, and yours is knocked out in one hit.'], caption: 'Beat its hand on SHOOT to dodge.' },
+  guard: { game: 'PROTECT', steps: ['When the foe attacks, a ring closes on your Pokémon.', 'Hold B through the wind-up, and let go as the ring closes.', 'Let go too soon or too late and your PROTECT slips.'], caption: 'Hold B, and let go as the ring closes.' },
+}
 const SPECIAL_EFFECTS = ['metronome', 'sketch', 'transform', 'curse', 'rest', 'wish', 'disable', 'trap', 'perish', 'baton', 'conversion', 'teleport', 'spite']
 /** Protect used again straight after: only a third of the time (a ninth the time after that…). */
 const protectWorks = (t, r) => r() < 1 / 3 ** (t.protectRun ?? 0)
@@ -7975,6 +7998,7 @@ document.addEventListener('pointerdown', (e) => {
 const KEYS = { x: 'a', X: 'a', Enter: 'a', ' ': 'a', z: 'b', Z: 'b', Backspace: 'b', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 addEventListener('keydown', (e) => {
   const k = KEYS[e.key]
+  if (k === 'a' && !e.repeat && MODE === 'play' && $('sheet').classList.contains('howtoon')) { e.preventDefault(); sheetCloser?.(); return }   // a how-to card: A for GOT IT
   if (!k || e.repeat || MODE !== 'play' || $('sheet').classList.contains('open')) return
   e.preventDefault(); press(k)
 })
@@ -9140,6 +9164,7 @@ async function run(id) {
     && hsBadges.filter((b) => b < 24).length >= HS_RIVALS[hs.rival.step].after && (!HS_RIVALS[hs.rival.step].champ || !!hs[HS_RIVALS[hs.rival.step].champ]) && hsBadges.filter((b) => b >= 24).length >= (HS_RIVALS[hs.rival.step].sinnoh ?? 0)
   // Alex's lesson (LESSON): once, on the next tap after the first tutorial. __noLesson: testing only (the harness keeps it off).
   let lessonDone = false
+  const howToSeen = new Set()   // the how-to cards you've had (HOWTO): once each
   const lessonDue = () => !demo && HS_LIVE && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
   // Your look (LOOK), picked once with Alex. In the app the account has the say (syncLook): picking opens once it has
   // answered, and only if it can keep one (v136). __noLook: testing only (the harness keeps it off, as the lesson).
@@ -12039,6 +12064,7 @@ async function run(id) {
         let allParried = true, countered = 0
         if (S(T.mon).protect) {
           // Yours: hold B through the wind-up and let go as the ring closes. A partner's and the demo's always hold.
+          if (!T.ally) await howTo('guard', S(T.mon).protectBy)
           if (T.ally || demo || (await holdGuard(T.c.x, T.c.y, 900))) { sfx('clang'); pop('PROTECTED', T.c.x, T.c.y - 70, 'blue'); await say(T.mon.name, 'protected itself!', 250); continue }
           S(T.mon).protect = false; sfx('flinch'); tags(T); await say(`${T.mon.name}'s PROTECT`, 'slipped!', 250)
         }
@@ -12193,6 +12219,7 @@ async function run(id) {
       if (actor.ally) acc = await autoTap(T.c.x, T.c.y, 'ASSIST')
       else if (mine) {
         panel('pStrike'); $('bStrike').innerHTML = 'ASSIST!<small style="font-size:12px;margin-top:6px">time it for a stronger effect</small><span class="key">A</span>'
+        if (mv.input === 'rhythm') await howTo('rhythm', mv.name)
         acc = mv.input === 'rhythm' && !demo ? byShare((await rhythmTap(T.c.x, T.c.y)) / 4) : await timedTap(act.planned ?? 'great', T.c.x, T.c.y, 'ASSIST')
         panel(null); pop(acc.label, T.c.x - 20, T.c.y - 72, ACC_CLS[acc.label]); MOVE_LOG.use(mv.name); MOVE_LOG.hit(mv.name, acc.label)
       }
@@ -12260,7 +12287,7 @@ async function run(id) {
       } else if (mv.effect === 'protect') {
         const t = S(actor.mon)
         if (weak || !protectWorks(t, chance)) { t.protectRun = 0; await say('But it failed!', '', 250); return }
-        t.protect = true; t.protectRun = (t.protectRun ?? 0) + 1; sfx('clang'); buffFx(actor); tags(actor); await say(actor.mon.name, 'protected itself!', 250)
+        t.protect = true; t.protectBy = mv.name; t.protectRun = (t.protectRun ?? 0) + 1; sfx('clang'); buffFx(actor); tags(actor); await say(actor.mon.name, 'protected itself!', 250)
       } else if (mv.effect === 'counter') {
         if (weak) { await say('But it failed!', '', 250); return }
         S(actor.mon).counter = mv.cat; sfx('clang'); await say(actor.mon.name, `is ready to ${mv.cat === 'phys' ? 'COUNTER' : 'reflect special hits'}!`, 250)
@@ -13922,7 +13949,7 @@ async function run(id) {
   /** Four beats after two count-in clicks: tap on each. How many of the four you hit. */
   async function rhythmTap(cx, cy, gap = 440) {
     strikeBtn('SING!', 'tap A on the beat · 4 beats')
-    const row = document.createElement('div'); row.className = 'beats'; row.style.left = (onScreen(cx - 48, 96) + 48) + 'px'; row.style.top = (cy - 92) + 'px'   // centred: four 18 px beats, 8 apart
+    const row = document.createElement('div'); row.className = 'beats'; row.style.left = (onScreen(cx - 48, 96) + 48) + 'px'; row.style.top = Math.max(4, cy - 92) + 'px'   // on screen over a 1v1 foe; centred: four 18 px beats, 8 apart
     row.innerHTML = '<i></i>'.repeat(4); fx.appendChild(row)
     const t0 = performance.now() + gap * 2, beats = [0, 1, 2, 3].map((i) => t0 + i * gap), hits = [false, false, false, false]
     const off = listen((b, t) => { if (b !== 'a') return; const i = beats.findIndex((x) => Math.abs(t - x) <= 110); if (i >= 0 && !hits[i]) { hits[i] = true; row.children[i].className = 'hit' } })
@@ -13948,10 +13975,33 @@ async function run(id) {
     await W(approach + 200); offD(); offU(); rg.clear(); b.dataset.btn = 'a'; panel(null)
     return downAt != null && downAt < hitAt - 250 && upAt != null && Math.abs(upAt - hitAt) <= 150
   }
+  /**
+   * A how-to card (HOWTO), the first time this mini game comes up: the battle waits on it (an `await` before the mini
+   * game starts, so nothing runs on) until you tap GOT IT, press A, or close it. `name`: the move. Never in the demo.
+   */
+  async function howTo(key, name) {
+    const H = HOWTO[key]
+    if (!H || demo || MODE !== 'play' || howToSeen.has(key) || window.__noHowTo) return
+    howToSeen.add(key)
+    const mv = name && moveInfo(name)
+    $('sheetTitle').textContent = H.foe ? 'Watch out!' : 'New mini game!'
+    $('sheetBody').innerHTML = `<div class="howto">` +
+      (mv ? `<p class="hwho">${H.foe ? `The foe is using <b>${name}</b> on you:` : `You're using <b>${name}</b>:`}</p>${moveCard(name, '', ' info', 'div')}` : '') +
+      `<h3>${H.game}</h3><ol>${H.steps.map((x) => `<li>${x}</li>`).join('')}</ol>` +
+      `<figure><img src="/rpg/a/howto/${key}.webp" alt="${H.caption}"><figcaption>${H.caption}</figcaption></figure>` +
+      `<button class="hgo" id="howGo" type="button">GOT IT, LET'S GO ▶</button></div>`
+    fitSheet(); $('sheet').classList.add('open', 'howtoon'); sfx('select')
+    await new Promise((res) => {
+      sheetCloser = () => { closeSheetNow(); $('sheet').classList.remove('howtoon'); res() }
+      $('howGo').onclick = () => sheetCloser?.()
+    })
+    sfx('advance'); await W(450)   // a moment to get ready before it starts
+  }
   /** Lands one hit of a move by its `input`: a strike ring unless the move says otherwise. `h` is which hit. */
   let twinNext = null
   async function strikeInput(mv, h, cx, cy, label, approach, tight, planned) {
     if (demo || !mv.input) return timedTap(planned, cx, cy, label, approach, tight)
+    if (h === 0) await howTo(mv.input, mv.name)
     if (mv.input === 'twin') {
       if (h === 1 && twinNext?.mv === mv && performance.now() - twinNext.at < 4000) { const a = twinNext.acc; twinNext = null; return a }
       const [a, b] = await twinTap(cx, cy, approach, tight); twinNext = { mv, acc: b, at: performance.now() }; return a
@@ -14488,7 +14538,7 @@ async function run(id) {
         if (no === 'sturdy') abilityPop(me)
         await say('But it failed!', no === 'level' ? `${me.name} is too high a level for it.` : no === 'sturdy' ? `${me.name} held firm with STURDY!` : `It doesn't affect ${me.name}...`, 300); return
       }
-      await hint('ohko', 'A one-hit KO move!', 'Beat its hand at rock paper scissors to dodge it.')
+      if (!lesson) await howTo('rpsDefend', mv.name)
       const out = await rpsGame(C.p.x, C.p.y, 1, true)
       if (out === 'win' || out === 'tie') {
         sfx('dodge'); pop(out === 'win' ? 'DODGED!' : 'DRAW', C.p.x, C.p.y - 70, 'blue small')
@@ -14593,7 +14643,7 @@ async function run(id) {
       }
       if (mv.effect === 'protect') {
         if (miss || !protectWorks(t, chance)) { t.protectRun = 0; return false }
-        t.protect = true; t.protectRun = (t.protectRun ?? 0) + 1; sfx('clang'); rise(user === me ? C.p : C.e, '#93c5fd', 'dot'); showTags()
+        t.protect = true; t.protectBy = mv.name; t.protectRun = (t.protectRun ?? 0) + 1; sfx('clang'); rise(user === me ? C.p : C.e, '#93c5fd', 'dot'); showTags()
         await say(who(user), 'protected itself!', 300); return true
       }
       if (mv.effect === 'counter') { if (miss) return false; t.counter = mv.cat; sfx('clang'); await say(who(user), `is ready to ${mv.cat === 'phys' ? 'COUNTER' : 'reflect special hits'}!`, 300); return true }
@@ -15047,6 +15097,7 @@ async function run(id) {
       await announce(`${me.name} used`, `${name}!`, 160)
       if (!opts.free) setPP(pp - mv.cost)
       panel('pStrike'); $('bStrike').innerHTML = 'ASSIST!<small style="font-size:12px;margin-top:6px">time it for a stronger effect</small><span class="key">A</span>'
+      if (mv.input === 'rhythm') await howTo('rhythm', name)
       const acc = mv.input === 'rhythm' && !demo ? byShare((await rhythmTap(C.e.x, C.e.y)) / 4) : await timedTap(planned, C.p.x, C.p.y, 'ASSIST')
       panel(null); pop(acc.label, C.p.x, C.p.y - 72, ACC_CLS[acc.label]); MOVE_LOG.use(name); MOVE_LOG.hit(name, acc.label)
       if (mv.effect === 'heal') {
@@ -15394,6 +15445,7 @@ async function run(id) {
       // Protect: hold B through the wind-up and let go as the ring closes (the demo's always holds).
       if (ST(me).protect) {
         panel(null)
+        await howTo('guard', ST(me).protectBy)
         if (demo || (await holdGuard(C.p.x, C.p.y, 900))) { sfx('clang'); pop('PROTECTED', C.p.x, C.p.y - 70, 'blue'); await say(who(me), 'protected itself!', 350); if (released) ST(foe).recharge = true; return }
         ST(me).protect = false; sfx('flinch'); showTags(); await say(`${me.name}'s PROTECT`, 'slipped!', 300)
       }
@@ -16439,7 +16491,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, diff: { losses: foeLosses, sweeps }, lessonDone, look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
+    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, diff: { losses: foeLosses, sweeps }, lessonDone, howTo: [...howToSeen], look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -16517,6 +16569,7 @@ async function run(id) {
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
     foeLosses = { ...s.diff?.losses }; sweeps = s.diff?.sweeps ?? 0
     lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
+    howToSeen.clear(); for (const k of Array.isArray(s.howTo) ? s.howTo : []) if (HOWTO[k]) howToSeen.add(k)
     look = lookOf(s.look)   // (in the app, the account's has the say: syncLook)
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
     storyGap = { taps: 0, who: null, ...s.storyGap }
@@ -16599,7 +16652,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, mashStrike, rhythmTap, holdGuard, howTo, howToSeen, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,

@@ -9,6 +9,7 @@
     "test:rpg": "node --test --test-concurrency=4 \"tests/rpg/game.test.mjs\" \"tests/rpg/play-*.test.mjs\" && node --test \"tests/rpg/music.test.mjs\"",
     "sim:rpg": "node tests/rpg/sim.mjs",
     "music:render": "node scripts/render-music.mjs",
+    "howto:shots": "node scripts/rpg-howto-shots.mjs",
     "characters:import": "node scripts/characters-import.mjs"
   },
   "dependencies": {
