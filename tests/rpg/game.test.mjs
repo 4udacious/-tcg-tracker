@@ -2614,6 +2614,7 @@ test('one-hit KO moves (Fissure, Horn Drill, Guillotine, Sheer Cold): rock paper
         winner: [v.rpsWinner(1, 0), v.rpsWinner(0, 1), v.rpsWinner(2, 1), v.rpsWinner(0, 2), v.rpsWinner(1, 1)],
         win: await play(0, 1), lose: await play(2, 1), tie: await play(1, 1), early: await play(0, 'early'), late: await play(0, null),
         dodged: await play(2, 0, true), drawn: await play(2, 2, true), hit: await play(0, 2, true),
+        foesOk: [ohkoFoesOk(null), ohkoFoesOk({ ghost: true }), ohkoFoesOk({ hard: true }), (globalThis.__difficulty = 'hard', ohkoFoesOk({ hard: true })), (delete globalThis.__difficulty, ohkoFoesOk({ hard: true }))],
         foeHas: [foeOhkoMove(mon('DUGTRIO', 50))?.name, foeOhkoMove(mon('DUGTRIO', 40))?.name ?? null, foeOhkoMove(mon('PIDGEY', 90))?.name ?? null, foeOhkoMove(mon('PIDGEY', 20), [{ name: 'SHEER COLD', ohko: true }])?.name],
         fails: [ohkoFails(dug, mon('RATTATA', 40), fissure), ohkoFails(dug, mon('RATTATA', 55), fissure), ohkoFails(dug, mon('RATTATA', 56), fissure), ohkoFails(dug, mon('PIDGEY', 30), fissure),
           ohkoFails(dug, mon('MAGNEMITE', 30), fissure), ohkoFails(mon('KINGLER', 50), mon('GASTLY', 30), { name: 'GUILLOTINE', ...MOVEDEX.GUILLOTINE })],
@@ -2626,6 +2627,7 @@ test('one-hit KO moves (Fissure, Horn Drill, Guillotine, Sheer Cold): rock paper
     assert.deepEqual(r.lose, { label: 'MISS', ohko: false, why: 'lost', crit: false })
     assert.deepEqual(r.tie, { label: 'MISS', ohko: false, why: 'tie', crit: false }, 'a draw: the move fails')
     assert.deepEqual([r.dodged, r.drawn, r.hit], ['win', 'tie', 'lost'], "a foe's: you beat its hand, or draw (it fails), or lose (you're knocked out)")
+    assert.deepEqual(r.foesOk, [true, true, false, true, false], 'wild, ghost and everyday foes use them; leaders, rivals and glitchers only on Hard')
     assert.deepEqual(r.foeHas, ['FISSURE', null, null, 'SHEER COLD'], 'a foe has one once its species learns it by its level, or a ghost team equipped one')
     assert.equal(r.early.why, 'early', 'thrown on the count, it reads your hand'); assert.equal(r.early.ohko, false)
     assert.equal(r.late.why, 'late', 'never thrown: a miss')

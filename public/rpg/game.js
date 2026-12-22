@@ -4975,8 +4975,8 @@ DISC_POOL.push('FALSE SWIPE')
  * wrong moment and it misses. Much as in the main games they fail on a target more than 5 levels above the user, on a
  * Pokémon with STURDY, and on one the type can't touch (Fissure on a flyer, Horn Drill and Guillotine on a ghost).
  * Learned by level by the Pokémon that learn them in the main games, yours and the foes': a wild Pokémon, an everyday
- * trainer's or a ghost team's that has one reaches for it now and then (FOE_OHKO), and you throw to dodge it. Never
- * the Gym Leaders, Elite Four, rivals and glitchers (`hard`), whose battles the sim tunes. No power of their own
+ * trainer's or a ghost team's that has one reaches for it now and then (FOE_OHKO), and you throw to dodge it. The Gym
+ * Leaders, Elite Four, rivals and glitchers (`hard`, whose battles the sim tunes on Normal) only on Hard (ohkoFoesOk). No power of their own
  * (`ohko`), so nothing ranks them as a hard hitter, and the sim leaves them out.
  */
 const OHKO_LEARN = {}   // species: [level, move]
@@ -5273,6 +5273,8 @@ function ohkoFails(att, def, mv) {
   if (abilityHit(att, def, mv).eff === 0) return 'immune'
   return null
 }
+/** Whether a foe's side may use one-hit KO moves: wild Pokémon, everyday trainers and ghost teams always; the `hard` ones (leaders, rivals, glitchers) only on Hard. */
+const ohkoFoesOk = (T) => !T?.hard || difficultyMode() === 'hard'
 /** The one-hit KO move a foe can reach for (one it has, a ghost's equipped one, or its species learns by its level), or null. */
 function foeOhkoMove(f, moves = []) {
   const own = moves.find((m) => m?.ohko)?.name, e = OHKO_LEARN[f.name], n = own ?? (e && f.level >= e[0] ? e[1] : null)
@@ -15323,9 +15325,10 @@ async function run(id) {
       }
       let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, foeMoves[Math.floor(rand() * foeMoves.length)]) : foeMoves[foe.turn++ % foeMoves.length])
       if (ST(foe).disabled?.name === mv.name) mv = foeMoves.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
-      // A one-hit KO move (Fissure, Horn Drill...), now and then, if it has one: never a leader's or a rival's (`hard`), whose battles the sim tunes.
-      if (!foe.charged && !mv.ohko && !demo && !lesson && !L && !trainer?.hard) { const o = foeOhkoMove(foe, foeMoves); if (o && ST(foe).disabled?.name !== o.name && rand() < (globalThis.__forceFoeOhko ?? FOE_OHKO)) mv = o }   // (__forceFoeOhko: testing only)
-      if (mv.ohko && (trainer?.hard || demo || lesson)) mv = foeMoves.find((m) => !m.ohko) ?? mv
+      // A one-hit KO move (Fissure, Horn Drill...), now and then, if it has one. Gym Leaders, the Elite Four, rivals and
+      // glitchers (`hard`, whose battles the sim tunes on Normal) only on Hard (ohkoFoesOk).
+      if (!foe.charged && !mv.ohko && !demo && !lesson && !L && ohkoFoesOk(trainer)) { const o = foeOhkoMove(foe, foeMoves); if (o && ST(foe).disabled?.name !== o.name && rand() < (globalThis.__forceFoeOhko ?? FOE_OHKO)) mv = o }   // (__forceFoeOhko: testing only)
+      if (mv.ohko && (!ohkoFoesOk(trainer) || demo || lesson)) mv = foeMoves.find((m) => !m.ohko) ?? mv
       if (L?.heavyNext) mv = foeMoves.find((m) => m.kind !== 'low' && !m.fast && (m.hits ?? 1) === 1 && !m.rampage && !m.charge) ?? mv   // the lesson's heavy blow
       // A charged move (Hyper Beam): a turn spent gathering power, then a fast ring, then a turn to recharge.
       if (mv.charge && !demo && foe.charged !== mv) {
