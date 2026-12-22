@@ -242,6 +242,24 @@ body.hs .tool .n { background: #2563eb; }
 /* A dazzled glow (your accuracy down) keeps the dazzle: the right stone is no clearer than the rest. */
 .stone.glow.dazzle { filter: opacity(var(--dz-o)) blur(var(--dz-b)) drop-shadow(0 0 7px #fde047); }
 .stone.glow b { color: #78350f; } .stone.hit { background: linear-gradient(#bbf7d0, #16a34a); } .stone.wrong { background: linear-gradient(#fecaca, #dc2626); }
+/* One-hit KO moves (Fissure, Horn Drill…): rock paper scissors over the target, its hand against yours. */
+.rps { position: absolute; width: 120px; z-index: 6; pointer-events: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center;
+  padding: 4px 4px 3px; border-radius: 10px; background: rgb(15 23 42 / .82); border: 2px solid #94a3b8; color: #fff; }
+.rps i { font-style: normal; font-size: 26px; line-height: 32px; }
+.rps b { font-size: 10px; color: #94a3b8; }
+.rps s { grid-column: 1 / -1; text-decoration: none; font-size: 10px; letter-spacing: .04em; color: #e2e8f0; min-height: 12px; }
+.rps.shoot { border-color: #fde047; } .rps.shoot s { color: #fde047; }
+.rps.won { border-color: #22c55e; } .rps.won s { color: #86efac; } .rps.lost { border-color: #ef4444; } .rps.lost s { color: #fca5a5; } .rps.tie s { color: #7dd3fc; }
+#pPad.rpspad .pad .rpsk { display: flex; flex-direction: column; align-items: center; line-height: 1; font-size: 22px; }
+#pPad.rpspad .pad .rpsk small { font-size: 9px; margin-top: 2px; letter-spacing: .03em; }
+#pPad.rpspad .pd { display: none; } #pPad.rpspad .pl { left: 44px; } #pPad.rpspad .pu { left: 121px; } #pPad.rpspad .pr { left: 198px; }   /* the three hands, centred */
+#pPad.rpspad .padcue { top: 40px; height: 30px; }
+/* The decision timer: it fills end to end over too early (grey), on time (green) and too late (grey). */
+.rpsbar { position: absolute; left: 44px; width: 225px; top: 74px; height: 10px; border-radius: 5px; overflow: hidden; background: #64748b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); pointer-events: none; }
+.rpsbar b { position: absolute; top: 0; bottom: 0; background: #22c55e; }
+.rpsbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 5px 0 0 5px; background: rgb(255 255 255 / .38); border-right: 3px solid #fff; box-sizing: border-box; }
+.rpsbar.done { opacity: .45; }
+.rps .rpsbar { position: relative; left: auto; top: auto; grid-column: 1 / -1; width: 100%; height: 6px; margin-top: 4px; }
 .track .dot { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 .track.on .dot { background: #fde047; box-shadow: 0 0 12px #fde047; }
 /* The punches: a power gauge, its needle swinging end to end; stop it in the red. */
@@ -1477,6 +1495,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=578397b3f5"></script>
+<script src="/rpg/game.js?v=7f1a5290a7"></script>
 </body>
 </html>

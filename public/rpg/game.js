@@ -4587,7 +4587,7 @@ const WEATHER_SAFE = { sand: ['rock', 'ground', 'steel'], hail: ['ice'] }
 const weatherChip = (w, m) => (WEATHER_SAFE[w] && m.hp > 0 && !WEATHER_SAFE[w].some((t) => m.types.includes(t)) && !abilityEva(m, w) && abilityOf(m) !== 'MAGIC GUARD' ? Math.max(1, Math.floor((m.max ?? m.stats.hp) / 16)) : 0)
 const FIELD_EFFECTS = ['stat', 'protect', 'counter', 'weather', 'screen', 'taunt']
 /** How a move with its own `input` is landed, for the Box. */
-const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat', vanish: 'tap as its shadow flickers in', pick: 'press the glowing stone', swing: 'stop the needle in the red', dash: 'tap A on the green light', chomp: 'tap as the jaws snap shut', gust: 'tap as each one reaches the target' }
+const INPUT_HINT = { charge: 'hold A, let go in the gold zone', mash: 'mash A', swipe: 'enter the arrows', twin: 'two rings, one after the other', track: 'hold A while the dot is in the arc', rhythm: 'tap on the beat', vanish: 'tap as its shadow flickers in', pick: 'press the glowing stone', swing: 'stop the needle in the red', dash: 'tap A on the green light', chomp: 'tap as the jaws snap shut', gust: 'tap as each one reaches the target', rps: 'rock paper scissors: win and it\'s a one-hit KO' }
 const SPECIAL_EFFECTS = ['metronome', 'sketch', 'transform', 'curse', 'rest', 'wish', 'disable', 'trap', 'perish', 'baton', 'conversion', 'teleport', 'spite']
 /** Protect used again straight after: only a third of the time (a ninth the time after that…). */
 const protectWorks = (t, r) => r() < 1 / 3 ** (t.protectRun ?? 0)
@@ -4947,6 +4947,30 @@ MOVEDEX['FALSE SWIPE'] = { type: 'normal', power: 40, cat: 'phys', cost: 0, fx: 
 DISC_RULES['FALSE SWIPE'] = { all: true, except: ['CATERPIE', 'METAPOD', 'WEEDLE', 'KAKUNA', 'WURMPLE', 'SILCOON', 'CASCOON', 'KRICKETOT', 'BURMY', 'COMBEE', 'DITTO', 'UNOWN', 'WOBBUFFET', 'WYNAUT', 'SMEARGLE', 'BELDUM'] }
 DISC_POOL.push('FALSE SWIPE')
 /*
+ * One-hit KO moves (Fissure, Horn Drill, Guillotine, Sheer Cold): landed by a game of rock paper scissors with the
+ * target (rpsThrow). Win it and the target is knocked out in one, whatever its HP; lose, draw or throw at the
+ * wrong moment and it misses. Much as in the main games they fail on a target more than 5 levels above the user, on a
+ * Pokémon with STURDY, and on one the type can't touch (Fissure on a flyer, Horn Drill and Guillotine on a ghost).
+ * Learned by level by the Pokémon that learn them in the main games, yours and the foes': a wild Pokémon, an everyday
+ * trainer's or a ghost team's that has one reaches for it now and then (FOE_OHKO), and you throw to dodge it. Never
+ * the Gym Leaders, Elite Four, rivals and glitchers (`hard`), whose battles the sim tunes. No power of their own
+ * (`ohko`), so nothing ranks them as a hard hitter, and the sim leaves them out.
+ */
+const OHKO_LEARN = {}   // species: [level, move]
+const FOE_OHKO = 0.2    // a foe that has one uses it on about a turn in five
+Object.assign(MOVEDEX, {
+  FISSURE:      { type: 'ground', power: 0, cat: 'phys', cost: 5, fx: 'quake', snd: 'quake', input: 'rps', ohko: true, sub: 'one-hit KO' },
+  'HORN DRILL': { type: 'normal', power: 0, cat: 'phys', cost: 5, fx: 'dash', snd: 'crunch', input: 'rps', ohko: true, sub: 'one-hit KO' },
+  GUILLOTINE:   { type: 'normal', power: 0, cat: 'phys', cost: 5, fx: 'slash', snd: 'crunch', input: 'rps', ohko: true, sub: 'one-hit KO' },
+  'SHEER COLD': { type: 'ice', power: 0, cat: 'spec', cost: 5, fx: 'icicle', snd: 'zap', input: 'rps', ohko: true, sub: 'one-hit KO' },
+})
+for (const [move, learners] of Object.entries({
+  FISSURE: { DIGLETT: 45, DUGTRIO: 50, BARBOACH: 47, WHISCASH: 54, HIPPOPOTAS: 50, HIPPOWDON: 56, GROUDON: 75 },
+  'HORN DRILL': { 'NIDORAN♂': 45, NIDORINO: 50, NIDOKING: 50, GOLDEEN: 47, SEAKING: 52, RHYHORN: 49, RHYDON: 55, RHYPERIOR: 55 },
+  GUILLOTINE: { KRABBY: 45, KINGLER: 51, PINSIR: 50, GLIGAR: 49, GLISCOR: 49, CORPHISH: 47, CRAWDAUNT: 52 },
+  'SHEER COLD': { LAPRAS: 55, ARTICUNO: 70, GLALIE: 59, SPHEAL: 49, SEALEO: 55, WALREIN: 60 },
+})) for (const [n, lv] of Object.entries(learners)) { (SPECIES_MOVES[n] ??= []).push([lv, move]); OHKO_LEARN[n] = [lv, move] }
+/*
  * Coverage moves, from the main games: each species learns up to three moves of other types that it can learn
  * there (by TM, tutor or level-up, any generation; PokeAPI's learnsets), by level at 35, 42 and 49. Picked from
  * the moves this game has: real attacks (2 PP or more), never its own type, one per type and at most one 3-PP
@@ -5215,6 +5239,22 @@ let flashFired = new Set()
  * weather `w`: `eff`, the type multiplier before soften() (0 for a type taken
  * in), and `mult`, everything else (a pinch ability, Guts, Thick Fat...).
  */
+/**
+ * Why a one-hit KO move (`ohko`) fails on `def` before a hand is thrown, or null: a target over 5 levels higher, one with
+ * STURDY, or one its type (or an ability, like Levitate) can't touch.
+ */
+const OHKO_REACH = 5   // it still works on a target up to 5 levels above the user
+function ohkoFails(att, def, mv) {
+  if (def.level > att.level + OHKO_REACH) return 'level'
+  if (abilityVs(att, def) === 'STURDY') return 'sturdy'
+  if (abilityHit(att, def, mv).eff === 0) return 'immune'
+  return null
+}
+/** The one-hit KO move a foe can reach for (one it has, a ghost's equipped one, or its species learns by its level), or null. */
+function foeOhkoMove(f, moves = []) {
+  const own = moves.find((m) => m?.ohko)?.name, e = OHKO_LEARN[f.name], n = own ?? (e && f.level >= e[0] ? e[1] : null)
+  return n ? { name: n, ...MOVEDEX[n], kind: 'strike', hits: 1 } : null
+}
 function abilityHit(att, def, mv, w) {
   const a = abilityOf(att), d = abilityVs(att, def), phys = mv.cat !== 'spec'
   let eff = gameMult(mv.type, def.types), mult = 1
@@ -10140,6 +10180,7 @@ async function run(id) {
   /** What a move does, in a line: its category and power (or its effect), and anything special about it. */
   function moveDetail(n) {
     const m = moveInfo(n)
+    if (m.ohko) return `${m.cat === 'spec' ? 'SPECIAL' : 'PHYSICAL'} · ONE-HIT KO · ${INPUT_HINT.rps}`
     return m.kind === 'support' ? `${m.sub} · ${m.solo ? 'works in 1v1 too' : '2v2 only'}${INPUT_HINT[m.input] ? ` · ${INPUT_HINT[m.input]}` : ''}` : `${m.cat === 'spec' ? 'SPECIAL' : 'PHYSICAL'} · ${m.power} power${m.hits ? ` × ${m.hits} hits` : ''}${m.spread ? (m.spread === 'all' ? ' · hits everyone else' : ' · both foes') : ''}${m.prio ? ' · goes first' : ''}${m.sub ? ` · ${m.sub}` : ''}${INPUT_HINT[m.input] ? ` · ${INPUT_HINT[m.input]}` : ''}`
   }
   function moveCard(n, attrs, extra = '', tag = 'button') {
@@ -11692,12 +11733,13 @@ async function run(id) {
       // A leader's Pokémon can parry it (not a PERFECT): a fifth of the damage and nothing else, or, a PERFECT parry, none at all and a counter after (leaderParries).
       const stunned = T.side === 'e' && !!S(T.mon).stunned   // stunned (STUN): it can't parry, and the hit does more
       const parried = !demo && T.side !== 'p' && !stunned && leaderParries(T.owner, T.mon, acc.label, !!S(T.mon).conf, chance)
-      pop(parried === 'perfect' ? `${T.owner.short}'S PERFECT PARRY!` : parried ? `${T.owner.short} PARRIED!` : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, T.c.x - 24, T.c.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
+      pop(parried === 'perfect' ? `${T.owner.short}'S PERFECT PARRY!` : parried ? `${T.owner.short} PARRIED!` : acc.ohko ? 'ONE-HIT KO!' : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, T.c.x - 24, T.c.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
       sfx(parried ? 'parry' : mv.snd); await strikeFx(mv, actor.c, T.c, actor.el, approach < 820)
       if (parried) { anim(T.el, [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(T.c.x - 20, T.c.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
       if (parried === 'perfect') { parriers?.add(T); return null }   // not a scratch on it: the counter comes once the attack's done
-      const { dmg, eff } = dmgOf(actor.mon, T.mon, mv, acc.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1))
+      let { dmg, eff } = dmgOf(actor.mon, T.mon, mv, acc.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1))
       const from = T.mon.hp
+      if (acc.ohko && eff > 0) { dmg = from; eff = 1 }   // a one-hit KO: won the throw, all of its HP
       sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit'); if (eff > 1 || acc.crit) shake(5, 280)
       impactFx(T.c, mv.type, eff > 1 || acc.crit); hitReact(T.el, actor.c, T.c, mv.type, eff > 1 || acc.crit)
       if (eff > 1 || acc.crit) await hitStop(mv.type)
@@ -11708,6 +11750,7 @@ async function run(id) {
       pop(`-${from - T.mon.hp}`, T.c.x + 30, T.c.y - 30, acc.crit ? 'gold' : '')
       if (sturdy) { duoPop(T); sfx('clang'); await say(`${T.mon.name} endured the hit`, 'with STURDY!', 300) }
       if (sashed) await sashLine(T)
+      if (acc.ohko && T.mon.hp <= 0) await say("It's a one-hit KO!", '', 250)
       await duoAfterHit(actor, T, mv, from - T.mon.hp)
       await bellRing(actor, from - T.mon.hp); if (T.mon.hp > 0) await heldAfterHurt(T)
       if (mv.drain) await sapSlot(actor, Math.round((from - T.mon.hp) * mv.drain))
@@ -11766,9 +11809,14 @@ async function run(id) {
         if (!T) return
         await announce(`${actor.ally ? `${actor.owner.short}'s ` : ''}${actor.mon.name} used`, `${mv.name}!`, 120)
         if (!actor.ally) setDPP(dpp - (mv.cost ?? 0))   // a partner's moves don't spend your PP
+        const ohkoNo = mv.ohko && ohkoFails(actor.mon, T.mon, mv)
+        if (ohkoNo) {
+          if (ohkoNo === 'sturdy') duoPop(T)
+          await say('But it failed!', ohkoNo === 'level' ? `${T.mon.name} is too high a level.` : ohkoNo === 'sturdy' ? `${T.mon.name} held firm with STURDY!` : `It doesn't affect ${T.mon.name}...`, 250); return
+        }
         const hits = mv.hits ?? 1
         for (let h = 0; h < hits && T.mon.hp > 0; h++) {
-          results.push(await hitOnce(actor, T, mv, planned[h] ?? planned.at(-1), hits > 1 ? `HIT ${h + 1}/${hits}` : 'STRIKE', h ? 560 : 820, 1, hits > 1, h, parriers))
+          results.push(await hitOnce(actor, T, mv, planned[h] ?? planned.at(-1), hits > 1 ? `HIT ${h + 1}/${hits}` : 'STRIKE', h ? 560 : 820, 1, hits > 1 || !!mv.ohko, h, parriers))
         }
         if (hits > 1) { const n = results.filter(Boolean).length; await say(n === hits ? `Hit ${hits} times — full damage!` : `Hit ${n} of ${hits} times.`, '', 260) }
       }
@@ -12673,7 +12721,7 @@ async function run(id) {
     m.nature = NATURES.find((n) => n[0] === g.nature) ?? m.nature
     m.stats = statsAt(m, lv); m.hp = m.stats.hp
     if (g.shiny && SHINY_IDS.has(sp.id)) m.shiny = true
-    const moves = (Array.isArray(g.moves) ? g.moves : []).filter((n) => MOVEDEX[n] && MOVEDEX[n].power > 0).map((n) => ({ hits: 1, ...moveInfo(n) }))
+    const moves = (Array.isArray(g.moves) ? g.moves : []).filter((n) => MOVEDEX[n] && (MOVEDEX[n].power > 0 || MOVEDEX[n].ohko)).map((n) => ({ hits: 1, ...moveInfo(n) }))
     if (moves.length) m.ghostMoves = moves
     return m
   }
@@ -13854,6 +13902,7 @@ async function run(id) {
     if (mv.input === 'dash') return dashTap(cx, cy, tight)
     if (mv.input === 'chomp') return chompTap(cx, cy, tight)
     if (mv.input === 'gust') return gustTap(cx, cy, tight, mv.type)
+    if (mv.input === 'rps') return rpsThrow(cx, cy, tight)
     return timedTap(planned, cx, cy, label, approach, tight)
   }
   /*
@@ -13950,6 +13999,70 @@ async function run(id) {
     if (first != null && dt < 0) { box.classList.add('false'); pop('FALSE START', cx, cy - 70, 'red small') }
     await W(200); box.remove()
     return grade(dt < 0 ? 'MISS' : dt <= 300 * tight ? 'PERFECT' : dt <= 420 * tight ? 'GREAT' : dt <= 560 * tight ? 'GOOD' : dt <= 750 * tight ? 'OK' : 'MISS')
+  }
+  /*
+   * The one-hit KO moves (Fissure, Horn Drill, Guillotine, Sheer Cold): rock paper scissors. Over the target, its fist
+   * and yours shake to the count, ROCK… PAPER… SCISSORS… then SHOOT!: throw yours (◀ rock, ▲ paper, ▶ scissors) in
+   * the moment after. Yours: win and it's a one-hit KO; lose or draw and the move fails. A foe's (rpsGame `defending`,
+   * over your Pokémon): win or draw and it fails; lose and you're knocked out. Either way, throw before SHOOT and the
+   * other side reads your hand (a loss); too late and it's a loss too. Your aim off: a quicker count, a shorter moment.
+   */
+  const RPS = { beat: 420, window: 800, late: 500, hands: ['✊', '✋', '✌️'], words: ['ROCK', 'PAPER', 'SCISSORS'], keys: ['left', 'up', 'right'] }
+  /** Who wins a throw: 1 you, -1 the other side, 0 a draw (paper covers rock, scissors cut paper, rock blunts scissors). */
+  const rpsWinner = (mine, its) => [0, 1, -1][(mine - its + 3) % 3]
+  /** One throw: 'win', 'tie', 'lost', 'early' (thrown before SHOOT) or 'late' (never thrown). */
+  async function rpsGame(cx, cy, tight = 1, defending = false) {
+    const pad = $('pPad'), btns = ['.pl', '.pu', '.pr'].map((s) => pad.querySelector(s)), was = btns.map((b) => b.innerHTML)
+    btns.forEach((b, i) => { b.innerHTML = `<span class="rpsk">${RPS.hands[i]}<small>${RPS.words[i]}</small></span>` })
+    const cue = $('padCue'); panel('pPad'); pad.classList.add('pick', 'rpspad')
+    const box = document.createElement('div'); box.className = 'rps' + (defending ? ' defend' : ''); box.style.left = onScreen(cx - 60, 120) + 'px'; box.style.top = Math.max(4, cy - 92) + 'px'
+    box.innerHTML = `<i class="its">${RPS.hands[0]}</i><b>VS</b><i class="mine">${RPS.hands[0]}</i><s></s>`; fx.appendChild(box); aimFx(box)
+    const [its, , mine, call] = box.children
+    let out = 'late', bars = []
+    try {
+      const BEAT = RPS.beat * paceOf(tight), t0 = performance.now() + 350, shootAt = t0 + 3 * BEAT, closeAt = shootAt + RPS.window * tight
+      // The timer: one bar that fills up end to end over three sections: too early (grey, the count), on time (green,
+      // from SHOOT for the moment you have to throw in) and too late (grey: a throw there, or none, is TOO SLOW). One
+      // over the buttons, one in the box.
+      const endAt = closeAt + RPS.late, span = endAt - t0, pct = (t) => ((t - t0) / span * 100).toFixed(1)
+      bars = [pad, box].map((p) => { const b = document.createElement('div'); b.className = 'rpsbar'; b.innerHTML = `<b style="left:${pct(shootAt)}%;width:${(pct(closeAt) - pct(shootAt)).toFixed(1)}%"></b><i></i>`; p.appendChild(b); return b })
+      let pick = null, pickT = 0, said = -1
+      const off = listen((b, t) => { const i = RPS.keys.indexOf(b); if (i >= 0 && pick == null) { pick = i; pickT = t; sfx('select') } })
+      while (pick == null && performance.now() < endAt) {
+        const now = performance.now(), n = now < t0 ? -1 : Math.min(3, Math.floor((now - t0) / BEAT))
+        if (n !== said && n >= 0) {
+          said = n; const word = n < 3 ? `${RPS.words[n]}…` : 'SHOOT!'
+          call.textContent = word; cue.innerHTML = `<span style="font-size:13px">${n < 3 ? (defending && n === 0 ? 'BEAT ITS HAND TO DODGE!' : word) : 'SHOOT! THROW NOW'}</span>`
+          if (n < 3) { sfx('select'); for (const h of [its, mine]) anim(h, [{ transform: 'translateY(0)' }, { transform: 'translateY(-7px)' }, { transform: 'translateY(0)' }], { duration: BEAT * 0.6 }) }
+          else box.classList.add('shoot')
+        }
+        const k = Math.min(1, Math.max(0, (now - t0) / span))
+        for (const b of bars) b.lastChild.style.width = (k * 100).toFixed(1) + '%'
+        await W(12)
+      }
+      off(); for (const b of bars) b.classList.add('done')
+      if (pick != null && pickT > closeAt) pick = null   // thrown in the late grey: too slow
+      if (pick == null) { call.textContent = 'TOO SLOW'; box.classList.add('lost'); pop('TOO SLOW', cx, cy - 70, 'red small'); sfx('flinch'); await W(560) }
+      else {
+        const early = pickT < shootAt
+        const theirs = early ? (pick + 1) % 3 : globalThis.__forceRps ?? Math.floor(Math.random() * 3)   // too soon: it saw your hand coming and beat it (__forceRps: testing only)
+        mine.textContent = RPS.hands[pick]; its.textContent = RPS.hands[theirs]
+        const w = rpsWinner(pick, theirs)
+        if (early) { call.textContent = 'TOO SOON'; pop('IT READ YOUR HAND', cx, cy - 70, 'red small') }
+        else call.textContent = w > 0 ? `${RPS.words[pick]} WINS!` : w < 0 ? `${RPS.words[theirs]} WINS` : 'DRAW!'
+        box.classList.add(w > 0 ? 'won' : w < 0 ? 'lost' : 'tie'); sfx(w > 0 ? 'perfect' : w < 0 ? 'flinch' : 'clang')
+        out = early ? 'early' : w > 0 ? 'win' : w < 0 ? 'lost' : 'tie'
+        await W(560)
+      }
+    } finally {
+      await W(200); panel(null); pad.classList.remove('pick', 'rpspad'); btns.forEach((b, i) => { b.innerHTML = was[i] }); for (const b of bars) b.remove(); box.remove()
+    }
+    return out
+  }
+  /** Your one-hit KO move's input: won, a one-hit KO (graded PERFECT, but no critical hit); anything else, a MISS. */
+  async function rpsThrow(cx, cy, tight = 1) {
+    const out = await rpsGame(cx, cy, tight)
+    return out === 'win' ? { ...grade('PERFECT'), crit: false, ohko: true } : { ...grade('MISS'), rps: out }
   }
   /*
    * The fangs (Thunder, Ice and Poison Fang): jaws round the target gape and snap shut, twice, to a steady beat. Tap A
@@ -14299,6 +14412,33 @@ async function run(id) {
     }
     /** A Focus Sash that held: the line (the HP was already kept at 1). */
     async function sashLine(m) { heldSpent.add(m); sfx('clang'); await say(`${who(m)} hung on`, 'using its FOCUS SASH!', 350) }
+    /**
+     * A foe's one-hit KO move on yours: unless it fails outright (ohkoFails), rock paper scissors over your Pokémon.
+     * Beat its hand, or draw, and it fails; lose (or throw too soon or too late) and yours is knocked out in one.
+     */
+    async function foeOhko(mv) {
+      const no = ohkoFails(foe, me, mv)
+      if (no) {
+        if (no === 'sturdy') abilityPop(me)
+        await say('But it failed!', no === 'level' ? `${me.name} is too high a level for it.` : no === 'sturdy' ? `${me.name} held firm with STURDY!` : `It doesn't affect ${me.name}...`, 300); return
+      }
+      await hint('ohko', 'A one-hit KO move!', 'Beat its hand at rock paper scissors to dodge it.')
+      const out = await rpsGame(C.p.x, C.p.y, 1, true)
+      if (out === 'win' || out === 'tie') {
+        sfx('dodge'); pop(out === 'win' ? 'DODGED!' : 'DRAW', C.p.x, C.p.y - 70, 'blue small')
+        await say(`${who(foe)}'s ${mv.name}`, out === 'win' ? `missed ${me.name}!` : 'failed: a draw!', 300); return
+      }
+      if (mv.snd) sfx(mv.snd)
+      await strikeFx(mv, C.e, C.p, $('enemy'))
+      const from = me.hp; me.hp = 0
+      const sashed = sashHolds(me, from, me.hp, me.stats.hp, heldSpent); if (sashed) me.hp = 1
+      sfx('hitSuper'); flash('#ef4444', .3, 200); shake(8, 360); buzz(60)
+      impactFx(C.p, mv.type, true); hitReact($('player'), C.e, C.p, mv.type, true)
+      pop(`-${from - me.hp}`, C.p.x + 40, C.p.y - 40, 'red')
+      await Promise.all([blink($('player')), drain('p', from, me.hp, me.stats.hp)])
+      renderTools()
+      if (sashed) await sashLine(me); else await say("It's a one-hit KO!", '', 300)
+    }
     /** A Shell Bell: `m` dealt `dealt`, and gets an eighth of it back. */
     async function bellRing(m, dealt) {
       const amt = bellHeal(m, dealt, maxOf(m)); if (!amt) return
@@ -14742,6 +14882,11 @@ async function run(id) {
       if (mv.knockOff && kind === 'trainer') mv = { ...mv, power: Math.round(mv.power * 1.5) }
       t.lastMove = name
       let landed = 0, crit = false, eff = 1, clean = false, perfectParried = false
+      const ohkoNo = mv.ohko && ohkoFails(me, foe, mv)
+      if (ohkoNo) {
+        if (ohkoNo === 'sturdy') abilityPop(foe)
+        await say('But it failed!', ohkoNo === 'level' ? `${who(foe)} is too high a level.` : ohkoNo === 'sturdy' ? `${who(foe)} held firm with STURDY!` : `It doesn't affect ${who(foe)}...`, 300); return
+      }
       const foeEva = (ST(foe).eva ?? 0) + abilityEva(foe, weather?.kind)   // Sand Veil, Snow Cloak
       const sr = strikeRing(ringNet((ST(me).acc ?? 0) + abilityAcc(me), foeEva))
       if (ST(me).conf) sr.tight *= 0.85
@@ -14757,10 +14902,11 @@ async function run(id) {
           // One ring per hit. Miss a ring and that hit misses, so only landing
           // every ring deals the move's full damage.
           if (hits > 1 && acc.label === 'MISS') { pop('MISSED', C.e.x, C.e.y - 70, 'red small'); sfx('dodge'); continue }
+          if (mv.ohko && !acc.ohko) { pop('MISSED', C.e.x, C.e.y - 70, 'red small'); sfx('dodge'); await say(`${me.name}'s ${name}`, 'missed!', 300); continue }   // rock paper scissors lost
           // A leader can parry it (not a PERFECT): a fifth of the damage and nothing else, or, a PERFECT parry, none at all and a counter after (leaderParries).
           const stunned = !!ST(foe).stunned   // stunned (STUN): it can't parry, and the hit does more
           const parried = !demo && !stunned && leaderParries(trainer, foe, acc.label, !!ST(foe).conf, chance)
-          pop(parried === 'perfect' ? `${trainer.short}'S PERFECT PARRY!` : parried ? `${trainer.short} PARRIED!` : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, C.e.x - 24, C.e.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
+          pop(parried === 'perfect' ? `${trainer.short}'S PERFECT PARRY!` : parried ? `${trainer.short} PARRIED!` : acc.ohko ? 'ONE-HIT KO!' : `${acc.label} ×${(acc.mult * (stunned ? STUN.mult : 1)).toFixed(1)}`, C.e.x - 24, C.e.y - 72, parried ? 'gold small' : ACC_CLS[acc.label])
           sfx(parried ? 'parry' : mv.snd)
           await strikeFx(mv, C.p, C.e, $('player'), h > 0)
           if (parried) { anim($('enemy'), [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)', offset: .3 }, { transform: 'translateX(0)' }], { duration: 300 }); sparks(C.e.x - 20, C.e.y - 20, parried === 'perfect' ? '#fde047' : undefined, parried === 'perfect' ? 16 : 10) }
@@ -14768,6 +14914,7 @@ async function run(id) {
           const armored = acc.crit && ['SHELL ARMOR', 'BATTLE ARMOR'].includes(abilityVs(me, foe))   // no critical hit on it: a PERFECT lands as a GREAT
           if (armored) { acc.crit = false; acc.mult = Math.min(acc.mult, 1.35); abilityPop(foe) }
           const r = damage(me, foe, mv, (parried ? acc.mult * DEFEND_TAKEN.parry : acc.mult) * (stunned ? STUN.mult : 1))
+          if (acc.ohko && r.eff > 0) { r.dmg = foe.hp; r.eff = 1 }   // won the throw: all of its HP (and no word on how effective)
           if (mv.furyCutter && acc.label === 'MISS') t.fury = -1   // a miss starts the run over
           const from = foe.hp; foe.hp = Math.max((demo && kind === 'wild') || mv.falseSwipe || lesson ? 1 : 0, foe.hp - r.dmg)   // False Swipe never knocks out, nor does sparring
           const sturdy = foe.hp <= 0 && from >= foe.max && abilityVs(me, foe) === 'STURDY'; if (sturdy) foe.hp = 1   // Sturdy: from full HP, it hangs on
@@ -14783,6 +14930,7 @@ async function run(id) {
           if (mv.recoil && me.hp > 1 && !['ROCK HEAD', 'MAGIC GUARD'].includes(abilityOf(me))) { await setHPOf(me, Math.max(1, me.hp - Math.max(1, Math.round((from - foe.hp) * mv.recoil)))); await say(me.name, 'is damaged by recoil!', 250) }   // it can't knock itself out
           if (sturdy) { abilityPop(foe); sfx('clang'); await say(`${who(foe)} endured the hit`, 'with STURDY!', 350) }
           if (sashed) await sashLine(foe)
+          if (acc.ohko && foe.hp <= 0) await say("It's a one-hit KO!", '', 300)
           if (armored) await say(`${who(foe)}'s ${abilityOf(foe)}`, 'blocked the critical hit!', 250)
           await afterHitAbility(me, foe, mv, from - foe.hp)
           await bellRing(me, from - foe.hp); await heldAfterHurt(foe)
@@ -15148,6 +15296,9 @@ async function run(id) {
       }
       let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, foeMoves[Math.floor(rand() * foeMoves.length)]) : foeMoves[foe.turn++ % foeMoves.length])
       if (ST(foe).disabled?.name === mv.name) mv = foeMoves.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
+      // A one-hit KO move (Fissure, Horn Drill...), now and then, if it has one: never a leader's or a rival's (`hard`), whose battles the sim tunes.
+      if (!foe.charged && !mv.ohko && !demo && !lesson && !L && !trainer?.hard) { const o = foeOhkoMove(foe, foeMoves); if (o && ST(foe).disabled?.name !== o.name && rand() < (globalThis.__forceFoeOhko ?? FOE_OHKO)) mv = o }   // (__forceFoeOhko: testing only)
+      if (mv.ohko && (trainer?.hard || demo || lesson)) mv = foeMoves.find((m) => !m.ohko) ?? mv
       if (L?.heavyNext) mv = foeMoves.find((m) => m.kind !== 'low' && !m.fast && (m.hits ?? 1) === 1 && !m.rampage && !m.charge) ?? mv   // the lesson's heavy blow
       // A charged move (Hyper Beam): a turn spent gathering power, then a fast ring, then a turn to recharge.
       if (mv.charge && !demo && foe.charged !== mv) {
@@ -15176,6 +15327,7 @@ async function run(id) {
         if (demo || (await holdGuard(C.p.x, C.p.y, 900))) { sfx('clang'); pop('PROTECTED', C.p.x, C.p.y - 70, 'blue'); await say(who(me), 'protected itself!', 350); if (released) ST(foe).recharge = true; return }
         ST(me).protect = false; sfx('flinch'); showTags(); await say(`${me.name}'s PROTECT`, 'slipped!', 300)
       }
+      if (mv.ohko) { await foeOhko(mv); if (released) ST(foe).recharge = true; return }
       // A tell, on some attacks: a feint, a second ring, or low-then-high. Leaders most, scalpers and veterans now and then.
       const pace = attackPace(kind === 'trainer' ? trainer : null, me.level)
       // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos.
@@ -15535,7 +15687,7 @@ async function run(id) {
     // The birds roam Kanto and Johto; the Regis, Hoenn and Sinnoh, once you hold Hoenn's 8 badges (roamOpen()).
     const roamer = legend || (!demoPlan && roamOpen() && flavor() < LEGEND_RATE) ? pickLegend() : null
     const species = demoPlan ? DATA.wild.find((w) => w.name === demoPlan.wild) : window.__forceWild ? speciesByName(window.__forceWild) : wildFrom(YOU)   // from your seed's pool this week (__forceWild: testing only)
-    const foe = roamer ?? individual(species, demoPlan ? 4 : wildLevel(species), rand)
+    const foe = roamer ?? individual(species, demoPlan ? 4 : window.__forceWildLevel ?? wildLevel(species), rand)   // __forceWildLevel: testing only
     if (!roamer && !demoPlan && SHINY_IDS.has(foe.id) && (window.__forceShiny || Math.random() < DIFFICULTY_SHINY[difficultyMode()] / SHINY_ODDS)) foe.shiny = true   // __forceShiny: testing only
     if (!roamer && !demoPlan && HS_LIVE && (window.__forceWildHold || Math.random() < WILD_HOLD_RATE)) foe.item = window.__forceWildHold ?? pickOf(WILD_HOLDS)   // carried, and yours if you catch it; __forceWildHold: testing only
     if (!roamer && !demoPlan && window.__forceWildMoves) foe.moves = [...window.__forceWildMoves]   // testing only
@@ -16366,7 +16518,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,

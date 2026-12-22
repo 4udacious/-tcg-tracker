@@ -69,6 +69,7 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
         if (shown(b) && /WAKE UP|MASH/i.test(b.textContent)) return { mash: true }
         const pad = document.getElementById('pPad')
         if (pad && pad.style.display !== 'none' && document.querySelector('.stone')) { const i = [...document.querySelectorAll('.stone')].findIndex((x) => x.classList.contains('glow')); return { pick: i } }
+        if (document.querySelector('.rps')) return { rps: true }
         if (shown(b) && /VANISHED/.test(b.textContent)) return { vanish: true }
         if (document.querySelector('.swing')) return { swing: true }
         if (document.querySelector('.lights')) return { dash: true }
@@ -92,6 +93,7 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
       const kb = page.keyboard
       if (st.mash) for (let i = 0; i < 16; i++) { await kb.press('x'); await page.waitForTimeout(40) }
       else if (st.pick != null) { if (st.pick >= 0) await kb.press(['ArrowLeft', 'ArrowUp', 'ArrowRight'][st.pick]) }
+      else if (st.rps) { if (await page.waitForSelector('.rps.shoot:not(.won):not(.lost):not(.tie)', { timeout: 3000 }).catch(() => null)) await kb.press(['ArrowLeft', 'ArrowUp', 'ArrowRight'][await page.evaluate(() => globalThis.__forceRps != null ? (globalThis.__forceRps + 1) % 3 : Math.floor(Math.random() * 3))]) }   // (beats the target's hand, when a test sets it)
       else if (st.swing) await page.evaluate(play.swing)
       else if (st.dash) { await page.waitForSelector('.lights.go', { timeout: 4000 }).catch(() => {}); await kb.press('x') }
       else if (st.beats) await page.evaluate(play.beats, st.beats)
