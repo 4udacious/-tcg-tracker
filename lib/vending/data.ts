@@ -29,6 +29,8 @@ const SET_NAMES: Record<string, string> = {
   ex1: 'EX Ruby & Sapphire',
   ex2: 'EX Sandstorm',
   ex3: 'EX Dragon',
+  ex4: 'EX Team Magma vs Team Aqua',
+  ex5: 'EX Hidden Legends',
   // Topps Chrome (v143).
   tc1: 'Topps Chrome Series 1',
   tc2: 'Topps Chrome Series 2',
