@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { characterSrc, isPose, readChoice } from '@/lib/characters'
+import { characterSrc, isPose, readChoice, showsDiscord } from '@/lib/characters'
 
 /*
  * A member's picture: /api/avatar/<member id>.webp (components/MemberPic.tsx, the Game Corner).
@@ -11,8 +11,9 @@ import { characterSrc, isPose, readChoice } from '@/lib/characters'
  *   ?v=     their choice's version (profiles.avatar_at): with it, the answer is kept for good, since a new choice has
  *           a new address. Without, the browser checks back each time it shows it, so a change shows at once.
  *
- * Their character (lib/characters/) if they've picked one: a redirect to its picture in public/characters/. Else
- * what they had before: their trainer sprite, their Discord photo, or a picture of their initial.
+ * Their character (lib/characters/) if they've picked one: a redirect to its picture in public/characters/, unless
+ * they've chosen to show their Discord photo instead (v155, Profile). Else what they had before: their trainer
+ * sprite, their Discord photo, or a picture of their initial.
  *
  * The address ends in .webp so the sign-in check in proxy.ts skips it, as it does other images (a page of members
  * asks for dozens). Reading the profile still needs a member's session: profiles' row security lets members read
@@ -44,6 +45,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ file: strin
   if (!p) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
 
   const choice = readChoice(p.avatar)
+  const discord = p.avatar_url && /^https:\/\//.test(p.avatar_url) ? p.avatar_url : null
+  // Not kept for good: Discord gives a new address when they change their photo.
+  if (choice && discord && showsDiscord(p.avatar)) return redirect(discord, 'private, max-age=300')
   if (choice) {
     const src = characterSrc(choice.c, choice.p, isPose(pose) ? pose : choice.pose, full ? 'full' : 'head')
     return redirect(new URL(src, req.nextUrl).toString(), cache)
@@ -53,7 +57,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ file: strin
   const fallbackCache = p.avatar ? 'private, no-store' : 'private, max-age=60'
   const icon = one(p.trainer_icons as { file: string } | { file: string }[] | null)?.file
   if (icon) return redirect(new URL(`/Trainers/${encodeURIComponent(icon)}`, req.nextUrl).toString(), fallbackCache)
-  if (p.avatar_url && /^https:\/\//.test(p.avatar_url)) return redirect(p.avatar_url, fallbackCache)
+  if (discord) return redirect(discord, fallbackCache)
   const initial = esc(((p.display_name || p.username || '?').trim().charAt(0) || '?').toUpperCase())
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">`
     + `<rect width="100" height="100" fill="#ECE8E1"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"`

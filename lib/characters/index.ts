@@ -63,6 +63,14 @@ export function readChoice(v: unknown): Choice | null {
   return { c: ch.id, p: p as string, pose: isPose(pose) ? pose : 'neutral' }
 }
 
+/**
+ * Whether they'd rather show their Discord photo than their character (v155: profiles.avatar.show = 'discord', set in
+ * Profile). Everywhere but their ghost team in the battle game, which always wears their character.
+ */
+export function showsDiscord(v: unknown): boolean {
+  return !!v && typeof v === 'object' && (v as Record<string, unknown>).show === 'discord'
+}
+
 /** The picture of a character in a colourway and pose: `head` (square) or `full` (the whole figure, 640 px tall). */
 export function characterSrc(c: string, p: string, pose: Pose, kind: 'head' | 'full' = 'head'): string {
   return `/characters/${c}/${p}/${pose}${kind === 'head' ? '-head' : ''}.webp`

@@ -7,6 +7,7 @@
  * table and a count of what's out, and its name plate. Your own booth is ringed. Tap a booth to walk up to it.
  */
 import { clothOf, type Shown, type TableCard } from './types'
+import { memberPicUrl } from '@/components/MemberPic'
 
 const shade = (c: string, pct: number) => `color-mix(in srgb, ${c} ${100 - pct}%, black)`
 const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${100 - pct}%, white)`
@@ -38,7 +39,9 @@ function BoothTop({ t, n, busy, onOpen, small = false }: { t: TableCard; n: numb
           <img key={f} src={f} alt="" className="rounded-full object-cover ring-2 ring-white shadow-md" style={{ width: head, height: head }} />
         )) : (
           <span className="rounded-full bg-white ring-2 ring-white shadow-md overflow-hidden flex items-center justify-center" style={{ width: head, height: head }}>
-            {t.icon ? <img src={`/Trainers/${t.icon}`} alt="" className="h-[85%] object-contain" style={{ imageRendering: 'pixelated' }} />
+            {/* A member's picture as they've chosen it (character or Discord photo), like everywhere else. */}
+            {t.user_id ? <img src={memberPicUrl(t.user_id, head)} alt="" className="w-full h-full object-contain" />
+              : t.icon ? <img src={`/Trainers/${t.icon}`} alt="" className="h-[85%] object-contain" style={{ imageRendering: 'pixelated' }} />
               : t.avatar_url ? <img src={t.avatar_url} alt="" className="w-full h-full object-cover" />
               : <span className="text-[11px] font-bold text-ink">{t.host.slice(0, 1).toUpperCase()}</span>}
           </span>

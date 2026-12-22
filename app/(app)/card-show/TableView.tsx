@@ -28,7 +28,7 @@ export function HostFaces({ t, size = 48 }: { t: { faces: string[]; avatar_url: 
       </span>
     )
   }
-  return <Avatar m={{ username: t.host, display_name: t.host, avatar_url: t.avatar_url }} size={size} />
+  return <Avatar m={{ id: t.user_id ?? undefined, username: t.host, display_name: t.host, avatar_url: t.avatar_url }} size={size} />
 }
 
 /** A price tag under a thing on a table. */
