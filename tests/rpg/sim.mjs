@@ -67,6 +67,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const R = Math.random
   // The difficulty, as the game tunes a trainer and their team (tunedTrainer, tunedTeam).
   const K = foeTune(TUNE.mode, TUNE.losses, TUNE.sweeps)
+  globalThis.__difficulty = TUNE.mode ?? 'normal'   // and how fast parries spend your guard (guardSpend)
   const gauss = () => { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()) }
   // Your ring, as the game grades it (accuracy()).
   const grade = (dt) => (dt <= 40 ? { mult: 1.6, miss: false } : dt <= 320 ? { mult: 1.45 - (dt - 40) / 280 * 0.65, miss: false } : { mult: 0.7, miss: true })
@@ -87,7 +88,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const defend = (g, { low, heavy, approach, fooled }, skill, mv) => {
     const dt = fooled ? 400 : Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach))
     if (g.broken) { g.broken = false; g.guard = GUARD.back; return { taken: takenOf({ r: 'miss' }, heavy) * GUARD.broken, evaded: false, stun: 0, hit: true } }
-    const btn = low ? 'up' : heavy ? (R() < skill.heavyParry ? 'a' : 'b') : g.guard <= skill.rest ? 'b' : 'a'
+    const btn = low ? 'up' : heavy ? (R() < skill.heavyParry ? 'a' : 'b') : g.guard <= skill.rest * guardSpend() ? 'b' : 'a'
     const res = defendResult({ btn }, dt, low, 1, heavy), cost = guardCost(res, heavy) + (res.r === 'parry' && heavy ? 0 : rattleGuard(mv, res))   // RATTLE: more of it
     if (res.r === 'miss' && dazeOf(mv)) g.dazed = dazeOf(mv)   // Dizzy Punch landed clean: no regen for a while
     if (cost) { g.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, g.guard - cost)); if (g.guard <= 0) g.broken = true }
@@ -210,8 +211,8 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       const mv = charged ?? ranked[exposed || R() < (T.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]
       if (mv.charge && charged !== mv) { charged = mv; continue }
       const released = charged === mv; charged = null
-      const heavy = heavyRoll(mv, T, R, released)
-      const tell = !heavy && R() < (T.tellRate ?? 0.4) ? ['feint', 'double', 'lowHigh'][Math.floor(R() * 3)] : null
+      const tell = !released && R() < (T.tellRate ?? 0.4) ? ['feint', 'double', 'lowHigh'][Math.floor(R() * 3)] : null   // first, as the game picks them
+      const heavy = !tell && heavyRoll(mv, T, R, released)
       const rampage = mv.rampage ? 3 + Math.floor(R() * 3) : 0
       const hits = rampage || (tell === 'double' ? (mv.hits ?? 1) + 1 : tell === 'lowHigh' ? 2 : mv.hits ?? 1)
       let evaded = 0, faced = 0

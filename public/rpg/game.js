@@ -4115,7 +4115,7 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  * manage, and a reason to dodge.
  *
  * GUARD: each of your Pokémon has a guard bar for the battle (under its HP).
- * Every parry or jump spends some of it, a PERFECT one less; a dodge spends
+ * Every parry or jump spends some of it (more on a harder difficulty: GUARD_SPEND), a PERFECT one less; a dodge spends
  * none and wins a little back; the end of every turn refills GUARD.regen.
  * Parrying everything wears it down even when every parry is PERFECT, so a
  * player who never drops a ring still has to dodge now and then to rest it.
@@ -4134,7 +4134,8 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  * Parrying one is worse than not pressing at all: it lands in full and breaks
  * your guard on the spot. Which attacks: a
  * charged move as it's released (Hyper Beam), a rampage's last hit, and now
- * and then (HEAVY.chance, a leader's HEAVY.hard) any other strong single blow.
+ * and then (HEAVY.chance, a leader's HEAVY.hard) any other strong single blow:
+ * a trainer's (and a ghost team's) from HEAVY.trainerPower, a wild Pokémon's from HEAVY.power.
  *
  * STUN: every foe has a stun bar (under its HP). Your PERFECT and GREAT
  * strikes, super-effective hits, PERFECT parries and jumps, and dodged heavy
@@ -4149,7 +4150,14 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  * (sim.mjs) plays by these same rules.
  */
 const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
-const HEAVY = { power: 80, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
+const HEAVY = { power: 80, trainerPower: 60, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
+/**
+ * How fast parrying wears your guard down, by the difficulty picked in Settings (difficultyMode): every parry and
+ * jump spends GUARD.parry (and the rest) times this, so even PERFECT parries run the bar down within a few turns and
+ * you have to dodge now and then to win it back. The regen, the dodge's refund and a heavy blow's break are as they were.
+ */
+const GUARD_SPEND = { easy: 1.3, normal: 1.6, hard: 2 }
+const guardSpend = () => (GUARD_SPEND[difficultyMode()] ?? 1)
 const STUN = { tutorial: 20, max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
 /** The first heavy blow, guard break and stun of a visit get a line of explanation; after that, just the pop. */
 const COMBAT_HINTS = new Set()
@@ -4158,13 +4166,13 @@ const stunMax = (T) => T?.stunMax ?? (T?.hard ? STUN.hard : STUN.max)
 /** Whether a foe's attack comes as a heavy blow (a red ring; see HEAVY). A rampage's last hit is heavy by its own rule. */
 function heavyRoll(mv, T, r, released = false) {
   if (!HS_LIVE || !mv || mv.kind === 'low' || mv.fast || (mv.hits ?? 1) > 1 || mv.rampage) return false
-  return released || ((mv.power ?? 0) >= HEAVY.power && r() < (T?.hard ? HEAVY.hard : HEAVY.chance))
+  return released || ((mv.power ?? 0) >= (T ? HEAVY.trainerPower : HEAVY.power) && r() < (T?.hard ? HEAVY.hard : HEAVY.chance))
 }
 /** What a defended hit does to your guard: spent (positive), won back (negative), or broken outright (Infinity). */
 function guardCost({ r, perfect }, heavy = false) {
   if (!HS_LIVE) return 0   // no tactics while the Hoenn & Sinnoh update is off (HS_LIVE)
   if (heavy) return r === 'parry' ? Infinity : r === 'dodge' ? -GUARD.dodge : 0
-  return r === 'parry' ? (perfect ? GUARD.perfect : GUARD.parry) : r === 'jump' ? (perfect ? GUARD.perfectJump : GUARD.jump) : r === 'dodge' ? -GUARD.dodge : 0
+  return r === 'parry' ? (perfect ? GUARD.perfect : GUARD.parry) * guardSpend() : r === 'jump' ? (perfect ? GUARD.perfectJump : GUARD.jump) * guardSpend() : r === 'dodge' ? -GUARD.dodge : 0
 }
 /**
  * The guard bar as drawn. The end of the turn gives back GUARD.regen, so once a defended hit has
@@ -7177,7 +7185,7 @@ const RIVAL_BATTLES = [
     intro: ['Champion. And? Lance was a pushover for me.', "I won't let you or those Team Unemployed freaks hog all the Kanto machines."],
     outro: ['…Stay out of my way, scalper.', "I won't let you bully the trainers here too."],
     gloat: ['Champion of what, exactly?', 'Go back to your badges.'] },
-  { due: (p) => p.kanto >= 7, low: 64, min: 66, hold: null, restores: 1, tellRate: 0.6, ivs: 31, ringFast: 1, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
+  { due: (p) => p.kanto >= 7, low: 64, min: 66, hold: null, restores: 1, tellRate: 0.45, ivs: 31, ringFast: 1, tokens: '12.00', team: ['STARMIE', 'MAGNEZONE', 'TYRANITAR', 'ARCANINE', 'ALAKAZAM', 'PORYGON-Z'],
     intro: ["You're better off vending with Paul and Herb. Do you even like Pokémon?", "Porygon-Z and I rewrote everything since last time. Let's see if it was enough."],
     outro: ["I won't let the other trainers down…", "There's one more thing. Something I found in a lab outside Cerulean. Next time, the last time."],
     gloat: ['Go back to Johto.', 'Come back when you can actually beat us.'] },
@@ -7270,7 +7278,7 @@ const HS_RIVALS = [
     outro: ['Okay, you win this round. Again.', "Haunter and I are heading for Mossdeep. See you out there."],
     gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
     again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
-  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.65, ivs: 28, ringFast: 0.78, tokens: '8.00', team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
+  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '8.00', team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
     intro: ['Eight badges. The Hoenn League is right there.', "One last friendly match before we both take it on. Everything I've got."],
     outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
     gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
@@ -8261,7 +8269,7 @@ const KANTO_ELITE = [
     sig: [S_('VOLT TACKLE', 'electric', 90, 'phys', 'zap'), S_('THUNDERBOLT', 'electric', 75, 'spec', 'zap', { ranged: true }), S_('IRON TAIL', 'steel', 75, 'phys', 'crunch'), S_('QUICK ATTACK', 'normal', 40, 'phys', 'whoosh', { fast: true })],
     intro: ['…', '…!'], outro: ['…Be careful…', 'Another trainer came by… very powerful.'], gloat: ['…'] },
 ]
-KANTO_ELITE.forEach((L, i) => Object.assign(L, { elite: true, kanto: true, region: 'kanto', introSong: ['e4Lorelei', 'e4Bruno', 'e4Agatha', 'e4KantoLance', null][i], city: L.city ?? 'INDIGO PLATEAU', role: L.role ?? 'ELITE FOUR', hard: true, tellRate: [0.7, 0.7, 0.7, 0.35, 0.7][i], ringFast: [0.67, 0.81, 0.68, 0.9, 0.56][i],   // Lance: his dragons hit hardest, so he tells least; Red: the most tells and the fastest rings in the game
+KANTO_ELITE.forEach((L, i) => Object.assign(L, { elite: true, kanto: true, region: 'kanto', introSong: ['e4Lorelei', 'e4Bruno', 'e4Agatha', 'e4KantoLance', null][i], city: L.city ?? 'INDIGO PLATEAU', role: L.role ?? 'ELITE FOUR', hard: true, tellRate: [0.6, 0.7, 0.7, 0.35, 0.7][i], ringFast: [0.67, 0.81, 0.68, 0.9, 0.56][i],   // Lance: his dragons hit hardest, so he tells least; Red: the most tells and the fastest rings in the game
   title: L.red ? 'MT. SILVER · THE LEGEND' : `KANTO ELITE FOUR · ${L.type.toUpperCase()} TYPE` }, art(L)))
 const KANTO_CARD = { short: 'THE KANTO LEAGUE', city: 'INDIGO PLATEAU', summonName: 'KANTO LEAGUE TICKET', face: 'gymFace:red', color: '#ef4444', tag: 'LEAGUE' }
 /** The two Leagues, by their ticket's summon id: Johto's ('elite') and Kanto's ('kanto'). */
@@ -8538,8 +8546,8 @@ HS_GYM_LIST.forEach((L, i) => Object.assign(L, { tellRate: HS_TELL[i], ringFast:
 const HS_TUNE = {
   ROXANNE: [0.35, 0.82], BRAWLY: [0.65, 0.95, 0, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.65, 0.66, 31, 2], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.44, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5], SILVER: [0.7, 0.5, 31, 4],
-  ROARK: [0.7, 0.68, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.58, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
-  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.7, 0.66, 31, 3],
+  ROARK: [0.7, 0.8, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.7, 0.58, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
+  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.6, 0.66, 31, 2],
 }
 for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) {
   const [tellRate, ringFast, ivs, restores] = HS_TUNE[L.short] ?? []
@@ -8704,10 +8712,10 @@ const teamFor = (L, r = Math.random) => { const all = [L.team, ...(L.alts ?? [])
 const GAP = { johto: 3, elite: 4, kanto: 6, kantoElite: 7, red: 8 }
 const JOHTO_TELL = [0.11, 0.4, 0.35, 0.23, 0.31, 0.03, 0.48, 0.33]
 const JOHTO_RING = [0.9, 0.9, 0.96, 0.9, 0.98, 0.93, 0.74, 0.92]
-const KANTO_TELL = [0.66, 0.6, 0.63, 0.7, 0.7, 0.69, 0.7, 0.5]
+const KANTO_TELL = [0.45, 0.6, 0.63, 0.7, 0.7, 0.69, 0.7, 0.5]
 // Tells stop at 0.7 (more and nearly every attack is a trick); past that, a leader's IVs are at least 31 instead of 20.
 const IV31 = ['LT. SURGE', 'JANINE', 'SABRINA', 'BLAINE', 'BLUE', 'KAREN', 'RED']
-const KANTO_RING = [0.73, 0.68, 0.69, 0.62, 0.57, 0.71, 0.56, 0.95]
+const KANTO_RING = [0.86, 0.68, 0.69, 0.62, 0.57, 0.71, 0.56, 0.95]
 GYMS.forEach((L, i) => Object.assign(L, i < 8
   ? { gap: GAP.johto, tellRate: JOHTO_TELL[i], ringFast: JOHTO_RING[i], strong: i >= 3 }
   : { gap: GAP.kanto, tellRate: KANTO_TELL[i - 8], ringFast: KANTO_RING[i - 8] }))
@@ -11376,7 +11384,7 @@ async function run(id) {
     function paintBar(s) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
-      if (g) { g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry); g.classList.toggle('dazed', !!t.dazed) }
+      if (g) { g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry * guardSpend()); g.classList.toggle('dazed', !!t.dazed) }
       if (f) { f.querySelector('i').style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned); f.classList.toggle('dazed', !!t.dazed) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
@@ -14428,7 +14436,7 @@ async function run(id) {
     function paintBars() {
       const g = ST(me), f = ST(foe)
       $('pguard').style.width = guardShown(g, g === guardLent) / GUARD.max * 100 + '%'
-      $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry)
+      $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry * guardSpend())
       $('estun').style.width = Math.min(100, (f.stun ?? 0) / stunMax(trainer) * 100) + '%'
       $('estun').parentElement.classList.toggle('stunned', !!f.stunned)
       $('pguard').parentElement.classList.toggle('dazed', !!g.dazed); $('estun').parentElement.classList.toggle('dazed', !!f.dazed)
@@ -15452,9 +15460,12 @@ async function run(id) {
       if (mv.ohko) { await foeOhko(mv); if (released) ST(foe).recharge = true; return }
       // A tell, on some attacks: a feint, a second ring, or low-then-high. Leaders most, scalpers and veterans now and then.
       const pace = attackPace(kind === 'trainer' ? trainer : null, me.level)
-      // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos.
-      const heavy = !demo && (L ? L.heavyNext && mv.kind !== 'low' : heavyRoll(mv, trainer, rand, released))
-      const tell = heavy ? null : trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell * (trainer?.tellMul ?? 1) ? leaderTell(foe) : null
+      // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos. The tell is picked first, so
+      // heavy blows come on top of a trainer's feints rather than in place of them (a charged move's release is always heavy).
+      const tellRoll = () => trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell * (trainer?.tellMul ?? 1) ? leaderTell(foe) : null
+      const lessonHeavy = !!L && !demo && L.heavyNext && mv.kind !== 'low'
+      const tell = lessonHeavy || (released && !demo && HS_LIVE) ? null : tellRoll()
+      const heavy = !demo && (L ? lessonHeavy : !tell && heavyRoll(mv, trainer, rand, released))
       // A rampage (Outrage): 3 to 5 hits in a fast row, then it's confused from the effort.
       const rampage = mv.rampage && !demo ? 3 + Math.floor(Math.random() * 3) : 0
       const hits = rampage || (tell === 'double' ? (mv.hits ?? 1) + 1 : tell === 'lowHigh' ? 2 : mv.hits)
