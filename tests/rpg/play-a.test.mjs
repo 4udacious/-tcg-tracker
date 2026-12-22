@@ -398,3 +398,54 @@ test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('blows that rattle, played: your DIZZY PUNCH fills a wild foe\'s stun bar and dazes it; its HAMMER ARM, parried, wears more of your guard', { skip: quick }, async () => {
+  const g = await openGame()
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const m = individual(speciesByName('MACHAMP'), 60, Math.random); learnAtLevel(m)
+      m.moves = ['DIZZY PUNCH']; MOVEDEX['DIZZY PUNCH'].cost = 0   // no PP to wait for
+      Object.assign(m.stats, { hp: 6000, atk: 5 }); m.hp = 6000   // weak hits on a sturdy wall: the foe gets its turns
+      window.__vvm.party.splice(0, 9, m)
+      Object.assign(HEAVY, { chance: 0, hard: 0 })   // no red rings: every ring parried
+      Object.assign(STUN, { max: 1e9, hard: 1e9 })   // nor a stunned foe: it attacks every turn
+      window.__autoParry = true   // testing: a PERFECT parry every time (GUARD.perfect, plus Hammer Arm's 25)
+      window.__forceWild = 'MACHOKE'; window.__forceWildLevel = 60; WILD_MOVES.fighting.splice(0, 9, RATTLE_FOE.fighting)   // it only throws Hammer Arms
+      window.__pops = []; window.__tags = new Set()
+      new MutationObserver((ms) => { for (const x of ms) for (const n of x.addedNodes) if (n.classList?.contains('pop')) window.__pops.push(n.textContent) }).observe(document.body, { childList: true, subtree: true })
+      setInterval(() => { const e = document.getElementById('etags'); if (e?.offsetParent && /DAZED/.test(e.textContent)) window.__tags.add('foe dazed') }, 30)
+    })
+    await page.selectOption('#nextTap', 'wild'); await page.evaluate(() => document.activeElement?.blur())
+    // A forced wild battle can bring a roaming legendary instead: play that out (hard) and go again.
+    let foe = null
+    for (let round = 0; round < 3 && foe !== 'MACHOKE'; round++) {
+      let fought = false
+      for (let tries = 0; tries < 5 && !fought; tries++) {
+        await page.evaluate(() => document.getElementById('home').click())
+        for (let i = 0; i < 25 && !fought; i++) { await bot.step(); fought = await bot.inBattle() }
+      }
+      assert.ok(fought, 'a wild battle started')
+      for (let i = 0; i < 60 && !(await page.evaluate(() => !!window.__battleFoe?.())); i++) await bot.step()
+      foe = await page.evaluate(() => window.__battleFoe?.()?.name)
+      if (foe === 'MACHOKE') break
+      await page.evaluate(() => { window.__vvm.party[0].stats.atk = 9000 })
+      for (let i = 0; i < 300 && !(!(await bot.inBattle()) && (await bot.atHome())); i++) await bot.step()
+      await page.evaluate(() => { window.__vvm.party[0].stats.atk = 5; window.__vvm.party[0].hp = 6000; window.__battleFoe = null })
+    }
+    assert.equal(foe, 'MACHOKE', 'the forced wild Machoke')
+    let seen = false
+    for (let i = 0; i < 600; i++) {
+      await bot.step()
+      if (!seen && (await page.evaluate(() => window.__tags.size && window.__pops.filter((p) => p === 'GUARD ▼').length >= 2))) {
+        seen = true; await page.evaluate(() => { window.__vvm.party[0].stats.atk = 9000 })   // seen enough: finish it
+      }
+      if (!(await bot.inBattle()) && (await bot.atHome())) break
+    }
+    const pops = await page.evaluate(() => window.__pops)
+    assert.ok(seen, `Dizzy Punch dazed the Machoke, and its parried Hammer Arms wore the guard (GUARD ▼): ${pops.slice(0, 24).join(' | ')}`)
+    assert.ok(pops.some((p) => p === 'PERFECT!'), 'the Hammer Arms were parried, PERFECT')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})

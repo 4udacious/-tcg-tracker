@@ -84,11 +84,12 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   const cut = new Set(), intimidate = (by, on) => { if (abilityOf(by) === 'INTIMIDATE' && !abilityKeeps(on, 'atk')) cut.add(on) }
   const loafs = (m, turn) => abilityOf(m) === 'TRUANT' && turn % 2 === 1
   const guardOf = (map, m) => map.get(m) ?? (map.set(m, { guard: GUARD.max, broken: false }), map.get(m))
-  const defend = (g, { low, heavy, approach, fooled }, skill) => {
+  const defend = (g, { low, heavy, approach, fooled }, skill, mv) => {
     const dt = fooled ? 400 : Math.abs(gauss() * skill.defend * Math.sqrt(860 / approach))
     if (g.broken) { g.broken = false; g.guard = GUARD.back; return { taken: takenOf({ r: 'miss' }, heavy) * GUARD.broken, evaded: false, stun: 0, hit: true } }
     const btn = low ? 'up' : heavy ? (R() < skill.heavyParry ? 'a' : 'b') : g.guard <= skill.rest ? 'b' : 'a'
-    const res = defendResult({ btn }, dt, low, 1, heavy), cost = guardCost(res, heavy)
+    const res = defendResult({ btn }, dt, low, 1, heavy), cost = guardCost(res, heavy) + (res.r === 'parry' && heavy ? 0 : rattleGuard(mv, res))   // RATTLE: more of it
+    if (res.r === 'miss' && dazeOf(mv)) g.dazed = dazeOf(mv)   // Dizzy Punch landed clean: no regen for a while
     if (cost) { g.guard = cost === Infinity ? 0 : Math.max(0, Math.min(GUARD.max, g.guard - cost)); if (g.guard <= 0) g.broken = true }
     return { taken: takenOf(res, heavy), evaded: heavy ? res.r === 'dodge' : res.r === 'parry' || res.r === 'jump', stun: stunFromDefend(res, heavy), hit: res.r === 'miss' }
   }
@@ -102,8 +103,8 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
   }
   // The end of a turn: guard comes back, stun drains.
   const tick = (guards, stuns) => {
-    for (const g of guards.values()) if (!g.broken) g.guard = Math.min(GUARD.max, g.guard + GUARD.regen)
-    for (const t of stuns.values()) if (!t.stunned) t.stun = Math.max(0, t.stun - STUN.decay)
+    for (const g of guards.values()) if (g.dazed) g.dazed--; else if (!g.broken) g.guard = Math.min(GUARD.max, g.guard + GUARD.regen)
+    for (const t of stuns.values()) if (t.dazed) t.dazed--; else if (!t.stunned) t.stun = Math.max(0, t.stun - STUN.decay)
   }
   const damage = (att, def, mv, mult) => {
     const spec = mv.cat === 'spec', A = spec ? att.stats.spa : att.stats.atk, D = spec ? def.stats.spd : def.stats.def
@@ -178,6 +179,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
           if (parried === 'perfect') { countered = true; continue }
           hurtFoe(foe, damage(me, foe, mv, g.mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1)), spent)
           if (!parried) fill(stuns, foe, T, stunFromStrike(label(dt), gameMult(mv.type, foe.types), mv.name), false)
+          if (!parried && dazeOf(mv) && !stunOf(stuns, foe).stunned) stunOf(stuns, foe).dazed = dazeOf(mv)   // Dizzy Punch: no drain for a while
         }
         if (countered && foe.hp > 0) me.hp = Math.max(1, me.hp - Math.max(1, Math.round(damage(foe, me, MOVEDEX.TACKLE, 1) * LEADER_COUNTER)))
         if ((mv.cost ?? 0) === 0 && clean) pp = Math.min(5, pp + 1)
@@ -218,7 +220,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
         const base = released ? 560 : rampage && h ? 400 : mv.fast ? 640 : h === 0 ? 860 : 560
         const approach = base * (T.ringFast ?? 0.8) * (T.ringMul ?? 1) * (0.75 + R() * 0.4)
         const fooled = tell && (tell === 'double' ? h === hits - 1 : h === 0) && R() < skill.fooled
-        const d = defend(guardOf(guards, me), { low, heavy: heavy || (rampage > 0 && h === hits - 1), approach, fooled }, skill)
+        const d = defend(guardOf(guards, me), { low, heavy: heavy || (rampage > 0 && h === hits - 1), approach, fooled }, skill, mv)
         faced++; if (d.evaded) evaded++
         if (d.taken > 0) hit(me, damage(foe, me, mv, d.taken))
         if (mv.ppSteal && d.hit) pp = Math.max(0, pp - mv.ppSteal)   // EERIE SPELL: a clean hit takes your PP
@@ -302,6 +304,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
             if (parried === 'perfect') { parriers.add(f.m); continue }
             hurtFoe(f.m, damage(a.who, f.m, a.mv, g.mult * mult * (parried ? DEFEND_TAKEN.parry : 1) * (stunned ? STUN.mult : 1)), spent)
             if (!parried) fill(stuns, f.m, f.T, stunFromStrike(label(dt), gameMult(a.mv.type, f.m.types), a.mv.name), false)
+            if (!parried && dazeOf(a.mv) && !stunOf(stuns, f.m).stunned) stunOf(stuns, f.m).dazed = dazeOf(a.mv)
           }
           // Each that PERFECT parried counters, never for the knockout.
           for (const m of parriers) if (m.hp > 0) a.who.hp = Math.max(1, a.who.hp - Math.max(1, Math.round(damage(m, a.who, MOVEDEX.TACKLE, 1) * LEADER_COUNTER)))
@@ -324,7 +327,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
           let rings = 0, evaded = 0
           hitting: for (const t of targets) for (let h = 0; h < hits && t.hp > 0; h++) {
             const approach = (a.released || mv.fast ? 640 : h === 0 ? 820 : 560) * (0.75 + R() * 0.4) * (a.slot.T.duoFast ?? 1) * (a.slot.T.ringMul ?? 1)
-            const d = defend(guardOf(guards, t), { low: mv.kind === 'low', heavy: heavy || (!!mv.rampage && h === hits - 1), approach, fooled: false }, skill)
+            const d = defend(guardOf(guards, t), { low: mv.kind === 'low', heavy: heavy || (!!mv.rampage && h === hits - 1), approach, fooled: false }, skill, mv)
             rings++; if (d.evaded) evaded++
             if (d.taken > 0) hit(t, damage(a.who, t, mv, d.taken * (spread ? 0.75 : 1)))
             if (mv.ppSteal && d.hit) pp = Math.max(0, pp - mv.ppSteal)   // EERIE SPELL: a clean hit takes your PP

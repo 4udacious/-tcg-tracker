@@ -162,6 +162,8 @@ body.hs .tool .n { background: #2563eb; }
 .sdb i { width: 0; background: #f97316; transition: width .25s ease-out; }
 .sdb.stunned i { background: #fde047; box-shadow: 0 0 6px #fde047; animation: stunGlow .5s ease-in-out infinite alternate; }
 @keyframes stunGlow { to { background: #fef9c3; } }
+/* Dazed (DIZZY PUNCH): the bar doesn't recover for a while. Grey stripes over it. */
+.gdb.dazed i, .sdb.dazed i, .hud.dh .gd2.dazed i, .hud.dh .sd2.dazed i { background-image: repeating-linear-gradient(135deg, rgba(15,23,42,.55) 0 2px, transparent 2px 4px); filter: saturate(.55); }
 .pips i { width: 8px; height: 8px; border-radius: 2px; background: #11151f; border: 1px solid #64748b; }
 .pips.pp i.on { background: #60a5fa; border-color: #93c5fd; }
 .pips.fl i { transform: rotate(45deg); width: 7px; height: 7px; margin: 0 1px; }
@@ -1511,6 +1513,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=ad221eda81"></script>
+<script src="/rpg/game.js?v=7cfed44c21"></script>
 </body>
 </html>
