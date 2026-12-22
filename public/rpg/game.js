@@ -650,6 +650,29 @@ function soften(m) {
 const TYPE_COL = { normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', grass: '#7ac74c', electric: '#f7d02c', ice: '#96d9d6',
   fighting: '#c22e28', poison: '#a33ea1', ground: '#e2bf65', flying: '#a98ff3', psychic: '#f95587', bug: '#a6b91a',
   rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad' }
+/* A type's icon: a white glyph on its colour (TYPE_COL), as shown by each Pokémon in battle and in the switch list. */
+const TYPE_GLYPH = {
+  normal: '<circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="3.4"/>',
+  fire: '<path d="M12 2c.6 4 6.5 6.2 6.5 12.2a6.5 6.5 0 0 1-13 0c0-3.2 1.8-5.4 3.2-6.6 0 2.2.9 3.6 2.3 3.9C10.6 8.2 10.4 5 12 2z"/>',
+  water: '<path d="M12 2.5C9.2 7.4 5.8 10.4 5.8 14.6a6.2 6.2 0 0 0 12.4 0c0-4.2-3.4-7.2-6.2-12.1z"/>',
+  grass: '<path d="M4.5 19.5C4.5 9.8 10.6 4 20 4c0 9.6-5.6 15.5-15.5 15.5z"/><path d="M5 19 15 9" stroke="TY" stroke-width="1.8" stroke-linecap="round"/>',
+  electric: '<path d="M14 2 5 13.5h6L9.5 22 19 9.8h-6.2z"/>',
+  ice: '<g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>',
+  fighting: '<path d="M6 8.5a1.8 1.8 0 0 1 3.4-.8 1.8 1.8 0 0 1 3.2 0 1.8 1.8 0 0 1 3.2 0A1.8 1.8 0 0 1 19 8.5V15a5.5 5.5 0 0 1-5.5 5.5h-2A5.5 5.5 0 0 1 6 15z"/><path d="M6 13h6" stroke="TY" stroke-width="1.6" stroke-linecap="round"/>',
+  poison: '<circle cx="10" cy="14.5" r="5.8"/><circle cx="17" cy="7" r="3.4"/><circle cx="18.6" cy="14.6" r="1.9"/>',
+  ground: '<path d="M2 19.5 8.5 9l4.2 5.6 3.2-3.6 6.1 8.5z"/>',
+  flying: '<path d="M2.5 15.5C8 15.5 12.5 13 15.5 8.5L21.5 3c.4 8-3.6 15.5-11.5 16.8-3.2.5-5.8-1.3-7.5-4.3z"/><path d="M8 17.2c3-.6 6-2.6 8-5.6" stroke="TY" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+  psychic: '<path d="M1.5 12C4.5 7 8 5 12 5s7.5 2 10.5 7c-3 5-6.5 7-10.5 7s-7.5-2-10.5-7z"/><circle cx="12" cy="12" r="3.6" fill="TY"/>',
+  bug: '<ellipse cx="12" cy="14" rx="5.5" ry="7"/><path d="M12 8v12.5" stroke="TY" stroke-width="1.6"/><path d="M9.5 7.5 7 3M14.5 7.5 17 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+  rock: '<path d="M7.5 3.5 16.5 4.5 21.5 11.5 18.5 20.5H7L2.5 13z"/><path d="M7.5 3.5 11 11.5 21.5 11.5M11 11.5 7 20.5" stroke="TY" stroke-width="1.4" fill="none"/>',
+  ghost: '<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.4-2-2.3 2-2.3-2-2.3 2-2.3-2z"/><circle cx="9.5" cy="11" r="1.7" fill="TY"/><circle cx="14.5" cy="11" r="1.7" fill="TY"/>',
+  dragon: '<path d="M3.5 21C5 11.5 11 4.5 21 3c-4.2 3-6.2 6-6.4 9.2 2.2-1 4.3-1 6.4.3-5.6.6-9 3.6-11.4 8.5z"/>',
+  dark: '<path d="M15.5 2.8a9.5 9.5 0 1 0 6 15.7A8.3 8.3 0 0 1 15.5 2.8z"/>',
+  steel: '<path fill-rule="evenodd" d="M12 2.2 20.5 7.1v9.8L12 21.8l-8.5-4.9V7.1zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2z"/>',
+  fairy: '<path d="M12 1.8 14.6 9.4 22.2 12 14.6 14.6 12 22.2 9.4 14.6 1.8 12 9.4 9.4z"/>',
+}
+/** The icons for a Pokémon's types: `<i class="tyi">` each, with its name as the tooltip. */
+const typeIcons = (types) => `<span class="tyis">${(types ?? []).filter((t) => TYPE_COL[t]).map((t) => `<i class="tyi" style="background:${TYPE_COL[t]}" title="${t}"><svg viewBox="0 0 24 24" fill="#fff">${TYPE_GLYPH[t].replaceAll('TY', TYPE_COL[t])}</svg></i>`).join('')}</span>`
 
 /* ── individual stats ── */
 const NATURES = [['Hardy'], ['Lonely', 'atk', 'def'], ['Brave', 'atk', 'spe'], ['Adamant', 'atk', 'spa'], ['Naughty', 'atk', 'spd'],
@@ -11286,7 +11309,7 @@ async function run(id) {
     /* ── the field ── */
     function hudHtml(s) {
       const m = s.mon
-      return `<div class="row"><span>${m.name}${s.owner?.ally ? `<em class="own">${s.owner.short}</em>` : ''}</span><span class="lv">Lv${m.level}</span></div>` +
+      return `<div class="row"><span style="--n:${m.name.length + (s.owner?.ally ? s.owner.short.length * .7 + 1 : 0)}">${m.name}${s.owner?.ally ? `<em class="own">${s.owner.short}</em>` : ''}</span>${typeIcons(m.types)}<span class="lv">Lv${m.level}</span></div>` +
         `<div class="hpl"><b>HP</b><div class="hpb"><i style="width:${m.hp / m.stats.hp * 100}%;background:${hpColor(m.hp / m.stats.hp * 100)}"></i></div></div>` +
         (s.side === 'p' ? `<div class="dhn">${m.hp}/${m.stats.hp}</div><div class="expl"><b>EXP</b><div class="exp"><i style="width:${(m.exp ?? 0) / expToNext(m.level) * 100}%"></i></div></div>` : '') +
         (s.side === 'p' && !s.owner?.ally ? '<div class="gd2" title="Guard: parries spend it; empty, it breaks"><b>GD</b><span><i style="width:100%"></i></span></div>' : s.side === 'e' ? '<div class="sd2" title="Stun: full, it\'s stunned"><b>ST</b><span><i></i></span></div>' : '') + `<div class="tags"></div>`
@@ -11389,7 +11412,7 @@ async function run(id) {
       $('pParty').classList.remove('six')
       $('pParty').innerHTML = [0, 1, 2, 3].map((i) => { const m = list[i]; if (!m) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const pct = m.hp / m.stats.hp * 100
-        return `<button class="btn fm${i} t-party pmon" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>${m.hp}/${m.stats.hp} HP</small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>` }).join('')
+        return `<button class="btn fm${i} t-party pmon" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>Lv${m.level}${typeIcons(m.types)}${m.hp}/${m.stats.hp}<span class="hpw"> HP</span></small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>` }).join('')
       panel('pParty'); msg0('Send out which Pokémon?', '')
       const p = await pick('pParty', null); panel(null)
       return list[+p.slice(1)]
@@ -11464,6 +11487,8 @@ async function run(id) {
     }
     const speed = (s) => s.mon.stats.spe * stageMult(S(s.mon).spe + abilitySpeed(s.mon, weather?.kind)) * (sides[s.side].tailwind ? 2 : 1) * (s.mon.status === 'par' && abilityOf(s.mon) !== 'QUICK FEET' ? 0.5 : 1)
     const slotOf = (m) => [...sides.p.slots, ...sides.e.slots].find((x) => x && x.mon === m && !x.gone)
+    /** A Pokémon's type icons on its box, after Conversion or Transform changes them. */
+    const duoTypes = (m) => { const t = slotOf(m)?.hud?.querySelector('.tyis'); if (t) t.outerHTML = typeIcons(m.types) }
     async function afflict(s, st) {
       if (!s || !st || !canTake(s.mon, st)) return false
       setStatus(s.mon, st, rand); tags(s); sfx(STATUS_SFX[st])
@@ -11594,7 +11619,7 @@ async function run(id) {
           if (!free.length) { panel(null); await say('There are no other Pokémon', 'ready to come in!'); k--; continue }
           $('pParty').innerHTML = [0, 1, 2, 3].map((i) => { const m = free[i]; if (!m) return `<button class="btn fm${i} t-empty" disabled>—</button>`
             const pct = m.hp / m.stats.hp * 100
-            return `<button class="btn fm${i} t-party pmon" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>${m.hp}/${m.stats.hp} HP</small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>` }).join('') +
+            return `<button class="btn fm${i} t-party pmon" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>Lv${m.level}${typeIcons(m.types)}${m.hp}/${m.stats.hp}<span class="hpw"> HP</span></small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>` }).join('') +
             `<button class="btn fback t-run" data-act="back">◀ BACK</button>`
           panel('pParty'); msg0(`Switch ${s.mon.name} for?`, 'Switches go before any attack.')
           const p = await pick('pParty', scripted?.to ?? null)
@@ -12048,6 +12073,7 @@ async function run(id) {
           m.form ??= { id: m.id, types: m.types, stats: m.stats, moves: m.moves }
           const names = levelMoves({ name: into.name, types: into.types }).filter(([lv, n]) => lv <= m.level && MOVEDEX[n]).map(([, n]) => n).slice(-4)
           m.id = into.id; m.types = [...into.types]; m.stats = { ...into.stats, hp: m.stats.hp }; if (names.length) m.moves = names
+          duoTypes(m)
           // A foe's attacks follow its types (foeCommands), so it fights with the moves of what it copied.
           sfx('shadow'); const at = DUO_AT[actor.side][actor.i]; await place(actor.el, spr(m, mine), at.x, at.y, at.scale, at.maxH, at.maxW)
           await say(`${m.name} transformed`, `into ${into.name}!`, 300); return true
@@ -12096,7 +12122,7 @@ async function run(id) {
         case 'conversion': {
           const n = duoMovesOf(actor.mon)[0], ty = (MOVEDEX[n] ?? SUPPORT[n])?.type, m = actor.mon
           if (!ty || (m.types.length === 1 && m.types[0] === ty)) return false
-          m.form ??= { id: m.id, types: m.types, stats: m.stats, moves: m.moves }; m.types = [ty]; sfx('zap')
+          m.form ??= { id: m.id, types: m.types, stats: m.stats, moves: m.moves }; m.types = [ty]; sfx('zap'); duoTypes(m)
           await say(`${m.name} became`, `the ${ty.toUpperCase()} type!`, 300); return true
         }
         case 'teleport': {
@@ -14582,6 +14608,7 @@ async function run(id) {
       m.form ??= { id: m.id, types: m.types, stats: m.stats, moves: m.moves }
       const names = levelMoves({ name: into.name, types: into.types }).filter(([lv, n]) => lv <= m.level && MOVEDEX[n]).map(([, n]) => n).slice(-4)
       m.id = into.id; m.types = [...into.types]; m.stats = { ...into.stats, hp: m.stats.hp }; m.moves = names.length ? names : m.moves
+      $(m === me ? 'ptys' : 'etys').innerHTML = typeIcons(m.types)
       sfx('shadow')
       if (m === me) { const pr = await place($('player'), spr(m, true), FOOT.p.x, FOOT.p.y, 2.0, FOOT.p.maxH, FOOT.p.maxW); C.p = { x: pr.x, y: Math.min(pr.y, 200) }; if (m.shiny) shinySparkle(C.p) }
       else { foeMoves = movesFor({ ...m, name: into.name, roamer: false }); const er = await place($('enemy'), spr(m), FOOT.e.x, FOOT.e.y, 1.6, FOOT.e.maxH, FOOT.e.maxW); C.e = { x: er.x, y: er.y }; if (m.shiny) shinySparkle(C.e) }
@@ -14646,7 +14673,7 @@ async function run(id) {
         case 'conversion': {
           const n = movesOf(user)[0], ty = (MOVEDEX[n] ?? SUPPORT[n])?.type
           if (!ty || (user.types.length === 1 && user.types[0] === ty)) return false
-          user.form ??= { id: user.id, types: user.types, stats: user.stats, moves: user.moves }; user.types = [ty]; sfx('zap')
+          user.form ??= { id: user.id, types: user.types, stats: user.stats, moves: user.moves }; user.types = [ty]; sfx('zap'); $(user === me ? 'ptys' : 'etys').innerHTML = typeIcons(user.types)
           await say(`${who(user)} became`, `the ${ty.toUpperCase()} type!`, 350); return true
         }
         case 'teleport': {
@@ -14695,7 +14722,7 @@ async function run(id) {
     window.__battleFoe = () => foe   // testing only: the foe out now
     plan = plan ? [...plan] : null; planD = planD ? [...planD] : null
 
-    $('ename').textContent = foe.name; $('elv').textContent = foe.level; setHP('e', foe.hp, foe.max)
+    $('ename').textContent = foe.name; $('ename').style.setProperty('--n', foe.name.length); $('etys').innerHTML = typeIcons(foe.types); $('elv').textContent = foe.level; setHP('e', foe.hp, foe.max)
     const er = await place($('enemy'), spr(foe), FOOT.e.x, FOOT.e.y, 1.6, FOOT.e.maxH, FOOT.e.maxW)
     C.e = { x: er.x, y: er.y }
 
@@ -14729,7 +14756,7 @@ async function run(id) {
       await say(`Go! ${m.name}!`, '', 100)
       sfx('ball'); $('player').style.visibility = 'visible'; flash('#fff', .5, 180)
       cry(m); await anim($('player'), [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 }).finished
-      $('pname').textContent = m.name; $('plv').textContent = m.level; setHP('p', m.hp, m.stats.hp)
+      $('pname').textContent = m.name; $('pname').style.setProperty('--n', m.name.length); $('ptys').innerHTML = typeIcons(m.types); $('plv').textContent = m.level; setHP('p', m.hp, m.stats.hp)
       $('pexp').getAnimations().forEach((a) => a.cancel()); $('pexp').style.width = (m.exp ?? 0) / expToNext(m.level) * 100 + '%'
       paintBars()   // its own guard: a fresh one, not the bar of whoever fainted (a broken guard showed empty)
       $('phud').style.visibility = 'visible'; anim($('phud'), [{ transform: 'translateX(180px)' }, { transform: 'none' }], { duration: 280 })
@@ -14841,7 +14868,7 @@ async function run(id) {
       $('pParty').innerHTML = [...Array(n).keys()].map((i) => {
         const m = party[i]; if (!m) return `<button class="btn fm${i} t-empty" disabled>—</button>`
         const pct = m.hp / m.stats.hp * 100
-        return `<button class="btn fm${i} t-party pmon${!canFight(m) ? ' off' : ''}${m === me ? ' sel' : ''}" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>${overCap(m) ? `Lv ${m.level} · over the Lv ${levelCap()} cap` : `${m.hp}/${m.stats.hp} HP`}</small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>`
+        return `<button class="btn fm${i} t-party pmon${!canFight(m) ? ' off' : ''}${m === me ? ' sel' : ''}" data-act="p${i}"><img src="${spr(m)}" alt=""><span style="flex:1;min-width:0">${m.name}<small>${overCap(m) ? `Lv${m.level}${typeIcons(m.types)}over the Lv ${levelCap()} cap` : `Lv${m.level}${typeIcons(m.types)}${m.hp}/${m.stats.hp}<span class="hpw"> HP</span>`}</small><span class="hpm"><i style="width:${pct}%;background:${hpColor(pct)}"></i></span></span></button>`
       }).join('') + (sending ? '' : `<button class="btn fback t-run" data-act="back">◀ BACK</button>`)
     }
     function choose(panelId, scripted) {
@@ -15125,7 +15152,7 @@ async function run(id) {
       foe = next; foe.max = foe.stats.hp; foe.turn = 0; foeMoves = movesFor(foe); showTags()   // the new one starts with no stage changes
       faced = new Set([me])
       await say(...sentOut(trainer, foe), 200)
-      $('ename').textContent = foe.name; $('elv').textContent = foe.level; setHP('e', foe.hp, foe.max)
+      $('ename').textContent = foe.name; $('ename').style.setProperty('--n', foe.name.length); $('etys').innerHTML = typeIcons(foe.types); $('elv').textContent = foe.level; setHP('e', foe.hp, foe.max)
       $('enemy').getAnimations().forEach((a) => a.cancel())
       const er = await place($('enemy'), spr(foe), FOOT.e.x, FOOT.e.y, 1.6, FOOT.e.maxH, FOOT.e.maxW)
       C.e = { x: er.x, y: er.y }
