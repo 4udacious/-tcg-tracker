@@ -24,8 +24,8 @@ function serve() {
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)))
 }
 
-/** Opens the game (`touch`: as a phone, with a touchscreen; `userAgent`: as that browser; `lesson`, `look`: with Alex's lesson, and picking your look, as players get them). Returns the page, the page errors seen so far, a log of what the screen said, and the bot. */
-export async function openGame({ mode, touch = false, userAgent, lesson = false, look = false } = {}) {
+/** Opens the game (`touch`: as a phone, with a touchscreen; `userAgent`: as that browser; `lesson`, `look`, `howTo`: with Alex's lesson, picking your look, and the how-to cards for new mini games, as players get them). Returns the page, the page errors seen so far, a log of what the screen said, and the bot. */
+export async function openGame({ mode, touch = false, userAgent, lesson = false, look = false, howTo = false } = {}) {
   const srv = await serve()
   // Audio may play without a click, so the music tests hear real time pass.
   const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--autoplay-policy=no-user-gesture-required'] })
@@ -38,6 +38,8 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
   if (!lesson) await page.addInitScript(() => { window.__noLesson = true })
   // So would picking your look with Alex (LOOK), at the end of the tutorial: off unless asked for.
   if (!look) await page.addInitScript(() => { window.__noLook = true })
+  // And the how-to card the first time each mini game comes up (HOWTO): off unless asked for.
+  if (!howTo) await page.addInitScript(() => { window.__noHowTo = true })
   await page.goto(`http://127.0.0.1:${srv.address().port}/rpg/index.html${mode ? `?mode=${mode}` : ''}`)
   const log = []
   let last = ''
@@ -63,6 +65,8 @@ export async function openGame({ mode, touch = false, userAgent, lesson = false,
     async step() {
       // The defend buttons must never show while an announcement waits for a tap (a tap there would be a parry).
       if (await page.evaluate(() => document.getElementById('msg')?.classList.contains('wait') && document.getElementById('pDefend')?.style.display === 'block')) log.push('BUG: defend buttons shown under a waiting announcement')
+      // A how-to card (a new mini game): read, then GOT IT.
+      if (await page.evaluate(() => document.getElementById('sheet')?.classList.contains('howtoon'))) { log.push('HOWTO ' + (await page.evaluate(() => `${document.getElementById('sheetTitle').textContent} ${document.querySelector('.howto h3')?.textContent}`))); await page.click('#howGo'); await page.waitForTimeout(500); return }
       const st = await page.evaluate((want) => {
         const b = document.getElementById('bStrike')
         const shown = (el) => el && el.closest('.panel')?.style.display !== 'none' && el.offsetParent

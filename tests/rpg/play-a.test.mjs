@@ -398,3 +398,43 @@ test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, 
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('how-to cards: the first time a mini game comes up, yours (Thunderbolt\'s TRACK IT) or a foe\'s (Fissure\'s rock paper scissors), the battle waits on a card with its picture; once each, kept in the save', { skip: quick }, async () => {
+  const g = await openGame({ howTo: true })
+  try {
+    const { page, bot, log } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      MOVEDEX.THUNDERBOLT.cost = 0   // there from the first turn
+      const m = individual(speciesByName('PIKACHU'), 60, Math.random); learnAtLevel(m)
+      m.moves = [m.moves[0], 'THUNDERBOLT']; if (!m.learned.includes('THUNDERBOLT')) m.learned.push('THUNDERBOLT')
+      m.stats.atk = m.stats.spa = 1; Object.assign(m.stats, { hp: 3000 }); m.hp = 3000   // weak hits on a sturdy wall: the foe gets its turns
+      window.__vvm.party.splice(0, 9, m); window.__forceWild = 'DUGTRIO'; window.__forceWildLevel = 60; window.__forceFoeOhko = 1; window.__forceRps = 0   // it throws rock; the bot, paper
+      // While a card is up, nothing else runs: no mini game on screen under it.
+      const cards = window.__cards = [], said = window.__said = [], msg = document.getElementById('msg')
+      new MutationObserver(() => {
+        if (!document.getElementById('sheet').classList.contains('howtoon')) return
+        cards.push({ title: document.querySelector('.howto h3')?.textContent, move: document.querySelector('.howto .mvcard b')?.textContent, under: !!document.querySelector('#fx .track, #fx .rps'), src: document.querySelector('.howto figure img')?.getAttribute('src') })
+      }).observe(document.getElementById('sheet'), { attributes: true, attributeFilter: ['class'] })
+      new MutationObserver(() => { if (said.at(-1) !== msg.textContent) said.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
+    })
+    bot.want = ['THUNDERBOLT']
+    assert.ok(await bot.encounter('wild', 0), 'a wild battle started')
+    // Until Thunderbolt has gone twice and the Dugtrio has used Fissure.
+    const state = () => page.evaluate(() => ({ bolts: window.__said.filter((l) => /used\s*THUNDERBOLT!$/.test(l)).length, fissure: window.__said.some((l) => /FISSURE.*missed|one-hit KO!|failed/.test(l)) }))
+    for (let i = 0; i < 250; i++) { const s = await state(); if (s.bolts >= 2 && s.fissure) break; await bot.step() }
+    const s = await state(), cards = await page.evaluate(() => window.__cards)
+    assert.ok(s.bolts >= 2 && s.fissure, `Thunderbolt twice and Fissure: ${JSON.stringify(s)}`)
+    const mine = cards.filter((c) => c.title === 'TRACK IT'), its = cards.filter((c) => c.title === 'ROCK PAPER SCISSORS')
+    assert.equal(mine.length, 1, `Thunderbolt's card, once: ${JSON.stringify(cards)}`)
+    assert.equal(mine[0].move, 'THUNDERBOLT'); assert.equal(mine[0].under, false, 'the mini game waits for the card')
+    assert.equal(its.length, 1, `Fissure's card, once: ${JSON.stringify(cards)}`)
+    assert.equal(its[0].move, 'FISSURE'); assert.equal(its[0].under, false)
+    assert.ok(log.some((l) => /HOWTO Watch out! ROCK PAPER SCISSORS/.test(l)), 'a foe\'s card says so')
+    for (const c of [mine[0], its[0]]) assert.ok(await page.evaluate(async (src) => (await fetch(src)).ok, c.src), `its picture is there: ${c.src}`)
+    // Kept in the save.
+    const kept = await page.evaluate(() => { window.__vvm.save(); return JSON.parse(localStorage.getItem('vvm-save')).howTo })
+    assert.ok(kept.includes('track') && kept.includes('rpsDefend'), `saved: ${kept}`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
