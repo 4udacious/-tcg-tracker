@@ -1,0 +1,8699 @@
+[
+ {
+  "key": "crew:HERB",
+  "group": "Team Unemployed",
+  "name": "TEAM UNEMPLOYED HERB",
+  "title": "",
+  "editTitle": false,
+  "art": {
+   "vs": "/rpg/a/herb-vs.jpg",
+   "face": "/rpg/a/herb-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": "At the machine",
+    "value": [
+     [
+      "Ayy, machine's closed, chief.",
+      "Been refreshing since 6 AM. This restock's mine."
+     ],
+     [
+      "You here for the packs? Cute.",
+      "I got a bot, two phones and a cousin in the back. You got... that?"
+     ],
+     [
+      "Don't even look at the Charizard slot.",
+      "I already sold it. Online. Twenty minutes ago."
+     ],
+     [
+      "Retail is for people with patience.",
+      "I have a resale margin."
+     ],
+     [
+      "Funny seeing you again.",
+      "Same spot, same restock. Different outcome this time."
+     ],
+     [
+      "Chief. Chief. Don't make this weird.",
+      "Just hand me the spot and nobody gets outbid."
+     ],
+     [
+      "I got three tabs open and a cart waiting.",
+      "You're the only thing loading slow."
+     ],
+     [
+      "Paul's holding my place in the other line.",
+      "So this one's all me. Me and Gholdengo."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": "At the machine",
+    "value": [
+     [
+      "...Aight. You got hands.",
+      "Machine's yours. I'll catch the next one."
+     ],
+     [
+      "Nah, that was lag.",
+      "...Fine. It wasn't lag."
+     ],
+     [
+      "Whatever. My bot gets the next drop anyway.",
+      "Probably. Hopefully."
+     ],
+     [
+      "You know what? Keep 'em.",
+      "Market's soft on this set anyway."
+     ],
+     [
+      "Tell nobody about this.",
+      "Especially not Paul."
+     ],
+     [
+      "Bro. My resale spreadsheet.",
+      "You just put a red number on it."
+     ],
+     [
+      "Aight, aight. I'll flip the next one.",
+      "Can't win 'em all. Statistically."
+     ],
+     [
+      "That's a loss I can write off.",
+      "...Can I write that off? I'll ask my cousin."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": "At the machine",
+    "value": [
+     [
+      "Told you. Restock was always mine.",
+      "Try being faster next time."
+     ],
+     [
+      "Don't feel bad. Everybody loses to me eventually.",
+      "Mostly at checkout."
+     ],
+     [
+      "That's the cost of retail, chief.",
+      "Go heal up and come back crying."
+     ],
+     [
+      "I'll save you a pack.",
+      "Triple MSRP, though."
+     ],
+     [
+      "Packs secured, chief.",
+      "Check the listings tonight. You'll see 'em."
+     ],
+     [
+      "Speed, chief. It's all speed.",
+      "Bots, phones, Pokémon. All fast."
+     ]
+    ]
+   },
+   {
+    "id": "story_again",
+    "label": "Rematch",
+    "section": "Glitcher battles",
+    "value": [
+     "Back again? Machine's still mine.",
+     "Round two, chief."
+    ]
+   },
+   {
+    "id": "story1_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Shh. Watch this. Tap, tap, hold... free pack.",
+     "I glitch 'em out and sell 'em at the card show for triple. Beat it, chief."
+    ]
+   },
+   {
+    "id": "story1_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Okay, okay. You caught me.",
+     "Take a pack back. Keep it quiet. My card-show table's looking thin now."
+    ]
+   },
+   {
+    "id": "story1_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 1",
+    "value": [
+     "The glitch stays between us, yeah?",
+     "See you at the card show. Bring cash."
+    ]
+   },
+   {
+    "id": "story2_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Remember Gimmighoul? It ate enough glitched coins to evolve.",
+     "And Rotom gets inside the machine now. It spits out whatever I point at."
+    ]
+   },
+   {
+    "id": "story2_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Rotom, out of the machine. We're blown.",
+     "...Here. That's one less pack on my table this weekend."
+    ]
+   },
+   {
+    "id": "story2_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 2",
+    "value": [
+     "The machine likes me better. Facts.",
+     "Three tables at the Goldenrod card show. Come buy something."
+    ]
+   },
+   {
+    "id": "story3_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 3",
+    "value": [
+     "Kanto machines are older. They glitch if you look at 'em funny.",
+     "Celadon card show, five tables. All glitched stock. Move."
+    ]
+   },
+   {
+    "id": "story3_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 3",
+    "value": [
+     "You followed me to KANTO?",
+     "Fine. Take a pack back. The Celadon show's off anyway."
+    ]
+   },
+   {
+    "id": "story3_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 3",
+    "value": [
+     "Kanto's my market now, chief.",
+     "You can't stop a glitch. It's a feature."
+    ]
+   },
+   {
+    "id": "story4_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 4",
+    "value": [
+     "Saffron card show. Biggest in Kanto. My whole year's in that van.",
+     "Every glitch I know, every Pokémon I got. Last time, chief."
+    ]
+   },
+   {
+    "id": "story4_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 4",
+    "value": [
+     "...That's it. I'm out. No more glitching.",
+     "Take the pack. Take the table. I'm gonna go get a real job. Probably."
+    ]
+   },
+   {
+    "id": "story4_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 4",
+    "value": [
+     "Still the king of the glitch.",
+     "Come back with a better team. I'll be at the Saffron show."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:PAUL",
+  "group": "Team Unemployed",
+  "name": "TEAM UNEMPLOYED PAUL",
+  "title": "",
+  "editTitle": false,
+  "art": {
+   "vs": "/rpg/a/paul-vs.jpg",
+   "face": "/rpg/a/paul-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": "At the machine",
+    "value": [
+     [
+      "Purchase limit? Never heard of her.",
+      "Forty booster boxes in the basement. Room for forty more."
+     ],
+     [
+      "I'm just browsing.",
+      "...Browsing the whole machine. Every slot."
+     ],
+     [
+      "My mom says I can have one more shelf.",
+      "This restock is that shelf."
+     ],
+     [
+      "Back of the line, buddy.",
+      "The line is me. I'm the line."
+     ],
+     [
+      "Oh. You again.",
+      "Fine. Quick battle. I've got boxes to sort."
+     ],
+     [
+      "I brought a wagon this time.",
+      "A big one. For the boxes."
+     ],
+     [
+      "Herb said I gotta be scarier.",
+      "...Boo? Was that scary? Battle me."
+     ],
+     [
+      "Shh. I'm counting the slots.",
+      "Okay. All of them. I want all of them."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": "At the machine",
+    "value": [
+     [
+      "Oof. Okay. Fine.",
+      "Basement's getting kinda full anyway."
+     ],
+     [
+      "That's... that's fair.",
+      "I'll just go reorganise my binders."
+     ],
+     [
+      "Mom is gonna ask why I came home empty-handed.",
+      "I am not telling her about this."
+     ],
+     [
+      "You can have it. I'm on a budget now.",
+      "...Since about four seconds ago."
+     ],
+     [
+      "Good battle. Real good.",
+      "Don't tell Herb I said that."
+     ],
+     [
+      "The wagon goes home empty.",
+      "Sad little wagon."
+     ],
+     [
+      "That's okay. I like my old cards.",
+      "...I'm saying that to feel better."
+     ],
+     [
+      "Herb's gonna text me 'bro.'",
+      "Just 'bro.' I hate when he does that."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": "At the machine",
+    "value": [
+     [
+      "Heh. Sorry, buddy.",
+      "This restock goes in the basement."
+     ],
+     [
+      "Don't worry about it.",
+      "I'll list one for you. Small markup. Tiny."
+     ],
+     [
+      "Shelf space secured.",
+      "Better luck next drop."
+     ],
+     [
+      "You should get a bigger team.",
+      "Or a bigger basement."
+     ],
+     [
+      "Wagon's full!",
+      "Watch your toes. It doesn't steer."
+     ],
+     [
+      "Sorry, buddy.",
+      "The basement says thank you."
+     ]
+    ]
+   },
+   {
+    "id": "story_again",
+    "label": "Rematch",
+    "section": "Glitcher battles",
+    "value": [
+     "Oh. You came back.",
+     "Fine. One more. Then I've got boxes to sort."
+    ]
+   },
+   {
+    "id": "story1_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Trubbish sits in the coin slot. Machine jams. Goes into 'maintenance'.",
+     "Then the tech opens it up, and I'm standing right there. With a box."
+    ]
+   },
+   {
+    "id": "story1_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Okay. Okay. Trubbish, out of the slot.",
+     "Here, take one back. I've got plenty for the card show."
+    ]
+   },
+   {
+    "id": "story1_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Shh. It's not stealing if the machine's broken.",
+     "Card show's Sunday. Bring a wagon."
+    ]
+   },
+   {
+    "id": "story2_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Champion, huh? Cool. I've got a basement full of glitched boxes.",
+     "Greedent stuffs its cheeks every time a machine jams. Saves me trips."
+    ]
+   },
+   {
+    "id": "story2_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 2",
+    "value": [
+     "My mom found the boxes.",
+     "...Take one back. I have to downsize for the card show anyway."
+    ]
+   },
+   {
+    "id": "story2_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Shelf space secured. Again.",
+     "Swing by my table at the card show. Champion discount: none."
+    ]
+   },
+   {
+    "id": "story3_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 3",
+    "value": [
+     "Kanto machines jam even easier. Snorlax just leans on them.",
+     "Paul's Pack Palace: six tables at the Celadon card show. Hippowdon guards the van."
+    ]
+   },
+   {
+    "id": "story3_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 3",
+    "value": [
+     "The Pack Palace is... closing early today.",
+     "Here. One back. Don't tell Herb how many I have."
+    ]
+   },
+   {
+    "id": "story3_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 3",
+    "value": [
+     "The Palace stands.",
+     "Next show is bigger. So is my basement."
+    ]
+   },
+   {
+    "id": "story4_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 4",
+    "value": [
+     "Last card show of the year. I jammed every machine from Pewter to Fuchsia for it.",
+     "Everything I've got. Every box, every Pokémon. Let's go, buddy."
+    ]
+   },
+   {
+    "id": "story4_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 4",
+    "value": [
+     "...Okay. I'm done. I'll unjam them all.",
+     "Take the pack. And maybe the forty boxes. Mom says they have to go."
+    ]
+   },
+   {
+    "id": "story4_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 4",
+    "value": [
+     "Basement is safe. For now.",
+     "Come back stronger. I'll save you a box. Full price."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:BRIAN",
+  "group": "Team Unemployed",
+  "name": "RESELLER BRIAN",
+  "title": "RESELLER · \"FOR MY KID\"",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/brian-vs.jpg",
+   "face": "/rpg/a/brian-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Whoa, whoa. Back of the line, pal.",
+      "These are for my kid. My son. Or daughter. My child."
+     ],
+     [
+      "You into these pokey-men too?",
+      "My kid loves 'em. The shiny ones are worth more, right?"
+     ],
+     [
+      "Look, I'm just a dad.",
+      "A dad who heard these go for four hundred bucks online."
+     ],
+     [
+      "Is this the line for the Pikachus?",
+      "My kid needs, uh... all of them. Every Pikachu."
+     ],
+     [
+      "Hey, quick question.",
+      "Which one of these is the Charizard? Asking for my child."
+     ],
+     [
+      "Excuse me, is this the toy aisle?",
+      "My kid said 'the vending machine.' This is a vending machine."
+     ],
+     [
+      "My kid sent me a picture of the one he wants.",
+      "It's blurry. I'm buying all of them."
+     ],
+     [
+      "You look like you know stuff.",
+      "Is a 'holo' good? I feel like a holo is good."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Huh. Didn't know they could do that.",
+      "Kid's gonna be... fine. Probably."
+     ],
+     [
+      "Okay, okay. You know your pokey-mans.",
+      "I'll tell my kid you said hi. Theoretically."
+     ],
+     [
+      "That's fine. I'll just buy 'em online.",
+      "At a markup. From Herb, probably."
+     ],
+     [
+      "My kid is going to be so disappointed.",
+      "...I don't actually have a kid."
+     ],
+     [
+      "Wait, you don't get money for losing?",
+      "What am I even doing here, then."
+     ],
+     [
+      "Okay, you got me.",
+      "I'll tell my kid it was sold out. Classic dad move."
+     ],
+     [
+      "I don't get it, but I respect it.",
+      "Do you do birthday parties?"
+     ],
+     [
+      "Well, I tried.",
+      "Gonna go look at boats online instead."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Ha! Beginner's luck. My kid's luck. Whoever's.",
+      "Anyway, these are mine now."
+     ],
+     [
+      "I have no idea what just happened.",
+      "But I'll take it."
+     ],
+     [
+      "See? It's easy. You just yell at them.",
+      "Restock's mine. For the child."
+     ],
+     [
+      "Wow. You lost to me?",
+      "I thought the fish one was broken."
+     ],
+     [
+      "Did I win? I won!",
+      "Wait till I tell my kid. Who exists. Who I have."
+     ],
+     [
+      "Is that a W? My kid says W.",
+      "Big W. Huge. For the child."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:ROSE",
+  "group": "Everyday trainers",
+  "name": "GRANDMA ROSE",
+  "title": "GRANDMA · ON A VIDEO CALL",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-rose-vs.jpg",
+   "face": "/rpg/a/crew-rose-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Say hi to the nice trainer, sweetie!",
+      "My grandson's on the phone. He says you're standing in front of the Charizards."
+     ],
+     [
+      "Oh, are you in line, dear?",
+      "I've been here since the store opened. I brought a folding chair."
+     ],
+     [
+      "My grandkids sent me a list.",
+      "Booster boxes, tins, and something called a 'chase card'."
+     ],
+     [
+      "You remind me of my grandson.",
+      "He also stands too close to the machine."
+     ],
+     [
+      "Oh! Let me put my glasses on.",
+      "There. Now I can see who I'm battling."
+     ],
+     [
+      "Hold on, dear, the call froze.",
+      "Sweetie? Sweetie! ...Okay, he's back. Let's go."
+     ],
+     [
+      "I knitted Skitty a little sweater.",
+      "It makes her faster. I believe that."
+     ],
+     [
+      "My book club meets in an hour.",
+      "So let's not dawdle, dear."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Oh my. You're very good at this.",
+      "I'll tell the grandkids you said hello."
+     ],
+     [
+      "Well, that's alright, dear.",
+      "There's always the next restock. I'm retired. I have time."
+     ],
+     [
+      "Hang on, he's asking what happened.",
+      "...Nana lost, sweetie. To a very polite young trainer."
+     ],
+     [
+      "Take a butterscotch for the road.",
+      "And keep those Pokémon warm. It's chilly out."
+     ],
+     [
+      "Oh, fiddlesticks.",
+      "Well, you earned it, dear."
+     ],
+     [
+      "He says you have 'mad skills.'",
+      "I'll take his word for it. Well done."
+     ],
+     [
+      "My hip says it's time to sit down anyway.",
+      "Good luck with your packs, dear."
+     ],
+     [
+      "I'll bake you cookies for next time.",
+      "Losing cookies. They're still very good."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Bless your heart.",
+      "Maybe have a snack and try again later."
+     ],
+     [
+      "Did you see that, sweetie? Nana won!",
+      "...He says I'm 'goated.' Is that good?"
+     ],
+     [
+      "I raised four kids.",
+      "I can handle one battle at a vending machine."
+     ],
+     [
+      "Nana's still got it!",
+      "Sweetie, are you recording this?"
+     ],
+     [
+      "Don't pout, dear.",
+      "Have a peppermint. It helps."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:DEREK",
+  "group": "Everyday trainers",
+  "name": "OFFICE WORKER DEREK",
+  "title": "OFFICE WORKER · ON LUNCH BREAK",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-derek-vs.jpg",
+   "face": "/rpg/a/crew-derek-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I have twenty-six minutes left on my lunch break.",
+      "This is going to be quick."
+     ],
+     [
+      "Sorry, I'm on a call. On mute. Mostly.",
+      "Can we battle without my manager hearing?"
+     ],
+     [
+      "My restock alert went off in the middle of a meeting.",
+      "I told them it was a family emergency."
+     ],
+     [
+      "I've had four meetings today that could've been emails.",
+      "Just let me have this one thing."
+     ],
+     [
+      "My calendar says 'Focus Time.'",
+      "This is what I'm focusing on."
+     ],
+     [
+      "I set my status to 'Out at VVM.'",
+      "Nobody asked. Nobody ever asks."
+     ],
+     [
+      "I expensed the gas to get here.",
+      "Don't tell accounting."
+     ],
+     [
+      "Quick question before we start:",
+      "do you have availability for a battle? Now works."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "...Great. Perfect. Love that.",
+      "Back to my desk, I guess."
+     ],
+     [
+      "I'm going to be late back from lunch.",
+      "For nothing. Late for nothing."
+     ],
+     [
+      "Just got pinged. 'Quick sync?'",
+      "Nothing is ever a quick sync."
+     ],
+     [
+      "That's fine. I'll circle back.",
+      "...I've been saying that too much."
+     ],
+     [
+      "Adding this to the list of things",
+      "I don't want to talk about at standup."
+     ],
+     [
+      "Lunch is over. So is my dignity.",
+      "Back to the spreadsheets."
+     ],
+     [
+      "Fine. I'll take the action item.",
+      "Action item: get better."
+     ],
+     [
+      "My boss just messaged 'got a sec?'",
+      "Losing to you was the good part of my day."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Yes! Finally, a win this week.",
+      "Putting this in my performance review."
+     ],
+     [
+      "Per my last attack...",
+      "You should have dodged."
+     ],
+     [
+      "Great battle. Let's take this offline.",
+      "Actually, no. The restock's mine. Bye."
+     ],
+     [
+      "Win logged. Ticket closed.",
+      "Resolution: you lost."
+     ],
+     [
+      "Let's touch base next restock.",
+      "Spoiler: I'll win then too."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:NATE",
+  "group": "Everyday trainers",
+  "name": "CAMPER NATE",
+  "title": "CAMPER · HERE SINCE 3 AM",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-nate-vs.jpg",
+   "face": "/rpg/a/crew-nate-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "*yawn* ...Oh. Someone's here.",
+      "I've been camping this machine since 3 AM. In my pajamas."
+     ],
+     [
+      "Don't talk to me. I haven't slept.",
+      "But I WILL battle you."
+     ],
+     [
+      "You don't get to just walk up.",
+      "I slept on the floor for this. It was very cold."
+     ],
+     [
+      "Is it morning?",
+      "Doesn't matter. It's restock o'clock."
+     ],
+     [
+      "I've been here so long the floor knows me.",
+      "We're friends now. The floor and me."
+     ],
+     [
+      "Shh. Slakoth is napping.",
+      "Battle quietly. Then lose quietly."
+     ],
+     [
+      "I brought a sleeping bag AND a pillow.",
+      "I'm not leaving without packs."
+     ],
+     [
+      "My alarm went off at 2:45.",
+      "I've been awake for... let me count... too long."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "...I'm going back to bed.",
+      "Wake me up for the next restock."
+     ],
+     [
+      "All night. I waited all night.",
+      "For this. To lose. In Crocs."
+     ],
+     [
+      "Fine. You win.",
+      "I'm too tired to be mad. I'll be mad later."
+     ],
+     [
+      "Note to self:",
+      "next time, bring coffee. And a better team."
+     ],
+     [
+      "Zzz... huh? I lost?",
+      "Cool. Cool. Going back to sleep."
+     ],
+     [
+      "Can I at least keep my spot on the floor?",
+      "It's warm now. I worked hard on it."
+     ],
+     [
+      "I'm not sad. I'm just tired.",
+      "...And a little sad."
+     ],
+     [
+      "You win. Enjoy the packs.",
+      "I'll be over there. Lying down."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Ha. Didn't even fully wake up for that.",
+      "Camping pays off."
+     ],
+     [
+      "The early bird gets the packs.",
+      "And the early bird is me. In pajamas."
+     ],
+     [
+      "Good battle. Now if you'll excuse me,",
+      "I'm going to buy everything and then sleep for a week."
+     ],
+     [
+      "Sleep is temporary.",
+      "Packs are forever."
+     ],
+     [
+      "Woke up just long enough to win.",
+      "Goodnight. And good morning."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:HANA",
+  "group": "Everyday trainers",
+  "name": "IDOL FAN HANA",
+  "title": "IDOL FAN · PHOTOCARD HUNTER",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-hana-vs.jpg",
+   "face": "/rpg/a/crew-hana-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I'm not here for the cards. Okay, a little.",
+      "My favorite idol collects them, so now I do too."
+     ],
+     [
+      "Lightstick: charged. Tote bag: packed.",
+      "Do you know how many photocards I traded to afford this?"
+     ],
+     [
+      "Cards are just photocards for a different fandom.",
+      "And I'm going to complete this set too."
+     ],
+     [
+      "Out of my way!",
+      "Pulling rare cards is literally my whole personality."
+     ],
+     [
+      "Wait, let me fix my bag charms first.",
+      "Okay. Now we can battle."
+     ],
+     [
+      "This is my lucky lightstick color.",
+      "Pink means I win. That's just science."
+     ],
+     [
+      "I queued six hours for concert tickets.",
+      "A vending machine line? Easy."
+     ],
+     [
+      "Jigglypuff's been practicing the choreography.",
+      "Prepare for a stage performance."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "...My lightstick is crying.",
+      "I mean I am. I'm crying."
+     ],
+     [
+      "That's okay. I'm used to losing.",
+      "Concert ticket sales trained me for this."
+     ],
+     [
+      "You were good! Like, really good.",
+      "Can I have your autograph? For trading purposes?"
+     ],
+     [
+      "Fine. I'll be back.",
+      "Fans don't give up. We just stream harder."
+     ],
+     [
+      "That's okay! Every group has a flop era.",
+      "This was mine."
+     ],
+     [
+      "I'm putting this loss in my journal.",
+      "With stickers. Sad stickers."
+     ],
+     [
+      "You'd make a great bias.",
+      "That's a compliment! I think."
+     ],
+     [
+      "My group chat is going to roast me.",
+      "I'm not telling them. Ever."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Yes!! Fan power!",
+      "I learned dodging in concert crowds."
+     ],
+     [
+      "That's what happens",
+      "when you go up against a fan who never misses a comeback."
+     ],
+     [
+      "Hehe. Better luck next era!",
+      "Restock's mine."
+     ],
+     [
+      "Fancam-worthy!",
+      "Somebody tell me they filmed that."
+     ],
+     [
+      "Fan chant time!",
+      "Ha-na! Ha-na! ...Okay, I'll stop."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:TYLER",
+  "group": "Everyday trainers",
+  "name": "STREAMER TYLER",
+  "title": "STREAMER · LIVE NOW",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-tyler-vs.jpg",
+   "face": "/rpg/a/crew-tyler-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "What's up, chat! We're live at the VVM!",
+      "And look, we got a challenger! Chat, say hi."
+     ],
+     [
+      "Chat says you look nervous.",
+      "Chat is never wrong."
+     ],
+     [
+      "Smash that follow button!",
+      "Because I'm about to smash YOU."
+     ],
+     [
+      "A battle? On stream?",
+      "Twelve viewers are watching. That's a big moment for both of us."
+     ],
+     [
+      "Yo! Say something for the stream!",
+      "...Anything? Okay, we'll just battle."
+     ],
+     [
+      "I promised chat a hype moment today.",
+      "You're the hype moment. No pressure."
+     ],
+     [
+      "Mods, ban anyone who says I'll lose.",
+      "...Mods, why is everyone banned?"
+     ],
+     [
+      "Chat bet 500 channel points on me.",
+      "So I literally cannot lose this."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Chat, clip that... no, DON'T clip that.",
+      "Ending stream. Technical difficulties."
+     ],
+     [
+      "We lost viewers. During the battle.",
+      "Down to three. One of them is my mom."
+     ],
+     [
+      "Okay, okay. GG.",
+      "Chat says you're cracked. Chat's right."
+     ],
+     [
+      "This is the worst stream ever.",
+      "Which means it'll probably do numbers."
+     ],
+     [
+      "Chat's spamming 'F.'",
+      "Yeah. F. Big F."
+     ],
+     [
+      "Let's... cut to an ad break.",
+      "A really long ad break."
+     ],
+     [
+      "Okay, that's content.",
+      "Painful content. But content."
+     ],
+     [
+      "Chat lost their channel points.",
+      "They're blaming me. Fair."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "LET'S GOOO! Chat, spam it!",
+      "Pack opening stream starts now!"
+     ],
+     [
+      "GG EZ. ...Is that mean?",
+      "Chat says it's mean. Sorry. GG."
+     ],
+     [
+      "That's going in the highlight reel.",
+      "Don't worry, I'll blur your face."
+     ],
+     [
+      "Chat, we're so back!",
+      "Raid incoming. Restock's mine."
+     ],
+     [
+      "Thanks for the content!",
+      "Hit follow on your way out."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:DANA",
+  "group": "Everyday trainers",
+  "name": "CLERK DANA",
+  "title": "STORE CLERK · ON SHIFT",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-dana-vs.jpg",
+   "face": "/rpg/a/crew-dana-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I work here. I see who camps this machine.",
+      "And I know every restock day by heart."
+     ],
+     [
+      "Hi! Welcome in! Can I help you find anything?",
+      "...Besides the packs. Those are mine. Employee perks."
+     ],
+     [
+      "I'm technically on break.",
+      "I'm spending it beating you."
+     ],
+     [
+      "Price check on aisle you!",
+      "Ha. Retail humor. Let's battle."
+     ],
+     [
+      "I just finished facing the shelves.",
+      "Don't mess them up. Battle over here."
+     ],
+     [
+      "My name tag says 'Ask me!'",
+      "Ask me if I'll win. Yes."
+     ],
+     [
+      "Restocks come in Tuesdays and Thursdays.",
+      "...I didn't say that. Forget I said that."
+     ],
+     [
+      "I'm closing tonight.",
+      "So let's make this quick."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Okay, that's fair.",
+      "Back to stocking shelves."
+     ],
+     [
+      "My manager's going to ask where I've been.",
+      "I'll say 'inventory.' Kind of true."
+     ],
+     [
+      "You're good. Like, scary good.",
+      "Please don't camp here tomorrow."
+     ],
+     [
+      "Customer's always right, I guess.",
+      "Have a great day! Come back soon! ...Not too soon."
+     ],
+     [
+      "Okay. I'll go do a price check.",
+      "On my pride."
+     ],
+     [
+      "Clocking out of this battle.",
+      "Unpaid, by the way."
+     ],
+     [
+      "Could you not mention this to my manager?",
+      "Or the regulars. Especially the regulars."
+     ],
+     [
+      "Thanks for shopping at...",
+      "...losing to customers. Great."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Thank you for shopping with us!",
+      "Your receipt says: you lost."
+     ],
+     [
+      "Sorry! Employees know the restock schedule.",
+      "Home field advantage."
+     ],
+     [
+      "Cleanup on aisle you!",
+      "...I've been waiting all week to say that."
+     ],
+     [
+      "Return policy: no returns.",
+      "Especially on losses."
+     ],
+     [
+      "Employee of the month.",
+      "Well, employee of this battle."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:MARCUS",
+  "group": "Everyday trainers",
+  "name": "GUARD MARCUS",
+  "title": "SECURITY · ONE AT A TIME",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-marcus-vs.jpg",
+   "face": "/rpg/a/crew-marcus-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Step back from the machine.",
+      "One trainer at a time. Store policy."
+     ],
+     [
+      "I've seen grown adults fight over this thing.",
+      "Let's keep it civil. A Pokémon battle. Civil."
+     ],
+     [
+      "Copy that. I've got eyes on a challenger.",
+      "Requesting backup: my Pokémon."
+     ],
+     [
+      "No loitering.",
+      "...Unless it's me. I'm on duty."
+     ],
+     [
+      "You've been flagged.",
+      "Flagged for a Pokémon battle. Let's go."
+     ],
+     [
+      "I watched the cameras all morning.",
+      "You've been circling this machine."
+     ],
+     [
+      "Hands where I can see them.",
+      "And your Poké Balls. Especially those."
+     ],
+     [
+      "Growlithe is a certified guard dog.",
+      "Certified by me. Just now."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Respect.",
+      "Machine's yours. Purchase limit still applies."
+     ],
+     [
+      "Radio, this is Marcus.",
+      "I lost. Don't put it in the report."
+     ],
+     [
+      "Clean battle.",
+      "No complaints from me. Move along, champ."
+     ],
+     [
+      "Alright, you win.",
+      "Don't tell the store manager."
+     ],
+     [
+      "Incident report: none.",
+      "I'm not writing this one down."
+     ],
+     [
+      "Alright. You're cleared.",
+      "Proceed to the machine. Calmly."
+     ],
+     [
+      "Good hustle.",
+      "Store still closes at nine, though."
+     ],
+     [
+      "Growlithe, stand down.",
+      "We'll get 'em next shift."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Situation contained.",
+      "Machine stays closed for now."
+     ],
+     [
+      "Nothing personal.",
+      "Just doing my job. And my job is winning, apparently."
+     ],
+     [
+      "Back of the line, champ.",
+      "And no cutting."
+     ],
+     [
+      "Situation handled.",
+      "Please step away from the machine."
+     ],
+     [
+      "Consider this a warning.",
+      "For your Pokémon's sake."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:GRANT",
+  "group": "Everyday trainers",
+  "name": "PROFESSOR GRANT",
+  "title": "PROFESSOR · \"FOR RESEARCH\"",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-grant-vs.jpg",
+   "face": "/rpg/a/crew-grant-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Ah. A field sample.",
+      "I'm studying the secondary market for collectible cards."
+     ],
+     [
+      "This is purely academic, you understand.",
+      "I need a sealed booster box for... my research."
+     ],
+     [
+      "I'm writing a paper on scarcity economics.",
+      "You're about to become a case study."
+     ],
+     [
+      "My grad students think I am holding office hours.",
+      "I am not holding office hours."
+     ],
+     [
+      "Please hold still.",
+      "I'm recording your behavior for my study."
+     ],
+     [
+      "My grant proposal says 'field research.'",
+      "This is the field."
+     ],
+     [
+      "Pop quiz:",
+      "what beats a well-funded professor? Nothing. Begin."
+     ],
+     [
+      "Slowpoke and I have co-authored three papers.",
+      "None were accepted. Today, we publish a win."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Fascinating. A most unexpected result.",
+      "I'll need to revise my hypothesis."
+     ],
+     [
+      "That's fine.",
+      "Peer review is always brutal."
+     ],
+     [
+      "You clearly did the reading.",
+      "I'll grade that an A."
+     ],
+     [
+      "The sample size was too small.",
+      "That's what I'll write in my notes, anyway."
+     ],
+     [
+      "Your methodology was flawless.",
+      "Mine was... a first draft."
+     ],
+     [
+      "I'll present this loss at a conference.",
+      "As a cautionary tale."
+     ],
+     [
+      "Do you have a minute for a survey?",
+      "It's about how you beat me."
+     ],
+     [
+      "Tenure did not prepare me for this.",
+      "Nothing prepares you for this."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "As my research predicted.",
+      "Hypothesis confirmed."
+     ],
+     [
+      "Class dismissed.",
+      "Read chapters four through nine before next time."
+     ],
+     [
+      "Thank you for participating.",
+      "Your contribution will be cited. Probably."
+     ],
+     [
+      "Results are in.",
+      "See the appendix: I won."
+     ],
+     [
+      "A textbook outcome.",
+      "My textbook. Chapter twelve."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:KYLE",
+  "group": "Everyday trainers",
+  "name": "KEYBOARD KYLE",
+  "title": "POSTER · TERMINALLY ONLINE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-kyle-vs.jpg",
+   "face": "/rpg/a/crew-kyle-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Imagine buying packs at retail.",
+      "Couldn't be me. Actually, it's me. I'm here."
+     ],
+     [
+      "Hold on, I'm posting about you.",
+      "'Just saw the cringiest trainer at the VVM.'"
+     ],
+     [
+      "L + ratio + you're battling me.",
+      "I already wrote the post where I win."
+     ],
+     [
+      "Do you even know the meta?",
+      "I read every forum thread. Every single one."
+     ],
+     [
+      "Ugh, a real person.",
+      "I prefer you in the comments."
+     ],
+     [
+      "I've got 40 tabs open about this set.",
+      "You've got... vibes? Cute."
+     ],
+     [
+      "Don't @ me.",
+      "Actually, battle me. Then don't @ me."
+     ],
+     [
+      "Thread incoming: 'Why I'm better at this.'",
+      "1/37."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Whatever. That doesn't count.",
+      "I wasn't even trying. I was typing."
+     ],
+     [
+      "Deleting this post.",
+      "Deleting all my posts."
+     ],
+     [
+      "Okay, that was lag.",
+      "Real-life lag. It's a thing. Look it up."
+     ],
+     [
+      "Touching grass now.",
+      "This grass is mid."
+     ],
+     [
+      "Logging off.",
+      "Touching grass. For real this time."
+     ],
+     [
+      "Not the ratio...",
+      "Anything but the ratio."
+     ],
+     [
+      "I'm going private.",
+      "Nobody saw that. Nobody."
+     ],
+     [
+      "Okay. Unpopular opinion:",
+      "you're actually good. Don't screenshot that."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Ratio'd.",
+      "Posting the screenshot right now."
+     ],
+     [
+      "Get good.",
+      "Or don't. More packs for me."
+     ],
+     [
+      "That's going on my timeline.",
+      "With a caption. You'll hate it."
+     ],
+     [
+      "Called it.",
+      "Pinned-post energy."
+     ],
+     [
+      "Skill issue.",
+      "Yours, specifically."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:MIKA",
+  "group": "Everyday trainers",
+  "name": "COLLECTOR MIKA",
+  "title": "COLLECTOR · MERCH HAUL",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-mika-vs.jpg",
+   "face": "/rpg/a/crew-mika-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Do you know how much merch is in this bag?",
+      "Neither do I. I stopped counting."
+     ],
+     [
+      "I already have every other card in this set.",
+      "The last one is in that machine. I can feel it."
+     ],
+     [
+      "My shelf has room for exactly one more thing.",
+      "That thing is today's restock."
+     ],
+     [
+      "You have the look of a fellow collector.",
+      "Too bad. Only one of us gets the full set."
+     ],
+     [
+      "Careful, this bag has my top loaders.",
+      "Bump it and we're battling for real."
+     ],
+     [
+      "I sort my binders by set AND number.",
+      "I'm organized. And I'm winning."
+     ],
+     [
+      "Ditto, transform into my lucky charm!",
+      "...It turned into a keychain. Close enough."
+     ],
+     [
+      "I've got a wishlist on my phone.",
+      "This restock covers three things on it."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Noooo. My merch!",
+      "...Okay, I'm picking it all up. Don't look."
+     ],
+     [
+      "This is fine.",
+      "I'll just trade for it online. Again."
+     ],
+     [
+      "You beat me. Fair and square.",
+      "Want to trade duplicates sometime?"
+     ],
+     [
+      "My collection is crying.",
+      "Everything goes back in the bag. Somehow."
+     ],
+     [
+      "The collection will survive.",
+      "Barely. But it will."
+     ],
+     [
+      "You can have this one.",
+      "I have... let me check... four already."
+     ],
+     [
+      "My display case stays empty a while longer.",
+      "That's okay. It's a nice display case."
+     ],
+     [
+      "Fine. Well played.",
+      "Want to see my binder? It helps me cope."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Another one for the shelf!",
+      "Collection status: one step closer."
+     ],
+     [
+      "Gotta collect 'em all!",
+      "And by all, I mean this whole restock."
+     ],
+     [
+      "Hehe. Don't worry.",
+      "I'll post the haul so you can look at it."
+     ],
+     [
+      "Sleeved, top-loaded, and shelved.",
+      "The packs, I mean. You just lost."
+     ],
+     [
+      "Wishlist: one item shorter!",
+      "Thanks for helping."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:MALIK",
+  "group": "Everyday trainers",
+  "name": "SNEAKERHEAD MALIK",
+  "title": "SNEAKERHEAD · FIT CHECK",
+  "editTitle": true,
+  "art": {
+   "vs": "/characters/CH031/original/challenge.webp",
+   "face": "/characters/CH031/original/neutral-head.webp"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Hold up. Fit check first.",
+      "Okay. Now we can run it."
+     ],
+     [
+      "I camped out for these shoes AND this restock.",
+      "I'm not losing either one."
+     ],
+     [
+      "These are trail runners.",
+      "Which means I'll run circles around you."
+     ],
+     [
+      "Careful, these are fresh out the box.",
+      "Don't scuff 'em."
+     ],
+     [
+      "I've got a color for every restock.",
+      "Today's color says I'm winning."
+     ],
+     [
+      "My bag has exactly two things in it.",
+      "Snacks. And your loss. Let's go."
+     ],
+     [
+      "Aipom, show them the handshake!",
+      "...It took my hat. We practiced this."
+     ],
+     [
+      "I'm here every drop.",
+      "You're new. I can tell by your laces."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Okay, that's an L.",
+      "At least I looked good taking it."
+     ],
+     [
+      "Man. My kicks are still clean, though.",
+      "That's what matters. Mostly."
+     ],
+     [
+      "You out-paced me.",
+      "Respect. What size are you?"
+     ],
+     [
+      "Fair. You earned the restock.",
+      "I'll catch the next drop."
+     ],
+     [
+      "Good run.",
+      "Next time I'm wearing my lucky pair."
+     ],
+     [
+      "Bro. I matched my bag to my team for nothing?",
+      "Unreal."
+     ],
+     [
+      "Alright, alright.",
+      "Just don't tell the group chat."
+     ],
+     [
+      "Lost the battle, kept the drip.",
+      "I'll take that trade."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Dub! Fit AND the win.",
+      "That never happens. Okay, it always happens."
+     ],
+     [
+      "Too fast!",
+      "That restock is mine. Check the receipts."
+     ],
+     [
+      "Don't feel bad.",
+      "Not everyone can keep up with these."
+     ],
+     [
+      "Easy work.",
+      "I didn't even crease my shoes."
+     ],
+     [
+      "Another drop, another dub.",
+      "See you at the next one."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:STELLA",
+  "group": "Everyday trainers",
+  "name": "ASTROLOGER STELLA",
+  "title": "ASTROLOGER · MERCURY IN RETROGRADE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-stella-vs.jpg",
+   "face": "/rpg/a/crew-stella-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Wait. What's your sign?",
+      "...I knew it. This was always going to happen."
+     ],
+     [
+      "My crystal went cloudy this morning.",
+      "It was warning me about you."
+     ],
+     [
+      "The stars said a restock was coming.",
+      "They didn't say I'd have to share it."
+     ],
+     [
+      "Mercury is in retrograde.",
+      "So technically, anything I do today is not my fault."
+     ],
+     [
+      "My horoscope said 'a stranger will challenge you.'",
+      "Hi, stranger."
+     ],
+     [
+      "I charged these packs under the full moon.",
+      "You're not touching them."
+     ],
+     [
+      "My tarot pulled the Tower this morning.",
+      "I think the Tower is you."
+     ],
+     [
+      "Your aura is giving... beige.",
+      "Let's fix that with a battle."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "The stars lied to me.",
+      "Again."
+     ],
+     [
+      "Okay, my moon sign saw that coming.",
+      "My sun sign did not."
+     ],
+     [
+      "I'm going home to cleanse my crystals.",
+      "And maybe my whole aura."
+     ],
+     [
+      "It was the retrograde.",
+      "I'm almost sure it was the retrograde."
+     ],
+     [
+      "Your energy is very... winning.",
+      "I don't love it."
+     ],
+     [
+      "I need to redo my birth chart.",
+      "Someone clearly got the time wrong."
+     ],
+     [
+      "The moon is void of course.",
+      "I shouldn't have battled at all today."
+     ],
+     [
+      "I'll light a candle about this.",
+      "Several candles."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Written in the stars.",
+      "Literally. I wrote it down this morning."
+     ],
+     [
+      "Never battle a Virgo on a Tuesday.",
+      "That's free advice."
+     ],
+     [
+      "The cards never lie.",
+      "The tarot ones, I mean."
+     ],
+     [
+      "Cosmic alignment, babe.",
+      "Better luck next eclipse."
+     ],
+     [
+      "The universe provides.",
+      "Today it provided you."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:RICO",
+  "group": "Everyday trainers",
+  "name": "MECHANIC RICO",
+  "title": "AVIATION MECHANIC · ON BREAK",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-rico-vs.jpg",
+   "face": "/rpg/a/crew-rico-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Fifteen-minute break.",
+      "That's enough time to clear this machine and beat you."
+     ],
+     [
+      "I fix jets for a living.",
+      "A vending machine is a toaster with packs in it."
+     ],
+     [
+      "Pre-flight checklist: snacks, packs, battle.",
+      "You're item three."
+     ],
+     [
+      "Ear protection on.",
+      "I can't hear your excuses."
+     ],
+     [
+      "My crew bet me I couldn't pull a chase card on break.",
+      "They're about to pay up."
+     ],
+     [
+      "I torque bolts to spec all day.",
+      "I can torque you to spec too."
+     ],
+     [
+      "Hold short of the machine.",
+      "You're not cleared to approach."
+     ],
+     [
+      "My hands smell like jet fuel.",
+      "My Pokémon smell like victory."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "That's a ground stop for me.",
+      "Back to the hangar."
+     ],
+     [
+      "Okay. Something rattled loose.",
+      "I'll find it. Eventually."
+     ],
+     [
+      "My break is over anyway.",
+      "That was always the plan."
+     ],
+     [
+      "Writing this up as a maintenance issue.",
+      "Not a skill issue."
+     ],
+     [
+      "You'd make a good crew chief.",
+      "Don't tell my crew chief."
+     ],
+     [
+      "Grounded.",
+      "Fully, completely grounded."
+     ],
+     [
+      "Turbulence. That's all that was.",
+      "Heavy turbulence."
+     ],
+     [
+      "I'm logging this one as a bird strike.",
+      "A really strong bird."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Cleared for takeoff.",
+      "You're cleared for the exit."
+     ],
+     [
+      "Tightened that up nicely.",
+      "Thanks for the practice."
+     ],
+     [
+      "Back on schedule.",
+      "Wheels up in five."
+     ],
+     [
+      "Signed, sealed, airworthy.",
+      "Unlike your strategy."
+     ],
+     [
+      "Smooth landing.",
+      "Not a single bounce."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:BIGFOOT",
+  "group": "Everyday trainers",
+  "name": "BIGFOOT",
+  "title": "CRYPTID · DEFINITELY REAL",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-bigfoot-vs.jpg",
+   "face": "/rpg/a/crew-bigfoot-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "You didn't see me.",
+      "Nobody ever sees me. Now battle me."
+     ],
+     [
+      "Yes, I collect cards.",
+      "What, Bigfoot can't have hobbies?"
+     ],
+     [
+      "I walked out of the woods for this restock.",
+      "I'm not walking back empty-handed."
+     ],
+     [
+      "No photos.",
+      "I've had enough blurry ones taken, thanks."
+     ],
+     [
+      "They say I'm a myth.",
+      "Let's see how mythical this beating feels."
+     ],
+     [
+      "Size eighteen. Wide.",
+      "I've been standing in front of this machine since dawn."
+     ],
+     [
+      "I've been sitting on this bench for hours.",
+      "Everyone thought I was a very hairy coat."
+     ],
+     [
+      "My cousin is the Yeti.",
+      "He says hi. Then he says battle."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Ugh.",
+      "Back into the trees, I guess."
+     ],
+     [
+      "Fine. You beat me.",
+      "But no one's going to believe you."
+     ],
+     [
+      "That one hurt.",
+      "Somewhere under all this fur."
+     ],
+     [
+      "I need a long nap in a cave.",
+      "Like, a whole winter."
+     ],
+     [
+      "Tell anyone and I'll deny it.",
+      "Well. I'll just not exist."
+     ],
+     [
+      "Okay. Good battle.",
+      "Now forget you ever saw me."
+     ],
+     [
+      "Back to hiding.",
+      "I'm good at hiding. Not at this."
+     ],
+     [
+      "Ow. My big feet.",
+      "My big, sad feet."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Ha! Bigfoot wins!",
+      "Put THAT in a grainy video."
+     ],
+     [
+      "Big feet, bigger wins.",
+      "Sorry, champ."
+     ],
+     [
+      "Never doubt the cryptid.",
+      "We've been around a while."
+     ],
+     [
+      "Real enough for you?",
+      "Thought so."
+     ],
+     [
+      "ROAR!",
+      "Sorry. That's how Bigfoot says 'good game.'"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:UNC",
+  "group": "Everyday trainers",
+  "name": "VENDOR UNC",
+  "title": "VENDOR · UNC'S DEAL PALACE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-unc-vs.jpg",
+   "face": "/rpg/a/crew-unc-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": "At the machine",
+    "value": [
+     [
+      "Nephew! Welcome to Unc's Deal Palace.",
+      "Everything's for sale. Except this machine. That's mine."
+     ],
+     [
+      "I buy out the restock, I sell it at my table.",
+      "It's called business, kid."
+     ],
+     [
+      "Market price? I AM the market price.",
+      "Battle me for it."
+     ],
+     [
+      "I've been doing card shows since before you were born.",
+      "Since before your PARENTS were born."
+     ],
+     [
+      "Sunglasses stay on.",
+      "Can't let you read my poker face."
+     ],
+     [
+      "Cash, trade or battle.",
+      "And I don't take trades."
+     ],
+     [
+      "You want this pack?",
+      "Unc's price is one battle. Non-negotiable."
+     ],
+     [
+      "I've got slabs older than you.",
+      "Let me show you how it's done."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": "At the machine",
+    "value": [
+     [
+      "Okay, okay.",
+      "Unc's closing the table early today."
+     ],
+     [
+      "I'm not mad.",
+      "I'm just pricing in the loss."
+     ],
+     [
+      "You got me, nephew.",
+      "Come by the table. Friends and family discount."
+     ],
+     [
+      "That's coming out of my booth fee.",
+      "Unc is going to need a minute."
+     ],
+     [
+      "I need to sit down.",
+      "Good thing I brought a folding chair."
+     ],
+     [
+      "Respect. You've got that dealer's eye.",
+      "Don't let it go to your head."
+     ],
+     [
+      "I'm marking everything down.",
+      "Including my confidence."
+     ],
+     [
+      "Back to the booth.",
+      "Somebody's got to sell those binders."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": "At the machine",
+    "value": [
+     [
+      "Unc's still got it!",
+      "Tell your friends. Table forty-two."
+     ],
+     [
+      "Sold!",
+      "To the man in the sunglasses."
+     ],
+     [
+      "That's a no-deal, nephew.",
+      "Better luck at the next show."
+     ],
+     [
+      "Old school beats new school.",
+      "Every time."
+     ],
+     [
+      "That's what experience looks like.",
+      "Thirty years of card shows."
+     ]
+    ]
+   },
+   {
+    "id": "story_again",
+    "label": "Rematch",
+    "section": "Glitcher battles",
+    "value": [
+     "Nephew. You came back.",
+     "Same table, same price. One battle."
+    ]
+   },
+   {
+    "id": "story1_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Nephew! Don't mind the screen. Magnemite sticks to the coin slot and it all goes fuzzy.",
+     "Then the packs fall out, and Murkrow brings them to my table. Business."
+    ]
+   },
+   {
+    "id": "story1_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Okay, okay. Magnemite, off the machine.",
+     "Here, take one back. Family discount. Don't tell your aunt."
+    ]
+   },
+   {
+    "id": "story1_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 1",
+    "value": [
+     "Unc's Deal Palace is open for business.",
+     "Table forty-two. Bring cash, nephew."
+    ]
+   },
+   {
+    "id": "story2_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Three Magnemite now. One machine never stood a chance.",
+     "And Murkrow made boss. Honchkrow runs the floor while I run the till."
+    ]
+   },
+   {
+    "id": "story2_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Honchkrow, we're closing up.",
+     "...Take a pack back. That's my best seller gone."
+    ]
+   },
+   {
+    "id": "story2_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 2",
+    "value": [
+     "Sold! To the man in the sunglasses.",
+     "Next show, I want a bigger booth."
+    ]
+   },
+   {
+    "id": "story3_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 3",
+    "value": [
+     "Lilycove's got the biggest card show in Hoenn. Guess whose table is front and centre.",
+     "Every pack on it came out of a machine that just went fuzzy. Let's do business."
+    ]
+   },
+   {
+    "id": "story3_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 3",
+    "value": [
+     "That's the Lilycove show done for me.",
+     "Here. Take one back. Unc's heading north. Sinnoh's got machines too."
+    ]
+   },
+   {
+    "id": "story3_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 3",
+    "value": [
+     "Old school beats new school.",
+     "Lilycove show's Saturday. You'll be paying full price."
+    ]
+   },
+   {
+    "id": "story4_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 4",
+    "value": [
+     "Nephew! Small world. Turns out Magneton gets an upgrade up here.",
+     "Magnezone doesn't just fuzz the screen. It rewrites it."
+    ]
+   },
+   {
+    "id": "story4_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 4",
+    "value": [
+     "Sinnoh machines bite back, huh.",
+     "Take a pack. Unc's still got stock in the van."
+    ]
+   },
+   {
+    "id": "story4_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 4",
+    "value": [
+     "That's a no-deal, nephew.",
+     "Better luck at the Jubilife show."
+    ]
+   },
+   {
+    "id": "story5_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 5",
+    "value": [
+     "I found a keystone in the van. Spiritomb came with it. Now the machines hum at night.",
+     "Weavile does the night shift. Unc's Deal Palace never closes."
+    ]
+   },
+   {
+    "id": "story5_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 5",
+    "value": [
+     "I'm marking everything down.",
+     "Including my confidence. Here, a pack. On the house."
+    ]
+   },
+   {
+    "id": "story5_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 5",
+    "value": [
+     "Unc's still got it!",
+     "Tell your friends. Table forty-two."
+    ]
+   },
+   {
+    "id": "story6_intro",
+    "label": "Before the battle",
+    "section": "Glitcher battle 6",
+    "value": [
+     "Thirty years of card shows, and this is the big one: Sinnoh's last of the year.",
+     "Every machine from Jubilife to Snowpoint is fuzzing for me tonight. Let's settle up, nephew."
+    ]
+   },
+   {
+    "id": "story6_outro",
+    "label": "When they lose",
+    "section": "Glitcher battle 6",
+    "value": [
+     "...That's it. Unc's retiring from the glitch business.",
+     "Take the pack. Take the folding chair too. I'm going legit. Mostly."
+    ]
+   },
+   {
+    "id": "story6_gloat",
+    "label": "When they win",
+    "section": "Glitcher battle 6",
+    "value": [
+     "That's what experience looks like.",
+     "Come back when you're ready. Unc'll save you a seat."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:GARY",
+  "group": "Everyday trainers",
+  "name": "THEORIST GARY",
+  "title": "THEORIST · THE RESTOCKS ARE RIGGED",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-gary-vs.jpg",
+   "face": "/rpg/a/crew-gary-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Don't let the machine scan your face.",
+      "That's how they track the pulls."
+     ],
+     [
+      "The restocks are rigged.",
+      "I have a clipboard. It's all on the clipboard."
+     ],
+     [
+      "Wake up! The hits are pre-sorted.",
+      "And I can prove it. After this battle."
+     ],
+     [
+      "Nice try, agent.",
+      "I know who sent you."
+     ],
+     [
+      "This hat blocks the signal.",
+      "The signal that tells them I'm winning."
+     ],
+     [
+      "Why do you think it says VVM?",
+      "Think about it. Really think about it."
+     ],
+     [
+      "I've mapped every restock in the county.",
+      "There is a PATTERN."
+     ],
+     [
+      "Keep your voice down.",
+      "The machine's listening."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "This was staged.",
+      "Classic false flag."
+     ],
+     [
+      "They got to my Pokémon.",
+      "It's always the Pokémon."
+     ],
+     [
+      "You're with them, aren't you?",
+      "...You don't have to answer that."
+     ],
+     [
+      "I need to update the board.",
+      "More string. So much more string."
+     ],
+     [
+      "So you win. Convenient.",
+      "Which is EXACTLY what they'd want."
+     ],
+     [
+      "Do your own research.",
+      "Starting with how you just did that."
+     ],
+     [
+      "They switched my Pokémon with lookalikes.",
+      "There's no other explanation."
+     ],
+     [
+      "This is going on the forum.",
+      "In all caps."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "The truth always wins!",
+      "Write that down."
+     ],
+     [
+      "They tried to stop me.",
+      "They failed."
+     ],
+     [
+      "Exposed!",
+      "Just like the restock schedule."
+     ],
+     [
+      "Told you I'd figure it out.",
+      "Nobody listens."
+     ],
+     [
+      "Can't stop the truth.",
+      "Can't stop me either."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:JESS",
+  "group": "Everyday trainers",
+  "name": "CYCLIST JESS",
+  "title": "CYCLIST · MID-RIDE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-jess-vs.jpg",
+   "face": "/rpg/a/crew-jess-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Forty miles in and I stopped for packs.",
+      "Don't make me lose my average speed."
+     ],
+     [
+      "Helmet on. Cleats clipped.",
+      "Ready to battle."
+     ],
+     [
+      "I rode here faster than the delivery van.",
+      "That restock is mine."
+     ],
+     [
+      "My heart rate's already at 160.",
+      "Might as well battle."
+     ],
+     [
+      "Quick battle?",
+      "I'm on a strict cool-down schedule."
+     ],
+     [
+      "Coming through! On your left!",
+      "...Oh. You want to battle. Sure!"
+     ],
+     [
+      "My bike's locked to the sign.",
+      "So I've got time for exactly one battle."
+     ],
+     [
+      "Clipless pedals, clipless battle.",
+      "That makes sense, I promise."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Bonked.",
+      "Completely bonked."
+     ],
+     [
+      "My legs are gone.",
+      "And now so are my packs."
+     ],
+     [
+      "I need an energy gel.",
+      "And a nap. Mostly the nap."
+     ],
+     [
+      "Okay, that was a hill.",
+      "I didn't train for hills."
+     ],
+     [
+      "GG. Ride safe.",
+      "I'm going to sit on the curb for a while."
+     ],
+     [
+      "That's not going on my ride log.",
+      "Ever."
+     ],
+     [
+      "Flat tire.",
+      "On me. Emotionally."
+     ],
+     [
+      "I'm calling a rest stop.",
+      "Indefinitely."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Personal best!",
+      "Logging it right now."
+     ],
+     [
+      "Dropped you!",
+      "Should have drafted behind me."
+     ],
+     [
+      "Easy spin.",
+      "Barely broke a sweat."
+     ],
+     [
+      "King of the mountain!",
+      "Queen, actually."
+     ],
+     [
+      "Sprint finish!",
+      "Photo not needed."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:NIA",
+  "group": "Everyday trainers",
+  "name": "COURIER NIA",
+  "title": "COURIER · ONE MORE DROP",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-nia-vs.jpg",
+   "face": "/rpg/a/crew-nia-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Package for... you!",
+      "Just kidding. It's a battle. Sign here."
+     ],
+     [
+      "Twelve drops left on my route.",
+      "This machine is thirteen."
+     ],
+     [
+      "I have a four-minute window.",
+      "Let's make it quick."
+     ],
+     [
+      "Left at front door? Nope.",
+      "Left at vending machine. By me."
+     ],
+     [
+      "Scanner says this restock is mine.",
+      "Scanners don't lie."
+     ],
+     [
+      "I'm on the clock. You're on my list.",
+      "Delivered, in three... two..."
+     ],
+     [
+      "My van's double-parked.",
+      "So this has to be fast."
+     ],
+     [
+      "You signed for a battle.",
+      "It's out for delivery."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Ugh. Delivery attempted.",
+      "Recipient not available."
+     ],
+     [
+      "My rating's going to tank.",
+      "Five stars for you, though."
+     ],
+     [
+      "I'm so behind on my route now.",
+      "Thanks for that."
+     ],
+     [
+      "Return to sender.",
+      "That's me. I'm the sender."
+     ],
+     [
+      "Okay. Lunch break.",
+      "An unplanned, very sad lunch break."
+     ],
+     [
+      "Good battle.",
+      "Please tip your courier anyway."
+     ],
+     [
+      "Damaged in transit.",
+      "That's me. I'm damaged."
+     ],
+     [
+      "Rescheduling delivery.",
+      "To never."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Delivered!",
+      "Right to your doorstep."
+     ],
+     [
+      "Signed and stamped.",
+      "You can keep the receipt."
+     ],
+     [
+      "Ahead of schedule!",
+      "As always."
+     ],
+     [
+      "Express shipping.",
+      "Express beating, too."
+     ],
+     [
+      "Tracking says:",
+      "You lost. Delivered at the door."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:OWEN",
+  "group": "Everyday trainers",
+  "name": "DOG WALKER OWEN",
+  "title": "DOG WALKER · SIX ON THE LEASH",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-owen-vs.jpg",
+   "face": "/rpg/a/crew-owen-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Sit. Stay. Good.",
+      "Not you. Well, you too. Let's battle."
+     ],
+     [
+      "These pups need their afternoon walk.",
+      "Through you, apparently."
+     ],
+     [
+      "Biscuit wants the shiny pack.",
+      "Biscuit always gets what she wants."
+     ],
+     [
+      "I walk six dogs a day.",
+      "I can handle one trainer."
+     ],
+     [
+      "Don't worry, they're friendly.",
+      "My Pokémon? Less so."
+     ],
+     [
+      "Treat pouch: full. Poop bags: full.",
+      "Ready for anything."
+     ],
+     [
+      "Biscuit picked you out.",
+      "She has great instincts."
+     ],
+     [
+      "Hold on, let me untangle these leashes.",
+      "Okay. Battle."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "The pups are disappointed.",
+      "So am I. Mostly them."
+     ],
+     [
+      "Okay, we're going home.",
+      "Long way, so they still get their walk."
+     ],
+     [
+      "Good battle. Want to pet the dogs?",
+      "They're the real winners here."
+     ],
+     [
+      "Ugh. I need to sit down.",
+      "Biscuit, stop licking my face."
+     ],
+     [
+      "Bad Pokémon.",
+      "No treats tonight."
+     ],
+     [
+      "It's fine. Totally fine.",
+      "The dogs still love me. Right? Right?"
+     ],
+     [
+      "The pups are judging me.",
+      "Corgis judge the hardest."
+     ],
+     [
+      "Biscuit, we're going home.",
+      "No, you can't keep the trainer."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Good boy!",
+      "And good girl! Everyone gets a treat!"
+     ],
+     [
+      "Heel!",
+      "That means you, by the way."
+     ],
+     [
+      "Walked all over you.",
+      "Six legs at a time."
+     ],
+     [
+      "Who's a good trainer?",
+      "Not you. It's me."
+     ],
+     [
+      "Fetch!",
+      "Go get your dignity, it's over there."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:STERLING",
+  "group": "Everyday trainers",
+  "name": "CEO STERLING",
+  "title": "EXECUTIVE · BETWEEN MEETINGS",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-sterling-vs.jpg",
+   "face": "/rpg/a/crew-sterling-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I have a board meeting in nine minutes.",
+      "This will take three."
+     ],
+     [
+      "I've acquired companies before lunch.",
+      "I can acquire a vending machine."
+     ],
+     [
+      "My assistant usually does this.",
+      "She's on vacation. Unfortunately for you."
+     ],
+     [
+      "Let's circle back to you losing.",
+      "Effective immediately."
+     ],
+     [
+      "I don't battle.",
+      "I restructure."
+     ],
+     [
+      "Consider this a hostile takeover.",
+      "Of the machine. And of you."
+     ],
+     [
+      "I'll have my people battle your people.",
+      "I am my people."
+     ],
+     [
+      "Do you know who I am?",
+      "No? You will in a minute."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Unacceptable.",
+      "Someone is getting fired. Possibly me."
+     ],
+     [
+      "This was a strategic loss.",
+      "For tax purposes."
+     ],
+     [
+      "I'll have legal look into this.",
+      "...Legal says it was fair."
+     ],
+     [
+      "Do you want a job?",
+      "No? Smart. Neither do I, today."
+     ],
+     [
+      "Q4 is ruined.",
+      "All because of you."
+     ],
+     [
+      "Fine.",
+      "I'll tell the shareholders we're pivoting."
+     ],
+     [
+      "I'm calling an emergency meeting.",
+      "Agenda item one: what just happened."
+     ],
+     [
+      "Cancel my three o'clock.",
+      "And my four o'clock. I need a minute."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Merger complete.",
+      "Your team is now my team."
+     ],
+     [
+      "Synergy.",
+      "Look it up."
+     ],
+     [
+      "Results speak for themselves.",
+      "Mine say I won."
+     ],
+     [
+      "Profits are up.",
+      "Your morale is down."
+     ],
+     [
+      "Another quarter, another win.",
+      "Write it in the annual report."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:BRODY",
+  "group": "Everyday trainers",
+  "name": "FIREFIGHTER BRODY",
+  "title": "FIREFIGHTER · ENGINE 42",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-brody-vs.jpg",
+   "face": "/rpg/a/crew-brody-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Engine 42 is on a coffee run.",
+      "And a pack run. Mostly a pack run."
+     ],
+     [
+      "I ran into a burning building yesterday.",
+      "I can run into a battle."
+     ],
+     [
+      "Stand back, citizen.",
+      "This situation calls for a professional."
+     ],
+     [
+      "Full turnout gear. In this heat.",
+      "So let's make it fast."
+     ],
+     [
+      "The crew wants me back with a hit.",
+      "I'm not going back empty-handed."
+     ],
+     [
+      "Stop, drop and battle.",
+      "That's not the saying. Let's go anyway."
+     ],
+     [
+      "We got a call about a blocked machine.",
+      "Oh. That's me. I'm the blockage."
+     ],
+     [
+      "Ladder truck is parked outside.",
+      "Means I'm in a rush. Let's go."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Fire's out.",
+      "Mine, unfortunately."
+     ],
+     [
+      "The crew is never letting this go.",
+      "Never."
+     ],
+     [
+      "I need to hydrate.",
+      "Like, a whole hydrant."
+     ],
+     [
+      "Hats off. Helmets off, I mean.",
+      "Stay safe out there, okay?"
+     ],
+     [
+      "Back to the station.",
+      "I'll say the machine was empty."
+     ],
+     [
+      "That one stung.",
+      "Like smoke in the eyes."
+     ],
+     [
+      "Calling for backup.",
+      "Too late for backup."
+     ],
+     [
+      "Engine 42, heading home.",
+      "Quietly."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Hosed!",
+      "Sorry. Firefighter humor."
+     ],
+     [
+      "Situation under control.",
+      "You can go home now."
+     ],
+     [
+      "Another save for Engine 42!",
+      "Well, a win. Close enough."
+     ],
+     [
+      "Put that out quick.",
+      "Just like the toaster fire on Tuesday."
+     ],
+     [
+      "All clear!",
+      "Nothing left but smoke."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:CHAD",
+  "group": "Everyday trainers",
+  "name": "GYM BRO CHAD",
+  "title": "GYM BRO · POST-WORKOUT",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-chad-vs.jpg",
+   "face": "/rpg/a/crew-chad-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Just hit legs.",
+      "Can barely walk. Can still battle."
+     ],
+     [
+      "Bro. My pump is insane right now.",
+      "Let's go."
+     ],
+     [
+      "Protein first, packs second, battle third.",
+      "We're on step three."
+     ],
+     [
+      "You lift, bro?",
+      "Doesn't matter. You're about to."
+     ],
+     [
+      "Rest day? Never heard of it.",
+      "Today's a battle day."
+     ],
+     [
+      "Spot me on this battle?",
+      "Just kidding. I don't need a spot."
+     ],
+     [
+      "Pre-workout is kicking in.",
+      "Bad timing for you, bro."
+     ],
+     [
+      "Look at these traps.",
+      "Battle traps. Get it?"
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Bro.",
+      "Bro, I spilled my shaker."
+     ],
+     [
+      "That was my cardio for the week.",
+      "I hate cardio."
+     ],
+     [
+      "Okay. Respect.",
+      "You trained hard. I can tell."
+     ],
+     [
+      "I need a recovery day.",
+      "Maybe two. Maybe a month."
+     ],
+     [
+      "My muscles are fine.",
+      "It's my feelings that are sore."
+     ],
+     [
+      "Back to the gym.",
+      "To lift my spirits. Literally."
+     ],
+     [
+      "I need to bulk.",
+      "Battle bulk. That's a thing now."
+     ],
+     [
+      "Bro... that was heavy.",
+      "Like, heavy heavy."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Light weight, bro!",
+      "LIGHT WEIGHT!"
+     ],
+     [
+      "Gains!",
+      "All gains, no pain."
+     ],
+     [
+      "That's a PR!",
+      "Personal record for beating people."
+     ],
+     [
+      "Do you even battle, bro?",
+      "Kidding. Mostly."
+     ],
+     [
+      "Feel the burn, bro!",
+      "That's the burn of losing."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:SKYE",
+  "group": "Everyday trainers",
+  "name": "HIKER SKYE",
+  "title": "HIKER · TRAIL MIX READY",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-skye-vs.jpg",
+   "face": "/rpg/a/crew-skye-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Just got back from a three-day trail.",
+      "First stop: packs. Second: you."
+     ],
+     [
+      "I climbed a mountain this week.",
+      "This battle is a little hill."
+     ],
+     [
+      "Leave no trace.",
+      "Except the trace of you losing."
+     ],
+     [
+      "Trail mix? No?",
+      "More for me. Let's battle."
+     ],
+     [
+      "I packed everything I need.",
+      "Including a winning team."
+     ],
+     [
+      "Altitude training pays off.",
+      "Let's find out how much."
+     ],
+     [
+      "My boots are still muddy.",
+      "Don't make me wipe them on you."
+     ],
+     [
+      "I've got a compass, a map and a team.",
+      "I never get lost. You will."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Okay. I hit the wall.",
+      "The metaphorical one."
+     ],
+     [
+      "My legs are jelly.",
+      "Three days on a trail will do that."
+     ],
+     [
+      "I need to set up camp.",
+      "Right here. On this bench."
+     ],
+     [
+      "You were the summit.",
+      "And I ran out of water."
+     ],
+     [
+      "Nice climbing, partner.",
+      "Want some trail mix? It's mostly raisins now."
+     ],
+     [
+      "Back to base camp.",
+      "To rethink everything."
+     ],
+     [
+      "I took a wrong turn.",
+      "Somewhere around my first move."
+     ],
+     [
+      "Okay. I'm making camp.",
+      "Wake me for the next restock."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Summit reached!",
+      "The view is great up here."
+     ],
+     [
+      "Strong legs, strong team.",
+      "Nature provides."
+     ],
+     [
+      "Sorry, the trail goes up.",
+      "You went down."
+     ],
+     [
+      "That was a nice little hike.",
+      "Thanks for the exercise."
+     ],
+     [
+      "Trailblazer!",
+      "You're welcome to follow my tracks."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:THEO",
+  "group": "Everyday trainers",
+  "name": "IT TECH THEO",
+  "title": "IT TECH · HAVE YOU TRIED RESTARTING IT",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-theo-vs.jpg",
+   "face": "/rpg/a/crew-theo-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Have you tried turning your team off and on again?",
+      "Doesn't matter. You're still losing."
+     ],
+     [
+      "I have three tickets open right now.",
+      "You're the fourth."
+     ],
+     [
+      "I put a ticket in for this machine's restock.",
+      "It got approved. By me."
+     ],
+     [
+      "My laptop has twelve battle sims running.",
+      "All of them say I win."
+     ],
+     [
+      "Okay, user.",
+      "Let's troubleshoot your battle skills."
+     ],
+     [
+      "Ping me when you're ready.",
+      "...Never mind, I can see you're ready."
+     ],
+     [
+      "My phone has fourteen unread alerts.",
+      "None of them are as urgent as this."
+     ],
+     [
+      "Your team looks unpatched.",
+      "Let me run a quick audit."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Blue screen.",
+      "Full blue screen."
+     ],
+     [
+      "That's a hardware problem.",
+      "My hardware. It's broken."
+     ],
+     [
+      "Closing ticket as: user error.",
+      "The user is me."
+     ],
+     [
+      "I need to reboot.",
+      "Mentally."
+     ],
+     [
+      "GG.",
+      "I'll be in the server room. Crying."
+     ],
+     [
+      "Patch notes:",
+      "Theo lost. Fixes coming soon."
+     ],
+     [
+      "Escalating to tier two.",
+      "Tier two is also me. Crying."
+     ],
+     [
+      "The server's down.",
+      "So am I."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Resolved!",
+      "Please rate your experience."
+     ],
+     [
+      "Have you tried being better?",
+      "Just a suggestion."
+     ],
+     [
+      "Problem solved.",
+      "The problem was you."
+     ],
+     [
+      "Update complete.",
+      "You have been uninstalled."
+     ],
+     [
+      "Ticket closed.",
+      "Thank you for contacting IT."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:MANNY",
+  "group": "Everyday trainers",
+  "name": "LINE COOK MANNY",
+  "title": "LINE COOK · BETWEEN TICKETS",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-manny-vs.jpg",
+   "face": "/rpg/a/crew-manny-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Behind!",
+      "...I mean, in front of. The machine. Mine."
+     ],
+     [
+      "Ten minutes before dinner rush.",
+      "Plenty of time to cook you."
+     ],
+     [
+      "Yes, chef!",
+      "Sorry. Habit. Let's battle."
+     ],
+     [
+      "Everything I touch gets seared.",
+      "You're next on the grill."
+     ],
+     [
+      "I've got tickets stacked to the ceiling.",
+      "You can wait your turn. Or battle."
+     ],
+     [
+      "Mise en place: done.",
+      "Battle: firing now."
+     ],
+     [
+      "Flat-top's hot, apron's on.",
+      "You're the special of the day."
+     ],
+     [
+      "I've got sauce on my shirt and fire in my heart.",
+      "Fire it up."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Eighty-six my winning streak.",
+      "It's gone."
+     ],
+     [
+      "Overcooked it.",
+      "Way overcooked it."
+     ],
+     [
+      "Chef is going to yell at me.",
+      "Not for this. He'll find something."
+     ],
+     [
+      "That one burned.",
+      "Like the garlic I forgot this morning."
+     ],
+     [
+      "Okay. Back to the line.",
+      "Twelve covers waiting."
+     ],
+     [
+      "Chef's kiss. Honestly.",
+      "Come by the kitchen, I owe you a plate."
+     ],
+     [
+      "Kitchen nightmare.",
+      "Mine."
+     ],
+     [
+      "Somebody 86 me.",
+      "I mean it this time."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Order up!",
+      "One loss, extra crispy."
+     ],
+     [
+      "Cooked!",
+      "Well done. You, I mean."
+     ],
+     [
+      "Hot pan, hotter hands!",
+      "That's how we do it."
+     ],
+     [
+      "Served!",
+      "Back of the line, please."
+     ],
+     [
+      "Plated and garnished.",
+      "Chef's choice: me."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:ROXY",
+  "group": "Everyday trainers",
+  "name": "FIGHT FAN ROXY",
+  "title": "FIGHT FAN · FIGHT NIGHT",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-roxy-vs.jpg",
+   "face": "/rpg/a/crew-roxy-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "It's fight night!",
+      "And you're on the undercard."
+     ],
+     [
+      "I've watched every main event this year.",
+      "I know a knockout when I see one."
+     ],
+     [
+      "Gloves on.",
+      "Let's touch Pokémon and go."
+     ],
+     [
+      "Round one. Ding ding!",
+      "Hope you've been training."
+     ],
+     [
+      "I've got a tag-team breakdown on my phone.",
+      "You look like a first-round finish."
+     ],
+     [
+      "Don't tap out early.",
+      "I want my money's worth."
+     ],
+     [
+      "I bought ringside seats for this.",
+      "Front row to your loss."
+     ],
+     [
+      "Let's hear it for the challenger!",
+      "...Boo. Okay. Let's go."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Robbery!",
+      "The judges were paid off!"
+     ],
+     [
+      "Okay. That was a clean finish.",
+      "I respect it."
+     ],
+     [
+      "Split decision.",
+      "I'm calling it a split decision."
+     ],
+     [
+      "I need a rematch.",
+      "Five rounds this time."
+     ],
+     [
+      "Somebody get me an ice pack.",
+      "And my sports drink. Wait, I spilled it."
+     ],
+     [
+      "I'm going to the after-party.",
+      "To be sad there."
+     ],
+     [
+      "I need to watch the replay.",
+      "In slow motion. Many times."
+     ],
+     [
+      "Somebody throw in the towel.",
+      "Mine. I mean, mine."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "KNOCKOUT!",
+      "And the crowd goes WILD!"
+     ],
+     [
+      "Still undefeated!",
+      "In my head, anyway."
+     ],
+     [
+      "Flawless victory!",
+      "Wrong game. Still true."
+     ],
+     [
+      "Tap, tap, tap!",
+      "That's you tapping out."
+     ],
+     [
+      "And STILL!",
+      "Champion of the vending machine!"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:LUNA",
+  "group": "Everyday trainers",
+  "name": "PIRATE FAN LUNA",
+  "title": "ANIME FAN · PIRATE ERA",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-luna-vs.jpg",
+   "face": "/rpg/a/crew-luna-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I'm going to be Queen of the Vending Machine!",
+      "Starting with you!"
+     ],
+     [
+      "My nakama are counting on me.",
+      "That's crew. Look it up."
+     ],
+     [
+      "There's treasure in this machine.",
+      "I can feel it in my straw hat."
+     ],
+     [
+      "I set sail at dawn for this restock.",
+      "Well, I took the bus. Same thing."
+     ],
+     [
+      "I've got two booster packs and a dream.",
+      "And a battle. Ready?"
+     ],
+     [
+      "I'll fight for my friends!",
+      "...And for the alt-art. Mostly the alt-art."
+     ],
+     [
+      "Gum-gum... battle!",
+      "Okay, that's not a real move. Yet."
+     ],
+     [
+      "I read three hundred chapters last night.",
+      "I'm fully powered up."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Waaah!",
+      "My whole arc is ruined!"
+     ],
+     [
+      "It's okay!",
+      "Every great hero loses before the time skip."
+     ],
+     [
+      "I need to train for two years.",
+      "Then I'll be back."
+     ],
+     [
+      "Okay. You're strong.",
+      "Want to join my crew? We have snacks."
+     ],
+     [
+      "My packs... my beautiful packs...",
+      "I'll get them next episode."
+     ],
+     [
+      "Not crying!",
+      "It's sea spray. Obviously."
+     ],
+     [
+      "To be continued...",
+      "Next episode: Luna's revenge!"
+     ],
+     [
+      "My bounty just went down.",
+      "Way down."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Shishishi!",
+      "Victory to the crew!"
+     ],
+     [
+      "Set sail!",
+      "Next stop: the next restock!"
+     ],
+     [
+      "Treasure secured!",
+      "X marks the spot."
+     ],
+     [
+      "That's the power of friendship!",
+      "And good type matchups."
+     ],
+     [
+      "King of the pirates!",
+      "Queen. Queen of the pirates!"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:JAY",
+  "group": "Everyday trainers",
+  "name": "SNEAKERHEAD JAY",
+  "title": "SNEAKERHEAD · RELEASE DAY",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-jay-vs.jpg",
+   "face": "/rpg/a/crew-jay-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Careful. These are deadstock.",
+      "Don't scuff them."
+     ],
+     [
+      "I camped out for these shoes.",
+      "I'll camp out for this restock too."
+     ],
+     [
+      "Took an L on the raffle this morning.",
+      "I'm not taking another one."
+     ],
+     [
+      "These are grails, bro.",
+      "Size ten. Never worn. Until today."
+     ],
+     [
+      "Release day energy!",
+      "Let's run it."
+     ],
+     [
+      "I've got the bot running for the next drop.",
+      "Meanwhile, you and me."
+     ],
+     [
+      "Don't step on my shoes.",
+      "That's rule number one."
+     ],
+     [
+      "I checked the restock calendar twice.",
+      "Today's the drop. Mine."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Creased.",
+      "My shoes AND my pride."
+     ],
+     [
+      "Took the L.",
+      "The big L."
+     ],
+     [
+      "That's resale value I'll never see.",
+      "Pain."
+     ],
+     [
+      "Clean. Real clean.",
+      "Nice kicks, by the way."
+     ],
+     [
+      "I need to sit with my boxes.",
+      "They understand me."
+     ],
+     [
+      "Back to the queue.",
+      "There is always another queue."
+     ],
+     [
+      "Bricked.",
+      "This whole day is bricked."
+     ],
+     [
+      "I'm going back to resale.",
+      "At least there I know the prices."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "W!",
+      "Big W."
+     ],
+     [
+      "Cop, not drop.",
+      "That's me. I copped."
+     ],
+     [
+      "Fresh out the box!",
+      "And fresh off a win."
+     ],
+     [
+      "Can't touch this drip.",
+      "Or my team."
+     ],
+     [
+      "Laced up and locked in.",
+      "Too fresh for you."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:LOLO",
+  "group": "Everyday trainers",
+  "name": "LOLO BEN",
+  "title": "GRANDPA · LUCKY SCRATCHERS",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-lolo-vs.jpg",
+   "face": "/rpg/a/crew-lolo-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Ay, apo! You're so tall now.",
+      "Come, battle your Lolo."
+     ],
+     [
+      "I won five dollars on a scratcher today.",
+      "That's a lucky day. Lucky for me."
+     ],
+     [
+      "I've been buying lucky tickets for fifty years.",
+      "Today, I'm buying packs."
+     ],
+     [
+      "Have you eaten?",
+      "Battle first. Then you eat."
+     ],
+     [
+      "My grandkids say these cards are valuable.",
+      "Let's see what's in this machine."
+     ],
+     [
+      "My knees are old.",
+      "My Pokémon are not."
+     ],
+     [
+      "In my day, we didn't have packs.",
+      "We had marbles. Same rules. Battle!"
+     ],
+     [
+      "Apo, carry my bag for me after.",
+      "But first, we battle."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Ay, nako.",
+      "Not my lucky day after all."
+     ],
+     [
+      "You beat your Lolo!",
+      "I'm so proud. Also a little sad."
+     ],
+     [
+      "Sige, sige.",
+      "I'll go back to my scratchers."
+     ],
+     [
+      "Good battle, apo.",
+      "Now go home and eat something."
+     ],
+     [
+      "Lost again.",
+      "Don't tell your Lola."
+     ],
+     [
+      "My luck ran out.",
+      "It'll come back. It always comes back."
+     ],
+     [
+      "Lola will laugh at me.",
+      "She always does."
+     ],
+     [
+      "Ah, well.",
+      "Win some, lose some. Mostly lose, today."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Lucky number seven!",
+      "Lolo wins!"
+     ],
+     [
+      "Respect your elders, apo.",
+      "Ha!"
+     ],
+     [
+      "Fifty years of luck.",
+      "Can't beat that."
+     ],
+     [
+      "Jackpot!",
+      "Now come, I buy you merienda."
+     ],
+     [
+      "Lolo still has it!",
+      "Even with these old knees."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:CODY",
+  "group": "Everyday trainers",
+  "name": "BREAKER CODY",
+  "title": "SPORTS CARDS · PSA TEN OR BUST",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-cody-vs.jpg",
+   "face": "/rpg/a/crew-cody-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Rookie card, PSA ten.",
+      "Want to see it? Battle me first."
+     ],
+     [
+      "I break boxes on stream every Sunday.",
+      "Today I break you."
+     ],
+     [
+      "Pokémon, sports, whatever.",
+      "If it's slabbed, it's mine."
+     ],
+     [
+      "Game day!",
+      "And I always win on game day."
+     ],
+     [
+      "I've got a binder of all-stars.",
+      "And a team of them, too."
+     ],
+     [
+      "My grading submissions are back.",
+      "Everything's a ten. Like this battle's going to be."
+     ],
+     [
+      "I've got a box break at three.",
+      "You're my warm-up."
+     ],
+     [
+      "Rookie season?",
+      "Mine was fifteen years ago. Let's go."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "That's a PSA one.",
+      "Poor condition. Like me."
+     ],
+     [
+      "Fumbled.",
+      "Right at the goal line."
+     ],
+     [
+      "Bench me, coach.",
+      "I'm done for today."
+     ],
+     [
+      "Off-season starts now.",
+      "I'll be back next year."
+     ],
+     [
+      "Good game, good game.",
+      "Want to trade? I have doubles of everything."
+     ],
+     [
+      "I'm going to need a timeout.",
+      "Several timeouts."
+     ],
+     [
+      "Traded to the bench.",
+      "Mid-season."
+     ],
+     [
+      "That card's going back in the sleeve.",
+      "Along with my feelings."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Touchdown!",
+      "Spike the Poké Ball!"
+     ],
+     [
+      "Gem mint victory.",
+      "Grade ten."
+     ],
+     [
+      "Hall of fame material.",
+      "Me, I mean."
+     ],
+     [
+      "Hear that roar?",
+      "The crowd is me."
+     ],
+     [
+      "MVP!",
+      "Most Valuable Pokémon trainer."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:MAX",
+  "group": "Everyday trainers",
+  "name": "COMIC MAX",
+  "title": "COMEDIAN · WORKING ON MY TIGHT FIVE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-max-vs.jpg",
+   "face": "/rpg/a/crew-max-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "What's the deal with vending machines?",
+      "No, seriously. Battle me and I'll tell you."
+     ],
+     [
+      "I have a set tonight.",
+      "You're my warm-up crowd."
+     ],
+     [
+      "A trainer walks into a vending machine...",
+      "And then they lose. That's the joke."
+     ],
+     [
+      "Is this thing on?",
+      "Oh, it's a battle. Great."
+     ],
+     [
+      "Tough crowd. Tough machine.",
+      "Let's see how tough you are."
+     ],
+     [
+      "I bombed at the open mic last night.",
+      "I'm not bombing twice in a row."
+     ],
+     [
+      "My therapist said to try new things.",
+      "So: battling strangers. Here we go."
+     ],
+     [
+      "I'm workshopping a bit about you.",
+      "It's mostly about you losing."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "I bombed.",
+      "Again. Twice in two days."
+     ],
+     [
+      "Okay, that one didn't land.",
+      "I'm cutting it from the set."
+     ],
+     [
+      "You've been a great audience.",
+      "Tip your waiter."
+     ],
+     [
+      "Wow. Tough crowd.",
+      "The toughest."
+     ],
+     [
+      "I'll workshop it.",
+      "The battle. And my whole life."
+     ],
+     [
+      "That's going in my sad bit.",
+      "Thanks for the material."
+     ],
+     [
+      "Heckled by a vending machine crowd.",
+      "New low."
+     ],
+     [
+      "That's my closer, and it flopped.",
+      "Goodnight, everybody."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Killed it!",
+      "And I'm here all week!"
+     ],
+     [
+      "Ba-dum-tss!",
+      "That's your loss, folks."
+     ],
+     [
+      "Standing ovation!",
+      "Okay, it's just me standing."
+     ],
+     [
+      "Thank you, thank you!",
+      "Don't forget to like and follow."
+     ],
+     [
+      "Laugh track, please!",
+      "Ha. Ha. Ha."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:KEI",
+  "group": "Everyday trainers",
+  "name": "RACER KEI",
+  "title": "STREET RACER · NIGHT RUN",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-kei-vs.jpg",
+   "face": "/rpg/a/crew-kei-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I deliver tofu at four in the morning.",
+      "I can deliver a beating at noon."
+     ],
+     [
+      "Mountain pass, five a.m.",
+      "Vending machine, right now."
+     ],
+     [
+      "My car has 300,000 miles on it.",
+      "Still faster than you."
+     ],
+     [
+      "Keys are in my pocket.",
+      "Engine's still warm. Let's race."
+     ],
+     [
+      "Ever drifted a hairpin?",
+      "That's what this battle's going to feel like."
+     ],
+     [
+      "They call me the ghost of the pass.",
+      "Because you won't see me coming."
+     ],
+     [
+      "My car's idling outside.",
+      "Engines like it when I win fast."
+     ],
+     [
+      "I take this corner every night.",
+      "I know every line. Including yours."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Spun out.",
+      "On the last corner, too."
+     ],
+     [
+      "I need new tires.",
+      "And a new team."
+     ],
+     [
+      "That's my first loss on this road.",
+      "I won't forget it."
+     ],
+     [
+      "Okay. You're fast.",
+      "Faster than me. For now."
+     ],
+     [
+      "I'm going to sit here a while.",
+      "And think about my racing line."
+     ],
+     [
+      "Engine blown.",
+      "Calling a tow truck. For my pride."
+     ],
+     [
+      "I'm out of gas.",
+      "Literally and emotionally."
+     ],
+     [
+      "Lost the lead on the last stretch.",
+      "Classic Kei."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Drifted right past you!",
+      "See you at the finish."
+     ],
+     [
+      "Never lost on this road.",
+      "And today wasn't the day."
+     ],
+     [
+      "Full throttle!",
+      "Couldn't keep up, huh?"
+     ],
+     [
+      "Eat my exhaust.",
+      "Respectfully."
+     ],
+     [
+      "Checkered flag.",
+      "Mine, as usual."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "crew:BENJI",
+  "group": "Everyday trainers",
+  "name": "KID BENJI",
+  "title": "TRADE-UP KID · ONE MORE TRADE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-benji-vs.jpg",
+   "face": "/rpg/a/crew-benji-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "I started with one common card.",
+      "Now I have a whole binder. Next: your packs!"
+     ],
+     [
+      "Want to trade?",
+      "No? Then we battle!"
+     ],
+     [
+      "I'm doing the trade-up challenge.",
+      "Step twelve: beat you."
+     ],
+     [
+      "Look at my binder! Look at it!",
+      "Okay, now battle me."
+     ],
+     [
+      "I traded a sticker for a holo.",
+      "I'm unstoppable."
+     ],
+     [
+      "My mom says I have one hour.",
+      "That's plenty!"
+     ],
+     [
+      "I've got a trade list on my phone.",
+      "You're not on it. You're on my battle list!"
+     ],
+     [
+      "My friends dared me to battle you.",
+      "They're watching. Don't make me look bad!"
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Aww, man!",
+      "That wasn't a fair trade!"
+     ],
+     [
+      "I'm telling my mom.",
+      "...Not about losing. About how cool you are."
+     ],
+     [
+      "Fine, fine.",
+      "I'll trade you a rematch for a pack?"
+     ],
+     [
+      "My binder still looks cool.",
+      "Right?"
+     ],
+     [
+      "Back to step eleven.",
+      "Nooooo."
+     ],
+     [
+      "You're really good!",
+      "Can I have your autograph?"
+     ],
+     [
+      "My friends saw that.",
+      "Ugh, they're never going to let me forget it."
+     ],
+     [
+      "Aw. I thought I had you.",
+      "Like, really thought."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "YES! I WON!",
+      "Wait till I tell everyone at school!"
+     ],
+     [
+      "Best trade ever!",
+      "I traded nothing for a win!"
+     ],
+     [
+      "Step twelve: complete!",
+      "On to step thirteen!"
+     ],
+     [
+      "I told you I was good!",
+      "Mom! Did you see that?"
+     ],
+     [
+      "High five!",
+      "Up top! Too slow!"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "key": "drawn",
+  "group": "Everyday trainers",
+  "name": "REGULARS (DRAWN CHARACTERS)",
+  "title": "REGULAR · AT THE VVM",
+  "editTitle": true,
+  "art": {
+   "vs": null,
+   "face": null
+  },
+  "note": "Every drawn character nobody has picked as their picture says these, dressed as an everyday trainer.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Oh! You're here for the restock too?",
+      "Then you know how this goes. Let's battle."
+     ],
+     [
+      "I've been waiting by this machine all morning.",
+      "I'm not giving up my spot now."
+     ],
+     [
+      "Nice to meet you!",
+      "Now let's see what your team can do."
+     ],
+     [
+      "I come here every week.",
+      "First time someone's tried to cut in, though."
+     ],
+     [
+      "They say the next pack's a good one.",
+      "I'd like to be the one who opens it."
+     ],
+     [
+      "A battle first? Sure.",
+      "Winner gets the machine."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Wow, okay. You're good.",
+      "The machine is all yours."
+     ],
+     [
+      "That didn't go how I pictured it.",
+      "Good battle, though."
+     ],
+     [
+      "I'll come back after the next restock.",
+      "Save me a pack?"
+     ],
+     [
+      "You earned that.",
+      "I'll be cheering from the side."
+     ],
+     [
+      "Well, that's my morning.",
+      "Next time I'm bringing snacks AND a better team."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "Ha! That was close.",
+      "Better luck next restock!"
+     ],
+     [
+      "Good try!",
+      "But this machine's mine today."
+     ],
+     [
+      "Phew. I thought I had you.",
+      "...And I did!"
+     ],
+     [
+      "Don't worry, it happens.",
+      "Come back after a rest."
+     ]
+    ]
+   },
+   {
+    "id": "solo",
+    "label": "Alone with two Pokémon",
+    "section": null,
+    "value": [
+     [
+      "Two at once? Okay!",
+      "Let's see if I can keep up."
+     ],
+     [
+      "I've got two with me.",
+      "Might as well use them both."
+     ]
+    ]
+   },
+   {
+    "id": "team",
+    "label": "Teaming up with you",
+    "section": null,
+    "value": [
+     "A team-up! Great, stand next to me.",
+     "Two of us? This machine doesn't stand a chance."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "rival",
+  "group": "Rival Alex",
+  "name": "RIVAL ALEX",
+  "title": "RIVAL",
+  "editTitle": false,
+  "art": {
+   "vs": "/rpg/a/rival-1-vs.jpg",
+   "face": "/rpg/a/rival-1-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "kj1_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 1",
+    "value": [
+     "Hey! Remember me? I handed you your first Potions.",
+     "You've got a badge now. So do I. Let's see which of us is getting better faster."
+    ]
+   },
+   {
+    "id": "kj1_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 1",
+    "value": [
+     "Ha! Okay, okay. You're getting good.",
+     "Porygon and I will be ready next time. Count on it."
+    ]
+   },
+   {
+    "id": "kj1_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 1",
+    "value": [
+     "Not bad! But Porygon's been studying you.",
+     "Go heal up. I'll be around."
+    ]
+   },
+   {
+    "id": "kj2_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 2",
+    "value": [
+     "Three badges? Same. I've been keeping count.",
+     "I rebuilt my whole team around Porygon. Let me show you what it can do now."
+    ]
+   },
+   {
+    "id": "kj2_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 2",
+    "value": [
+     "You read every move. How?",
+     "...I need to rethink the whole setup."
+    ]
+   },
+   {
+    "id": "kj2_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 2",
+    "value": [
+     "See? The new setup works.",
+     "Don't fall behind now. That'd be boring."
+    ]
+   },
+   {
+    "id": "kj3_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 3",
+    "value": [
+     "Five badges. You're keeping up. I hate that.",
+     "Staryu evolved last night. Let's see you handle the full lineup."
+    ]
+   },
+   {
+    "id": "kj3_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 3",
+    "value": [
+     "Again?! I ran every matchup. Every single one.",
+     "...Fine. There's an upgrade I've been putting off. Not anymore."
+    ]
+   },
+   {
+    "id": "kj3_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 3",
+    "value": [
+     "Told you. Every matchup.",
+     "Keep training. I want you at your best when I win."
+    ]
+   },
+   {
+    "id": "kj4_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 4",
+    "value": [
+     "You noticed. Porygon's different now. I installed the UPGRADE.",
+     "Friends? We were. Now you're just the number I have to beat."
+    ]
+   },
+   {
+    "id": "kj4_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 4",
+    "value": [
+     "...That doesn't make sense. The numbers were on my side.",
+     "I'll find what's missing. Whatever it takes."
+    ]
+   },
+   {
+    "id": "kj4_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 4",
+    "value": [
+     "The upgrade works. You don't.",
+     "Go home. The machine's mine today."
+    ]
+   },
+   {
+    "id": "kj5_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 5",
+    "value": [
+     "Champion. And? Lance was a pushover for me.",
+     "I won't let you or those Team Unemployed freaks hog all the Kanto machines."
+    ]
+   },
+   {
+    "id": "kj5_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 5",
+    "value": [
+     "…Stay out of my way, scalper.",
+     "I won't let you bully the trainers here too."
+    ]
+   },
+   {
+    "id": "kj5_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 5",
+    "value": [
+     "Champion of what, exactly?",
+     "Go back to your badges."
+    ]
+   },
+   {
+    "id": "kj6_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 6",
+    "value": [
+     "You're better off vending with Paul and Herb. Do you even like Pokémon?",
+     "Porygon-Z and I rewrote everything since last time. Let's see if it was enough."
+    ]
+   },
+   {
+    "id": "kj6_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 6",
+    "value": [
+     "I won't let the other trainers down…",
+     "There's one more thing. Something I found in a lab outside Cerulean. Next time, the last time."
+    ]
+   },
+   {
+    "id": "kj6_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 6",
+    "value": [
+     "Go back to Johto.",
+     "Come back when you can actually beat us."
+    ]
+   },
+   {
+    "id": "kj7_intro",
+    "label": "Before the battle",
+    "section": "Johto & Kanto battle 7",
+    "value": [
+     "Your story ends here.",
+     "I brought something back from that lab. Get through the rest of my team, and you'll meet it."
+    ]
+   },
+   {
+    "id": "kj7_outro",
+    "label": "When they lose",
+    "section": "Johto & Kanto battle 7",
+    "value": [
+     "Hmm, maybe I had the wrong idea about you. You're not a scalper.",
+     "Thanks for not letting me win the wrong way. See you around, Champion."
+    ]
+   },
+   {
+    "id": "kj7_gloat",
+    "label": "When they win",
+    "section": "Johto & Kanto battle 7",
+    "value": [
+     "I won... and you made me earn every inch of it.",
+     "Rest up. I want the real you for the rematch."
+    ]
+   },
+   {
+    "id": "again1",
+    "label": "Rematch (look 1)",
+    "section": "Johto & Kanto rematches",
+    "value": [
+     "Back for more? Good.",
+     "Round two. Same stakes."
+    ]
+   },
+   {
+    "id": "again2",
+    "label": "Rematch (look 2)",
+    "section": "Johto & Kanto rematches",
+    "value": [
+     "You came back. Predictable.",
+     "The result will be too."
+    ]
+   },
+   {
+    "id": "again3",
+    "label": "Rematch (look 3)",
+    "section": "Johto & Kanto rematches",
+    "value": [
+     "You came back.",
+     "Then let's finish this properly."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "rival_hs",
+  "group": "Rival Alex",
+  "name": "FRIENDLY RIVAL ALEX",
+  "title": "FRIENDLY RIVAL · HOENN & SINNOH",
+  "editTitle": false,
+  "art": {
+   "vs": "/rpg/a/alex-hs-vs.jpg",
+   "face": "/rpg/a/alex-hs-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "hs1_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 1",
+    "value": [
+     "There you are! A badge in Hoenn already? Nice.",
+     "I started over too: Porygon's resting, and Gastly's my new partner. Let's see who's settling in faster."
+    ]
+   },
+   {
+    "id": "hs1_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 1",
+    "value": [
+     "Ha! You're a natural here too.",
+     "Hoenn's got plenty more. I'll catch you down the road."
+    ]
+   },
+   {
+    "id": "hs1_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 1",
+    "value": [
+     "Got you this time! Hoenn suits me.",
+     "Heal up. I'll be around for a rematch."
+    ]
+   },
+   {
+    "id": "hs1_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 1",
+    "value": [
+     "Back for another go? Good.",
+     "Same team. Let's see what you changed."
+    ]
+   },
+   {
+    "id": "hs2_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 2",
+    "value": [
+     "Four badges! Flannery had me sweating too.",
+     "My team's grown up since Rustboro. Friendly match, but I'm not holding back."
+    ]
+   },
+   {
+    "id": "hs2_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 2",
+    "value": [
+     "Okay, you win this round. Again.",
+     "Haunter and I are heading for Mossdeep. See you out there."
+    ]
+   },
+   {
+    "id": "hs2_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 2",
+    "value": [
+     "Ha! The new lineup works.",
+     "Go heal up. I'll be nearby for a rematch."
+    ]
+   },
+   {
+    "id": "hs2_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 2",
+    "value": [
+     "Round two? I was hoping so.",
+     "Same lineup. Show me what you've got."
+    ]
+   },
+   {
+    "id": "hs3_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 3",
+    "value": [
+     "Eight badges. The Hoenn League is right there.",
+     "One last friendly match before we both take it on. Everything I've got."
+    ]
+   },
+   {
+    "id": "hs3_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 3",
+    "value": [
+     "That's it. You're ready for the League.",
+     "Go show Wallace what you showed me. I'll be cheering. Mostly."
+    ]
+   },
+   {
+    "id": "hs3_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 3",
+    "value": [
+     "Not yet! The League won't go easy either.",
+     "Heal up. I'll wait right here for the rematch."
+    ]
+   },
+   {
+    "id": "hs3_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 3",
+    "value": [
+     "Back already? Good.",
+     "Let's see if you're ready for the League this time."
+    ]
+   },
+   {
+    "id": "hs4_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 4",
+    "value": [
+     "Hoenn Champion! I knew it. Sinnoh next, right?",
+     "Then you'll have to get past me first. Gengar's been dying to meet you."
+    ]
+   },
+   {
+    "id": "hs4_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 4",
+    "value": [
+     "Champion of Hoenn, and still beating me. Fair's fair.",
+     "Go on, Sinnoh's waiting. I'll be right behind you."
+    ]
+   },
+   {
+    "id": "hs4_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 4",
+    "value": [
+     "Ha! Even a Champion has an off day.",
+     "Heal up. I'll be here when you want it back."
+    ]
+   },
+   {
+    "id": "hs4_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 4",
+    "value": [
+     "The Champion returns!",
+     "Same team. Let's settle it."
+    ]
+   },
+   {
+    "id": "hs5_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 5",
+    "value": [
+     "Four Sinnoh badges already? I'm only one behind!",
+     "Magnezone evolved at Mt. Coronet. Let's see who's really ahead."
+    ]
+   },
+   {
+    "id": "hs5_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 5",
+    "value": [
+     "Okay, okay. Still ahead of me.",
+     "Pastoria's swamp was worth it, though. I'll catch up. Watch me."
+    ]
+   },
+   {
+    "id": "hs5_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 5",
+    "value": [
+     "Ha! Caught up and passed you.",
+     "Go heal up. I'll be around for a rematch."
+    ]
+   },
+   {
+    "id": "hs5_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 5",
+    "value": [
+     "Back for more? Me too.",
+     "Same team. Let's see who's ahead now."
+    ]
+   },
+   {
+    "id": "hs6_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 6",
+    "value": [
+     "All eight Sinnoh badges. Same as me, for once!",
+     "Before the League, one more. Gengar's been training for this since Gastly."
+    ]
+   },
+   {
+    "id": "hs6_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 6",
+    "value": [
+     "Salute to you. You've earned the League.",
+     "Go show Cynthia. I'll be right behind you, as always."
+    ]
+   },
+   {
+    "id": "hs6_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 6",
+    "value": [
+     "Ha! The League will have to wait.",
+     "Heal up. I'll be right here for the rematch."
+    ]
+   },
+   {
+    "id": "hs6_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 6",
+    "value": [
+     "One more before the League?",
+     "Same team. Let's finish it."
+    ]
+   },
+   {
+    "id": "hs7_intro",
+    "label": "Before the battle",
+    "section": "Hoenn & Sinnoh battle 7",
+    "value": [
+     "Champion of Hoenn and Sinnoh. I watched the whole thing.",
+     "No League left to get ready for. This one's just for us. Full power."
+    ]
+   },
+   {
+    "id": "hs7_outro",
+    "label": "When they lose",
+    "section": "Hoenn & Sinnoh battle 7",
+    "value": [
+     "Two regions, and you're still ahead of me.",
+     "I'll keep training. One day I'll be the one waiting at the top."
+    ]
+   },
+   {
+    "id": "hs7_gloat",
+    "label": "When they win",
+    "section": "Hoenn & Sinnoh battle 7",
+    "value": [
+     "Ha! Even a double Champion can lose to me.",
+     "Heal up. I'm not going anywhere."
+    ]
+   },
+   {
+    "id": "hs7_again",
+    "label": "Rematch",
+    "section": "Hoenn & Sinnoh battle 7",
+    "value": [
+     "Back for the rematch, Champ?",
+     "Same team. Let's go all out again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_0",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER FALKNER",
+  "title": "VIOLET CITY GYM · FLYING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-falkner-vs.jpg",
+   "face": "/rpg/a/gym-falkner-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Falkner, Violet City's Gym Leader. You summoned me to a vending machine?",
+     "Fine. My birds don't care where they fly. Show me you can keep up with them!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "You grounded my birds... Not bad. Not bad at all.",
+     "This is yours now: the ZEPHYR BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Too slow. The wind was on our side.",
+     "Come back when you can read the sky."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_1",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER BUGSY",
+  "title": "AZALEA TOWN GYM · BUG TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-bugsy-vs.jpg",
+   "face": "/rpg/a/gym-bugsy-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Bugsy! I study bug Pokémon, and I've got notes on every one of yours.",
+     "Let's see if my research holds up. Ready?"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Huh! That's going straight in my notebook.",
+     "You earned it. Here, take the HIVE BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "My research says I win this one!",
+     "Keep studying. You were close."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_2",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER WHITNEY",
+  "title": "GOLDENROD CITY GYM · NORMAL TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-whitney-vs.jpg",
+   "face": "/rpg/a/gym-whitney-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Whitney! Isn't my Miltank the cutest?",
+     "Don't let that fool you, though. We play to win!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "No fair! You weren't supposed to win!",
+     "...Ugh, fine. Here's the PLAIN BADGE. Don't gloat."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Ha! Nobody stops Miltank.",
+     "Better luck next time, cutie!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_3",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER MORTY",
+  "title": "ECRUTEAK CITY GYM · GHOST TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-morty-vs.jpg",
+   "face": "/rpg/a/gym-morty-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Morty. I had a feeling someone would call on me today.",
+     "Let's see whether the future I saw was the right one."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "So that's how it goes. I didn't foresee this.",
+     "You have earned the FOG BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "I saw this ending before we began.",
+     "Your path isn't clear yet. Keep walking it."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_4",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER CHUCK",
+  "title": "CIANWOOD CITY GYM · FIGHTING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-chuck-vs.jpg",
+   "face": "/rpg/a/gym-chuck-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "HOOAH! I'm Chuck! My Pokémon and I train harder than anyone!",
+     "Let's see what you've got! No holding back!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "HOOAH... I lost?! What a fight!",
+     "You deserve this. The STORM BADGE is yours!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "HOOAH! More training for you!",
+     "Come back stronger, and we'll go again!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_5",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER JASMINE",
+  "title": "OLIVINE CITY GYM · STEEL TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-jasmine-vs.jpg",
+   "face": "/rpg/a/gym-jasmine-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "...Oh. Hello. I'm Jasmine. I use steel types.",
+     "...They're very sturdy. I hope you're ready."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...You were wonderful.",
+     "...Please take the MINERAL BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "...Sorry. Steel doesn't bend easily.",
+     "...Do come back again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_6",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER PRYCE",
+  "title": "MAHOGANY TOWN GYM · ICE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-pryce-vs.jpg",
+   "face": "/rpg/a/gym-pryce-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I am Pryce. I have trained ice Pokémon longer than you have been alive.",
+     "Patience and cold. Let us see if you have learned either."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hm. The ice gives way to you. I am impressed.",
+     "Take the GLACIER BADGE, young one."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "The cold is patient. You were not.",
+     "Warm up, and think on what went wrong."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_7",
+  "group": "Johto Gym Leaders",
+  "name": "GYM LEADER CLAIR",
+  "title": "BLACKTHORN CITY GYM · DRAGON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-clair-vs.jpg",
+   "face": "/rpg/a/gym-clair-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Clair. The best dragon trainer you'll ever meet.",
+     "You summoned me, so I hope you're not wasting my time."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...I lost? To you?",
+     "...Fine. The RISING BADGE. You've earned it, I suppose."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Of course. Dragons are the strongest.",
+     "Train more before you dare face me again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_8",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER BROCK",
+  "title": "PEWTER CITY GYM · ROCK TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-brock-vs.jpg",
+   "face": "/rpg/a/gym-brock-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Brock, Pewter City's Gym Leader. Rock types are all about grit.",
+     "You beat the Champion? Then my defense is the real test."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "My rock-hard defense... crumbled. That was great.",
+     "Here. The BOULDER BADGE. You've earned it."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Rock doesn't move. That's the whole point.",
+     "Work on your offense and come back."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_9",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER MISTY",
+  "title": "CERULEAN CITY GYM · WATER TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-misty-vs.jpg",
+   "face": "/rpg/a/gym-misty-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Misty, Cerulean City's Gym Leader. Water types, all the way.",
+     "Champion or not, I'm going to soak you!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ugh, you're good. Really good.",
+     "Fine! The CASCADE BADGE is yours."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Washed out! Told you so.",
+     "Go dry off and try again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_10",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER LT. SURGE",
+  "title": "VERMILION CITY GYM · ELECTRIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-lt_surge-vs.jpg",
+   "face": "/rpg/a/gym-lt_surge-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Lt. Surge, Vermilion City! Ten-hut! My Pokémon run on pure voltage!",
+     "Let's see if the Champion can take a shock!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Whoa! You're the real deal, kid!",
+     "The THUNDER BADGE. You earned every volt of it."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Zapped! That's how we do it in Vermilion!",
+     "Come back with something insulated!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_11",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER ERIKA",
+  "title": "CELADON CITY GYM · GRASS TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-erika-vs.jpg",
+   "face": "/rpg/a/gym-erika-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Oh... I must have dozed off. I'm Erika, of Celadon City.",
+     "I use grass types. Shall we begin? Gently, of course."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Oh my. You're very strong. I concede.",
+     "Please accept the RAINBOW BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "The flowers bloomed for me today.",
+     "Do come and visit the garden again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_12",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER JANINE",
+  "title": "FUCHSIA CITY GYM · POISON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-janine-vs.jpg",
+   "face": "/rpg/a/gym-janine-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Janine! My father Koga taught me everything about poison.",
+     "I'm a ninja too, you know. You won't see me coming!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Aww... Father warned me you were strong.",
+     "Here. The SOUL BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Ha! Father would be proud of that one!",
+     "Train harder. I'll be waiting in Fuchsia."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_13",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER SABRINA",
+  "title": "SAFFRON CITY GYM · PSYCHIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-sabrina-vs.jpg",
+   "face": "/rpg/a/gym-sabrina-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I am Sabrina. I knew you would summon me today.",
+     "I also know how this ends. Shall we confirm it?"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...That was not the future I saw.",
+     "The MARSH BADGE. Take it."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "As I foresaw.",
+     "Your future holds another try. Not yet a win."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_14",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER BLAINE",
+  "title": "CINNABAR ISLAND GYM · FIRE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-blaine-vs.jpg",
+   "face": "/rpg/a/gym-blaine-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Blaine! My gym burned down, so a vending machine will have to do!",
+     "Pop quiz: what melts a Champion? My fire types!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "I've burned out! What a battle!",
+     "You have earned the VOLCANO BADGE!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "The answer was my fire. Correct!",
+     "Study up and come back for a retake!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_15",
+  "group": "Kanto Gym Leaders",
+  "name": "GYM LEADER BLUE",
+  "title": "VIRIDIAN CITY GYM · EVERY TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-blue-vs.jpg",
+   "face": "/rpg/a/gym-blue-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "So you're the one who beat Lance. I'm Blue. I was Champion once, you know.",
+     "I've never gone easy on anyone. Don't expect me to start now."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...Heh. You're the real thing.",
+     "Take the EARTH BADGE. That's every gym there is. The Kanto League is next."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Too bad. I'm still the best there is.",
+     "Come back when you've caught up."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_16",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER ROXANNE",
+  "title": "RUSTBORO CITY GYM · ROCK TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-roxanne-vs.jpg",
+   "face": "/rpg/a/gym-roxanne-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Roxanne, Rustboro City's Gym Leader. I'd usually be teaching at the Trainers' School.",
+     "Lesson one: the basics of rock types. Shall we put what you know to the test?"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...I see. I still have much to learn.",
+     "Please take the STONE BADGE. You earned it."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "That was a fine lesson in defense.",
+     "Study your type matchups and try again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_17",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER BRAWLY",
+  "title": "DEWFORD TOWN GYM · FIGHTING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-brawly-vs.jpg",
+   "face": "/rpg/a/gym-brawly-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Brawly here! I was out riding the big waves. Now I'm riding yours!",
+     "Let's see if you can handle the surge!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Whoa, you wiped me out!",
+     "The KNUCKLE BADGE is yours. Hang loose!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Wiped out! Better luck next set.",
+     "Paddle back out when you're ready."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_18",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER WATTSON",
+  "title": "MAUVILLE CITY GYM · ELECTRIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-wattson-vs.jpg",
+   "face": "/rpg/a/gym-wattson-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Wahahahah! Wattson, Mauville City! A vending machine, eh? Plenty of current in one of those!",
+     "I'll give you a jolt you won't forget!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Wahahahah! Fine, I lost! What a shock!",
+     "Here's the DYNAMO BADGE!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Wahahahah! Too much voltage for you!",
+     "Come back once you're grounded."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_19",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER FLANNERY",
+  "title": "LAVARIDGE TOWN GYM · FIRE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-flannery-vs.jpg",
+   "face": "/rpg/a/gym-flannery-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Flannery! I only just became Lavaridge's Gym Leader, but don't you dare go easy on me!",
+     "My fire types will show you how hot it can get!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Oh... I guess I tried too hard.",
+     "Here, the HEAT BADGE. You earned it fair and square."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hah! Too hot to handle?",
+     "Cool off, then come back."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_20",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER NORMAN",
+  "title": "PETALBURG CITY GYM · NORMAL TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-norman-vs.jpg",
+   "face": "/rpg/a/gym-norman-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Norman, Petalburg's Gym Leader. I've heard a lot about you from the machine's regulars.",
+     "Let's see what you're made of. I won't hold back."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...I lost? You fought well.",
+     "Take the BALANCE BADGE. Wear it with pride."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Strength and patience. Remember that.",
+     "Come back when you're steadier."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_21",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER WINONA",
+  "title": "FORTREE CITY GYM · FLYING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-winona-vs.jpg",
+   "face": "/rpg/a/gym-winona-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Winona. My bird Pokémon and I have soared through every storm Fortree has seen.",
+     "Witness the elegant choreography of my birds!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Never before have I seen a trainer command Pokémon so gracefully.",
+     "In recognition of your prowess, the FEATHER BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "My birds dance on the wind. Yours fell.",
+     "Try again when you can fly with us."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_22",
+  "group": "Hoenn Gym Leaders",
+  "name": "LEADERS TATE & LIZA",
+  "title": "MOSSDEEP CITY GYM · PSYCHIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-tateliza-vs.jpg",
+   "face": "/rpg/a/gym-tateliza-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "\"Hehehe... We're Tate and Liza, the twin Leaders of Mossdeep!\"",
+     "\"We know what you're thinking: two minds against one. Shall we begin?\""
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "\"We... lost? Our minds were in perfect sync...\"",
+     "\"The MIND BADGE. Take it, from both of us.\""
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "\"Two minds beat one. We told you.\"",
+     "\"Come back when you can read us.\""
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_23",
+  "group": "Hoenn Gym Leaders",
+  "name": "GYM LEADER JUAN",
+  "title": "SOOTOPOLIS CITY GYM · WATER TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-juan-vs.jpg",
+   "face": "/rpg/a/gym-juan-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Ah, so you've come. I am Juan, Sootopolis's Gym Leader, and Wallace's mentor.",
+     "Behold the elegance of my water Pokémon, and their illusions!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ahahaha, excellent! You are a true artist.",
+     "Take the RAIN BADGE. The Hoenn League awaits."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "A splendid performance, but not yet a winning one.",
+     "Polish your art and return."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_24",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER ROARK",
+  "title": "OREBURGH CITY GYM · ROCK TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-roark-vs.jpg",
+   "face": "/rpg/a/gym-roark-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Roark, Oreburgh's Gym Leader. I came straight up from the mine for this!",
+     "Rock types dug out of the deepest seams. Let's see you crack them."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Well, I'll be. You dug deeper than me.",
+     "The COAL BADGE. Sinnoh's first, and yours."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Solid as bedrock. Told you.",
+     "Back to the mine with you. Try again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_25",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER GARDENIA",
+  "title": "ETERNA CITY GYM · GRASS TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-gardenia-vs.jpg",
+   "face": "/rpg/a/gym-gardenia-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Gardenia, Eterna City! Grass types are my thing. Love 'em!",
+     "My Pokémon are as tough as old trees. Let's go!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Wow, you're strong! My grass types got trimmed.",
+     "Take the FOREST BADGE. You earned it!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Ha! Nature always finds a way.",
+     "Grow a little more and come back."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_26",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER MAYLENE",
+  "title": "VEILSTONE CITY GYM · FIGHTING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-maylene-vs.jpg",
+   "face": "/rpg/a/gym-maylene-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Maylene. I wasn't sure I was right to lead Veilstone's gym... until I trained harder.",
+     "Now I'm sure. Fight me with everything you have!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...I lost. But I learned something.",
+     "Please, take the COBBLE BADGE."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Training never lies.",
+     "Toughen up, and come back."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_27",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER CRASHER WAKE",
+  "title": "PASTORIA CITY GYM · WATER TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-crasherwake-vs.jpg",
+   "face": "/rpg/a/gym-crasherwake-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Hahahaha! The masked wrestler of the waves, CRASHER WAKE, is here!",
+     "I'll flatten you like a tidal wave!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hah! That was one awesome match!",
+     "The FEN BADGE is yours! Wear it proudly!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Swept away by the wave! Hahaha!",
+     "Come back with sturdier legs!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_28",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER FANTINA",
+  "title": "HEARTHOME CITY GYM · GHOST TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-fantina-vs.jpg",
+   "face": "/rpg/a/gym-fantina-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bonjour! I am Fantina, of Hearthome. You have summoned me, oui?",
+     "My ghosts will dance circles around you!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Magnifique! You are very strong.",
+     "This RELIC BADGE, it is yours."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Ah, the ghosts, they win the dance!",
+     "Come back, and we dance again, oui?"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_29",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER BYRON",
+  "title": "CANALAVE CITY GYM · STEEL TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-byron-vs.jpg",
+   "face": "/rpg/a/gym-byron-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bwahahaha! I'm Byron, Roark's father, and Canalave's Gym Leader!",
+     "My steel types are harder than any rock. Bring it on!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Bwahahaha! You beat me fair and square!",
+     "Here, the MINE BADGE!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Steel always holds! Bwahaha!",
+     "Forge yourself harder and return."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_30",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER CANDICE",
+  "title": "SNOWPOINT CITY GYM · ICE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-candice-vs.jpg",
+   "face": "/rpg/a/gym-candice-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Candice, Snowpoint's Gym Leader! I'm all about diamond dust and focus!",
+     "Let's see if your focus holds up in a blizzard!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Wow! You're amazing! Totally focused!",
+     "The ICICLE BADGE is yours!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Brrr! You lost focus, didn't you?",
+     "Warm up and try again!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "gym_31",
+  "group": "Sinnoh Gym Leaders",
+  "name": "GYM LEADER VOLKNER",
+  "title": "SUNYSHORE CITY GYM · ELECTRIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-volkner-vs.jpg",
+   "face": "/rpg/a/gym-volkner-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Volkner. I'd almost given up on finding a challenger worth the trouble.",
+     "Show me a battle that makes my blood run hot."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...Now that's a battle. Thanks.",
+     "The BEACON BADGE. That's all eight of Sinnoh's. The Sinnoh League is next."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hm. Another one who couldn't keep up.",
+     "Come back when you can make me sweat."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "elite_will",
+  "group": "Johto Elite Four",
+  "name": "ELITE FOUR WILL",
+  "title": "ELITE FOUR · PSYCHIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-will-vs.jpg",
+   "face": "/rpg/a/gym-will-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Will, of the Elite Four. I've studied psychic power on every continent.",
+     "A vending machine summons me, and you expect to win? Let's see your mind."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...My psychic power, outmatched. Remarkable.",
+     "Go on. Koga is next, and he is far less polite."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Your thoughts were loud. I heard every move coming.",
+     "Clear your head before you try the League again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "elite_koga",
+  "group": "Johto Elite Four",
+  "name": "ELITE FOUR KOGA",
+  "title": "ELITE FOUR · POISON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-koga-vs.jpg",
+   "face": "/rpg/a/gym-koga-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Fwahahaha! Koga of the Elite Four. A ninja is never where you expect.",
+     "Poison and patience. You'll be tangled before you notice."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hmm... You saw through every technique. Well done.",
+     "Bruno is next. Mind your footing."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Fwahaha! Caught in the web, as planned.",
+     "Return when you can see what is hidden."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "elite_bruno",
+  "group": "Johto Elite Four",
+  "name": "ELITE FOUR BRUNO",
+  "title": "ELITE FOUR · FIGHTING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-bruno-vs.jpg",
+   "face": "/rpg/a/gym-bruno-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bruno of the Elite Four! My Pokémon and I train until the mountains crack!",
+     "No tricks. No excuses. Hit us with everything!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hah! Beaten fair and square. That was a real fight!",
+     "Karen is next. She's tougher than she looks."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "HAAH! Your guard was down!",
+     "Train your body, then come back!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "elite_karen",
+  "group": "Johto Elite Four",
+  "name": "ELITE FOUR KAREN",
+  "title": "ELITE FOUR · DARK TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-karen-vs.jpg",
+   "face": "/rpg/a/gym-karen-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Karen, of the Elite Four. I use dark types, and I raise them with love.",
+     "Strength is in how you treat your Pokémon. Show me yours."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Well, well. You really do care for your team.",
+     "Go on. The Champion is waiting for you."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Not bad, but not enough. Love them harder.",
+     "Come back when your team trusts you completely."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "elite_lance",
+  "group": "Johto Elite Four",
+  "name": "CHAMPION LANCE",
+  "title": "CHAMPION · DRAGON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-lance-vs.jpg",
+   "face": "/rpg/a/gym-lance-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I've been waiting. I'm Lance: the Champion, and a dragon master.",
+     "Four down in one go. Let's see if you can finish it."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...It's over. You're the new Champion of the Johto League.",
+     "Kanto's Gym Leaders will want to meet you. Go show them."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Dragons don't yield. Neither do I.",
+     "The Elite Four are waiting. Start again from Will."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kanto_lorelei",
+  "group": "Kanto League",
+  "name": "ELITE FOUR LORELEI",
+  "title": "KANTO ELITE FOUR · ICE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-lorelei-vs.jpg",
+   "face": "/rpg/a/gym-lorelei-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Lorelei, of the Kanto Elite Four. You came a long way to freeze.",
+     "My ice doesn't crack. Let's see if you do."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...You thawed every one of them.",
+     "Bruno is next. Warm up while you can."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Frozen solid. As I expected.",
+     "Come back when you can take the cold."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kanto_bruno",
+  "group": "Kanto League",
+  "name": "ELITE FOUR BRUNO",
+  "title": "KANTO ELITE FOUR · FIGHTING TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-bruno-vs.jpg",
+   "face": "/rpg/a/gym-bruno-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bruno again! A new team, the same fists!",
+     "I trained on Kanto's mountains for this. Show me you've grown too!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "HAAH! You have! Well fought!",
+     "Agatha is next. Keep your nerve."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Not yet! Train harder!",
+     "Come back stronger!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kanto_agatha",
+  "group": "Kanto League",
+  "name": "ELITE FOUR AGATHA",
+  "title": "KANTO ELITE FOUR · GHOST TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-agatha-vs.jpg",
+   "face": "/rpg/a/gym-agatha-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Agatha. I was battling before your parents were born.",
+     "Ghosts don't tire, child. Let's see how long you last."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hmph. Not bad for a youngster.",
+     "Lance is waiting. Go on, then."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Heh heh. Spooked, were you?",
+     "Run along home and rest."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kanto_lance",
+  "group": "Kanto League",
+  "name": "ELITE FOUR LANCE",
+  "title": "KANTO ELITE FOUR · DRAGON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-lance-vs.jpg",
+   "face": "/rpg/a/gym-lance-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "We meet again. Here, I'm the last of Kanto's Elite Four.",
+     "Beat me, and the road to Mt. Silver opens. Someone is waiting up there."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "You've earned it. Mt. Silver is open to you.",
+     "Red is at the top. Go. I want to know how it ends."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Dragons still rule here.",
+     "Start again from Lorelei."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kanto_red",
+  "group": "Kanto League",
+  "name": "POKéMON TRAINER RED",
+  "title": "MT. SILVER · THE LEGEND",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-red-vs.jpg",
+   "face": "/rpg/a/gym-red-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "…",
+     "…!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "…Be careful…",
+     "Another trainer came by… very powerful."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "…"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hoenn_sidney",
+  "group": "Hoenn League",
+  "name": "ELITE FOUR SIDNEY",
+  "title": "HOENN ELITE FOUR · DARK TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-sidney-vs.jpg",
+   "face": "/rpg/a/gym-sidney-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Sidney of the Elite Four. I like that look you're giving me.",
+     "I guess you'll give me a good match. Let's get to it!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Well, how do you like that? I lost!",
+     "Go on. Phoebe is next, and she's spooky."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hah! Better luck next time, kid.",
+     "Start again from me."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hoenn_phoebe",
+  "group": "Hoenn League",
+  "name": "ELITE FOUR PHOEBE",
+  "title": "HOENN ELITE FOUR · GHOST TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-phoebe-vs.jpg",
+   "face": "/rpg/a/gym-phoebe-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Ahahaha! I'm Phoebe of the Elite Four. I trained on Mt. Pyre, with the spirits.",
+     "Let's see if your Pokémon can see what mine can!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Oh, darn. I've gone and lost.",
+     "Glacia is next. Bundle up!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "The spirits were with me today!",
+     "Back to the start for you."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hoenn_glacia",
+  "group": "Hoenn League",
+  "name": "ELITE FOUR GLACIA",
+  "title": "HOENN ELITE FOUR · ICE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-glacia-vs.jpg",
+   "face": "/rpg/a/gym-glacia-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Welcome. I'm Glacia of the Elite Four. I came all the way to Hoenn for a battle worth having.",
+     "Let me test you with my ice, cold as it is."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "You and your Pokémon... how hot your spirits burn.",
+     "Drake awaits. He will not be so polite."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Frozen solid. As expected.",
+     "Thaw out and start again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hoenn_drake",
+  "group": "Hoenn League",
+  "name": "ELITE FOUR DRAKE",
+  "title": "HOENN ELITE FOUR · DRAGON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-drake-vs.jpg",
+   "face": "/rpg/a/gym-drake-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I am Drake, last of the Elite Four. Do you know what dragons need?",
+     "Then let me show you!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Superb. You have what it takes.",
+     "Go. The Champion is waiting."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Dragons are not tamed so easily.",
+     "Begin again from Sidney."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hoenn_wallace",
+  "group": "Hoenn League",
+  "name": "CHAMPION WALLACE",
+  "title": "HOENN CHAMPION · WATER TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-wallace-vs.jpg",
+   "face": "/rpg/a/gym-wallace-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Welcome. I'm Wallace, the Champion of the Hoenn League.",
+     "Let me show you the beauty of water Pokémon, and of a real battle."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...I, the Champion, fall in defeat. You're the Champion of Hoenn now.",
+     "Sinnoh's Gym Leaders will want to meet you. Go show them."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "A beautiful battle, but mine is the victory.",
+     "Start again from Sidney."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "hoenn_silver",
+  "group": "Hoenn League",
+  "name": "POKéMON TRAINER SILVER",
+  "title": "POKéMON LEAGUE · THE JOHTO RIVAL",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-silver-vs.jpg",
+   "face": "/rpg/a/gym-silver-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "...So you're the one who beat Wallace. I'm Silver. I came from Johto to see if it was luck.",
+     "I don't lose to weaklings anymore. Show me what you've got!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...Tch. You beat me fair and square.",
+     "Ethan said you'd be like this. Fine. I'll get stronger, and next time it's mine."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hmph. Just as I thought. Not strong enough.",
+     "Come back with another ticket. I'm not going anywhere."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sinnoh_aaron",
+  "group": "Sinnoh League",
+  "name": "ELITE FOUR AARON",
+  "title": "SINNOH ELITE FOUR · BUG TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-aaron-vs.jpg",
+   "face": "/rpg/a/gym-aaron-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Aaron of the Elite Four. I love bug Pokémon. They're as strong as any.",
+     "Let's see if you can handle them!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "I lost with the most beautiful and toughest of the bug Pokémon...",
+     "Bertha is next."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Bugs win again!",
+     "Start again from me."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sinnoh_bertha",
+  "group": "Sinnoh League",
+  "name": "ELITE FOUR BERTHA",
+  "title": "SINNOH ELITE FOUR · GROUND TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-bertha-vs.jpg",
+   "face": "/rpg/a/gym-bertha-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Well, would you look at that. I'm Bertha, of the Elite Four.",
+     "Ground types for you, dearie. They're sturdier than they look."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "You're quite something, youngster.",
+     "Flint is next. He runs hot."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hohoho. Back to the start, dearie.",
+     "Come see me again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sinnoh_flint",
+  "group": "Sinnoh League",
+  "name": "ELITE FOUR FLINT",
+  "title": "SINNOH ELITE FOUR · FIRE TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-flint-vs.jpg",
+   "face": "/rpg/a/gym-flint-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Flint of the Elite Four! My fire burns hotter than anything you've seen!",
+     "Let's light it up!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "You've got a fire of your own, I'll give you that.",
+     "...Keep going. Lucian is next."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Burned out already?",
+     "Rekindle that fire and try again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sinnoh_lucian",
+  "group": "Sinnoh League",
+  "name": "ELITE FOUR LUCIAN",
+  "title": "SINNOH ELITE FOUR · PSYCHIC TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-lucian-vs.jpg",
+   "face": "/rpg/a/gym-lucian-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Just a moment, please. I'm at a good part of my book.",
+     "...I'm Lucian of the Elite Four. Shall we?"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...The Champion awaits beyond this door.",
+     "Cynthia is stronger than anyone. Be ready."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Psychic power, in the end, prevails.",
+     "Return to the start, please."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sinnoh_cynthia",
+  "group": "Sinnoh League",
+  "name": "CHAMPION CYNTHIA",
+  "title": "SINNOH CHAMPION · DRAGON TYPE",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-cynthia-vs.jpg",
+   "face": "/rpg/a/gym-cynthia-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I'm Cynthia, Champion of the Sinnoh League. I've heard so much about you.",
+     "Pokémon battles bring out the best in us. Shall we find out who's better?"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "...Just a moment ago, you were the most powerful challenger. Now you're the Champion.",
+     "Hoenn and Sinnoh's Hall of Fame is yours."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "That was a wonderful battle. I'm sorry it had to end.",
+     "Start again from Aaron."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "sinnoh_ethan",
+  "group": "Sinnoh League",
+  "name": "POKéMON TRAINER ETHAN",
+  "title": "POKéMON LEAGUE · THE JOHTO LEGEND",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/gym-ethan-vs.jpg",
+   "face": "/rpg/a/gym-ethan-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "So you're Sinnoh's new Champion. I'm Ethan. I came all the way from New Bark Town to see this.",
+     "Red's still up on Mt. Silver. Beat me, and I'll tell him all about you."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ha! Now that's a Champion. Moltres and I haven't lost like that in ages.",
+     "Next time you're in Johto, come find me. I'll be ready."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Good battle! But Johto isn't done with you yet.",
+     "Come back with another ticket. I'll wait right here."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:falkner_bugsy",
+  "group": "Double battles",
+  "name": "FALKNER & BUGSY",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-falkner-face.jpg",
+   "face2": "/rpg/a/gym-bugsy-face.jpg"
+  },
+  "note": "Each exchange is FALKNER first, then BUGSY.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bugsy and I agreed: Violet and Azalea should take you on together.",
+     "Birds and bugs! It's not as odd as it sounds. Watch the sky AND the grass!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Grounded by both of us at once... impressive.",
+     "I'll need a whole new notebook for this one!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Two badges of trouble, all at once.",
+     "Teamwork evolves too!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:whitney_morty",
+  "group": "Double battles",
+  "name": "WHITNEY & MORTY",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-whitney-face.jpg",
+   "face2": "/rpg/a/gym-morty-face.jpg"
+  },
+  "note": "Each exchange is WHITNEY first, then MORTY.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Morty says ghosts and normal types can't touch each other. So nobody can touch US!",
+     "Whitney's idea, not mine. But the mist agreed to it."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Waaah! Two against one and we STILL lost?!",
+     "The mist showed me this. I hoped it was wrong."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Yay! Miltank and Morty's ghosties win!",
+     "The ending I foresaw, after all."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:chuck_jasmine",
+  "group": "Double battles",
+  "name": "CHUCK & JASMINE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-chuck-face.jpg",
+   "face2": "/rpg/a/gym-jasmine-face.jpg"
+  },
+  "note": "Each exchange is CHUCK first, then JASMINE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "WAHAHAH! I swam across the sea from Cianwood for this!",
+     "Chuck's fists, and my steel... Um, please don't hold back."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hrrng! Back under the waterfall for me!",
+     "You were... very strong. Thank you."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Steel and fists! Unbreakable!",
+     "Um... I hope that wasn't too rough."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:pryce_clair",
+  "group": "Double battles",
+  "name": "PRYCE & CLAIR",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-pryce-face.jpg",
+   "face2": "/rpg/a/gym-clair-face.jpg"
+  },
+  "note": "Each exchange is PRYCE first, then CLAIR.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Ice and dragons. Clair knows what that means for her own kind, and she came anyway.",
+     "Don't get any ideas. I'm here to win, not to make friends with the old man."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hmm. Even the oldest ice melts in time.",
+     "Fine! You're strong. Don't let it go to your head."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Patience, young one. Winter always returns.",
+     "Ha! The dragon clan's pride is restored."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:brock_misty",
+  "group": "Double battles",
+  "name": "BROCK & MISTY",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-brock-face.jpg",
+   "face2": "/rpg/a/gym-misty-face.jpg"
+  },
+  "note": "Each exchange is BROCK first, then MISTY.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Misty and I go way back. Rock-solid defense...",
+     "...and my water to wash you away! You're going down!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Your bond with your Pokémon is something else.",
+     "Ugh! Fine. You win this time!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Like a boulder: unmovable!",
+     "That's the power of the Cerulean Gym!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:surge_erika",
+  "group": "Double battles",
+  "name": "LT. SURGE & ERIKA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-lt_surge-face.jpg",
+   "face2": "/rpg/a/gym-erika-face.jpg"
+  },
+  "note": "Each exchange is LT. SURGE first, then ERIKA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Hey, kid! The lady and I make a shocking team!",
+     "Oh my... Lt. Surge insisted. I do hope you don't mind."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Whoa! You're the real deal, kid!",
+     "How lovely... I lost, and yet I feel refreshed."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Ha! Zapped! Shocking, right?",
+     "Oh dear. Perhaps a nap would help."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:janine_sabrina",
+  "group": "Double battles",
+  "name": "JANINE & SABRINA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-janine-face.jpg",
+   "face2": "/rpg/a/gym-sabrina-face.jpg"
+  },
+  "note": "Each exchange is JANINE first, then SABRINA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Sabrina saw you coming. I just set the traps.",
+     "I knew you'd buy this ticket. I know how this ends, too."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hmph! Father would say I need more training.",
+     "...My vision was wrong. How very interesting."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Caught in the trap! Just like I planned.",
+     "As I foresaw."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:blaine_blue",
+  "group": "Double battles",
+  "name": "BLAINE & BLUE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-blaine-face.jpg",
+   "face2": "/rpg/a/gym-blue-face.jpg"
+  },
+  "note": "Each exchange is BLAINE first, then BLUE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Hah! Blue's been hanging around Cinnabar since the volcano. Quiz time: who's hotter?",
+     "Don't look so nervous. Okay, look a LITTLE nervous. We're good."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hah! I'm burned out! Both of us!",
+     "Tch. You're still the better trainer. For now."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Correct answer: us!",
+     "Ha! Told ya. I'm the best... and so's he."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:will_karen",
+  "group": "Double battles",
+  "name": "WILL & KAREN",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-will-face.jpg",
+   "face2": "/rpg/a/gym-karen-face.jpg"
+  },
+  "note": "Each exchange is WILL first, then KAREN.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Karen's dark types cover my one weakness. A perfect pairing.",
+     "Strong Pokémon. Weak Pokémon. Let's see which yours are, against two of us."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Even together, we couldn't read you.",
+     "You're a real trainer. Try to stay that way."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "A flawless pairing, as I predicted.",
+     "Favorites still win in the end."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:koga_bruno",
+  "group": "Double battles",
+  "name": "KOGA & BRUNO",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-koga-face.jpg",
+   "face2": "/rpg/a/gym-bruno-face.jpg"
+  },
+  "note": "Each exchange is KOGA first, then BRUNO.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Fwahaha! Bruno brings brute force. I bring everything else.",
+     "Hoo hah! Two masters. One challenger. Let's go!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "A ninja knows when he is beaten. This is that time.",
+     "Hrrrm! My muscles need more training!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "The poison was in your path all along.",
+     "HOO HAH! Victory!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:lorelei_agatha",
+  "group": "Double battles",
+  "name": "LORELEI & AGATHA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-lorelei-face.jpg",
+   "face2": "/rpg/a/gym-agatha-face.jpg"
+  },
+  "note": "Each exchange is LORELEI first, then AGATHA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Agatha and I, together at last. Kanto's coldest welcome.",
+     "Hah! Lorelei's ice and my ghosts. Don't you dare go easy on an old woman."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Well done. You've thawed us both.",
+     "Hmph! You remind me of Oak in his prime. That's a compliment."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Frozen solid. Better luck next time.",
+     "Ahahaha! Still too green, child!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:bruno_lance",
+  "group": "Double battles",
+  "name": "BRUNO & LANCE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-bruno-face.jpg",
+   "face2": "/rpg/a/gym-lance-face.jpg"
+  },
+  "note": "Each exchange is BRUNO first, then LANCE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "We've trained side by side at the Plateau for years.",
+     "My dragons and Bruno's fighters. Show us everything you have."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Hrrm... you've grown stronger than us both.",
+     "Magnificent. Truly magnificent."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hoo! Our training paid off!",
+     "The Plateau stands. Come back stronger."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:lance_clair",
+  "group": "Double battles",
+  "name": "LANCE & CLAIR",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-lance-face.jpg",
+   "face2": "/rpg/a/gym-clair-face.jpg"
+  },
+  "note": "Each exchange is LANCE first, then CLAIR.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Clair and I are of the same dragon clan. Today we fight as one.",
+     "My cousin and I don't team up for just anyone. Feel honored. Then lose."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "The elders of our clan would be proud of you, not us.",
+     "...I'll admit it. You're stronger than both of us."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Two dragon masters is a lot to handle.",
+     "Ha! That's the might of the dragon clan!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:koga_janine",
+  "group": "Double battles",
+  "name": "KOGA & JANINE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-koga-face.jpg",
+   "face2": "/rpg/a/gym-janine-face.jpg"
+  },
+  "note": "Each exchange is KOGA first, then JANINE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "My daughter has grown. Today we show you the ninja arts together.",
+     "Father! Watch me! I won't let you down!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Janine. We both have much to learn.",
+     "Father... I'm sorry. I'll train twice as hard!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Well done, Janine. Fwahaha!",
+     "Did you see that, Father?!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:alex_red",
+  "group": "Double battles",
+  "name": "ALEX & RED",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/rival-3-face.jpg",
+   "face2": "/rpg/a/gym-red-face.jpg"
+  },
+  "note": "Each exchange is ALEX first, then RED.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "I found him on Mt. Silver and asked. He just... nodded. So: Red and me, on the same side.",
+     "…"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Okay... okay. Best battle of my life, and I LOST it.",
+     "…Strong."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Ha! Did you see that, Red? We did it!",
+     "…Again?"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:roxanne_brawly",
+  "group": "Double battles",
+  "name": "ROXANNE & BRAWLY",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-roxanne-face.jpg",
+   "face2": "/rpg/a/gym-brawly-face.jpg"
+  },
+  "note": "Each exchange is ROXANNE first, then BRAWLY.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Brawly and I compared notes. Rock and fighting types make a very strong syllabus.",
+     "Whoa, a two-on-two! Let's ride this wave!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "I'll have to revise everything I've studied.",
+     "Wiped out! Gnarly battle, though!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Textbook teamwork. Quite literally.",
+     "Hang loose! That wave was ours!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:wattson_flannery",
+  "group": "Double battles",
+  "name": "WATTSON & FLANNERY",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-wattson-face.jpg",
+   "face2": "/rpg/a/gym-flannery-face.jpg"
+  },
+  "note": "Each exchange is WATTSON first, then FLANNERY.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Wahahahah! Flannery and I are fired up AND charged up!",
+     "R-right! I mean... yes! Let's turn up the heat!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Wahahah! A fine battle! I'm shocked!",
+     "Too hot to handle... You burned brighter than both of us!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Wahahah! A jolt of teamwork!",
+     "Hot! Hot! Grandpa would be proud!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:norman_winona",
+  "group": "Double battles",
+  "name": "NORMAN & WINONA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-norman-face.jpg",
+   "face2": "/rpg/a/gym-winona-face.jpg"
+  },
+  "note": "Each exchange is NORMAN first, then WINONA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Winona and I agreed you deserve a real test. Fair warning: we won't hold back.",
+     "Norman's strength on the ground, my birds in the sky. There's nowhere to hide."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "I'm proud of you. Truly.",
+     "You've soared higher than either of us."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Strength comes from losing to the hardest battles. Try again.",
+     "The sky was ours today."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:tateliza_juan",
+  "group": "Double battles",
+  "name": "TATE&LIZA AND JUAN",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-tateliza-face.jpg",
+   "face2": "/rpg/a/gym-juan-face.jpg"
+  },
+  "note": "Each exchange is TATE&LIZA first, then JUAN.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Juan joined us. Did you see it coming? We did! Hehehe!",
+     "Ahahaha! A ballet of water and minds, mon ami. Shall we dance?"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "We couldn't read you... even with three of us!",
+     "Magnifique. A performance worthy of Sootopolis."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Hehehe! Two minds and a maestro!",
+     "The dance ends, and I take the bow."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:roark_gardenia",
+  "group": "Double battles",
+  "name": "ROARK & GARDENIA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-roark-face.jpg",
+   "face2": "/rpg/a/gym-gardenia-face.jpg"
+  },
+  "note": "Each exchange is ROARK first, then GARDENIA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Gardenia and I go back to the first badges of Sinnoh. Rocks and roots, together!",
+     "My grass types grow right through Roark's rocks! Let's battle!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ha! You dug deeper than we did.",
+     "Aww! Beaten fair and square!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Solid as bedrock!",
+     "Our garden grew strong!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:maylene_wake",
+  "group": "Double battles",
+  "name": "MAYLENE & CRASHER WAKE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-maylene-face.jpg",
+   "face2": "/rpg/a/gym-crasherwake-face.jpg"
+  },
+  "note": "Each exchange is MAYLENE first, then CRASHER WAKE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Wake and I train together all the time. I'm ready! Let's do this!",
+     "WAHAHAHA! The masked man of the mighty waves AND Maylene! Ready to get crashed?!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "I'll... I'll keep training. Thank you!",
+     "WAHAHA! You splashed us good!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "We did it, Wake!",
+     "CRASH! That's how it's done!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:fantina_byron",
+  "group": "Double battles",
+  "name": "FANTINA & BYRON",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-fantina-face.jpg",
+   "face2": "/rpg/a/gym-byron-face.jpg"
+  },
+  "note": "Each exchange is FANTINA first, then BYRON.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bonjour! Byron promised me a dance of steel and ghosts. Shall we?",
+     "Gahahaha! I'm not much of a dancer, but my steel can tango!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ooh la la! You dance better than we do!",
+     "Gahaha! You've got a backbone of steel!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Magnifique! What a dance!",
+     "Gahahaha! Steel stands firm!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:candice_volkner",
+  "group": "Double battles",
+  "name": "CANDICE & VOLKNER",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-candice-face.jpg",
+   "face2": "/rpg/a/gym-volkner-face.jpg"
+  },
+  "note": "Each exchange is CANDICE first, then VOLKNER.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Volkner was bored again, so I dragged him up to Snowpoint! Focus time!",
+     "...She's right. I've been waiting for someone worth getting serious for."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ack! You're way cool. Like, ice cool!",
+     "That... was exciting. Thank you."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Diamond dust! Totally focused!",
+     "Not bad. But not enough."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:sidney_phoebe",
+  "group": "Double battles",
+  "name": "SIDNEY & PHOEBE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-sidney-face.jpg",
+   "face2": "/rpg/a/gym-phoebe-face.jpg"
+  },
+  "note": "Each exchange is SIDNEY first, then PHOEBE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Phoebe and I figured we'd double the fun. No hard feelings, yeah?",
+     "My ghosts and Sidney's dark types... You've got no openings left!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Ha! Now that's what I'm talking about!",
+     "Wow! I need to go back to Mt. Pyre and train!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "That's how it goes, yeah?",
+     "Ahaha! The spirits were on our side!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:glacia_drake",
+  "group": "Double battles",
+  "name": "GLACIA & DRAKE",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-glacia-face.jpg",
+   "face2": "/rpg/a/gym-drake-face.jpg"
+  },
+  "note": "Each exchange is GLACIA first, then DRAKE.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Drake and I share the last two halls. Let's see if your passion survives us both.",
+     "Ho! The two toughest at once. Do you know what a Pokémon battle demands?!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Your passion is real. I can see it now.",
+     "Superb! You've got what it takes!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Too cold, I'm afraid.",
+     "Not yet! Come back when you're ready!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:aaron_bertha",
+  "group": "Double battles",
+  "name": "AARON & BERTHA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-aaron-face.jpg",
+   "face2": "/rpg/a/gym-bertha-face.jpg"
+  },
+  "note": "Each exchange is AARON first, then BERTHA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Bertha says bugs and ground types don't mix. I'll prove her wrong!",
+     "Ahaha, young Aaron's so eager. Well then, let's give it our all, dearie."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "My bugs... They gave it everything!",
+     "Ahaha! You're a fine trainer, dearie."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Bug types are the best! I told you!",
+     "Don't fret, dearie. Try again."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:flint_lucian",
+  "group": "Double battles",
+  "name": "FLINT & LUCIAN",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-flint-face.jpg",
+   "face2": "/rpg/a/gym-lucian-face.jpg"
+  },
+  "note": "Each exchange is FLINT first, then LUCIAN.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Lucian put his book down for this. That's how fired up we are!",
+     "A chapter I've been looking forward to. Let us begin."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Burned out! You've got a real flame!",
+     "A fitting final chapter. I enjoyed it."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Haha! Still blazing!",
+     "The story continues, but not for you today."
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:byron_roark",
+  "group": "Double battles",
+  "name": "BYRON & ROARK",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-byron-face.jpg",
+   "face2": "/rpg/a/gym-roark-face.jpg"
+  },
+  "note": "Each exchange is BYRON first, then ROARK.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Gahahaha! My boy Roark and I, digging deep together!",
+     "Dad, don't embarrass me... Anyway! We're both serious."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "Gahaha! Beat both of us, eh? Well done!",
+     "Dad... I think we both need more training."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "Gahahaha! That's my boy!",
+     "We did it, Dad!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:volkner_flint",
+  "group": "Double battles",
+  "name": "VOLKNER & FLINT",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-volkner-face.jpg",
+   "face2": "/rpg/a/gym-flint-face.jpg"
+  },
+  "note": "Each exchange is VOLKNER first, then FLINT.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Flint dragged me out of Sunyshore again. ...I'm glad he did.",
+     "Best friends, best battle! Get ready to burn up!"
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "That was... the battle I'd been waiting for.",
+     "Haha! Volkner's smiling! You've done something big!"
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "...Not bad, Flint.",
+     "We're fired up AND electrified!"
+    ]
+   }
+  ]
+ },
+ {
+  "key": "pair:wallace_cynthia",
+  "group": "Double battles",
+  "name": "WALLACE & CYNTHIA",
+  "title": "DOUBLE BATTLE",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": "/rpg/a/gym-wallace-face.jpg",
+   "face2": "/rpg/a/gym-cynthia-face.jpg"
+  },
+  "note": "Each exchange is WALLACE first, then CYNTHIA.",
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     "Two Champions on one stage. Let's give this a dazzling finish.",
+     "I've wondered what you'd do against both of us. Show me."
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     "What elegance! You outshone us both.",
+     "Amazing... You're the strongest trainer I know."
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     "A beautiful performance, if I may say so.",
+     "Don't be discouraged. Champions are made from losses."
+    ]
+   }
+  ]
+ }
+]

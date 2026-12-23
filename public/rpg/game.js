@@ -9032,6 +9032,90 @@ const PAIR_TALK = {
     outro: ['What elegance! You outshone us both.', "Amazing... You're the strongest trainer I know."], gloat: ['A beautiful performance, if I may say so.', "Don't be discouraged. Champions are made from losses."] },
 }
 
+/*
+ * What the NPCs say, for Admin → NPCs (app/(app)/admin/npcs): every trainer with words of their own, their name,
+ * title and pictures, and each set of lines as the game has it. public/rpg/npcs.json is this list for the admin page
+ * (tests/rpg checks the two match: regenerate it with window.__npcs() if not). An admin's edits are kept in
+ * rpg_npc_lines (v157) and the game puts them in place as it opens in the app (applyNpcEdits), over these defaults.
+ * A set of lines is one exchange (['first', 'second']) or several to pick from ([['a', 'b'], ['c', 'd']]); an edit
+ * has to keep the default's shape, and each line under NPC_LINE_MAX characters, or it's left out.
+ */
+const NPC_LINE_MAX = 110
+const NPC_SAYS = { intro: 'Before the battle', outro: 'When they lose', gloat: 'When they win', again: 'Rematch', solo: 'Alone with two Pokémon', team: 'Teaming up with you' }
+let npcReg = null
+function npcRegistry() {
+  if (npcReg) return npcReg
+  const pic = (k) => (k && typeof ART[k] === 'string' ? ART[k] : null)
+  const entries = [], add = (e) => entries.push(e)
+  const says = (obj, keys = ['intro', 'outro', 'gloat'], section = null, pre = '') => keys.filter((k) => Array.isArray(obj[k]))
+    .map((k) => ({ id: pre + k, label: NPC_SAYS[k], section, obj, prop: k }))
+  const trainer = (key, group, T, fields, extra = {}) => add({ key, group, name: T.full ?? T.short, title: T.title ?? T.role ?? '', obj: T,
+    art: { vs: pic(T.vs), face: pic(T.face) }, fields, ...extra })
+  const story = (who) => {
+    const S = STORY[who]
+    if (!S) return []
+    return [...says(S, ['again'], 'Glitcher battles', 'story_'),
+      ...S.battles.flatMap((B, i) => says(B, ['intro', 'outro', 'gloat'], `Glitcher battle ${i + 1}`, `story${i + 1}_`))]
+  }
+  for (const T of [HERB, PAUL]) trainer(`crew:${T.short}`, 'Team Unemployed', T, [...says(T, ['intro', 'outro', 'gloat'], 'At the machine'), ...story(T.short)])
+  trainer('crew:BRIAN', 'Team Unemployed', BRIAN, says(BRIAN))
+  for (const T of CREW) trainer(`crew:${T.short}`, 'Everyday trainers', T, [...says(T, ['intro', 'outro', 'gloat'], STORY[T.short] ? 'At the machine' : null), ...story(T.short)])
+  add({ key: 'drawn', group: 'Everyday trainers', name: 'REGULARS (DRAWN CHARACTERS)', title: DRAWN_LINES.title, obj: DRAWN_LINES, art: { vs: null, face: null },
+    note: 'Every drawn character nobody has picked as their picture says these, dressed as an everyday trainer.', fields: says(DRAWN_LINES, ['intro', 'outro', 'gloat', 'solo', 'team']) })
+  // Rival Alex: each of his battles, Johto and Kanto then Hoenn and Sinnoh, with his rematch lines.
+  const L1 = RIVAL_LOOKS[1]
+  add({ key: 'rival', group: 'Rival Alex', name: 'RIVAL ALEX', title: 'RIVAL', obj: null, art: { vs: pic(L1.vs), face: pic(L1.face) }, fields: [
+    ...RIVAL_BATTLES.flatMap((B, i) => says(B, ['intro', 'outro', 'gloat'], `Johto & Kanto battle ${i + 1}`, `kj${i + 1}_`)),
+    ...Object.keys(RIVAL_AGAIN).map((p) => ({ id: `again${p}`, label: `Rematch (look ${p})`, section: 'Johto & Kanto rematches', obj: RIVAL_AGAIN, prop: p }))] })
+  add({ key: 'rival_hs', group: 'Rival Alex', name: 'FRIENDLY RIVAL ALEX', title: 'FRIENDLY RIVAL · HOENN & SINNOH', obj: null, art: { vs: pic(ALEX_HS.vs), face: pic(ALEX_HS.face) },
+    fields: HS_RIVALS.flatMap((B, i) => says(B, ['intro', 'outro', 'gloat', 'again'], `Hoenn & Sinnoh battle ${i + 1}`, `hs${i + 1}_`)) })
+  GYMS.forEach((L, i) => trainer(`gym_${i}`, i < 8 ? 'Johto Gym Leaders' : 'Kanto Gym Leaders', L, says(L)))
+  HS_GYM_LIST.forEach((L, i) => trainer(`gym_${16 + i}`, i < 8 ? 'Hoenn Gym Leaders' : 'Sinnoh Gym Leaders', L, says(L)))
+  for (const [kind, list, group] of [['elite', ELITE, 'Johto Elite Four'], ['kanto', KANTO_ELITE, 'Kanto League'], ['hoenn', HOENN_ELITE, 'Hoenn League'], ['sinnoh', SINNOH_ELITE, 'Sinnoh League']])
+    for (const L of list) trainer(`${kind}_${L.short.toLowerCase()}`, group, L, says(L))
+  for (const P of PAIRS) {
+    const A = pairMember(P.a), B = pairMember(P.b), talk = PAIR_TALK[P.id]
+    if (!A || !B || !talk) continue
+    add({ key: `pair:${P.id}`, group: 'Double battles', name: pairName(A, B), title: 'DOUBLE BATTLE', obj: null, art: { vs: null, face: pic(A.face), face2: pic(B.face) },
+      note: `Each exchange is ${A.short} first, then ${B.short}.`, fields: says(talk) })
+  }
+  const copy = (v) => JSON.parse(JSON.stringify(v))
+  for (const e of entries) { e.editTitle = typeof e.obj?.title === 'string'; for (const f of e.fields) f.value = copy(f.obj[f.prop]) }
+  npcReg = { entries, byKey: new Map(entries.map((e) => [e.key, e])) }
+  return npcReg
+}
+/** The list for the admin page (public/rpg/npcs.json): the defaults, as the game ships them. */
+window.__npcs = () => npcRegistry().entries.map((e) => ({ key: e.key, group: e.group, name: e.name, title: e.title, editTitle: e.editTitle, art: e.art,
+  ...(e.note ? { note: e.note } : {}), lines: e.fields.map((f) => ({ id: f.id, label: f.label, section: f.section, value: f.value })) }))
+/** Whether `v` has the same shape as the default `d`: one exchange of lines, or a list of them, each line a short, non-empty string. */
+function npcLinesOk(v, d) {
+  const line = (s) => typeof s === 'string' && s.trim().length > 0 && s.length < NPC_LINE_MAX
+  const one = (x, like) => Array.isArray(x) && x.length >= 1 && x.length <= Math.max(2, like.length) && x.every(line)
+  if (!Array.isArray(v) || !v.length) return false
+  return Array.isArray(d[0]) ? v.length <= 30 && v.every((x) => one(x, d[0])) : one(v, d)
+}
+/**
+ * An admin's edits (rpg_npc_lines: { key, title, lines: { [field id]: value } }), put in place over the defaults.
+ * Anything that doesn't fit (an unknown NPC or set of lines, a different shape, a line too long) is left as it was;
+ * a set of lines no longer edited goes back to its default. Returns how many sets of lines it changed.
+ */
+function applyNpcEdits(rows) {
+  if (!Array.isArray(rows)) return 0
+  const reg = npcRegistry(), edits = new Map(rows.filter((r) => r && typeof r.key === 'string').map((r) => [r.key, r]))
+  let n = 0
+  for (const e of reg.entries) {
+    const r = edits.get(e.key), lines = r?.lines && typeof r.lines === 'object' ? r.lines : {}
+    if (e.editTitle) e.obj.title = typeof r?.title === 'string' && r.title.trim() && r.title.length <= 60 ? r.title.trim() : e.title
+    for (const f of e.fields) {
+      const v = lines[f.id], ok = v !== undefined && npcLinesOk(v, f.value)
+      f.obj[f.prop] = JSON.parse(JSON.stringify(ok ? v : f.value))
+      if (ok) n++
+    }
+  }
+  return n
+}
+window.__applyNpcEdits = applyNpcEdits
+
 async function run(id) {
   const demo = MODE !== 'play'   // 'demo' and 'duo' are both watched
   const live = () => id === RUN
@@ -16633,7 +16717,7 @@ async function run(id) {
       for (let i = 0; i < 50 && !vvm(); i++) await W(100)
       loaded = loadGame(vvm() ? await syncSave() : readLocal())
       cloudReady = true
-      if (vvm()) syncLook()
+      if (vvm()) { syncLook(); vvm().npcLines?.().then(applyNpcEdits).catch(() => {}) }   // what an admin changed in Admin → NPCs
       if (!live()) return
       if (loaded) resumed(loaded)
       if (!vvm()) return vvmShown()

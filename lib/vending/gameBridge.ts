@@ -301,6 +301,17 @@ export function makeVvmApi(userId: string) {
         intro: Array.isArray(g.intro) && g.intro.length ? g.intro.filter((l): l is string => typeof l === 'string').slice(0, 2) : null }))
     },
     /**
+     * What an admin changed in the NPCs' words (Admin -> NPCs, v157): a row per NPC edited, its title (null: the
+     * game's own) and the sets of lines that differ, by id. The game checks each before using it. Null on an error
+     * (before v157), and the game keeps its own words.
+     */
+    async npcLines(): Promise<{ key: string; title: string | null; lines: Record<string, unknown> }[] | null> {
+      const { data, error } = await db.from('rpg_npc_lines').select('key, title, lines')
+      if (error || !Array.isArray(data)) return null
+      return (data as { key: string; title: string | null; lines: unknown }[]).map((r) => ({ key: r.key, title: r.title,
+        lines: r.lines && typeof r.lines === 'object' ? (JSON.parse(JSON.stringify(r.lines)) as Record<string, unknown>) : {} }))
+    },
+    /**
      * Your character (v136), picked once with Alex (the game's LOOK): the one you have as stored, or null for none yet
      * (one no longer in the catalog still counts: it's been picked). Null overall when the account can't keep one
      * (before v136, or an error), and the game doesn't offer the pick.
