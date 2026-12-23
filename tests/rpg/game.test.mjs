@@ -1800,6 +1800,42 @@ test('Hoenn and Sinnoh\'s roaming legendaries are Regirock, Regice and Registeel
   } finally { await g.close() }
 })
 
+test("Admin → NPCs: the admin page's list is the game's, and an admin's edits replace the lines that fit", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    const list = await page.evaluate(() => window.__npcs())
+    const { readFile } = await import('node:fs/promises')
+    assert.deepEqual(JSON.parse(await readFile(new URL('../../public/rpg/npcs.json', import.meta.url), 'utf8')), list,
+      'public/rpg/npcs.json (the admin page\'s list) matches the game: regenerate it from window.__npcs()')
+    assert.equal(new Set(list.map((n) => n.key)).size, list.length, 'a key each')
+    assert.ok(list.every((n) => n.name && n.lines.length && n.lines.every((l) => l.label && Array.isArray(l.value) && l.value.length)), 'a name and lines each')
+    for (const k of ['crew:HERB', 'crew:UNC', 'drawn', 'rival', 'rival_hs', 'gym_0', 'gym_31', 'elite_lance', 'kanto_red', 'hoenn_silver', 'sinnoh_ethan', 'pair:brock_misty'])
+      assert.ok(list.some((n) => n.key === k), `${k} is on the list`)
+    const r = await page.evaluate(() => {
+      const n = window.__applyNpcEdits([
+        { key: 'gym_0', title: 'SKY HIGH', lines: { intro: ['Edited hello.', 'Edited second line.'], gloat: ['x'.repeat(200), 'too long'] } },
+        { key: 'crew:HERB', title: null, lines: { outro: [['Only one now.', 'Yep.']], intro: ['wrong shape', 'one exchange'] } },
+        { key: 'rival', lines: { kj1_intro: ['Rival edit.', 'Second.'], again2: ['Again edit.', 'Yes.'] } },
+        { key: 'pair:brock_misty', lines: { outro: ['Rock edit.', 'Water edit.'] } },
+        { key: 'nobody', lines: { intro: ['a', 'b'] } },
+      ])
+      const after = { n, falkner: [GYMS[0].title, GYMS[0].intro, GYMS[0].gloat[0].length < 110], herb: [HERB.outro, HERB.intro.length >= 8],
+        rival: [rivalTrainer(0).intro, RIVAL_AGAIN[2]], pair: PAIR_TALK.brock_misty.outro }
+      window.__applyNpcEdits([])
+      return { after, back: [GYMS[0].title, GYMS[0].intro, HERB.outro.length, PAIR_TALK.brock_misty.outro[0]] }
+    })
+    assert.equal(r.after.n, 5, 'five sets of lines fit')
+    assert.deepEqual(r.after.falkner, ['SKY HIGH', ['Edited hello.', 'Edited second line.'], true], 'a title and lines that fit; a line too long is left out')
+    assert.deepEqual(r.after.herb, [[['Only one now.', 'Yep.']], true], 'a list of exchanges can be shorter; a different shape is left out')
+    assert.deepEqual(r.after.rival, [['Rival edit.', 'Second.'], ['Again edit.', 'Yes.']], "Alex's battles and rematches")
+    assert.deepEqual(r.after.pair, ['Rock edit.', 'Water edit.'], 'a double battle pair')
+    assert.deepEqual(r.back, [list.find((n) => n.key === 'gym_0').title, list.find((n) => n.key === 'gym_0').lines[0].value, 8, list.find((n) => n.key === 'pair:brock_misty').lines[1].value[0]],
+      'with the edits gone, the game\'s own words come back')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('in the app: Pokémon an admin gifts arrive rolled like wild ones, once each, and are then marked collected', async () => {
   const g = await openGame()
   try {
