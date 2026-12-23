@@ -407,3 +407,36 @@ test('moves that take PP, played: a foe\'s SPITE cuts your PP bar, its EERIE SPE
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test('trainer battles off: no lesson, so the first wild Pokémon to attack brings a word on guard and heavy blows, once', { skip: quick }, async () => {
+  const g = await openGame({ lesson: true })
+  try {
+    const { page, bot } = g
+    await bot.finishTutorial()
+    await page.evaluate(() => {
+      const v = window.__vvm
+      v.setHsLive(true); v.setLesson(false)   // a save from before the update: no lesson yet
+      const m = individual(speciesByName('SNORLAX'), 30, Math.random); learnAtLevel(m)
+      Object.assign(m.stats, { hp: 3000, atk: 1, spa: 1 }); m.hp = m.stats.hp   // lives, and the foe lives to attack
+      v.party.splice(0, 9, m)
+      window.__forceWild = 'RATTATA'
+      const seen = window.__seen = [], msg = document.getElementById('msg')
+      new MutationObserver(() => { if (seen.at(-1) !== msg.textContent) seen.push(msg.textContent) }).observe(msg, { childList: true, subtree: true, characterData: true })
+    })
+    for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
+    for (let i = 0; i < 40 && !/OFF/.test(await page.textContent('#bTrainers')); i++) { await page.evaluate(() => document.getElementById('bTrainers').click()); await page.waitForTimeout(250) }   // (once the machine's free)
+    assert.match(await page.textContent('#bTrainers'), /OFF/)
+    const before = await page.evaluate(() => ({ due: window.__vvm.guardTipDue(), lesson: window.__vvm.lessonDue() }))
+    assert.deepEqual(before, { due: true, lesson: false }, 'trainer battles off: the tip is due, the lesson isn\'t')
+    await page.selectOption('#nextTap', 'wild'); await page.evaluate(() => document.activeElement?.blur())
+    for (let t = 0; t < 5 && !(await bot.inBattle()); t++) { await page.evaluate(() => document.getElementById('home').click()); for (let i = 0; i < 25 && !(await bot.inBattle()); i++) await bot.step() }
+    assert.ok(await bot.inBattle(), 'a wild battle started')
+    let log = []
+    for (let i = 0; i < 300 && (await bot.inBattle()); i++) { await bot.step(); log = await page.evaluate(() => window.__seen); if (log.some((l) => /always DODGE it!/.test(l))) break }
+    const tipLines = log.filter((l) => /is your guard|DODGE with B\s*to win some back|always DODGE it!/.test(l))
+    assert.ok(tipLines.length >= 3, `the tip, in three lines: ${log.slice(0, 12).join(' | ')}`)
+    const after = await page.evaluate(() => ({ tipped: window.__vvm.guardTipped, due: window.__vvm.guardTipDue() }))
+    assert.deepEqual(after, { tipped: true, due: false }, 'once: not again')
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})

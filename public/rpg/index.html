@@ -153,10 +153,18 @@ body.hs .tool .n { background: #2563eb; }
 /* Guard (yours) and stun (theirs): slim bars under HP. Parries spend guard, empty it breaks; full stun stuns. */
 .hpl.gdl, .hpl.sdl { margin-top: 2px; }
 .gdl b, .sdl b { font-size: 7px; line-height: 8px; padding: 0 2px; color: #c4b5fd; }   /* guard is violet, EXP blue, stun orange */
+.gdl b { font-size: 8px; line-height: 9px; }
 .sdl b { color: #fdba74; }
-.hpb.gdb, .hpb.sdb { height: 4px; }
+.hpb.gdb { height: 7px; } .hpb.sdb { height: 4px; }
 .gdb i { background: #a78bfa; transition: width .25s ease-out; }
 .gdb.low i { background: #f59e0b; }
+/* Guard's notches: one per parry it holds (--notch, the game sets it from a parry's cost at your difficulty), so you
+   can count the parries left. One parry or less left (low), it pulses amber: the next parry breaks it. */
+.gdb::after, .hud.dh .gd2 span::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--notch, 40%) - 1.5px), #0b0e15 calc(var(--notch, 40%) - 1.5px) var(--notch, 40%)); }
+.gdb.low i, .hud.dh .gd2.low i { animation: guardLow .55s ease-in-out infinite alternate; }
+@keyframes guardLow { from { background: #f59e0b; } to { background: #fde68a; } }
+@media (prefers-reduced-motion: reduce) { .gdb.low i, .hud.dh .gd2.low i { animation: none; } }
 .gdb.broken { border-color: #ef4444; animation: guardBroken .5s steps(2) infinite; }
 @keyframes guardBroken { 50% { background: #7f1d1d; } }
 .sdb i { width: 0; background: #f97316; transition: width .25s ease-out; }
@@ -712,6 +720,7 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .hud.dh .gd2 b { color: #c4b5fd; } .hud.dh .sd2 b { color: #fdba74; }
 .hud.dh .gd2 span, .hud.dh .sd2 span { position: relative; flex: 1; height: 4px; border-radius: 2px; background: #11151f; overflow: hidden; }
 .hud.dh .gd2 i, .hud.dh .sd2 i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .25s ease-out; }
+.hud.dh .gd2 span { height: 6px; }
 .hud.dh .gd2 i { background: #a78bfa; } .hud.dh .gd2.low i { background: #f59e0b; } .hud.dh .gd2.broken span { box-shadow: 0 0 0 1px #ef4444; animation: guardBroken .5s steps(2) infinite; }
 .hud.dh .sd2 i { width: 0; background: #f97316; } .hud.dh .sd2.stunned i { background: #fde047; box-shadow: 0 0 6px #fde047; animation: stunGlow .5s ease-in-out infinite alternate; }
 /* No guard or stun bars while the Hoenn & Sinnoh update, which brings the battle tactics, is off (HS_LIVE in game.js). */
@@ -1528,6 +1537,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=ada477835f"></script>
+<script src="/rpg/game.js?v=d1abd49d42"></script>
 </body>
 </html>

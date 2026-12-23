@@ -667,7 +667,7 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
         // A trainer's medium blows (HEAVY.trainerPower) can come heavy too; a wild Pokémon's can't.
         trainerRolls: [60, 70, 50].map((power) => [heavyRoll({ power }, GYMS[0], yes), heavyRoll({ power }, null, yes)]),
         // How much a parry spends, by difficulty (GUARD_SPEND).
-        spend: Object.fromEntries(['easy', 'normal', 'hard'].map((d) => { window.__difficulty = d; const x = [guardCost({ r: 'parry', perfect: true }), guardCost({ r: 'parry' }), guardCost({ r: 'dodge' })]; delete window.__difficulty; return [d, x] })),
+        spend: Object.fromEntries(['easy', 'normal', 'hard'].map((d) => { window.__difficulty = d; const x = [guardCost({ r: 'parry', perfect: true }), guardCost({ r: 'parry' }), guardCost({ r: 'dodge' }), guardNotch()]; delete window.__difficulty; return [d, x] })),
         GUARD, HEAVY, STUN, max: [stunMax(null), stunMax(GYMS[0])],
         lesson: (() => { const T = lessonTrainer(); return { parry: T.parry, restores: T.restores, fullHeals: T.fullHeals, tellRate: T.tellRate, stun: stunMax(T), lesson: T.lesson,
           moves: T.movesFor({ name: 'PORYGON' })?.length ?? 0, notes: !!ITEMS.notes?.lesson, lines: Object.values(LESSON_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)) } })(),
@@ -710,6 +710,7 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
     assert.ok(sp.easy[0] > r.GUARD.perfect && sp.normal[0] > sp.easy[0] && sp.hard[0] > sp.normal[0] && sp.hard[1] > sp.normal[1], `parries spend more guard the harder the difficulty (${JSON.stringify(sp)})`)
     assert.ok(r.GUARD.max / (sp.normal[0] - r.GUARD.regen) <= 8, 'on Normal, PERFECT parries alone break the guard within eight turns')
     assert.ok(sp.easy[2] === sp.hard[2] && sp.easy[2] < 0, "a dodge wins the same back on every difficulty")
+    for (const d of ['easy', 'normal', 'hard']) assert.equal(sp[d][3], (sp[d][1] / r.GUARD.max * 100).toFixed(1) + '%', `the guard bar's notches are a parry apart on ${d}`)
     assert.deepEqual(r.trainerRolls, [[true, false], [true, false], [false, false]], "a trainer's 60+ power blows can come heavy; a wild Pokémon's need HEAVY.power")
     assert.ok(r.GUARD.broken > 1 && r.GUARD.back > 0 && r.GUARD.back < r.GUARD.max, 'a broken guard: the next hit lands harder, then the bar comes back part full')
     const st = r.stun
@@ -2560,7 +2561,7 @@ test('mini-game inputs: streams are tracked, blasts charged, combos swiped, Dig 
     for (const n of ['SHADOW BALL', 'ENERGY BALL', 'MOONBLAST', 'EARTH POWER']) assert.equal(r[n], 'charge', n)
     for (const n of ['PLAY ROUGH', 'DYNAMIC PUNCH', 'POISON JAB', 'AIR SLASH', 'MEGAHORN']) assert.equal(r[n], 'swipe', n)
     assert.equal(r.DIG, 'mash'); assert.equal(r.WATERFALL, 'mash'); assert.equal(r['PHANTOM FORCE'], 'vanish'); assert.equal(r['STONE EDGE'], 'pick')
-    assert.equal(r['BODY SLAM'], 'ring'); assert.equal(r.CRUNCH, 'ring', 'simpler 2-PP moves keep the plain ring')
+    assert.equal(r['BODY SLAM'], 'ring', 'simpler 2-PP moves keep the plain ring'); assert.equal(r.CRUNCH, 'chomp', 'but Crunch bites, as the fangs do')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
@@ -2571,10 +2572,10 @@ test('Hoenn and Sinnoh mini games: the moves that go first dash, punches swing, 
     const { page } = g
     await page.click('#mPlay'); await page.waitForTimeout(800)
     const inputs = await page.evaluate(() => Object.fromEntries(['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED',
-      'FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH', 'THUNDER FANG', 'ICE FANG', 'POISON FANG', 'SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND', 'MUD BOMB'].map((n) => [n, MOVEDEX[n].input ?? 'ring'])))
+      'FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH', 'THUNDER FANG', 'ICE FANG', 'POISON FANG', 'FIRE FANG', 'BITE', 'CRUNCH', 'SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND', 'MUD BOMB'].map((n) => [n, MOVEDEX[n].input ?? 'ring'])))
     for (const n of ['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED']) assert.equal(inputs[n], 'dash', n)
     for (const n of ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH']) assert.equal(inputs[n], 'swing', n)
-    for (const n of ['THUNDER FANG', 'ICE FANG', 'POISON FANG']) assert.equal(inputs[n], 'chomp', n)
+    for (const n of ['THUNDER FANG', 'ICE FANG', 'POISON FANG', 'FIRE FANG', 'BITE', 'CRUNCH']) assert.equal(inputs[n], 'chomp', n)
     for (const n of ['SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND']) assert.equal(inputs[n], 'gust', n)
     assert.equal(inputs['MUD BOMB'], 'ring', 'the rest keep the plain ring')
     const r = await page.evaluate(async () => {
