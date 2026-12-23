@@ -664,6 +664,10 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
         rolls: { strong: heavyRoll(strong, null, yes), unlucky: heavyRoll(strong, null, no), weak: heavyRoll({ power: 40 }, null, yes),
           low: heavyRoll({ ...strong, kind: 'low' }, null, yes), fast: heavyRoll({ ...strong, fast: true }, null, yes), multi: heavyRoll({ ...strong, hits: 2 }, null, yes),
           rampage: heavyRoll({ ...strong, rampage: true }, null, yes), released: heavyRoll({ power: 150, charge: true }, null, no, true) },
+        // A trainer's medium blows (HEAVY.trainerPower) can come heavy too; a wild Pokémon's can't.
+        trainerRolls: [60, 70, 50].map((power) => [heavyRoll({ power }, GYMS[0], yes), heavyRoll({ power }, null, yes)]),
+        // How much a parry spends, by difficulty (GUARD_SPEND).
+        spend: Object.fromEntries(['easy', 'normal', 'hard'].map((d) => { window.__difficulty = d; const x = [guardCost({ r: 'parry', perfect: true }), guardCost({ r: 'parry' }), guardCost({ r: 'dodge' })]; delete window.__difficulty; return [d, x] })),
         GUARD, HEAVY, STUN, max: [stunMax(null), stunMax(GYMS[0])],
         lesson: (() => { const T = lessonTrainer(); return { parry: T.parry, restores: T.restores, fullHeals: T.fullHeals, tellRate: T.tellRate, stun: stunMax(T), lesson: T.lesson,
           moves: T.movesFor({ name: 'PORYGON' })?.length ?? 0, notes: !!ITEMS.notes?.lesson, lines: Object.values(LESSON_LINES).every((ls) => ls.length && ls.every((l) => typeof l === 'string' && l.length < 110)) } })(),
@@ -702,6 +706,11 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
     assert.ok(gd.perfect > 0 && gd.perfect < gd.parry && gd.jump > 0 && gd.dodge < 0 && gd.miss === 0, `parries and jumps spend guard, a PERFECT one less; a dodge wins some back (${JSON.stringify(gd)})`)
     assert.ok(gd.heavyParry === Infinity && gd.heavyDodge < 0, 'parrying a heavy blow breaks your guard outright')
     assert.ok(r.GUARD.regen < gd.perfect, 'a PERFECT parry every turn still wears the guard down: you have to dodge now and then')
+    const sp = r.spend
+    assert.ok(sp.easy[0] > r.GUARD.perfect && sp.normal[0] > sp.easy[0] && sp.hard[0] > sp.normal[0] && sp.hard[1] > sp.normal[1], `parries spend more guard the harder the difficulty (${JSON.stringify(sp)})`)
+    assert.ok(r.GUARD.max / (sp.normal[0] - r.GUARD.regen) <= 8, 'on Normal, PERFECT parries alone break the guard within eight turns')
+    assert.ok(sp.easy[2] === sp.hard[2] && sp.easy[2] < 0, "a dodge wins the same back on every difficulty")
+    assert.deepEqual(r.trainerRolls, [[true, false], [true, false], [false, false]], "a trainer's 60+ power blows can come heavy; a wild Pokémon's need HEAVY.power")
     assert.ok(r.GUARD.broken > 1 && r.GUARD.back > 0 && r.GUARD.back < r.GUARD.max, 'a broken guard: the next hit lands harder, then the bar comes back part full')
     const st = r.stun
     assert.ok(st.perfectParry > 0 && st.parry === 0, 'a PERFECT parry fills the attacker\'s stun bar; a plain one doesn\'t')
