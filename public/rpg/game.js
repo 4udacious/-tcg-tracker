@@ -3394,7 +3394,7 @@ SONGS.rivalHS = { file: null, loop: true, bpm: 160, div: 4, chordLen: 16,
 
 /*
  * The Hoenn & Sinnoh rival's middle battles (the third to the fifth, once
- * Gastly is a Gengar): SONGS.rivalHS2, the first one's car chase after dark. As
+ * Beldum is a Metagross): SONGS.rivalHS2, the first one's car chase after dark. As
  * SONGS.rival2 is to SONGS.rival: the same key (E minor), the same tempo,
  * the same riff and the same four parts, but something has crept into it.
  *   - The riff still climbs the blues scale, but what comes back down slides
@@ -7270,53 +7270,61 @@ const ALEX_HS3 = { vs: 'alexHs3Vs', face: 'alexHs3Face', body: 'alexHs3Body', co
 Object.assign(ART, { alexHs3Vs: '/rpg/a/alex-hs3-vs.jpg', alexHs3Face: '/rpg/a/alex-hs3-face.jpg', alexHs3Body: '/rpg/a/alex-hs3-body.png' })
 Object.assign(ART, { alexHs2Vs: '/rpg/a/alex-hs2-vs.jpg', alexHs2Face: '/rpg/a/alex-hs2-face.jpg', alexHs2Body: '/rpg/a/alex-hs2-body.png' })
 const HS_RIVALS = [
-  { after: 1, look: ALEX_HS, low: 18, min: 19, restores: 1, tellRate: 0.4, ivs: 31, tokens: '4.00', team: ['RALTS', 'MUDKIP', 'GASTLY'],
-    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: Porygon's resting, and Gastly's my new partner. Let's see who's settling in faster."],
+  { after: 1, look: ALEX_HS, low: 18, min: 19, restores: 1, tellRate: 0.4, ivs: 31, tokens: '4.00', team: ['RALTS', 'MUDKIP', 'BELDUM'],
+    intro: ['There you are! A badge in Hoenn already? Nice.', "I started over too: Porygon's resting, and Beldum's my new partner. Let's see who's settling in faster."],
     outro: ["Ha! You're a natural here too.", "Hoenn's got plenty more. I'll catch you down the road."],
     gloat: ['Got you this time! Hoenn suits me.', "Heal up. I'll be around for a rematch."],
     again: ['Back for another go? Good.', "Same team. Let's see what you changed."] },
-  { after: 4, look: ALEX_HS2, low: 31, min: 33, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '6.00', team: ['KIRLIA', 'METANG', 'MARSHTOMP', 'HAUNTER'],
+  { after: 4, look: ALEX_HS2, low: 30, min: 33, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '6.00', team: ['KIRLIA', 'HAUNTER', 'MARSHTOMP', 'METANG'],
     intro: ['Four badges! Flannery had me sweating too.', "My team's grown up since Rustboro. Friendly match, but I'm not holding back."],
-    outro: ['Okay, you win this round. Again.', "Haunter and I are heading for Mossdeep. See you out there."],
+    outro: ['Okay, you win this round. Again.', "Metang and I are heading for Mossdeep. See you out there."],
     gloat: ['Ha! The new lineup works.', "Go heal up. I'll be nearby for a rematch."],
     again: ['Round two? I was hoping so.', "Same lineup. Show me what you've got."] },
-  { after: 8, look: ALEX_HS3, low: 49, min: 53, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '8.00', team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'GENGAR'],
+  { after: 8, look: ALEX_HS3, low: 44, min: 53, restores: 2, tellRate: 0.55, ivs: 28, ringFast: 0.78, tokens: '8.00', team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'GENGAR', 'METAGROSS'],
     intro: ['Eight badges. The Hoenn League is right there.', "One last friendly match before we both take it on. Everything I've got."],
     outro: ["That's it. You're ready for the League.", "Go show Wallace what you showed me. I'll be cheering. Mostly."],
     gloat: ["Not yet! The League won't go easy either.", "Heal up. I'll wait right here for the rematch."],
     again: ['Back already? Good.', "Let's see if you're ready for the League this time."] },
-  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 58, min: 62, restores: 1, tellRate: 0.65, ivs: 31, ringFast: 0.78, tokens: '10.00',
-    team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
-    intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Gengar's been dying to meet you."],
+  { after: 8, champ: 'hoenn', where: 'SINNOH', look: ALEX_HS4, low: 50, min: 62, restores: 1, tellRate: 0.65, ivs: 31, ringFast: 0.78, tokens: '10.00',
+    team: ['MANECTRIC', 'SWAMPERT', 'GARDEVOIR', 'GENGAR', 'SALAMENCE', 'METAGROSS'],
+    intro: ['Hoenn Champion! I knew it. Sinnoh next, right?', "Then you'll have to get past me first. Metagross has been dying to meet you."],
     outro: ["Champion of Hoenn, and still beating me. Fair's fair.", "Go on, Sinnoh's waiting. I'll be right behind you."],
     gloat: ['Ha! Even a Champion has an off day.', "Heal up. I'll be here when you want it back."],
     again: ['The Champion returns!', "Same team. Let's settle it."] },
-  { after: 8, champ: 'hoenn', sinnoh: 4, where: 'SINNOH 2', look: ALEX_HS5, low: 65, min: 70, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.8, tokens: '12.00',
-    team: ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
+  { after: 8, champ: 'hoenn', sinnoh: 4, where: 'SINNOH 2', look: ALEX_HS5, low: 60, min: 70, restores: 2, tellRate: 0.6, ivs: 25, ringFast: 0.8, tokens: '12.00',
+    team: ['MAGNEZONE', 'SWAMPERT', 'GARDEVOIR', 'GENGAR', 'SALAMENCE', 'METAGROSS'],
     intro: ["Four Sinnoh badges already? I'm only one behind!", "Magnezone evolved at Mt. Coronet. Let's see who's really ahead."],
     outro: ['Okay, okay. Still ahead of me.', "Pastoria's swamp was worth it, though. I'll catch up. Watch me."],
     gloat: ["Ha! Caught up and passed you.", "Go heal up. I'll be around for a rematch."],
     again: ['Back for more? Me too.', "Same team. Let's see who's ahead now."] },
-  { after: 8, champ: 'hoenn', sinnoh: 8, where: 'SINNOH 3', look: ALEX_HS6, low: 74, min: 77, restores: 2, tellRate: 0.6, ivs: 31, ringFast: 0.8, tokens: '14.00',
-    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
-    intro: ['All eight Sinnoh badges. Same as me, for once!', "Before the League, one more. Gengar's been training for this since Gastly."],
+  { after: 8, champ: 'hoenn', sinnoh: 8, where: 'SINNOH 3', look: ALEX_HS6, low: 69, min: 77, restores: 2, tellRate: 0.6, ivs: 31, ringFast: 0.8, tokens: '14.00',
+    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'GENGAR', 'SALAMENCE', 'METAGROSS'],
+    intro: ['All eight Sinnoh badges. Same as me, for once!', "Before the League, one more. Metagross has been training for this since Beldum."],
     outro: ["Salute to you. You've earned the League.", "Go show Cynthia. I'll be right behind you, as always."],
     gloat: ['Ha! The League will have to wait.', "Heal up. I'll be right here for the rematch."],
     again: ['One more before the League?', "Same team. Let's finish it."] },
-  { after: 8, champ: 'sinnoh', sinnoh: 8, where: 'SINNOH CHAMPION', look: ALEX_HS7, low: 86, min: 89, restores: 2, tellRate: 0.6, ivs: 31, ringFast: 0.78, tokens: '16.00',
-    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'METAGROSS', 'SALAMENCE', 'GENGAR'],
-    intro: ["Champion of Hoenn and Sinnoh. I watched the whole thing.", "No League left to get ready for. This one's just for us. Full power."],
+  { after: 8, champ: 'sinnoh', sinnoh: 8, where: 'SINNOH CHAMPION', look: ALEX_HS7, low: 81, min: 89, restores: 2, tellRate: 0.6, ivs: 31, ringFast: 0.78, tokens: '16.00',
+    team: ['LUCARIO', 'SWAMPERT', 'GARDEVOIR', 'GENGAR', 'METAGROSS', 'RAYQUAZA'], shiny: ['RAYQUAZA'],
+    intro: ["Champion of Hoenn and Sinnoh. I watched the whole thing.", "No League left to get ready for. Get past Metagross, and I'll show you what I found at Sky Pillar."],
+    last: ["Metagross was my ace. This one... found me.", 'Up at Sky Pillar, glowing black and gold. Meet RAYQUAZA.'],
     outro: ["Two regions, and you're still ahead of me.", "I'll keep training. One day I'll be the one waiting at the top."],
     gloat: ['Ha! Even a double Champion can lose to me.', "Heal up. I'm not going anywhere."],
     again: ['Back for the rematch, Champ?', "Same team. Let's go all out again."] },
 ]
 /*
- * His Hoenn & Sinnoh ace: Gastly, then Haunter, then Gengar, with sets of its
- * own (the rest of the team: a balanced spread, Swampert, Gardevoir,
- * Metagross, Manectric or Magnezone (Lucario in the sixth), and Salamence, with the stronger moves).
+ * His Hoenn & Sinnoh ace: Beldum, then Metang, then Metagross, with sets of
+ * its own; in the seventh battle, after Metagross, a shiny Rayquaza (`last`).
+ * The rest of the team: Swampert, Gardevoir, Gengar (Haunter in the second),
+ * Manectric or Magnezone (Lucario from the sixth), and Salamence (not in the
+ * seventh), with the stronger moves.
  */
 const HS_RIVAL_MOVES = {
-  GASTLY: [S_('LICK', 'ghost', 40, 'phys', 'shadow'), S_('NIGHT SHADE', 'ghost', 40, 'spec', 'shadow', { ranged: true, fx: 'orb' }), L_('SMOG', 'poison', 35, 'spec', 'wave', 'whoosh')],
+  BELDUM: [S_('TAKE DOWN', 'normal', 40, 'phys', 'thud'), S_('IRON HEAD', 'steel', 40, 'phys', 'thud'), L_('CONFUSION', 'psychic', 35, 'spec', 'wave', 'shadow')],
+  METANG: [S_('IRON HEAD', 'steel', 60, 'phys', 'thud'), S_('ZEN HEADBUTT', 'psychic', 55, 'phys', 'thud'), L_('BULLDOZE', 'ground', 45, 'phys', 'quake', 'quake')],
+  METAGROSS: [S_('METEOR MASH', 'steel', 70, 'phys', 'thud'), S_('ZEN HEADBUTT', 'psychic', 60, 'phys', 'thud'),
+    L_('EARTHQUAKE', 'ground', 55, 'phys', 'quake', 'quake'), S_('ICE PUNCH', 'ice', 55, 'phys', 'thud')],
+  RAYQUAZA: [S_('DRAGON CLAW', 'dragon', 85, 'phys', 'whoosh'), S_('AIR SLASH', 'flying', 75, 'spec', 'whoosh', { ranged: true }),
+    L_('EARTHQUAKE', 'ground', 65, 'phys', 'quake', 'quake'), S_('EXTREME SPEED', 'normal', 60, 'phys', 'whoosh', { fast: true })],
   HAUNTER: [S_('SHADOW BALL', 'ghost', 60, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 55, 'spec', 'whoosh', { ranged: true }), L_('HEX', 'ghost', 45, 'spec', 'wave', 'shadow')],
   GENGAR: [S_('SHADOW BALL', 'ghost', 80, 'spec', 'shadow', { ranged: true, fx: 'orb' }), S_('SLUDGE BOMB', 'poison', 70, 'spec', 'whoosh', { ranged: true }),
     S_('THUNDERBOLT', 'electric', 65, 'spec', 'zap', { ranged: true }), S_('FOCUS BLAST', 'fighting', 70, 'spec', 'shadow', { ranged: true, fx: 'orb' })],
@@ -15885,6 +15893,7 @@ async function run(id) {
       const m = individual(speciesByName(name), lv[i], rand)
       for (const k of STAT_KEYS) m.ivs[k] = Math.max(floor, m.ivs[k])
       m.stats = statsAt(m, m.level); m.hp = m.stats.hp
+      if (R.shiny?.includes(name) && SHINY_IDS.has(m.id)) m.shiny = true   // a rival's shiny (Alex's Rayquaza)
       return m
     })
   }
@@ -16165,7 +16174,7 @@ async function run(id) {
     await W(1300)
     await talk(R, hs.rival.lost ? R.again : R.intro)
     vsHide()
-    Sound.music(n >= 5 ? 'rivalHS3' : n >= 2 ? 'rivalHS2' : 'rivalHS')   // the region's rival theme; from the third battle (Gengar's) its darker second, and from the sixth (all of Sinnoh's badges) its darkest
+    Sound.music(n >= 5 ? 'rivalHS3' : n >= 2 ? 'rivalHS2' : 'rivalHS')   // the region's rival theme; from the third battle (Metagross's) its darker second, and from the sixth (all of Sinnoh's badges) its darkest
     const team = rivalTeam(R)
     const out = await battle({ kind: 'trainer', foe: team[0], roster: team.slice(1), trainer: R })
     if (out.result === 'won') {
