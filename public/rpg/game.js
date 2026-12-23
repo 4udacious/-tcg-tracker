@@ -7262,7 +7262,7 @@ Object.assign(ART, { alexHs5Vs: '/rpg/a/alex-hs5-vs.jpg', alexHs5Face: '/rpg/a/a
 /** His sixth look (cap salute), for the sixth battle, after all eight Sinnoh badges. */
 const ALEX_HS6 = { vs: 'alexHs6Vs', face: 'alexHs6Face', body: 'alexHs6Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs6Vs: '/rpg/a/alex-hs6-vs.jpg', alexHs6Face: '/rpg/a/alex-hs6-face.jpg', alexHs6Body: '/rpg/a/alex-hs6-body.png' })
-/** His seventh look (from behind, looking back), for the seventh battle, once you're Sinnoh's Champion. */
+/** His seventh look (holding up a Master Ball), for the seventh battle, once you're Sinnoh's Champion. */
 const ALEX_HS7 = { vs: 'alexHs7Vs', face: 'alexHs7Face', body: 'alexHs7Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs7Vs: '/rpg/a/alex-hs7-vs.jpg', alexHs7Face: '/rpg/a/alex-hs7-face.jpg', alexHs7Body: '/rpg/a/alex-hs7-body.png' })
 /** His third look (arms wide), for the third battle. */
