@@ -4157,6 +4157,8 @@ const HEAVY = { power: 80, trainerPower: 60, chance: 0.2, hard: 0.35, perfectMs:
  * you have to dodge now and then to win it back. The regen, the dodge's refund and a heavy blow's break are as they were.
  */
 const GUARD_SPEND = { easy: 1.3, normal: 1.6, hard: 2 }
+/** The guard bar's notch spacing: one parry's cost at your difficulty, as a share of the bar (so the notches count parries left). */
+const guardNotch = () => (GUARD.parry * guardSpend() / GUARD.max * 100).toFixed(1) + '%'
 const guardSpend = () => (GUARD_SPEND[difficultyMode()] ?? 1)
 const STUN = { tutorial: 20, max: 100, hard: 140, perfect: 14, great: 6, superEff: 6, parry: 18, jump: 10, dodge: 12, perfectDodge: 30, decay: 10, mult: 1.5, catch: 1.5 }
 /** The first heavy blow, guard break and stun of a visit get a line of explanation; after that, just the pop. */
@@ -5160,13 +5162,13 @@ Object.assign(MOVEDEX, HS_ATTACKS)
  * Mini games of their own for Hoenn and Sinnoh's lighter moves, which were all one STRIKE ring (see strikeInput):
  *   dash   the moves that go first: a racer's start, off the line on the green light
  *   swing  the elemental punches and Drain Punch: stop a swinging needle in the red
- *   chomp  the fangs: two bites, tap as the jaws snap shut
+ *   chomp  the fangs, Bite and Crunch: two bites, tap as the jaws snap shut
  *   gust   Silver Wind, Magical Leaf and Ominous Wind: catch four motes as they reach the target
  */
 for (const [input, names] of Object.entries({
   dash: ['AQUA JET', 'MACH PUNCH', 'BULLET PUNCH', 'ICE SHARD', 'SHADOW SNEAK', 'VACUUM WAVE', 'SUCKER PUNCH', 'EXTREME SPEED'],
   swing: ['FIRE PUNCH', 'ICE PUNCH', 'THUNDER PUNCH', 'DRAIN PUNCH', 'DIZZY PUNCH'],
-  chomp: ['THUNDER FANG', 'ICE FANG', 'POISON FANG'],
+  chomp: ['THUNDER FANG', 'ICE FANG', 'POISON FANG', 'FIRE FANG', 'BITE', 'CRUNCH'],   // (Fire Fang, Bite and Crunch too: Alex, 2026-12-23)
   gust: ['SILVER WIND', 'MAGICAL LEAF', 'OMINOUS WIND'],
 })) for (const n of names) MOVEDEX[n].input = input
 Object.assign(STATUS_ON_HIT, {
@@ -9174,6 +9176,17 @@ async function run(id) {
   let lessonDone = false
   const howToSeen = new Set()   // the how-to cards you've had (HOWTO): once each
   const lessonDue = () => !demo && HS_LIVE && tutorialDone && !lessonDone && !window.__noLesson && modeOn('trainers') && party.some((m) => m.hp > 0)
+  // With trainer battles off there's no lesson (it's a trainer battle), but wild Pokémon still spend your guard and throw
+  // heavy blows: a short word on them instead, once, as the first wild Pokémon attacks (guardTip). __noLesson: testing only.
+  let guardTipped = false
+  const guardTipDue = () => !demo && HS_LIVE && MODE === 'play' && tutorialDone && !lessonDone && !guardTipped && !modeOn('trainers') && !window.__noLesson
+  async function guardTip() {
+    if (!guardTipDue()) return
+    guardTipped = true
+    await say('New: the GD bar under your HP', 'is your guard. Parries spend it.', 900)
+    await say('Empty, it breaks! DODGE with B', 'to win some back.', 900)
+    await say('And a red ring is a heavy blow:', 'always DODGE it!', 900)
+  }
   // Your look (LOOK), picked once with Alex. In the app the account has the say (syncLook): picking opens once it has
   // answered, and only if it can keep one (v136). __noLook: testing only (the harness keeps it off, as the lesson).
   let look = null, lookOpen = !APP.on, lookCat = null
@@ -11384,7 +11397,7 @@ async function run(id) {
     function paintBar(s) {
       if (!s?.hud) return
       const t = S(s.mon), g = s.hud.querySelector('.gd2'), f = s.hud.querySelector('.sd2')
-      if (g) { g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry * guardSpend()); g.classList.toggle('dazed', !!t.dazed) }
+      if (g) { g.querySelector('span').style.setProperty('--notch', guardNotch()); g.querySelector('i').style.width = guardShown(t, guardLent.has(t)) / GUARD.max * 100 + '%'; g.classList.toggle('broken', !!t.broken); g.classList.toggle('low', !t.broken && (t.guard ?? GUARD.max) <= GUARD.parry * guardSpend()); g.classList.toggle('dazed', !!t.dazed) }
       if (f) { f.querySelector('i').style.width = Math.min(100, (t.stun ?? 0) / stunCap(s) * 100) + '%'; f.classList.toggle('stunned', !!t.stunned); f.classList.toggle('dazed', !!t.dazed) }
     }
     /** After one of yours defended a hit: its guard spent or won back; empty, it breaks. Infinity breaks it outright. */
@@ -14435,7 +14448,7 @@ async function run(id) {
     let guardLent = null   // whose guard spent some this turn: its bar already shows the turn's regen (guardShown)
     function paintBars() {
       const g = ST(me), f = ST(foe)
-      $('pguard').style.width = guardShown(g, g === guardLent) / GUARD.max * 100 + '%'
+      $('pguard').style.width = guardShown(g, g === guardLent) / GUARD.max * 100 + '%'; $('pguard').parentElement.style.setProperty('--notch', guardNotch())
       $('pguard').parentElement.classList.toggle('broken', !!g.broken); $('pguard').parentElement.classList.toggle('low', !g.broken && (g.guard ?? GUARD.max) <= GUARD.parry * guardSpend())
       $('estun').style.width = Math.min(100, (f.stun ?? 0) / stunMax(trainer) * 100) + '%'
       $('estun').parentElement.classList.toggle('stunned', !!f.stunned)
@@ -15471,6 +15484,7 @@ async function run(id) {
       const hits = rampage || (tell === 'double' ? (mv.hits ?? 1) + 1 : tell === 'lowHigh' ? 2 : mv.hits)
       const kindOf = (h) => (tell === 'lowHigh' ? (h === 0 ? 'low' : 'strike') : mv.kind)
       if (tell) { pop(TELL_LABEL[tell], C.e.x - 10, C.e.y - 86, 'orange'); sfx('blocked'); await W(350) }
+      if (kind === 'wild' && !L) await guardTip()   // trainer battles off: no lesson, so a word on guard and heavy blows
       if (heavy || (rampage && HS_LIVE)) await hint('heavy', 'A red ring is a heavy blow.', "Don't parry it: DODGE with B!")
       // Now the buttons. Presses in their first moments (a quick double tap on the text) don't count as an early miss.
       panel('pDefend'); const shownAt = performance.now()
@@ -16502,7 +16516,7 @@ async function run(id) {
   function saveGame(why = 'auto') {
     if (demo || !tutorialDone) return false
     // Saved as they really are: leaving mid-battle mustn't keep a Transform or Conversion for good.
-    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, diff: { losses: foeLosses, sweeps }, lessonDone, howTo: [...howToSeen], look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
+    const data = { v: 1, at: Date.now(), rev: saveRev, heldFor, party: party.map(unformed), box, boxAt, boxSort, bag, wallet, badges, champion, eliteStep, kantoStep, redBeaten, fame, emblemSent, dailyWon, shareOn, rival: { step: rivalStep, wait: rivalWait, lost: rivalLost }, diff: { losses: foeLosses, sweeps }, lessonDone, guardTipped, howTo: [...howToSeen], look, story, storyGap, heals, gifted, giftIds, roam: ROAM, weekShift, reports, discDue, region, hsStarted, hsBadges, hs, ghostBeat, prestigeGot }
     const kept = writeLocal(data)
     if (vvm() && cloudReady) pushSave(data)
     else if (!kept) return false
@@ -16580,6 +16594,7 @@ async function run(id) {
     ;({ step: rivalStep = 0, wait: rivalWait = 0, lost: rivalLost = false } = s.rival ?? {})
     foeLosses = { ...s.diff?.losses }; sweeps = s.diff?.sweeps ?? 0
     lessonDone = !!s.lessonDone   // a save from before the lesson: it's due on the next tap
+    guardTipped = !!s.guardTipped
     howToSeen.clear(); for (const k of Array.isArray(s.howTo) ? s.howTo : []) if (HOWTO[k]) howToSeen.add(k)
     look = lookOf(s.look)   // (in the app, the account's has the say: syncLook)
     for (const who of Object.keys(story)) Object.assign(story[who], { step: 0, wait: 0, lost: false }, s.story?.[who])
@@ -16665,7 +16680,7 @@ async function run(id) {
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
   window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, mashStrike, rhythmTap, holdGuard, howTo, howToSeen, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
-    lessonDue, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
+    lessonDue, guardTipDue, get guardTipped() { return guardTipped }, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
     lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, lookCatalog,
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
