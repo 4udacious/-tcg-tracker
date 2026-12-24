@@ -9408,11 +9408,29 @@ async function run(id) {
     $('pDefend').querySelectorAll('.btn').forEach((b) => { b.setAttribute('aria-disabled', String(on)); if (on) b.classList.remove('armed') })
     return on
   }
-  function msg0(a, b) { $('l1').textContent = a; $('l2').textContent = b }
+  /** A line too long for the box wraps onto the next one instead of running past its edge; if two lines still
+   *  can't hold it all, the text gets a little smaller. Returns the two lines to show. */
+  function fitMsg(a, b) {
+    const box = $('msg'), p = $('l1')
+    box.style.fontSize = ''
+    const room = p.clientWidth
+    if (!room) return [a, b]
+    const st = getComputedStyle(p), base = parseFloat(st.fontSize), cx = fitMsg.cx ??= document.createElement('canvas').getContext('2d')
+    const wide = (t, px) => { cx.font = `${st.fontStyle} ${st.fontWeight} ${px}px ${st.fontFamily}`; return cx.measureText(t).width }
+    if (wide(a, base) <= room && wide(b, base) <= room) return [a, b]
+    const words = `${a} ${b}`.trim().split(/\s+/)
+    for (let px = base; px >= 10; px -= .5) {
+      const lines = ['']
+      for (const w of words) { const t = lines.at(-1) ? `${lines.at(-1)} ${w}` : w; if (!lines.at(-1) || wide(t, px) <= room) lines[lines.length - 1] = t; else lines.push(w) }
+      if (lines.length <= 2 && lines.every((l) => wide(l, px) <= room)) { if (px < base) box.style.fontSize = `${px}px`; return [lines[0], lines[1] ?? ''] }
+    }
+    return [a, b]
+  }
+  function msg0(a, b) { [a, b] = fitMsg(a ?? '', b ?? ''); $('l1').textContent = a; $('l2').textContent = b }
   async function say(a, b = '', hold = demo ? 470 : 620) {
     CRUMBS.line(`${a} ${b}`.trim())
-    msg0('', '')
-    const full = [a, b]
+    $('l1').textContent = $('l2').textContent = ''
+    const full = fitMsg(a, b)
     for (let line = 0; line < 2; line++) for (let i = 1; i <= full[line].length; i++) { $(line ? 'l2' : 'l1').textContent = full[line].slice(0, i); await W(APP.charMs) }
     await W(hold)
   }
@@ -16771,7 +16789,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, mashStrike, rhythmTap, holdGuard, howTo, howToSeen, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, msg0, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, mashStrike, rhythmTap, holdGuard, howTo, howToSeen, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, guardTipDue, get guardTipped() { return guardTipped }, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,

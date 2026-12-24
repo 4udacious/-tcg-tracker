@@ -95,6 +95,31 @@ test("the drawn characters' colourways nobody has picked are everyday trainers (
   } finally { await g.close() }
 })
 
+test("a battle line too long for the message box wraps onto the next line (and gets smaller only if two can't hold it)", async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.msg0, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      document.getElementById('battleL').style.display = 'block'
+      const fits = () => [...document.querySelectorAll('#msg p')].every((p) => p.scrollWidth <= p.clientWidth)
+      const shown = () => [...document.querySelectorAll('#msg p')].map((p) => p.textContent)
+      const out = {}
+      window.__vvm.msg0('Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")   // the guard-break hint ran off the box
+      out.hint = { fits: fits(), lines: shown(), size: document.getElementById('msg').style.fontSize }
+      window.__vvm.msg0('What will SANDSHREW do?', 'Pick for each of yours, then it plays out.')
+      out.short = { lines: shown(), size: document.getElementById('msg').style.fontSize }
+      window.__vvm.msg0('Your guard broke! The next hit',"can't be defended. Dodging, waiting and IRON DEFENSE rebuild it.")
+      out.long = { fits: fits(), size: document.getElementById('msg').style.fontSize }
+      return out
+    })
+    assert.ok(r.hint.fits, `the hint fits: ${r.hint.lines.join(' / ')}`)
+    assert.equal(r.hint.lines.join(' '), "Your guard broke! The next hit can't be defended. Dodging and waiting rebuild it.")
+    assert.deepEqual(r.short, { lines: ['What will SANDSHREW do?', 'Pick for each of yours, then it plays out.'], size: '' }, 'lines that fit stay as written, at full size')
+    assert.ok(r.long.fits && r.long.size, `too long for two lines: smaller, and still inside the box (${JSON.stringify(r.long)})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('loads cleanly, and every species has its sprites and cry', async () => {
   const g = await openGame()
   try {
