@@ -207,7 +207,7 @@ test('double battles: a ticket in the Bag brings a pair, three each, for tokens 
       for (let i = 0; i < 20 && !(await page.$('#sheet.open #sheetBody [data-pair="brock_misty"]')); i++) {
         await page.waitForTimeout(400)
         await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
-        await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('#sheetBody [data-tab="other"]')?.click())
+        await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('#sheetBody [data-tab="battle"]')?.click())
       }
       return page.evaluate(() => { const b = document.querySelector('[data-pair="brock_misty"]'); return { name: b.querySelector('b').textContent, faces: b.querySelectorAll('.pairic img').length } })
     }
@@ -334,7 +334,7 @@ test('Silver after Wallace: Hoenn\'s Champion keeps the ticket for him, the ladd
       await page.waitForTimeout(400)
       await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
     }
-    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
+    await page.dispatchEvent('#sheetBody [data-tab="battle"]', 'click'); await page.waitForTimeout(200)
     await page.dispatchEvent('#sheetBody [data-item="summon:hoenn"]', 'click'); await page.waitForTimeout(300)
     const ladder = await page.textContent('#sheetBody')
     assert.match(ladder, /SIDNEY.*PHOEBE.*GLACIA.*DRAKE.*WALLACE.*\?\?\?/s, 'the ladder shows all six, the last a mystery')
