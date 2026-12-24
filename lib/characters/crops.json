@@ -143,5 +143,14 @@
   "CH033": {"dy": -0.1, "scale": 0.74},
   "CH033/defeated": {"dy": -0.14},
   "CH034": {"dy": -0.08, "scale": 0.74},
-  "CH034/defeated": {"dx": 0.08, "dy": -0.02}
+  "CH034/defeated": {"dx": 0.08, "dy": -0.02},
+  "CH035": {"dy": -0.12, "scale": 0.7},
+  "CH035/defeated": {"dy": -0.2},
+  "CH035/victory": {"dx": 0.04},
+  "CH036": {"dy": -0.12, "scale": 0.7},
+  "CH036/defeated": {"dy": -0.2},
+  "CH037": {"dy": -0.12, "scale": 0.72},
+  "CH037/defeated": {"dy": -0.2},
+  "CH038": {"dy": -0.12, "scale": 0.7},
+  "CH038/defeated": {"dy": -0.2}
 }
