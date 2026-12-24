@@ -160,10 +160,7 @@ body.hs .tool .n { background: #2563eb; }
 .ehud .hpl b, .phud .hpl b, .phud .expl b { width: 22px; text-align: center; padding: 0; }
 .gdb i { background: #a78bfa; transition: width .25s ease-out; }
 .gdb.low i { background: #f59e0b; }
-/* Guard's notches: one per parry it holds (--notch, the game sets it from a parry's cost at your difficulty), so you
-   can count the parries left. One parry or less left (low), it pulses amber: the next parry breaks it. */
-.gdb::after, .hud.dh .gd2 span::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--notch, 40%) - 1.5px), #0b0e15 calc(var(--notch, 40%) - 1.5px) var(--notch, 40%)); }
+/* Guard is one unbroken bar (no notches, Alex's call, Dec 2026). One parry or less left (low), it pulses amber: the next parry breaks it. */
 .gdb.low i, .hud.dh .gd2.low i { animation: guardLow .55s ease-in-out infinite alternate; }
 @keyframes guardLow { from { background: #f59e0b; } to { background: #fde68a; } }
 @media (prefers-reduced-motion: reduce) { .gdb.low i, .hud.dh .gd2.low i { animation: none; } }
