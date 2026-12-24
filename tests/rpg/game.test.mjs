@@ -845,6 +845,24 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
   } finally { await g.close() }
 })
 
+test("Remi always brings a Growlithe or Houndour (or what they evolve into), from every pool and at every level", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(500)
+    const bad = await page.evaluate(() => {
+      const v = window.__vvm, remi = v.SCALPERS.find((T) => T.short === 'REMI'), dogs = ['GROWLITHE', 'ARCANINE', 'HOUNDOUR', 'HOUNDOOM'], out = []
+      for (const lv of [5, 12, 20, 26, 31, 33, 40, 50, 60]) {
+        const m = individual(speciesByName('CHARMANDER'), lv, Math.random); m.hp = m.stats.hp; v.party.splice(0, 9, m); v.badges.splice(0, 99, ...Array.from({ length: 16 }, (_, i) => i))
+        for (const pool of [0, 1, 2]) for (let i = 0; i < 15; i++) { const d = v.deckFor(remi, lv, null, pool); if (!d.some((x) => dogs.includes(x.name))) out.push(`Lv ${lv} pool ${pool}: ${d.map((x) => x.name)}`) }
+      }
+      return out
+    })
+    assert.deepEqual(bad, [])
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('a tap outside the Party, Bag or Box closes it, and never counts as a tap on the machine', async () => {
   const g = await openGame({ touch: true })   // a phone: the click after a tap lands on whatever is under the finger
   try {
