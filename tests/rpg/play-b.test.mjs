@@ -434,6 +434,7 @@ test('feints, played: read every time, the leader has words for it after each, n
       const v = window.__vvm, mk = (n) => { const m = individual(speciesByName(n), 40, Math.random); learnAtLevel(m); Object.assign(m.stats, { hp: 6000, atk: 5, spa: 5 }); m.hp = 6000; return m }
       v.party.splice(0, 9, mk('MACHAMP')); for (let i = 0; i < 8; i++) if (!v.badges.includes(i)) v.badges.push(i)
       window.__forceTell = 'feint'; window.__autoParry = true   // testing: every attack a feint, read every time
+      GYMS[0].team = ['PIDGEOT']; GYMS[0].alts = []   // one Pokémon, for a shorter battle
       window.__quips = []; const say = document.getElementById('say'), hint = document.getElementById('hint')
       new MutationObserver(() => { if (hint.textContent && say.textContent !== window.__quips.at(-1)) window.__quips.push(say.textContent) }).observe(hint, { childList: true, subtree: true, characterData: true })
       window.__rm = false; v.rematchBattle('gym_0', false).then(() => { window.__rm = true })
@@ -442,7 +443,7 @@ test('feints, played: read every time, the leader has words for it after each, n
       hit: [...FEINT_QUIPS.FALKNER.hit, [TELL_QUIPS.FALKNER], ...TELL_QUIP.feint, ...TELL_QUIP.hit.map((l) => [l])].map((x) => x[0]) }))
     for (let i = 0; i < 1500 && !(await page.evaluate(() => window.__rm)); i++) {
       await bot.step()
-      if (await page.evaluate(() => window.__quips.length >= 10)) await page.evaluate(() => { for (const m of window.__vvm.party) m.stats.atk = m.stats.spa = 9000 })
+      if (await page.evaluate(() => window.__quips.length >= 6)) await page.evaluate(() => { for (const m of window.__vvm.party) m.stats.atk = m.stats.spa = 9000 })
     }
     const said = await page.evaluate(() => window.__quips)
     const read = said.filter((l) => words.read.includes(l)), hit = said.filter((l) => words.hit.includes(l))
