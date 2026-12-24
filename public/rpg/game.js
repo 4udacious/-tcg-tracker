@@ -6580,8 +6580,8 @@ const BENJI = {
     ["High five!", "Up top! Too slow!"],
   ],
 }
-const KODA = {
-  short: 'KODA', full: 'FURSUITER KODA', role: 'FURSUIT FAN', title: 'FURSUITER · HOWLS AT RESTOCKS', vs: 'kodaVs', face: 'kodaFace', body: 'kodaBody', down: 'kodaDown', faceDown: 'kodaFaceDown', tokens: '1.00', mon: 'POOCHYENA',
+const REMI = {
+  short: 'REMI', full: 'FURSUITER REMI', role: 'FURSUIT FAN', title: 'FURSUITER · HOWLS AT RESTOCKS', vs: 'remiVs', face: 'remiFace', body: 'remiBody', down: 'remiDown', faceDown: 'remiFaceDown', tokens: '1.00', mon: 'POOCHYENA', always: ['GROWLITHE', 'ARCANINE', 'HOUNDOUR', 'HOUNDOOM'],
   intro: [
     ['Awoo!', "That's wolf for 'battle me.'"],
     ["Yes, I'm in the suit.", "No, I'm not taking the head off. Let's go."],
@@ -6610,7 +6610,7 @@ const KODA = {
     ['Paws up!', 'Pack wins again.'],
   ],
 }
-const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI, KODA]
+const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI, REMI]
 /* Their art: /rpg/a/crew-<name>-{vs,face,facedown}.jpg and -{body,down}.webp, like the crew above. */
 for (const T of NEW_CREW) {
   const k = T.short.toLowerCase()
@@ -6968,10 +6968,10 @@ const NEW_CREW_POOLS = {
     [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['SLOWPOKE', 1, 28], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['SLOWKING', 28], ['GOLEM', 34], ['MACHAMP', 36]],
     [['PORYGON', 1, 30], ['SCYTHER', 1], ['SEEL', 1, 28], ['DEWGONG', 24], ['PORYGON2', 26, 44], ['SCIZOR', 32], ['PORYGON-Z', 44]],
   ],
-  KODA: [
-    [['POOCHYENA', 1, 24], ['GROWLITHE', 1, 30], ['EEVEE', 1, 26], ['MIGHTYENA', 18], ['UMBREON', 26], ['ARCANINE', 32]],
+  REMI: [
+    [['POOCHYENA', 1, 24], ['GROWLITHE', 1, 32], ['EEVEE', 1, 26], ['MIGHTYENA', 18], ['UMBREON', 26], ['ARCANINE', 32]],
     [['HOUNDOUR', 1, 26], ['ELECTRIKE', 1, 28], ['RIOLU', 1, 30], ['HOUNDOOM', 24], ['MANECTRIC', 26], ['LUCARIO', 30]],
-    [['VULPIX', 1, 28], ['ZIGZAGOON', 1, 24], ['SHINX', 1, 22], ['LINOONE', 20], ['LUXIO', 16, 34], ['NINETALES', 28], ['LUXRAY', 34]],
+    [['VULPIX', 1, 28], ['GROWLITHE', 1, 32], ['SHINX', 1, 22], ['LUXIO', 16, 34], ['NINETALES', 28], ['ARCANINE', 32], ['LUXRAY', 34]],
   ],
 }
 const asPool = (pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) }))
@@ -6999,7 +6999,7 @@ Object.assign(SOLO_DOUBLE, {
   MAX: [['Double act!', "I'm the funny one."], ['A two-person sketch.', "Don't laugh. Actually, please laugh."]],
   KEI: [['Tandem drift.', 'Stay on my bumper.'], ['Two cars on the pass.', 'Only one finishes first.']],
   BENJI: [['Double up!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
-  KODA: [['Two wolves!', 'A pack of two is still a pack.'], ['Double howl!', 'Harmonise with me!']],
+  REMI: [['Two wolves!', 'A pack of two is still a pack.'], ['Double howl!', 'Harmonise with me!']],
 })
 Object.assign(TEAM_UP, {
   STELLA: ['Our signs are compatible. I checked.', 'Team up? The stars say yes.'],
@@ -7024,7 +7024,7 @@ Object.assign(TEAM_UP, {
   MAX: ["You be the straight man. I'll be funny.", "Double act! Here's the bit."],
   KEI: ['Stay on my line.', "Let's run the pass together."],
   BENJI: ["We're a team! Want to trade after?", "Two kids against everyone!"],
-  KODA: ["You're in the pack now.", 'Run with me. Howl when I howl.'],
+  REMI: ["You're in the pack now.", 'Run with me. Howl when I howl.'],
 })
 /* Everyone who can block the machine. In Play, who turns up is random. */
 /*
@@ -11260,6 +11260,9 @@ async function run(id) {
       const avail = pool.filter((p) => p.min <= tl && (p.max == null || tl <= p.max)).map((p) => p.name)
       for (const p of pool) if (avail.length < size && !avail.includes(p.name)) avail.push(p.name)
       while (out.length < Math.min(size, avail.length)) { const n = avail[Math.floor(rand() * avail.length)]; if (!out.includes(n)) out.push(n) }
+      // A Pokémon line a trainer always brings (`always`: Remi's Growlithe or Houndour), if the draw left it out.
+      const must = T.always && !out.some((n) => T.always.includes(n)) && (avail.find((n) => T.always.includes(n)) ?? pool.find((p) => T.always.includes(p.name))?.name)
+      if (must) out[0] = must
       return out
     })()
     // Levels from the band for this kind of trainer, around `lv` (your team's average); their ace, last, one above the rest,
