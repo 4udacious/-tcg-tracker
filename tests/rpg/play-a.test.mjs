@@ -373,7 +373,7 @@ test('Ethan after Cynthia: Sinnoh\'s Champion takes the ticket straight to him, 
       await page.waitForTimeout(400)
       await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
     }
-    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
+    await page.dispatchEvent('#sheetBody [data-tab="battle"]', 'click'); await page.waitForTimeout(200)
     await page.dispatchEvent('#sheetBody [data-item="summon:sinnoh"]', 'click'); await page.waitForTimeout(300)
     const ladder = await page.textContent('#sheetBody')
     assert.match(ladder, /AARON.*BERTHA.*FLINT.*LUCIAN.*CYNTHIA.*\?\?\?/s, 'the ladder shows all six, the last a mystery')
