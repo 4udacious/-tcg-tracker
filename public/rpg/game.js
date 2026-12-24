@@ -16352,7 +16352,7 @@ async function run(id) {
   }
   /**
    * The look picker (LOOK), on both screens: the character standing on the upper one, with their round picture.
-   * Below, every character's face in a strip (tap or swipe it, or ← →), their colours (tap, or ↑ ↓), the pose (◀ ▶,
+   * Below, every character's face, two rows of five a page (tap, swipe for the next page, or ← →), their colours (tap, or ↑ ↓), the pose (◀ ▶,
    * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
    */
   async function pickLook(cat) {
@@ -16363,7 +16363,15 @@ async function run(id) {
     // Colourways are one member's each (v138): someone else's is shown, greyed and TAKEN, but can't be chosen.
     const free = (c, y) => lookFree(c.id, y.slug), anyFree = (c) => c.palettes.some((y) => free(c, y))
     ci = Math.max(0, cat.findIndex(anyFree)); pi = Math.max(0, cat[ci].palettes.findIndex((y) => free(cat[ci], y)))
-    strip.innerHTML = cat.map((c, i) => `<button class="lface" type="button" data-lc="${i}" aria-label="${esc(c.name)}"><img alt=""></button>`).join('')
+    // Two rows of five faces a page (PER), swiped along; a dot for each page.
+    const PER = 10, pages = Math.ceil(cat.length / PER), dots = $('lookDots')
+    const face = (c, i) => `<button class="lface" type="button" data-lc="${i}" aria-label="${esc(c.name)}"><img alt=""></button>`
+    strip.innerHTML = Array.from({ length: pages }, (_, n) => `<div class="lpage">${cat.slice(n * PER, n * PER + PER).map((c, i) => face(c, n * PER + i)).join('')}</div>`).join('')
+    dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, n) => `<button class="ldot" type="button" data-lpg="${n}" aria-label="Page ${n + 1} of ${pages}"></button>`).join('') : ''
+    const onPage = () => Math.round(strip.scrollLeft / (strip.clientWidth || 1))
+    const showPage = (n) => dots.querySelectorAll('.ldot').forEach((d, i) => d.classList.toggle('on', i === n))
+    const toPage = (n, smooth = true) => { strip.scrollTo({ left: n * strip.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); showPage(n) }
+    const onScroll = () => showPage(onPage())
     function draw(scroll = false) {
       const c = cat[ci], p = pal(), L = LOOK.labels[pose()]
       fig.src = lookSrc(c.id, p.slug, pose()); fig.alt = `${c.name}, ${p.label}, ${L}`
@@ -16381,7 +16389,7 @@ async function run(id) {
       })
       $('lookCols').innerHTML = c.palettes.map((y, i) => `<button class="lface lcol${i === pi ? ' on' : ''}${free(c, y) ? '' : ' taken'}" type="button" data-lp="${i}" aria-label="${esc(y.label)}${free(c, y) ? '' : ', taken'}" aria-pressed="${i === pi}"><img alt="" src="${lookSrc(c.id, y.slug, pose(), true)}"></button>`).join('')
       $('lookSt').classList.toggle('taken', !free(c, p))
-      if (scroll) { const b = strip.children[ci]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) }
+      if (scroll && Math.floor(ci / PER) !== onPage()) toPage(Math.floor(ci / PER)); else if (scroll) showPage(onPage())
       for (const d of [-1, 1]) { const n = cat[(ci + d + cat.length) % cat.length]; new Image().src = lookSrc(n.id, n.palettes.some((y) => y.slug === p.slug) ? p.slug : n.palettes[0].slug, pose()) }
     }
     // Another character keeps the colour, if they have one of that name.
@@ -16396,12 +16404,12 @@ async function run(id) {
     // Taps are clicks, so a swipe along the faces scrolls them rather than picking one.
     const onTap = (e) => {
       if (MODE !== 'play' || !live()) return
-      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]')
-      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp)
+      const f = e.target.closest('[data-lc]'), c = e.target.closest('[data-lp]'), d = e.target.closest('[data-lpg]')
+      if (f) setC(+f.dataset.lc, false); else if (c) setP(+c.dataset.lp); else if (d) { sfx('move'); toPage(+d.dataset.lpg) }
     }
     st.classList.remove('met'); st.style.display = 'block'
-    panel('pLook'); help(); draw(true)
-    $('pLook').addEventListener('click', onTap)
+    panel('pLook'); help(); strip.scrollLeft = 0; draw(true)
+    $('pLook').addEventListener('click', onTap); strip.addEventListener('scroll', onScroll)
     try {
       for (;;) {
         const b = await waitFor(['a', 'b', 'left', 'right', 'up', 'down'])
@@ -16414,7 +16422,7 @@ async function run(id) {
         if ((await waitFor(['a', 'b'])) === 'a') break
         sfx('move'); panel('pLook'); help()
       }
-    } finally { $('pLook').removeEventListener('click', onTap) }
+    } finally { $('pLook').removeEventListener('click', onTap); strip.removeEventListener('scroll', onScroll) }
     sfx('select'); flash('#fff', .5, 200); panel(null); msg0('', ''); st.classList.remove('taken')
     return { c: cat[ci].id, p: pal().slug, pose: pose() }
   }
