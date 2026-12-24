@@ -677,8 +677,11 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 .hud.dh .row { font-size: 12px; } .hud.dh .lv { font-size: 10px; }
 /* Every bar's label is 20 wide, so HP, GD / ST and EXP bars start at the same x. */
 .hud.dh .hpl { margin-top: 2px; } .hud.dh .hpb { height: 9px; } .hud.dh .hpl b { width: 20px; text-align: center; padding: 0; line-height: 10px; }
-.hud.dh.p0 .hpl, .hud.dh.p1 .hpl { margin-right: 42px; }
-.hud.dh .dhn { position: absolute; right: 8px; top: 17px; font-size: 11px; font-weight: 700; color: #e2e8f0; }
+/* Your HP number sits inside the HP bar, at its right end, so all three bars run the box's full width. */
+.hud.dh.p0 .hpb, .hud.dh.p1 .hpb { height: 12px; }
+.hud.dh.p0 .gd2, .hud.dh.p1 .gd2 { top: 32px; }
+.hud.dh .dhn { position: absolute; right: 14px; top: 18px; z-index: 1; font-size: 9.5px; line-height: 12px; font-weight: 800; letter-spacing: .02em; color: #fff; pointer-events: none;
+  text-shadow: 1px 0 0 #0b0e15, -1px 0 0 #0b0e15, 0 1px 0 #0b0e15, 0 -1px 0 #0b0e15, 1px 1px 0 #0b0e15, -1px -1px 0 #0b0e15, 1px -1px 0 #0b0e15, -1px 1px 0 #0b0e15; }
 .hud.dh .tags { position: absolute; left: 12px; bottom: 1px; display: flex; gap: 3px; }
 .hud.dh .tags span { font-size: 7.5px; font-weight: 800; letter-spacing: .04em; padding: 0 3px; border-radius: 3px; background: #f59e0b; color: #1f1300; line-height: 11px; }
 .dpp { position: absolute; z-index: 3; left: 174px; top: 117px; padding: 2px 8px; border-radius: 8px 0 0 8px; width: 150px; background: rgba(17,21,31,.85); color: #cbd5e1; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 3px; }
@@ -712,13 +715,13 @@ em.up { font-style: normal; color: #dc2626; } em.dn { font-style: normal; color:
 
 /* ── EXP: in the 2v2 player HUDs, and on the stat page ── */
 /* EXP: its own labelled row under GD, in blue. */
-.hud.dh .expl { position: absolute; left: 12px; right: 52px; top: 41px; height: 8px; display: flex; align-items: center; gap: 4px; }
+.hud.dh .expl { position: absolute; left: 12px; right: 10px; top: 41px; height: 8px; display: flex; align-items: center; gap: 4px; }
 .hud.dh .expl b { width: 20px; text-align: center; font-size: 7.5px; line-height: 8px; font-weight: 800; letter-spacing: .02em; border-radius: 2px; background: #11151f; color: #93c5fd; }
 .hud.dh .exp { position: relative; flex: 1; height: 6px; margin: 0; border-radius: 2px; background: #11151f; }
 /* 2v2: guard (yours) and stun (theirs) on a row of their own under the HP bar, each with its own label (GD in violet, ST in orange) so they can't be mistaken for each other or for EXP. */
 .hud.dh .row { line-height: 14px; }
 .hud.dh .gd2, .hud.dh .sd2 { position: absolute; left: 12px; top: 31px; height: 8px; display: flex; align-items: center; gap: 4px; }
-.hud.dh .gd2 { right: 52px; } .hud.dh .sd2 { right: 10px; }
+.hud.dh .gd2 { right: 10px; } .hud.dh .sd2 { right: 10px; }
 .hud.dh .gd2 b, .hud.dh .sd2 b { width: 20px; text-align: center; font-size: 7.5px; line-height: 8px; font-weight: 800; letter-spacing: .04em; border-radius: 2px; background: #11151f; }
 .hud.dh .gd2 b { color: #c4b5fd; } .hud.dh .sd2 b { color: #fdba74; }
 .hud.dh .gd2 span, .hud.dh .sd2 span { position: relative; flex: 1; height: 7px; border-radius: 2px; background: #11151f; overflow: hidden; }
