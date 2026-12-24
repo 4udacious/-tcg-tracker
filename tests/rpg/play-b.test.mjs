@@ -47,7 +47,7 @@ test('the Kanto League in play: the ticket from the Bag, Lorelei\'s battle to he
       await page.waitForTimeout(400)
       await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
     }
-    await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
+    await page.dispatchEvent('#sheetBody [data-tab="battle"]', 'click'); await page.waitForTimeout(200)
     await page.dispatchEvent('#sheetBody [data-item="summon:kanto"]', 'click'); await page.waitForTimeout(300)
     const ladder = await page.textContent('#sheetBody')
     assert.match(ladder, /LORELEI.*BRUNO.*AGATHA.*LANCE.*RED/s, 'the ladder shows all five')
@@ -197,7 +197,7 @@ test('Hoenn and Sinnoh\'s League in play: Roxanne summoned from the Bag for the 
         await page.waitForTimeout(400)
         await page.evaluate(() => { document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click() })
       }
-      await page.dispatchEvent('#sheetBody [data-tab="other"]', 'click'); await page.waitForTimeout(200)
+      await page.dispatchEvent('#sheetBody [data-tab="battle"]', 'click'); await page.waitForTimeout(200)
       await page.dispatchEvent(`#sheetBody [data-item="${item}"]`, 'click'); await page.waitForTimeout(300)
       return page.textContent('#sheetBody')
     }

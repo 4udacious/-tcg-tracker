@@ -10370,11 +10370,12 @@ async function run(id) {
       <div class="svmoves"><div class="lbl">Moves <span>change them in the Box</span></div>${movesOf(m).map((n) => `<span style="background:${TYPE_COL[moveInfo(n).type]}">${n} · ${moveCost(n)} PP</span>`).join('')}</div>
       <div class="svitems"><div class="lbl">Use an item</div>${itemButtons(m)}</div>`
   }
-  /* The Bag's pockets: each item is in one, by what it is. Other holds evolution items, key items and summons. */
-  const BAG_TABS = [['medicine', 'MEDICINE'], ['balls', 'BALLS'], ['held', 'HELD'], ['discs', 'DISCS'], ['other', 'OTHER']]
-  const BAG_TAB_IC = { medicine: 'potion', balls: 'ball', held: 'leftovers', discs: 'disc', other: 'thunderstone' }   // each pocket's icon: an item from it
-  const pocketOf = (k, it) => (it.disc ? 'discs' : it.hold ? 'held' : isBall(k) ? 'balls' : HEALS.includes(k) || it.cure || it.candy ? 'medicine' : 'other')
-  const POCKET_EMPTY = { medicine: 'No medicine. Potions, Revives and status cures go here.', balls: 'No Poké Balls.', discs: 'No Move Discs. Gym Leaders give them, and the VVM sells them now and then.', held: 'No held items. Each Gym Leader hands over one of their type with the badge, beaten trainers now and then drop one, and wild Pokémon sometimes carry one.', other: 'Nothing here. Evolution stones, key items and summons go here.' }
+  /* The Bag's pockets: each item is in one, by what it is. Battle holds what starts a battle (summons, tickets, Alex's notes); Other holds evolution items and the EXP. Share. */
+  const BAG_TABS = [['medicine', 'MEDICINE'], ['balls', 'BALLS'], ['held', 'HELD'], ['discs', 'DISCS'], ['battle', 'BATTLE'], ['other', 'OTHER']]
+  const BAG_TAB_IC = { medicine: 'potion', balls: 'ball', held: 'leftovers', discs: 'disc', battle: 'ticket', other: 'thunderstone' }   // each pocket's icon: an item from it (Battle's a drawn ticket)
+  const pocketOf = (k, it) => (it.disc ? 'discs' : it.hold ? 'held' : isBall(k) ? 'balls' : HEALS.includes(k) || it.cure || it.candy ? 'medicine'
+    : it.summon != null || it.rematch || it.pair || it.lesson ? 'battle' : 'other')
+  const POCKET_EMPTY = { medicine: 'No medicine. Potions, Revives and status cures go here.', balls: 'No Poké Balls.', discs: 'No Move Discs. Gym Leaders give them, and the VVM sells them now and then.', held: 'No held items. Each Gym Leader hands over one of their type with the badge, beaten trainers now and then drop one, and wild Pokémon sometimes carry one.', battle: 'No battle tickets. Summons, rematch and double battle tickets from the VVM go here, and Alex\'s notes once he\'s taught you.', other: 'Nothing here. Evolution stones and the EXP. Share go here.' }
   let bagTab = 'medicine'   // the pocket you last looked at, for as long as the game is open
   function bagList() {
     if (!HS_LIVE && bagTab === 'held') bagTab = 'medicine'   // no HELD pocket while the update is off
@@ -13578,7 +13579,7 @@ async function run(id) {
     cap('BAG', "Summons are used from the Bag. The challenge page shows who you'll face; the summon is spent when the leader arrives, win or lose.")
     hot($('tBag')); sfx('select')
     const sh = openSheet('bag'); await W(1400)
-    await sh.tap('[data-tab="other"]', 700)
+    await sh.tap('[data-tab="battle"]', 700)
     await sh.tap(`[data-item="${summonKey(0)}"]`, 2600)
     await sh.tap('[data-challenge]', 400)
     pendingSummon = null

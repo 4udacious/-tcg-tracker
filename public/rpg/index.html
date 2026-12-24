@@ -821,6 +821,10 @@ body.notactics .hud.dh .gd2, body.notactics .hud.dh .sd2, body.notactics .hpl.gd
 .bagtabs .ic { display: inline-block; flex: none; width: 24px; height: 24px; position: relative; opacity: .55; filter: grayscale(.6); transition: opacity .15s, filter .15s; }
 .bagtabs button.on .ic { opacity: 1; filter: none; }
 .bagtabs .ic.disc { border-radius: 50%; background: radial-gradient(circle, #f8fafc 0 18%, #1f2937 19% 24%, transparent 25%), conic-gradient(#a78bfa, #60a5fa, #34d399, #fbbf24, #f472b6, #a78bfa); }
+/* The Battle pocket's icon: a gold ticket, notched at both ends, with a dashed tear line. */
+.bagtabs .ic.ticket { height: 16px; margin: 4px 0; border-radius: 3px; transform: rotate(-12deg); background: repeating-linear-gradient(rgba(120,53,15,.6) 0 2px, transparent 2px 4px) 70% 0 / 1.5px 100% no-repeat, linear-gradient(135deg, #fde047, #f59e0b);
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 3.5px, #000 4px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 3.5px, #000 4px) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, transparent 3.5px, #000 4px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 3.5px, #000 4px) right / 51% 100% no-repeat; }
 .boxnav { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .boxnav b { flex: 1; text-align: center; font-size: 13px; letter-spacing: .08em; }
 .boxnav span { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1548,6 +1552,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=00e620d972"></script>
+<script src="/rpg/game.js?v=894894b2c0"></script>
 </body>
 </html>

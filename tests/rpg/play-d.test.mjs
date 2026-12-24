@@ -331,7 +331,7 @@ test("Alex's lesson, for a player who began before the battle tactics: on their 
     assert.ok(r.look?.c, `and it's picked (${JSON.stringify(r.look)})`)
     // Again, from the Bag: his notes. No second disc.
     for (let i = 0; i < 200 && !(await bot.atHome()); i++) await bot.step()
-    await page.click('#tBag'); await page.click('[data-tab="other"]')
+    await page.click('#tBag'); await page.click('[data-tab="battle"]')
     await page.waitForSelector('[data-lesson]'); await page.click('[data-lesson]')
     await page.evaluate(() => { window.__said.length = 0 })
     let fought = false

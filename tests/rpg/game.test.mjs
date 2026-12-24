@@ -1062,14 +1062,15 @@ test('the Box: release a Pokémon from its page, after a confirm; a party Pokém
   } finally { await g.close() }
 })
 
-test('the Bag: medicine, balls, Move Discs and other in their own pockets', async () => {
+test('the Bag: medicine, balls, Move Discs, battle tickets and other in their own pockets', async () => {
   const g = await openGame()
   try {
     const { page } = g
     await page.click('#mPlay'); await page.waitForTimeout(800)
     await page.evaluate(() => {
       const m = individual(speciesByName('PIKACHU'), 10, Math.random); m.hp = m.stats.hp; window.__vvm.party.push(m)
-      discItem('TAILWIND'); Object.assign(window.__vvm.bag, { potion: 2, antidote: 1, ball: 3, great: 1, 'disc:TAILWIND': 1, thunderstone: 1 })
+      discItem('TAILWIND'); summonItem(0); window.__vvm.pairItem('brock_misty')
+      Object.assign(window.__vvm.bag, { potion: 2, antidote: 1, ball: 3, great: 1, 'disc:TAILWIND': 1, thunderstone: 1, expshare: 1, notes: 1, 'summon:0': 1, 'double:brock_misty': 1 })
       document.querySelectorAll('.tool').forEach((t) => { t.disabled = false }); document.getElementById('tBag').click()
     })
     await page.waitForSelector('#sheetBody [data-tab]')
@@ -1080,7 +1081,8 @@ test('the Bag: medicine, balls, Move Discs and other in their own pockets', asyn
     assert.deepEqual((await pocket('medicine')).sort(), ['ANTIDOTE', 'POTION'])
     assert.deepEqual((await pocket('balls')).sort(), ['GREAT BALL', 'POKé BALL'])
     assert.deepEqual(await pocket('discs'), ['TAILWIND'])
-    assert.deepEqual(await pocket('other'), ['THUNDER STONE'])
+    assert.deepEqual((await pocket('battle')).sort(), ["ALEX'S NOTES", 'BROCK & MISTY', 'ZEPHYR SUMMON'], "summons, tickets and Alex's notes in their own pocket")
+    assert.deepEqual((await pocket('other')).sort(), ['EXP. SHARE', 'THUNDER STONE'])
     assert.match(await page.textContent('#sheetBody [data-tab="balls"]'), /4/, 'a pocket shows how many it holds')
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
