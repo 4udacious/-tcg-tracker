@@ -7239,7 +7239,7 @@ function rivalTrainer(n) {
  */
 const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
 Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
-/** How he looks when you've beaten him in Hoenn & Sinnoh (any of his looks there): a peace sign and a grin. */
+/** How he looks when you've beaten him in Hoenn & Sinnoh (any of his looks there): a rueful shrug. */
 Object.assign(ART, { alexHsDown: '/rpg/a/alex-hs-defeated.png', alexHsFaceDown: '/rpg/a/alex-hs-face-down.jpg' })
 /*
  * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the

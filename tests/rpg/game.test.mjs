@@ -552,7 +552,7 @@ test("Alex's Hoenn & Sinnoh looks: their art, his sparring lesson once the regio
     assert.deepEqual(r.art, Array(21).fill(true), 'all seven looks\' VS, face and body pictures load')
     assert.deepEqual(r.plain, ['alexVs', 'alexFace', 'alexBody'], 'the lesson before Hoenn is open: his first look')
     assert.deepEqual(r.down.art, [true, true], 'his Hoenn & Sinnoh defeated pictures load')
-    assert.deepEqual(r.down.looks, ['alexBody', 'alexFace', ...Array(r.down.looks.length / 2 - 1).fill(['alexHsDown', 'alexHsFaceDown']).flat()], 'beaten in Hoenn & Sinnoh (lesson or friendly battle): his peace-sign pose')
+    assert.deepEqual(r.down.looks, ['alexBody', 'alexFace', ...Array(r.down.looks.length / 2 - 1).fill(['alexHsDown', 'alexHsFaceDown']).flat()], 'beaten in Hoenn & Sinnoh (lesson or friendly battle): his rueful-shrug pose')
     assert.deepEqual(r.hs, ['alexHsVs', 'alexHsFace', 'alexHsBody', 0, true], 'once Hoenn is open: his Hoenn & Sinnoh look, the same lesson')
     assert.deepEqual(r.R, ['alexHsVs', 'alexHsFace', 'alexHsBody', true, true], 'his Hoenn battle: the same look, a rival who fights like a leader')
     // Built around Beldum: Beldum first, Metang, then Metagross, each its ace, at the cap the last badge (or Wallace) lifts;
