@@ -6580,7 +6580,37 @@ const BENJI = {
     ["High five!", "Up top! Too slow!"],
   ],
 }
-const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI]
+const REMI = {
+  short: 'REMI', full: 'FURSUITER REMI', role: 'FURSUIT FAN', title: 'FURSUITER · HOWLS AT RESTOCKS', vs: 'remiVs', face: 'remiFace', body: 'remiBody', down: 'remiDown', faceDown: 'remiFaceDown', tokens: '1.00', mon: 'POOCHYENA', always: ['GROWLITHE', 'ARCANINE', 'HOUNDOUR', 'HOUNDOOM'],
+  intro: [
+    ['Awoo!', "That's wolf for 'battle me.'"],
+    ["Yes, I'm in the suit.", "No, I'm not taking the head off. Let's go."],
+    ["I've been waiting by this machine since the con let out.", 'My paws are tired. My team is not.'],
+    ["Like the shirt? Water Breathing, baby.", "I'm about to hit you with every form."],
+    ['The pack sent me to guard this machine.', "The pack is me. I'm the pack."],
+    ["It's ninety degrees in here.", "Let's make this quick before I melt."],
+    ["Don't pet the tail.", 'Battle the tail.'],
+    ['I can smell a restock from three blocks away.', 'And I smell a challenger.'],
+  ],
+  outro: [
+    ['Awooo...', "That one's a sad howl."],
+    ["My tail's drooping.", "That means you won. Fair's fair."],
+    ['Okay, I need to take the head off now.', 'Just for a minute. Look away.'],
+    ['Bested by a non-furry.', 'The pack will hear about this.'],
+    ["I'm sweating through three layers.", 'And I still lost. Brutal.'],
+    ['Good battle. Paw bump?', 'Careful with the claws, they come off.'],
+    ['Lone wolf, lone loss.', "I'll go find my pack."],
+    ["You've got real bite.", 'Respect from one predator to another.'],
+  ],
+  gloat: [
+    ['AWOOOO!', 'Victory howl! Everybody join in!'],
+    ['Top of the food chain.', 'Sorry, little guy.'],
+    ['Wolves hunt as a team.', "And my team just ate."],
+    ["Didn't even need to take the head off.", 'Not even a little winded.'],
+    ['Paws up!', 'Pack wins again.'],
+  ],
+}
+const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI, REMI]
 /* Their art: /rpg/a/crew-<name>-{vs,face,facedown}.jpg and -{body,down}.webp, like the crew above. */
 for (const T of NEW_CREW) {
   const k = T.short.toLowerCase()
@@ -6938,6 +6968,11 @@ const NEW_CREW_POOLS = {
     [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['SLOWPOKE', 1, 28], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['SLOWKING', 28], ['GOLEM', 34], ['MACHAMP', 36]],
     [['PORYGON', 1, 30], ['SCYTHER', 1], ['SEEL', 1, 28], ['DEWGONG', 24], ['PORYGON2', 26, 44], ['SCIZOR', 32], ['PORYGON-Z', 44]],
   ],
+  REMI: [
+    [['POOCHYENA', 1, 24], ['GROWLITHE', 1, 32], ['EEVEE', 1, 26], ['MIGHTYENA', 18], ['UMBREON', 26], ['ARCANINE', 32]],
+    [['HOUNDOUR', 1, 26], ['ELECTRIKE', 1, 28], ['RIOLU', 1, 30], ['HOUNDOOM', 24], ['MANECTRIC', 26], ['LUCARIO', 30]],
+    [['VULPIX', 1, 28], ['GROWLITHE', 1, 32], ['SHINX', 1, 22], ['LUXIO', 16, 34], ['NINETALES', 28], ['ARCANINE', 32], ['LUXRAY', 34]],
+  ],
 }
 const asPool = (pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) }))
 for (const [who, [main, ...alts]] of Object.entries(NEW_CREW_POOLS)) { POOLS[who] = asPool(main); POOL_ALTS[who] = alts.map(asPool) }
@@ -6964,6 +6999,7 @@ Object.assign(SOLO_DOUBLE, {
   MAX: [['Double act!', "I'm the funny one."], ['A two-person sketch.', "Don't laugh. Actually, please laugh."]],
   KEI: [['Tandem drift.', 'Stay on my bumper.'], ['Two cars on the pass.', 'Only one finishes first.']],
   BENJI: [['Double up!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
+  REMI: [['Two wolves!', 'A pack of two is still a pack.'], ['Double howl!', 'Harmonise with me!']],
 })
 Object.assign(TEAM_UP, {
   STELLA: ['Our signs are compatible. I checked.', 'Team up? The stars say yes.'],
@@ -6988,6 +7024,7 @@ Object.assign(TEAM_UP, {
   MAX: ["You be the straight man. I'll be funny.", "Double act! Here's the bit."],
   KEI: ['Stay on my line.', "Let's run the pass together."],
   BENJI: ["We're a team! Want to trade after?", "Two kids against everyone!"],
+  REMI: ["You're in the pack now.", 'Run with me. Howl when I howl.'],
 })
 /* Everyone who can block the machine. In Play, who turns up is random. */
 /*
@@ -11223,6 +11260,9 @@ async function run(id) {
       const avail = pool.filter((p) => p.min <= tl && (p.max == null || tl <= p.max)).map((p) => p.name)
       for (const p of pool) if (avail.length < size && !avail.includes(p.name)) avail.push(p.name)
       while (out.length < Math.min(size, avail.length)) { const n = avail[Math.floor(rand() * avail.length)]; if (!out.includes(n)) out.push(n) }
+      // A Pokémon line a trainer always brings (`always`: Remi's Growlithe or Houndour), if the draw left it out.
+      const must = T.always && !out.some((n) => T.always.includes(n)) && (avail.find((n) => T.always.includes(n)) ?? pool.find((p) => T.always.includes(p.name))?.name)
+      if (must) out[0] = must
       return out
     })()
     // Levels from the band for this kind of trainer, around `lv` (your team's average); their ace, last, one above the rest,
