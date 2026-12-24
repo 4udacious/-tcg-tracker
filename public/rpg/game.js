@@ -7241,6 +7241,15 @@ function rivalTrainer(n) {
 const ALEX_HS = { vs: 'alexHsVs', face: 'alexHsFace', body: 'alexHsBody', color: '#e11d48' }
 Object.assign(ART, { alexHsVs: '/rpg/a/alex-hs-vs.jpg', alexHsFace: '/rpg/a/alex-hs-face.jpg', alexHsBody: '/rpg/a/alex-hs-body.png' })
 /*
+ * How he looks when you've beaten him in Hoenn & Sinnoh: four defeated poses
+ * (ALEX_HS_DOWN), friendly battle n taking the (n % 4)th, the lesson the first.
+ * A rueful hand on his neck, a fist and an open hand ("good fight"), arms
+ * crossed, a palms-up shrug.
+ */
+Object.assign(ART, { alexHsDown: '/rpg/a/alex-hs-defeated.png', alexHsFaceDown: '/rpg/a/alex-hs-face-down.jpg' })
+for (const k of ['Fist', 'Arms', 'Palms']) Object.assign(ART, { [`alexHsDown${k}`]: `/rpg/a/alex-hs-defeated-${k.toLowerCase()}.png`, [`alexHsFaceDown${k}`]: `/rpg/a/alex-hs-face-down-${k.toLowerCase()}.jpg` })
+const ALEX_HS_DOWN = ['', 'Fist', 'Arms', 'Palms'].map((k) => ({ down: `alexHsDown${k}`, faceDown: `alexHsFaceDown${k}` }))
+/*
  * Alex's friendly battles in Hoenn (HS_RIVALS): on your first tap in the
  * region once you have `after` of its badges, he's waiting at the machine in
  * the battle's own look (ALEX_HS to ALEX_HS7), with a fresh team of his
@@ -7334,7 +7343,7 @@ const HS_RIVAL_MOVES = {
 function hsRivalTrainer(n = 0) {
   const B = HS_RIVALS[n], L = RIVAL_LOOKS[1], A = B.look
   return { ...B, phase: 1, short: 'ALEX', full: 'RIVAL ALEX', title: `FRIENDLY RIVAL · ${B.where ?? `HOENN ${n + 1}`}`, role: 'RIVAL', rival: true, hard: true, parry: PARRY.alex + n * 0.025,
-    vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, color: A.color, scene: L.scene,
+    vs: A.vs, face: A.face, body: A.body, ...ALEX_HS_DOWN[n % ALEX_HS_DOWN.length], color: A.color, scene: L.scene,
     tellRate: B.tellRate, ringFast: B.ringFast ?? L.ringFast, ivs: B.ivs ?? L.ivs, movesFor: (f) => HS_RIVAL_MOVES[f.name] ?? (n > 0 ? strongMoves(f) : null) }
 }
 /*
@@ -7521,7 +7530,7 @@ const LESSON_LINES = {
 /** Alex as a sparring partner (in his Hoenn & Sinnoh look once the region is open, `hs`): no parries, Full Restores, Full Heals or tells, slower rings, a small stun bar. */
 function lessonTrainer(hs = false) {
   const A = hs ? ALEX_HS : ALEX
-  return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: A.vs, face: A.face, body: A.body, down: A.body, faceDown: A.face, hsLook: hs,
+  return { short: 'ALEX', full: 'TRAINER ALEX', role: 'SPARRING', vs: A.vs, face: A.face, body: A.body, down: hs ? 'alexHsDown' : A.down ?? A.body, faceDown: hs ? 'alexHsFaceDown' : A.faceDown ?? A.face, hsLook: hs,
     hard: true, lesson: true, parry: 0, restores: 0, fullHeals: 0, tellRate: 0, ringFast: 1.15, stunMax: LESSON.stunMax, movesFor: (f) => RIVAL_MOVES[f.name] }
 }
 /*
