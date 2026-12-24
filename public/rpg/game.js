@@ -8789,7 +8789,6 @@ GYMS.forEach((L) => { L.parry ??= PARRY.gym }); ELITE.forEach((L) => { L.parry ?
 /* What a leader says after a tell: a jab when it lands, by the tell, or a grudging nod when you read it. */
 const TELL_QUIP = {
   hit: ['Stay focused, trainer!', 'Eyes on the ring, not on me!', 'Too slow! Pay attention.', 'Did that one catch you off guard?'],
-  feint: ['Ha! You flinched at nothing!', 'Patience, trainer. Wait for it next time.'],
   double: ['One ring is never the whole story!', 'Thought it was over? Think again!'],
   lowHigh: ['Watch the feet, then the fists!', 'Low, then high. Keep up!'],
   clean: ["Hmph. Not bad. Let's see you do it twice.", 'You read that one. Lucky?', "Sharp eyes. They won't save you forever."],
@@ -8805,6 +8804,131 @@ const TELL_QUIPS = {
   SABRINA: 'I saw you hesitate before you did.', BLAINE: 'Hah! Hot-headed, are we?', BLUE: "What, you thought I'd go easy on you?",
   WILL: 'Your mind betrayed you there.', KOGA: "Fwahahaha! Deception is the ninja's art!", BRUNO: 'Hoo hah! Train harder!',
   KAREN: 'Strong trainers keep their eyes open.', LANCE: "A Champion's challenger can't afford to blink.",
+}
+/*
+ * After a feint (the ring stops halfway, then carries on): what they say when it fools you (`feint`) and when you
+ * wait it out (`feintRead`). Each is a list of exchanges to pick from, editable on Admin → NPCs ("EVERY TRAINER").
+ */
+TELL_QUIP.feint = [['Ha! You flinched at nothing!'], ['Patience, trainer. Wait for it next time.'], ['Gotcha! That pause was the whole trick.'],
+  ['You blinked first. That\'s all it takes.'], ['Jumped the gun, didn\'t you?'], ['A feint only works on the impatient. Noted.'],
+  ['Too eager! The real hit comes after the stop.'], ['Fooled you! Watch the ring, not the wind-up.'], ['Hah! Halfway was never the hit.'],
+  ['You bit. They always bite.'], ['Fell for it! Count to one next time.'], ['Nervous hands lose battles.']]
+TELL_QUIP.feintRead = [["You didn't bite. Smart."], ['Hmph. You waited it out.'], ['Nerves of steel, huh? Fine.'],
+  ["Not fooled? I'll need a better trick."], ['You saw through my feint. Impressive.'], ['Patient. I hate patient trainers.'],
+  ["Okay, you're no beginner."], ["Held your nerve. The next one won't stop."], ['Tch. That feint usually works.'], ['You read the pause. Not bad at all.']]
+/* Each trainer's own words after a feint: `hit` when it fools you, `read` when you wait it out (Admin → NPCs, "After a feint"). */
+const FEINT_QUIPS = {
+  FALKNER: { hit: [['A bird circles before it dives!'], ['You swatted at the wind. My birds were still up there.']],
+    read: [['You watched the sky like a true bird keeper.'], ["Hmph. You didn't flinch at my bird's dive."]] },
+  BUGSY: { hit: [["Bugs freeze to fool predators. You're the predator, by the way."], ["Ha! I've timed that pause. It works 80% of the time!"]],
+    read: [["Whoa, you read it! I'm writing that down."], ['Patient, like a bug collector. Respect.']] },
+  WHITNEY: { hit: [['Tee hee! You fell for the cutest trick ever!'], ['Gotcha! Miltank does that to me all the time.']],
+    read: [["Hey! You're not supposed to see through that!"], ["Waaah, that's my best trick! No fair!"]] },
+  MORTY: { hit: [['You struck at a shadow. Ghosts love that.'], ["I saw that coming. You didn't."]],
+    read: [['You see past the veil. Rare.'], ["Not fooled by a phantom? You've trained your eyes."]] },
+  CHUCK: { hit: [['WAHAHA! A true fighter never rushes in!'], ['Hesitate and strike! That is the way of the waterfall!']],
+    read: [['Hmm! Your focus is as hard as my fists!'], ['Good! A calm mind beats a fast hand!']] },
+  JASMINE: { hit: [["Oh... sorry. It wasn't really coming yet."], ['Um... steel takes its time. I should have said.']],
+    read: [["You waited... Steelix noticed. It's impressed."], ["Oh! You weren't fooled. That's... wonderful, actually."]] },
+  PRYCE: { hit: [['The ice cracks only when it chooses, child.'], ['Haste. A lesson the winter teaches harshly.']],
+    read: [['Patience. You have more of it than most your age.'], ['Hmm. You waited like snow waits for spring.']] },
+  CLAIR: { hit: [['Hah! A dragon toys with its prey first.'], ['Too hasty. That was barely a warning.']],
+    read: [["Fine. You didn't fall for it. Don't let it go to your head."], ['Tch. Lucky read, challenger.']] },
+  BROCK: { hit: [["Rocks don't rush. You did."], ["A boulder rolls slow, then it doesn't. Remember that."]],
+    read: [['Solid as a rock! Good patience.'], ["You held steady. That's the Pewter way."]] },
+  MISTY: { hit: [['Splash! Just a ripple, and you fell for it!'], ['Ha! The calm before the wave got you!']],
+    read: [['Ugh, you actually waited? Fine, good job.'], ["Hmph. You're not so wet behind the ears after all."]] },
+  'LT. SURGE': { hit: [["Ha! Jumpy as a rookie on his first drill!"], ['Hold your fire till you see the spark, soldier!']],
+    read: [['Steady under fire! I like that, kid.'], ["Didn't flinch! You'd make a fine soldier."]] },
+  ERIKA: { hit: [['Oh my, a flower sways before it falls.'], ['Goodness... you seemed rather eager.']],
+    read: [['How serene. You waited like a blooming flower.'], ['Oh, how lovely. You saw right through it.']] },
+  JANINE: { hit: [['Hah! That was my shadow clone!'], ['A ninja always strikes second. Gotcha!']],
+    read: [["Grr... you saw through my ninja art!"], ["Hmph! Father's trick would have worked."]] },
+  SABRINA: { hit: [['I knew you would move. I saw it.'], ['Your hands are faster than your thoughts.']],
+    read: [["Interesting. I didn't foresee that."], ['You emptied your mind. Few can.']] },
+  BLAINE: { hit: [['Hah! A spark before the blaze!'], ['Quiz time: when does fire strike? Not then!']],
+    read: [["Correct answer! You waited for the flame."], ['Hah! You kept your cool. Not bad.']] },
+  BLUE: { hit: [['Smell ya later! Oh wait, I fooled you first.'], ['Ha! Even Gramps would have seen that one coming.']],
+    read: [["Huh. You didn't fall for it. Big deal."], ["Okay, okay, you're good. Not as good as me, though."]] },
+  WILL: { hit: [['I let you see what you wanted to see.'], ['Your mind moved before your eyes did.']],
+    read: [["You didn't take the bait. Your mind is clear."], ['Hmm. My illusion broke on you.']] },
+  KOGA: { hit: [['Fwahahaha! The pause is the poison!'], ['A ninja shows nothing true. You fell for it!']],
+    read: [['Hmm! You read a ninja. Impressive.'], ['You see through deception. A rare gift.']] },
+  BRUNO: { hit: [['Hoo hah! A fake-out! Train your eyes!'], ['Too fast to react, too slow to wait!']],
+    read: [['Hah! Your discipline is strong!'], ['Good! You held like a true fighter!']] },
+  KAREN: { hit: [["Strong trainers wait. You didn't."], ['Tsk. A feint, and you flinched.']],
+    read: [["You waited. That's what strong trainers do."], ["Not bad. You didn't let me rush you."]] },
+  LANCE: { hit: [['A dragon feints to test its foe. You failed.'], ['Steady your hand. That was only a glance.']],
+    read: [["You stood your ground before a dragon's glare."], ['Calm under pressure. A Champion\'s trait.']] },
+  LORELEI: { hit: [['Frozen for a moment, and you moved. Pity.'], ['Ice waits. You should learn to.']],
+    read: [['Cool-headed. I like that.'], ["You didn't crack. Few do."]] },
+  AGATHA: { hit: [['Heh heh! Ghosts love a jumpy one!'], ['Got you! Spooked by an empty pause!']],
+    read: [['Heh. You keep your nerve around ghosts. Fine.'], ["Hmph! Oak's kids were never this patient."]] },
+  RED: { hit: [['…'], ['…!']], read: [['…'], ['…Hm.']] },
+  ROXANNE: { hit: [['As I taught in class: never strike before the ring!'], ['A textbook feint! Page 42.']],
+    read: [['Top marks! You waited for the real ring.'], ['Excellent! You studied for this.']] },
+  BRAWLY: { hit: [['Wipeout! You paddled out too early!'], ['Ha! Wait for the real wave, dude!']],
+    read: [['Radical! You read that like a swell!'], ['Whoa, you rode that out. Nice!']] },
+  WATTSON: { hit: [['Wahahahah! A spark, then the zap!'], ['Wahahah! You jumped at static!']],
+    read: [["Wahahah! You've got grounding! Good!"], ["Didn't get a shock that time! Wahahah!"]] },
+  FLANNERY: { hit: [['Got you! Wait... I meant to do that!'], ["Ha! My grandpa's trick! It worked!"]],
+    read: [["Ugh, you didn't fall for it?! I practiced!"], ['Hot-headed? Not you, apparently.']] },
+  NORMAN: { hit: [['Strength is knowing when to hold back.'], ["A father's trick. You're not the first to fall for it."]],
+    read: [['Well read. My son should learn from you.'], ['Patience. You have it. Good.']] },
+  WINONA: { hit: [['A bird hovers before it strikes. Gotcha.'], ['You reached for the sky too early.']],
+    read: [['Graceful. You waited like a bird on the wind.'], ['Beautifully timed. You read the wind.']] },
+  'TATE&LIZA': { hit: [['We knew you would move!', 'We saw it together!'], ['Too early!', 'Much too early!']],
+    read: [["You didn't fall for it?", "You didn't fall for it!"], ['Your mind is sharp!', 'Sharper than ours!']] },
+  JUAN: { hit: [['Ah, but a still pond can hide a current.'], ['Fufufu. Grace is in the pause, my dear.']],
+    read: [['Splendid. You waited with elegance.'], ['Ah, you read my performance. Bravo.']] },
+  ROARK: { hit: [['Ha! Never dig too early!'], ['Rocks sit still. Then they come down.']],
+    read: [['You waited like a good miner. Not bad!'], ['Solid timing! My Cranidos is impressed.']] },
+  GARDENIA: { hit: [['A leaf flutters before it falls! Gotcha!'], ['Hee! The grass sways, and you jumped!']],
+    read: [["Oh! You didn't fall for my leaf trick!"], ['Patient, like a seed waiting to sprout.']] },
+  MAYLENE: { hit: [['A fighter shows the punch, then throws it later.'], ['Sorry! That was a feint. Watch for it.']],
+    read: [['You stayed calm! That takes training.'], ['Great focus! I need to try harder.']] },
+  'CRASHER WAKE': { hit: [['WAHAHA! The wave pulled back, and you dove in!'], ['Crasher Wake fakes you out! SPLASH!']],
+    read: [['WAHAHA! You rode out the undertow!'], ["Not fooled? Then I'll wash you away for real!"]] },
+  FANTINA: { hit: [['Ohohoho! The dance, it pauses, and you fall!'], ['Magnifique! You fell for my little trick!']],
+    read: [['Oh! You read my dance! Très bien!'], ['Ah, mon ami, your eyes are good!']] },
+  BYRON: { hit: [['Gwahaha! Steel takes its time, boy!'], ['A slow swing, then the real one! Gwahaha!']],
+    read: [['Gwahaha! A patient one! Like my son!'], ['Solid, steady! You held like steel!']] },
+  CANDICE: { hit: [['Brrr! Gotcha! Focus, focus!'], ['Frozen for a second, and you melted!']],
+    read: [["Wow! You kept your cool! That's focus!"], ['So diamond-dust cool! You saw it!']] },
+  VOLKNER: { hit: [["Huh. That one actually worked."], ['Nice reflexes. Wrong time, though.']],
+    read: [["You didn't bite. Okay, now this is fun."], ["Finally, someone who isn't fooled. Thanks."]] },
+  SIDNEY: { hit: [['Gotcha! You bit like a rookie!'], ["Ha! Dirty tricks are my thing, didn't you know?"]],
+    read: [["Ooh, didn't fall for it? Alright, alright!"], ["Not bad! You can read a dirty trick."]] },
+  PHOEBE: { hit: [['Ehehe! Ghosts hold still... then pounce!'], ['Spooked by a pause! Ehehe!']],
+    read: [['Wow! The spirits say you have sharp eyes.'], ['You see ghosts coming? Spooky.']] },
+  GLACIA: { hit: [['How cold of me. You moved too soon.'], ['A frozen pause. And you cracked.']],
+    read: [["Your timing is as cool as ice. Fine."], ['Hmm. You held still. Not bad for a child.']] },
+  DRAKE: { hit: [['A sailor knows the calm before the storm. You don\'t.'], ['Hah! That was the bait. You took it.']],
+    read: [["You've got a sea captain's patience!"], ["Good! You read the dragon's breath."]] },
+  WALLACE: { hit: [['A pause, and you rushed. How inelegant.'], ['Ah, the illusion was the art itself.']],
+    read: [['Splendid restraint. True beauty.'], ['You saw the truth behind my illusion.']] },
+  SILVER: { hit: [['Tch. Too easy.'], ['Weak. You fell for a pause.']],
+    read: [["Hmph. So you're not a total amateur."], ["Whatever. Lucky guess."]] },
+  AARON: { hit: [['A bug waits, then strikes. You struck first.'], ['Ha! Even a bug knows patience.']],
+    read: [['Impressive. My bugs saw you wait.'], ['You held firm! I respect that.']] },
+  BERTHA: { hit: [['Ahaha! Grandma still has a few tricks, dearie!'], ['Oh my, you leapt like a startled Bidoof!']],
+    read: [['Ahaha! Patient as my grandkids. Not.'], ['Oh, you sly one. You saw right through it!']] },
+  FLINT: { hit: [["Fired up too soon! Hold it in, man!"], ['Gotcha! The spark before the fire!']],
+    read: [['Whoa! Burning patience! I love it!'], ['You kept your fire down! Respect!']] },
+  LUCIAN: { hit: [['Hm. A chapter you skipped ahead in.'], ['You read the cover, not the book.']],
+    read: [['You read the page carefully. Well done.'], ["A patient reader. That's rare."]] },
+  CYNTHIA: { hit: [['A feint. Simple, but it caught you.'], ['Calm down. The real attack comes after.']],
+    read: [["Beautiful timing. You weren't fooled."], ['You read the pause. My Garchomp noticed.']] },
+  ETHAN: { hit: [['Ha! Gotcha! Classic Johto trick!'], ['Too slow, too fast! Something in between!']],
+    read: [["Hey, you didn't bite! You're good!"], ['Nice! You saw my feint coming.']] },
+  ALEX: { hit: [["Ha! Got you! Been saving that one."], ['Bet you didn\'t see that one coming, huh?']],
+    read: [["What?! You weren't fooled? Okay, okay."], ["Fine, you saw through it. I'll get you next time."]] },
+  HERB: { hit: [['Ha! Fake drop. Like a fake restock time!'], ['Gotcha. Same trick I pull on the store app.']],
+    read: [["Didn't fall for it? Ugh, you'd camp a restock well."], ["Tch. You're patient. Bad for my margins."]] },
+  PAUL: { hit: [["Sorry! That was a feint. Herb taught me."], ["Oops, did I trick you? I'm getting good at that."]],
+    read: [["Oh, you didn't fall for it. Herb said you would."], ["Nice wait! Herb never waits for anything."]] },
+  UNC: { hit: [["Rookie move, nephew. Never jump the price."], ["Ha! Unc's been faking out buyers for 40 years."]],
+    read: [["You waited out Unc. Now that's a negotiator."], ["Didn't flinch? You'd haggle well at my table."]] },
 }
 /* A leader calling on their last Pokémon, before it comes out. */
 const LAST_MON = ["It's all up to you, {mon}!", "{mon}, show them why you're my ace!", "Don't hold back now, {mon}!", "This is it. {mon}, let's finish this!"]
@@ -9105,8 +9229,17 @@ function npcRegistry() {
   const entries = [], add = (e) => entries.push(e)
   const says = (obj, keys = ['intro', 'outro', 'gloat'], section = null, pre = '') => keys.filter((k) => Array.isArray(obj[k]))
     .map((k) => ({ id: pre + k, label: NPC_SAYS[k], section, obj, prop: k }))
+  // Their words after a feint (FEINT_QUIPS), on the first entry of theirs only (Bruno and Lance are in two Leagues, Alex has two entries).
+  const feintSeen = new Set()
+  const feints = (short) => {
+    const F = FEINT_QUIPS[short]
+    if (!F || feintSeen.has(short)) return []
+    feintSeen.add(short)
+    return [{ id: 'feintHit', label: 'When their feint fools you', section: 'After a feint', obj: F, prop: 'hit' },
+      { id: 'feintRead', label: 'When you see through it', section: 'After a feint', obj: F, prop: 'read' }]
+  }
   const trainer = (key, group, T, fields, extra = {}) => add({ key, group, name: T.full ?? T.short, title: T.title ?? T.role ?? '', obj: T,
-    art: { vs: pic(T.vs), face: pic(T.face) }, fields, ...extra })
+    art: { vs: pic(T.vs), face: pic(T.face) }, fields: [...fields, ...feints(T.short)], ...extra })
   const story = (who) => {
     const S = STORY[who]
     if (!S) return []
@@ -9116,13 +9249,16 @@ function npcRegistry() {
   for (const T of [HERB, PAUL]) trainer(`crew:${T.short}`, 'Team Unemployed', T, [...says(T, ['intro', 'outro', 'gloat'], 'At the machine'), ...story(T.short)])
   trainer('crew:BRIAN', 'Team Unemployed', BRIAN, says(BRIAN))
   for (const T of CREW.filter((T) => T !== MALIK)) trainer(`crew:${T.short}`, 'Everyday trainers', T, [...says(T, ['intro', 'outro', 'gloat'], STORY[T.short] ? 'At the machine' : null), ...story(T.short)])
+  add({ key: 'feints', group: 'Everyday trainers', name: 'EVERY TRAINER · FEINTS', title: 'AFTER A FEINT', obj: null, art: { vs: null, face: null },
+    note: "Anyone who feints says one of these (a trainer with words of their own after a feint says theirs about half the time).",
+    fields: [{ id: 'hit', label: 'When the feint fools you', section: null, obj: TELL_QUIP, prop: 'feint' }, { id: 'read', label: 'When you see through it', section: null, obj: TELL_QUIP, prop: 'feintRead' }] })
   add({ key: 'drawn', group: 'Everyday trainers', name: 'REGULARS (DRAWN CHARACTERS)', title: DRAWN_LINES.title, obj: DRAWN_LINES, art: { vs: null, face: null },
     note: 'Every drawn character nobody has picked as their picture says these, dressed as an everyday trainer.', fields: says(DRAWN_LINES, ['intro', 'outro', 'gloat', 'solo', 'team']) })
   // Rival Alex: each of his battles, Johto and Kanto then Hoenn and Sinnoh, with his rematch lines.
   const L1 = RIVAL_LOOKS[1]
   add({ key: 'rival', group: 'Rival Alex', name: 'RIVAL ALEX', title: 'RIVAL', obj: null, art: { vs: pic(L1.vs), face: pic(L1.face) }, fields: [
     ...RIVAL_BATTLES.flatMap((B, i) => says(B, ['intro', 'outro', 'gloat'], `Johto & Kanto battle ${i + 1}`, `kj${i + 1}_`)),
-    ...Object.keys(RIVAL_AGAIN).map((p) => ({ id: `again${p}`, label: `Rematch (look ${p})`, section: 'Johto & Kanto rematches', obj: RIVAL_AGAIN, prop: p }))] })
+    ...Object.keys(RIVAL_AGAIN).map((p) => ({ id: `again${p}`, label: `Rematch (look ${p})`, section: 'Johto & Kanto rematches', obj: RIVAL_AGAIN, prop: p })), ...feints('ALEX')] })
   add({ key: 'rival_hs', group: 'Rival Alex', name: 'FRIENDLY RIVAL ALEX', title: 'FRIENDLY RIVAL · HOENN & SINNOH', obj: null, art: { vs: pic(ALEX_HS.vs), face: pic(ALEX_HS.face) },
     fields: HS_RIVALS.flatMap((B, i) => says(B, ['intro', 'outro', 'gloat', 'again'], `Hoenn & Sinnoh battle ${i + 1}`, `hs${i + 1}_`)) })
   GYMS.forEach((L, i) => trainer(`gym_${i}`, i < 8 ? 'Johto Gym Leaders' : 'Kanto Gym Leaders', L, says(L)))
@@ -14987,6 +15123,7 @@ async function run(id) {
     let switches = trainer?.switches ?? 0   // times this trainer may still pull a Pokémon out (switchPick)
     let sigUsed = false    // a leader's signature status move, once a battle
     let quipped = false    // a leader's first tell always gets a quip; later ones, half the time
+    const saidQuips = new Set()   // what they've said after a tell this battle (tellLines)
     let fled = false       // a roaming legendary ran
     let foeMoves = movesFor(foe)
     window.__battleFoe = () => foe   // testing only: the foe out now
@@ -15634,7 +15771,7 @@ async function run(id) {
       const pace = attackPace(kind === 'trainer' ? trainer : null, me.level)
       // A heavy blow (HEAVY): a red ring, to be dodged. Never with a tell, nor in the demos. The tell is picked first, so
       // heavy blows come on top of a trainer's feints rather than in place of them (a charged move's release is always heavy).
-      const tellRoll = () => trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell * (trainer?.tellMul ?? 1) ? leaderTell(foe) : null
+      const tellRoll = () => !demo && trainer && window.__forceTell ? window.__forceTell : trainer?.hard ? (rand() < (trainer.tellRate ?? 0.4) ? leaderTell(foe) : null) : !demo && Math.random() < pace.tell * (trainer?.tellMul ?? 1) ? leaderTell(foe) : null
       const lessonHeavy = !!L && !demo && L.heavyNext && mv.kind !== 'low'
       const tell = lessonHeavy || (released && !demo && HS_LIVE) ? null : tellRoll()
       const heavy = !demo && (L ? lessonHeavy : !tell && heavyRoll(mv, trainer, rand, released))
@@ -15773,15 +15910,29 @@ async function run(id) {
       if (tell && foe.hp > 0 && me.hp > 0 && (!quipped || rand() < 0.5)) { quipped = true; await tellQuip(tell, evaded === hits) }
     }
     /**
+     * What they say after a tell, as lines: a feint gets its own words (theirs half the time, if they have some),
+     * for fooling you or for being read. Nothing is said twice in a battle while anything unsaid is left.
+     */
+    function tellLines(tell, clean) {
+      const unsaid = (pool) => pool.filter((x) => !saidQuips.has(x.join('\n')))
+      const fresh = (pool) => { const left = unsaid(pool), x = pickOf(left.length ? left : pool); saidQuips.add(x.join('\n')); return x }
+      // Their own words half the time, while any are left unsaid; then the lines for anyone.
+      const pick = (theirs, pool) => fresh(unsaid(theirs).length && rand() < 0.5 ? theirs : pool)
+      const own = TELL_QUIPS[trainer.short], mine = FEINT_QUIPS[trainer.short]
+      if (tell === 'feint') return clean ? pick(mine?.read ?? [], [...TELL_QUIP.feintRead, ...TELL_QUIP.clean.map((l) => [l])])
+        : pick([...(mine?.hit ?? []), ...(own ? [[own]] : [])], [...TELL_QUIP.feint, ...TELL_QUIP.hit.map((l) => [l])])
+      if (clean) return fresh(TELL_QUIP.clean.map((l) => [l]))
+      return pick(own ? [[own]] : [], [...TELL_QUIP.hit, ...TELL_QUIP[tell]].map((l) => [l]))
+    }
+    /**
      * After a tell: the leader steps out in front of their Pokémon for a snarky
      * line (their own, or one for the tell), or a grudging one if you read it.
      */
     async function tellQuip(tell, clean) {
-      const own = TELL_QUIPS[trainer.short]
-      const line = clean ? pickOf(TELL_QUIP.clean) : own && rand() < 0.5 ? own : pickOf([...TELL_QUIP.hit, ...TELL_QUIP[tell]])
+      const lines = tellLines(tell, clean)
       const E = $('enemy')
       await anim(E, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished
-      await trainerOn(trainer); await talk(trainer, [line]); await trainerOff()
+      await trainerOn(trainer); await talk(trainer, lines); await trainerOff()
       await anim(E, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }).finished
       E.getAnimations().forEach((a) => a.cancel())
     }
