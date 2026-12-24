@@ -67,7 +67,7 @@ test("your look (LOOK): every character's pictures are there, the poses are the 
   } finally { await g.close() }
 })
 
-test("the drawn characters' colourways nobody has picked are everyday trainers (MALIK, dressed), and a taken one never turns up", async () => {
+test("the drawn characters' colourways nobody has picked are everyday trainers (MALIK's slot, dressed), but never Malik himself, and a taken one never turns up", async () => {
   const g = await openGame()
   try {
     const { page } = g
@@ -82,13 +82,17 @@ test("the drawn characters' colourways nobody has picked are everyday trainers (
       const some = roll(60)
       v.setLook(null); v.setLookTaken(all)
       const none = v.drawnTrainer()
+      v.setLookTaken(all.filter((k) => !k.startsWith('CH031/')))
+      const onlyMalik = v.drawnTrainer()
       v.setLookTaken([])
-      const free = roll(200)
-      return { some: [...new Set(some.map(art))].sort(), someMalik: some.filter((T) => art(T) === 'CH031/plum_rose').every((T) => T.short === 'MALIK' && T.intro === MALIK.intro),
-        none, kinds: new Set(free.map((T) => T.short)).size, others: free.filter((T) => T.short !== 'MALIK').every((T) => T.intro === DRAWN_LINES.intro && trainerKey(T) === 'MALIK' && ART[T.vs] && ART[T.face] && ART[T.down] && ART[T.faceDown] && ART[T.win]) }
+      const free = roll(200), crew = Array.from({ length: 300 }, () => v.randomTrainers(1)[0])
+      return { some: [...new Set(some.map(art))].sort(), none, onlyMalik, kinds: new Set(free.map((T) => T.short)).size,
+        noMalik: free.every((T) => T.short !== 'MALIK' && !art(T).startsWith('CH031/')) && crew.every((T) => T.short !== 'MALIK' && T.drawn?.c !== 'CH031'),
+        others: free.every((T) => T.intro === DRAWN_LINES.intro && trainerKey(T) === 'MALIK' && ART[T.vs] && ART[T.face] && ART[T.down] && ART[T.faceDown] && ART[T.win]) }
     })
-    assert.ok(r.some.length >= 2 && r.some.every((k) => k === 'CH031/plum_rose' || (k.startsWith('CH001/') && k !== 'CH001/original')), `only free colourways, not yours or anyone's (${r.some})`)
-    assert.ok(r.someMalik, 'Malik in his own colours is himself, with his lines')
+    assert.ok(r.some.length >= 2 && r.some.every((k) => k.startsWith('CH001/') && k !== 'CH001/original'), `only free colourways, not yours, anyone's or Malik's (${r.some})`)
+    assert.equal(r.onlyMalik, null, "Malik's own colourways never turn up, even when they're the only free ones")
+    assert.ok(r.noMalik, 'Sneakerhead Malik is out of the everyday trainers (Alex, 2026-12-24)')
     assert.equal(r.none, null, "nobody when every colourway is someone's")
     assert.ok(r.kinds >= 10 && r.others, `many characters, with the everyday lines, Malik's team and every picture (${r.kinds})`)
     assert.deepEqual(g.errors, [])
