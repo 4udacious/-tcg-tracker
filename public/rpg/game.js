@@ -8731,7 +8731,7 @@ GYMS.forEach((L, i) => Object.assign(L, i < 8
   ? { gap: GAP.johto, tellRate: JOHTO_TELL[i], ringFast: JOHTO_RING[i], strong: i >= 3 }
   : { gap: GAP.kanto, tellRate: KANTO_TELL[i - 8], ringFast: KANTO_RING[i - 8] }))
 // Lance: the highest levels, fewer tells and slower rings (sim.mjs: a little under 1 in 2).
-const ELITE_TELL = { WILL: 0.64, KOGA: 0.67, BRUNO: 0.7, KAREN: 0.7 }, ELITE_RING = { WILL: 0.77, KOGA: 0.83, BRUNO: 0.8, KAREN: 0.63 }
+const ELITE_TELL = { WILL: 0.64, KOGA: 0.67, BRUNO: 0.62, KAREN: 0.7 }, ELITE_RING = { WILL: 0.77, KOGA: 0.83, BRUNO: 0.8, KAREN: 0.63 }
 ELITE.forEach((L) => Object.assign(L, { gap: GAP.elite,
   ...(L.role === 'CHAMPION' ? { tellRate: 0.69, ringFast: 0.9 } : { tellRate: ELITE_TELL[L.short], ringFast: ELITE_RING[L.short], strong: true }) }))
 KANTO_ELITE.forEach((L) => { L.gap = L.red ? GAP.red : GAP.kantoElite })
