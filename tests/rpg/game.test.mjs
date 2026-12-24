@@ -736,7 +736,7 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
     assert.ok(r.GUARD.regen < gd.perfect, 'a PERFECT parry every turn still wears the guard down: you have to dodge now and then')
     const sp = r.spend
     assert.ok(sp.easy[0] > r.GUARD.perfect && sp.normal[0] > sp.easy[0] && sp.hard[0] > sp.normal[0] && sp.hard[1] > sp.normal[1], `parries spend more guard the harder the difficulty (${JSON.stringify(sp)})`)
-    assert.ok(r.GUARD.max / (sp.normal[0] - r.GUARD.regen) <= 8, 'on Normal, PERFECT parries alone break the guard within eight turns')
+    assert.ok(r.GUARD.max / (sp.normal[0] - r.GUARD.regen) <= 20, `on Normal, PERFECT parries alone still break the guard, within twenty turns (${JSON.stringify(sp)}, regen ${r.GUARD.regen})`)
     assert.ok(sp.easy[2] === sp.hard[2] && sp.easy[2] < 0, "a dodge wins the same back on every difficulty")
     for (const d of ['easy', 'normal', 'hard']) assert.equal(sp[d][3], (sp[d][1] / r.GUARD.max * 100).toFixed(1) + '%', `the guard bar's notches are a parry apart on ${d}`)
     assert.deepEqual(r.trainerRolls, [[true, false], [true, false], [false, false]], "a trainer's 60+ power blows can come heavy; a wild Pokémon's need HEAVY.power")

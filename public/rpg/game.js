@@ -4116,7 +4116,8 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  *
  * GUARD: each of your Pokémon has a guard bar for the battle (under its HP).
  * Every parry or jump spends some of it (more on a harder difficulty: GUARD_SPEND), a PERFECT one less; a dodge spends
- * none and wins a little back; the end of every turn refills GUARD.regen.
+ * none and wins a little back; the end of every turn refills GUARD.regen. A PERFECT parry costs 2/5 of a
+ * plain one (Alex, Dec 2026), still a little more than a turn refills, even on Easy.
  * Parrying everything wears it down even when every parry is PERFECT, so a
  * player who never drops a ring still has to dodge now and then to rest it.
  * Empty, the guard breaks: the next hit can't be parried, dodged or jumped and
@@ -4149,7 +4150,7 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  * None of it in the Watch demos, which play a set script. The simulator
  * (sim.mjs) plays by these same rules.
  */
-const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
+const GUARD = { max: 100, parry: 25, perfect: 10, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
 const HEAVY = { power: 80, trainerPower: 60, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
 /**
  * How fast parrying wears your guard down, by the difficulty picked in Settings (difficultyMode): every parry and
@@ -8720,7 +8721,7 @@ const teamFor = (L, r = Math.random) => { const all = [L.team, ...(L.alts ?? [])
  * everyday battles.
  */
 const GAP = { johto: 3, elite: 4, kanto: 6, kantoElite: 7, red: 8 }
-const JOHTO_TELL = [0.11, 0.4, 0.35, 0.23, 0.31, 0.03, 0.48, 0.33]
+const JOHTO_TELL = [0.11, 0.4, 0.35, 0.23, 0.31, 0.03, 0.48, 0.25]
 const JOHTO_RING = [0.9, 0.9, 0.96, 0.9, 0.98, 0.93, 0.74, 0.92]
 const KANTO_TELL = [0.45, 0.6, 0.63, 0.7, 0.7, 0.69, 0.7, 0.5]
 // Tells stop at 0.7 (more and nearly every attack is a trick); past that, a leader's IVs are at least 31 instead of 20.
@@ -8865,7 +8866,7 @@ const PAIRS = [
   { id: 'fantina_byron', a: 'gym_28', b: 'gym_29', lift: 0.04 },
   { id: 'candice_volkner', a: 'gym_30', b: 'gym_31' },
   // Their Elite Fours.
-  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.04 },
+  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.09 },
   { id: 'glacia_drake', a: 'hoenn_glacia', b: 'hoenn_drake', lift: -0.06 },
   { id: 'aaron_bertha', a: 'sinnoh_aaron', b: 'sinnoh_bertha', lift: 0.1 },
   { id: 'flint_lucian', a: 'sinnoh_flint', b: 'sinnoh_lucian', lift: 0.05 },
