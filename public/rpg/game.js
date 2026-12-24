@@ -6621,9 +6621,10 @@ ART[MAX.faceDown] += '?v=2'   // Max's loss portrait, moved down to show his fac
 /*
  * The drawn characters (public/characters/catalog.json, the ones members pick their picture from: LOOK) are everyday
  * trainers too, in every colourway nobody has picked: drawnTrainer() dresses MALIK as one of them each time he turns
- * up. Malik keeps his own lines in his own colourways; the others say DRAWN_LINES', with Malik's Pokémon. A colourway
- * is one member's (v138), so once it's someone's picture it no longer turns up, and a character whose colourways are
- * all taken doesn't either. Undressed (before the catalog loads, and in the Watch demos) he's Malik in his original.
+ * up, saying DRAWN_LINES', with Malik's Pokémon. Malik himself is out of the everyday trainers (Alex, 2026-12-24): his
+ * colourways never turn up (members can still pick him). A colourway is one member's (v138), so once it's someone's
+ * picture it no longer turns up, and a character whose colourways are all taken doesn't either. Before the catalog
+ * loads, and in the Watch demos, the slot sits out.
  */
 /** Whose team and lines a trainer has (POOLS, SOLO_DOUBLE...): MALIK's for the drawn characters he's dressed as. */
 const trainerKey = (T) => T.key ?? T.short
@@ -9247,7 +9248,7 @@ function npcRegistry() {
   }
   for (const T of [HERB, PAUL]) trainer(`crew:${T.short}`, 'Team Unemployed', T, [...says(T, ['intro', 'outro', 'gloat'], 'At the machine'), ...story(T.short)])
   trainer('crew:BRIAN', 'Team Unemployed', BRIAN, says(BRIAN))
-  for (const T of CREW) trainer(`crew:${T.short}`, 'Everyday trainers', T, [...says(T, ['intro', 'outro', 'gloat'], STORY[T.short] ? 'At the machine' : null), ...story(T.short)])
+  for (const T of CREW.filter((T) => T !== MALIK)) trainer(`crew:${T.short}`, 'Everyday trainers', T, [...says(T, ['intro', 'outro', 'gloat'], STORY[T.short] ? 'At the machine' : null), ...story(T.short)])
   add({ key: 'feints', group: 'Everyday trainers', name: 'EVERY TRAINER · FEINTS', title: 'AFTER A FEINT', obj: null, art: { vs: null, face: null },
     note: "Anyone who feints says one of these (a trainer with words of their own after a feint says theirs about half the time).",
     fields: [{ id: 'hit', label: 'When the feint fools you', section: null, obj: TELL_QUIP, prop: 'feint' }, { id: 'read', label: 'When you see through it', section: null, obj: TELL_QUIP, prop: 'feintRead' }] })
@@ -9697,23 +9698,21 @@ async function run(id) {
   const BEATEN_REST = 6, resting = new Map()   // trainer -> taps left
   const restBeaten = (crew) => crew.forEach((T) => resting.set(trainerKey(T), BEATEN_REST))
   const tickRest = () => { for (const [k, n] of resting) n <= 1 ? resting.delete(k) : resting.set(k, n - 1) }
-  /** The drawn characters' colourways nobody has picked, as { c, p } (catalog entry and palette); null before the catalog loads. */
-  const drawnFree = () => lookCat && lookCat.flatMap((c) => c.palettes.filter((p) => lookFree(c.id, p.slug)).map((p) => ({ c, p })))
+  /** The drawn characters' colourways nobody has picked, as { c, p } (catalog entry and palette), Malik's left out (Alex, 2026-12-24); null before the catalog loads. */
+  const drawnFree = () => lookCat && lookCat.flatMap((c) => (c.id === MALIK.drawn.c ? [] : c.palettes.filter((p) => lookFree(c.id, p.slug)).map((p) => ({ c, p }))))
   /**
-   * MALIK, dressed as a drawn character in a colourway nobody has picked (as MALIK says): Malik himself, or another
-   * with DRAWN_LINES. Undressed before the catalog loads; null when every colourway is someone's.
+   * MALIK's slot, dressed as a drawn character in a colourway nobody has picked (as MALIK says), with DRAWN_LINES.
+   * Never Malik himself (he's out of the everyday trainers); null before the catalog loads or when every colourway is someone's.
    */
   function drawnTrainer() {
     const free = drawnFree()
-    if (!free) return MALIK
-    if (!free.length) return null
+    if (!free?.length) return null
     const { c, p } = free[Math.floor(flavor() * free.length)], art = drawnArt(c.id, p.slug)
-    if (c.id === MALIK.drawn.c) return { ...MALIK, ...art, key: 'MALIK' }
     const N = c.name.toUpperCase(), L = DRAWN_LINES
     return { ...MALIK, ...art, key: 'MALIK', short: N, full: `${L.role} ${N}`, role: L.role, title: L.title, intro: L.intro, outro: L.outro, gloat: L.gloat, solo: L.solo, team: L.team }
   }
   function randomTrainers(n) {
-    const ok = SCALPERS.filter((T) => crewLive(T) && (T !== MALIK || drawnFree()?.length !== 0))
+    const ok = SCALPERS.filter((T) => crewLive(T) && (T !== MALIK || drawnFree()?.length > 0))
     const fresh = ok.filter((T) => !lastCrew.includes(T) && !resting.has(trainerKey(T)))
     const pool = fresh.length >= n ? fresh : ok.filter((T) => !lastCrew.includes(T)), out = []
     while (out.length < n) out.push(pool.splice(Math.floor(flavor() * pool.length), 1)[0])
@@ -12854,7 +12853,7 @@ async function run(id) {
     // Your team's average (teamLevel()); while the Hoenn & Sinnoh update is off, your first two on average, as before. deckFor() sets the band around it.
     const lv = HS_LIVE ? teamLevel() : Math.round(lead.reduce((n, m) => n + m.level, 0) / lead.length)
     // A tag team is any two trainers; the demo's is Herb and Paul. Solo: one trainer with two out.
-    const crew = demoPlan ? (variant === 'tag' ? [HERB, PAUL] : [pickOf(SCALPERS)]) : randomTrainers(variant === 'tag' ? 2 : 1)
+    const crew = demoPlan ? (variant === 'tag' ? [HERB, PAUL] : [pickOf(SCALPERS.filter((T) => T !== MALIK))]) : randomTrainers(variant === 'tag' ? 2 : 1)
     const decks = crew.map((T) => deckFor(T, lv, demoPlan ? [T.mon] : null).map((mon) => ({ mon, owner: T })))
     // On the field: one from each in a tag team; up to two of the one scalper's otherwise.
     const field = variant === 'tag' ? decks.map((d) => d.shift()) : decks[0].splice(0, 2)
@@ -17002,7 +17001,7 @@ async function run(id) {
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, guardTipDue, get guardTipped() { return guardTipped }, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
-    lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, lookCatalog,
+    lookDue, get look() { return look }, setLook: (v) => { look = lookOf(v) }, setLookOpen: (v) => { lookOpen = !!v }, setLookTaken: (a) => { lookTaken = new Set(a) }, drawnTrainer, randomTrainers, lookCatalog,
     badges, rivalDue, rivalTeam, get rival() { return { step: rivalStep, wait: rivalWait, lost: rivalLost } }, setRival: (step, wait = 0) => { rivalStep = step; rivalWait = wait },
     storyDue, story, get storyGap() { return storyGap }, setStory: (who, step, wait = 0) => Object.assign(story[who], { step, wait, lost: false }),
     get heals() { return heals }, get findChance() { return findChance },
