@@ -4743,6 +4743,124 @@
   ]
  },
  {
+  "key": "crew:REMI",
+  "group": "Everyday trainers",
+  "name": "FURSUITER REMI",
+  "title": "FURSUITER · HOWLS AT RESTOCKS",
+  "editTitle": true,
+  "art": {
+   "vs": "/rpg/a/crew-remi-vs.jpg",
+   "face": "/rpg/a/crew-remi-face.jpg"
+  },
+  "lines": [
+   {
+    "id": "intro",
+    "label": "Before the battle",
+    "section": null,
+    "value": [
+     [
+      "Awoo!",
+      "That's wolf for 'battle me.'"
+     ],
+     [
+      "Yes, I'm in the suit.",
+      "No, I'm not taking the head off. Let's go."
+     ],
+     [
+      "I've been waiting by this machine since the con let out.",
+      "My paws are tired. My team is not."
+     ],
+     [
+      "Like the shirt? Water Breathing, baby.",
+      "I'm about to hit you with every form."
+     ],
+     [
+      "The pack sent me to guard this machine.",
+      "The pack is me. I'm the pack."
+     ],
+     [
+      "It's ninety degrees in here.",
+      "Let's make this quick before I melt."
+     ],
+     [
+      "Don't pet the tail.",
+      "Battle the tail."
+     ],
+     [
+      "I can smell a restock from three blocks away.",
+      "And I smell a challenger."
+     ]
+    ]
+   },
+   {
+    "id": "outro",
+    "label": "When they lose",
+    "section": null,
+    "value": [
+     [
+      "Awooo...",
+      "That one's a sad howl."
+     ],
+     [
+      "My tail's drooping.",
+      "That means you won. Fair's fair."
+     ],
+     [
+      "Okay, I need to take the head off now.",
+      "Just for a minute. Look away."
+     ],
+     [
+      "Bested by a non-furry.",
+      "The pack will hear about this."
+     ],
+     [
+      "I'm sweating through three layers.",
+      "And I still lost. Brutal."
+     ],
+     [
+      "Good battle. Paw bump?",
+      "Careful with the claws, they come off."
+     ],
+     [
+      "Lone wolf, lone loss.",
+      "I'll go find my pack."
+     ],
+     [
+      "You've got real bite.",
+      "Respect from one predator to another."
+     ]
+    ]
+   },
+   {
+    "id": "gloat",
+    "label": "When they win",
+    "section": null,
+    "value": [
+     [
+      "AWOOOO!",
+      "Victory howl! Everybody join in!"
+     ],
+     [
+      "Top of the food chain.",
+      "Sorry, little guy."
+     ],
+     [
+      "Wolves hunt as a team.",
+      "And my team just ate."
+     ],
+     [
+      "Didn't even need to take the head off.",
+      "Not even a little winded."
+     ],
+     [
+      "Paws up!",
+      "Pack wins again."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "key": "feints",
   "group": "Everyday trainers",
   "name": "EVERY TRAINER · FEINTS",
