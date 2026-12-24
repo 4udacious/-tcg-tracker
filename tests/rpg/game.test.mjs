@@ -1889,6 +1889,29 @@ test("Admin → NPCs: the admin page's list is the game's, and an admin's edits 
   } finally { await g.close() }
 })
 
+test('after a feint: plenty of words for fooling you and for being read, each trainer\'s own on Admin → NPCs, no line said twice', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    const r = await page.evaluate(() => {
+      const shorts = new Set([...GYMS, ...HS_GYM_LIST, ...ELITE, ...KANTO_ELITE, ...HOENN_ELITE, ...SINNOH_ELITE, HERB, PAUL, UNC].map((T) => T.short).concat('ALEX'))
+      const all = Object.values(FEINT_QUIPS).flatMap((F) => [...F.hit, ...F.read]).concat(TELL_QUIP.feint, TELL_QUIP.feintRead).flat().filter((l) => !/^…/.test(l))
+      const onPage = window.__npcs().flatMap((n) => n.lines.filter((l) => /^feint/.test(l.id)).map(() => n.key))
+      return { pools: [TELL_QUIP.feint.length, TELL_QUIP.feintRead.length], unknown: Object.keys(FEINT_QUIPS).filter((k) => !shorts.has(k)),
+        thin: Object.entries(FEINT_QUIPS).filter(([, F]) => F.hit.length < 2 || F.read.length < 2).map(([k]) => k),
+        dup: all.filter((l, i) => all.indexOf(l) !== i), long: all.filter((l) => l.length >= NPC_LINE_MAX), onPage: onPage.length, uniqueOnPage: new Set(onPage).size,
+        everyOn: window.__npcs().some((n) => n.key === 'feints') }
+    })
+    assert.ok(r.pools[0] >= 10 && r.pools[1] >= 10, `at least 10 lines each for anyone (${r.pools})`)
+    assert.deepEqual(r.unknown, [], 'every trainer with feint words is a real one')
+    assert.deepEqual(r.thin, [], 'two lines at least each way')
+    assert.deepEqual(r.dup, [], 'no line shared'); assert.deepEqual(r.long, [], 'every line fits')
+    assert.equal(r.onPage, Object.keys(await page.evaluate(() => FEINT_QUIPS)).length * 2, 'on Admin → NPCs once each (Bruno and Lance in two Leagues, Alex in two lists)')
+    assert.ok(r.everyOn, "and the lines for anyone too")
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('in the app: Pokémon an admin gifts arrive rolled like wild ones, once each, and are then marked collected', async () => {
   const g = await openGame()
   try {

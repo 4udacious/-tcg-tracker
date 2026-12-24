@@ -235,6 +235,32 @@
      "Still the king of the glitch.",
      "Come back with a better team. I'll be at the Saffron show."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ha! Fake drop. Like a fake restock time!"
+     ],
+     [
+      "Gotcha. Same trick I pull on the store app."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Didn't fall for it? Ugh, you'd camp a restock well."
+     ],
+     [
+      "Tch. You're patient. Bad for my margins."
+     ]
+    ]
    }
   ]
  },
@@ -473,6 +499,32 @@
     "value": [
      "Basement is safe. For now.",
      "Come back stronger. I'll save you a box. Full price."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Sorry! That was a feint. Herb taught me."
+     ],
+     [
+      "Oops, did I trick you? I'm getting good at that."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Oh, you didn't fall for it. Herb said you would."
+     ],
+     [
+      "Nice wait! Herb never waits for anything."
+     ]
     ]
    }
   ]
@@ -2418,6 +2470,32 @@
     "value": [
      "That's what experience looks like.",
      "Come back when you're ready. Unc'll save you a seat."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Rookie move, nephew. Never jump the price."
+     ],
+     [
+      "Ha! Unc's been faking out buyers for 40 years."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You waited out Unc. Now that's a negotiator."
+     ],
+     [
+      "Didn't flinch? You'd haggle well at my table."
+     ]
     ]
    }
   ]
@@ -4665,6 +4743,100 @@
   ]
  },
  {
+  "key": "feints",
+  "group": "Everyday trainers",
+  "name": "EVERY TRAINER · FEINTS",
+  "title": "AFTER A FEINT",
+  "editTitle": false,
+  "art": {
+   "vs": null,
+   "face": null
+  },
+  "note": "Anyone who feints says one of these (a trainer with words of their own after a feint says theirs about half the time).",
+  "lines": [
+   {
+    "id": "hit",
+    "label": "When the feint fools you",
+    "section": null,
+    "value": [
+     [
+      "Ha! You flinched at nothing!"
+     ],
+     [
+      "Patience, trainer. Wait for it next time."
+     ],
+     [
+      "Gotcha! That pause was the whole trick."
+     ],
+     [
+      "You blinked first. That's all it takes."
+     ],
+     [
+      "Jumped the gun, didn't you?"
+     ],
+     [
+      "A feint only works on the impatient. Noted."
+     ],
+     [
+      "Too eager! The real hit comes after the stop."
+     ],
+     [
+      "Fooled you! Watch the ring, not the wind-up."
+     ],
+     [
+      "Hah! Halfway was never the hit."
+     ],
+     [
+      "You bit. They always bite."
+     ],
+     [
+      "Fell for it! Count to one next time."
+     ],
+     [
+      "Nervous hands lose battles."
+     ]
+    ]
+   },
+   {
+    "id": "read",
+    "label": "When you see through it",
+    "section": null,
+    "value": [
+     [
+      "You didn't bite. Smart."
+     ],
+     [
+      "Hmph. You waited it out."
+     ],
+     [
+      "Nerves of steel, huh? Fine."
+     ],
+     [
+      "Not fooled? I'll need a better trick."
+     ],
+     [
+      "You saw through my feint. Impressive."
+     ],
+     [
+      "Patient. I hate patient trainers."
+     ],
+     [
+      "Okay, you're no beginner."
+     ],
+     [
+      "Held your nerve. The next one won't stop."
+     ],
+     [
+      "Tch. That feint usually works."
+     ],
+     [
+      "You read the pause. Not bad at all."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "key": "drawn",
   "group": "Everyday trainers",
   "name": "REGULARS (DRAWN CHARACTERS)",
@@ -5009,6 +5181,32 @@
      "You came back.",
      "Then let's finish this properly."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ha! Got you! Been saving that one."
+     ],
+     [
+      "Bet you didn't see that one coming, huh?"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "What?! You weren't fooled? Okay, okay."
+     ],
+     [
+      "Fine, you saw through it. I'll get you next time."
+     ]
+    ]
    }
   ]
  },
@@ -5314,6 +5512,32 @@
      "Too slow. The wind was on our side.",
      "Come back when you can read the sky."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A bird circles before it dives!"
+     ],
+     [
+      "You swatted at the wind. My birds were still up there."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You watched the sky like a true bird keeper."
+     ],
+     [
+      "Hmph. You didn't flinch at my bird's dive."
+     ]
+    ]
    }
   ]
  },
@@ -5353,6 +5577,32 @@
     "value": [
      "My research says I win this one!",
      "Keep studying. You were close."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Bugs freeze to fool predators. You're the predator, by the way."
+     ],
+     [
+      "Ha! I've timed that pause. It works 80% of the time!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Whoa, you read it! I'm writing that down."
+     ],
+     [
+      "Patient, like a bug collector. Respect."
+     ]
     ]
    }
   ]
@@ -5394,6 +5644,32 @@
      "Ha! Nobody stops Miltank.",
      "Better luck next time, cutie!"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Tee hee! You fell for the cutest trick ever!"
+     ],
+     [
+      "Gotcha! Miltank does that to me all the time."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hey! You're not supposed to see through that!"
+     ],
+     [
+      "Waaah, that's my best trick! No fair!"
+     ]
+    ]
    }
   ]
  },
@@ -5433,6 +5709,32 @@
     "value": [
      "I saw this ending before we began.",
      "Your path isn't clear yet. Keep walking it."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "You struck at a shadow. Ghosts love that."
+     ],
+     [
+      "I saw that coming. You didn't."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You see past the veil. Rare."
+     ],
+     [
+      "Not fooled by a phantom? You've trained your eyes."
+     ]
     ]
    }
   ]
@@ -5474,6 +5776,32 @@
      "HOOAH! More training for you!",
      "Come back stronger, and we'll go again!"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "WAHAHA! A true fighter never rushes in!"
+     ],
+     [
+      "Hesitate and strike! That is the way of the waterfall!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hmm! Your focus is as hard as my fists!"
+     ],
+     [
+      "Good! A calm mind beats a fast hand!"
+     ]
+    ]
    }
   ]
  },
@@ -5513,6 +5841,32 @@
     "value": [
      "...Sorry. Steel doesn't bend easily.",
      "...Do come back again."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Oh... sorry. It wasn't really coming yet."
+     ],
+     [
+      "Um... steel takes its time. I should have said."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You waited... Steelix noticed. It's impressed."
+     ],
+     [
+      "Oh! You weren't fooled. That's... wonderful, actually."
+     ]
     ]
    }
   ]
@@ -5554,6 +5908,32 @@
      "The cold is patient. You were not.",
      "Warm up, and think on what went wrong."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "The ice cracks only when it chooses, child."
+     ],
+     [
+      "Haste. A lesson the winter teaches harshly."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Patience. You have more of it than most your age."
+     ],
+     [
+      "Hmm. You waited like snow waits for spring."
+     ]
+    ]
    }
   ]
  },
@@ -5593,6 +5973,32 @@
     "value": [
      "Of course. Dragons are the strongest.",
      "Train more before you dare face me again."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hah! A dragon toys with its prey first."
+     ],
+     [
+      "Too hasty. That was barely a warning."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Fine. You didn't fall for it. Don't let it go to your head."
+     ],
+     [
+      "Tch. Lucky read, challenger."
+     ]
     ]
    }
   ]
@@ -5634,6 +6040,32 @@
      "Rock doesn't move. That's the whole point.",
      "Work on your offense and come back."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Rocks don't rush. You did."
+     ],
+     [
+      "A boulder rolls slow, then it doesn't. Remember that."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Solid as a rock! Good patience."
+     ],
+     [
+      "You held steady. That's the Pewter way."
+     ]
+    ]
    }
   ]
  },
@@ -5673,6 +6105,32 @@
     "value": [
      "Washed out! Told you so.",
      "Go dry off and try again."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Splash! Just a ripple, and you fell for it!"
+     ],
+     [
+      "Ha! The calm before the wave got you!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ugh, you actually waited? Fine, good job."
+     ],
+     [
+      "Hmph. You're not so wet behind the ears after all."
+     ]
     ]
    }
   ]
@@ -5714,6 +6172,32 @@
      "Zapped! That's how we do it in Vermilion!",
      "Come back with something insulated!"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ha! Jumpy as a rookie on his first drill!"
+     ],
+     [
+      "Hold your fire till you see the spark, soldier!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Steady under fire! I like that, kid."
+     ],
+     [
+      "Didn't flinch! You'd make a fine soldier."
+     ]
+    ]
    }
   ]
  },
@@ -5753,6 +6237,32 @@
     "value": [
      "The flowers bloomed for me today.",
      "Do come and visit the garden again."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Oh my, a flower sways before it falls."
+     ],
+     [
+      "Goodness... you seemed rather eager."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "How serene. You waited like a blooming flower."
+     ],
+     [
+      "Oh, how lovely. You saw right through it."
+     ]
     ]
    }
   ]
@@ -5794,6 +6304,32 @@
      "Ha! Father would be proud of that one!",
      "Train harder. I'll be waiting in Fuchsia."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hah! That was my shadow clone!"
+     ],
+     [
+      "A ninja always strikes second. Gotcha!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Grr... you saw through my ninja art!"
+     ],
+     [
+      "Hmph! Father's trick would have worked."
+     ]
+    ]
    }
   ]
  },
@@ -5833,6 +6369,32 @@
     "value": [
      "As I foresaw.",
      "Your future holds another try. Not yet a win."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "I knew you would move. I saw it."
+     ],
+     [
+      "Your hands are faster than your thoughts."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Interesting. I didn't foresee that."
+     ],
+     [
+      "You emptied your mind. Few can."
+     ]
     ]
    }
   ]
@@ -5874,6 +6436,32 @@
      "The answer was my fire. Correct!",
      "Study up and come back for a retake!"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hah! A spark before the blaze!"
+     ],
+     [
+      "Quiz time: when does fire strike? Not then!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Correct answer! You waited for the flame."
+     ],
+     [
+      "Hah! You kept your cool. Not bad."
+     ]
+    ]
    }
   ]
  },
@@ -5913,6 +6501,32 @@
     "value": [
      "Too bad. I'm still the best there is.",
      "Come back when you've caught up."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Smell ya later! Oh wait, I fooled you first."
+     ],
+     [
+      "Ha! Even Gramps would have seen that one coming."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Huh. You didn't fall for it. Big deal."
+     ],
+     [
+      "Okay, okay, you're good. Not as good as me, though."
+     ]
     ]
    }
   ]
@@ -5954,6 +6568,32 @@
      "That was a fine lesson in defense.",
      "Study your type matchups and try again."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "As I taught in class: never strike before the ring!"
+     ],
+     [
+      "A textbook feint! Page 42."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Top marks! You waited for the real ring."
+     ],
+     [
+      "Excellent! You studied for this."
+     ]
+    ]
    }
   ]
  },
@@ -5993,6 +6633,32 @@
     "value": [
      "Wiped out! Better luck next set.",
      "Paddle back out when you're ready."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Wipeout! You paddled out too early!"
+     ],
+     [
+      "Ha! Wait for the real wave, dude!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Radical! You read that like a swell!"
+     ],
+     [
+      "Whoa, you rode that out. Nice!"
+     ]
     ]
    }
   ]
@@ -6034,6 +6700,32 @@
      "Wahahahah! Too much voltage for you!",
      "Come back once you're grounded."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Wahahahah! A spark, then the zap!"
+     ],
+     [
+      "Wahahah! You jumped at static!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Wahahah! You've got grounding! Good!"
+     ],
+     [
+      "Didn't get a shock that time! Wahahah!"
+     ]
+    ]
    }
   ]
  },
@@ -6073,6 +6765,32 @@
     "value": [
      "Hah! Too hot to handle?",
      "Cool off, then come back."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Got you! Wait... I meant to do that!"
+     ],
+     [
+      "Ha! My grandpa's trick! It worked!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ugh, you didn't fall for it?! I practiced!"
+     ],
+     [
+      "Hot-headed? Not you, apparently."
+     ]
     ]
    }
   ]
@@ -6114,6 +6832,32 @@
      "Strength and patience. Remember that.",
      "Come back when you're steadier."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Strength is knowing when to hold back."
+     ],
+     [
+      "A father's trick. You're not the first to fall for it."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Well read. My son should learn from you."
+     ],
+     [
+      "Patience. You have it. Good."
+     ]
+    ]
    }
   ]
  },
@@ -6153,6 +6897,32 @@
     "value": [
      "My birds dance on the wind. Yours fell.",
      "Try again when you can fly with us."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A bird hovers before it strikes. Gotcha."
+     ],
+     [
+      "You reached for the sky too early."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Graceful. You waited like a bird on the wind."
+     ],
+     [
+      "Beautifully timed. You read the wind."
+     ]
     ]
    }
   ]
@@ -6194,6 +6964,36 @@
      "\"Two minds beat one. We told you.\"",
      "\"Come back when you can read us.\""
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "We knew you would move!",
+      "We saw it together!"
+     ],
+     [
+      "Too early!",
+      "Much too early!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You didn't fall for it?",
+      "You didn't fall for it!"
+     ],
+     [
+      "Your mind is sharp!",
+      "Sharper than ours!"
+     ]
+    ]
    }
   ]
  },
@@ -6233,6 +7033,32 @@
     "value": [
      "A splendid performance, but not yet a winning one.",
      "Polish your art and return."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ah, but a still pond can hide a current."
+     ],
+     [
+      "Fufufu. Grace is in the pause, my dear."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Splendid. You waited with elegance."
+     ],
+     [
+      "Ah, you read my performance. Bravo."
+     ]
     ]
    }
   ]
@@ -6274,6 +7100,32 @@
      "Solid as bedrock. Told you.",
      "Back to the mine with you. Try again."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ha! Never dig too early!"
+     ],
+     [
+      "Rocks sit still. Then they come down."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You waited like a good miner. Not bad!"
+     ],
+     [
+      "Solid timing! My Cranidos is impressed."
+     ]
+    ]
    }
   ]
  },
@@ -6313,6 +7165,32 @@
     "value": [
      "Ha! Nature always finds a way.",
      "Grow a little more and come back."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A leaf flutters before it falls! Gotcha!"
+     ],
+     [
+      "Hee! The grass sways, and you jumped!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Oh! You didn't fall for my leaf trick!"
+     ],
+     [
+      "Patient, like a seed waiting to sprout."
+     ]
     ]
    }
   ]
@@ -6354,6 +7232,32 @@
      "Training never lies.",
      "Toughen up, and come back."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A fighter shows the punch, then throws it later."
+     ],
+     [
+      "Sorry! That was a feint. Watch for it."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You stayed calm! That takes training."
+     ],
+     [
+      "Great focus! I need to try harder."
+     ]
+    ]
    }
   ]
  },
@@ -6393,6 +7297,32 @@
     "value": [
      "Swept away by the wave! Hahaha!",
      "Come back with sturdier legs!"
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "WAHAHA! The wave pulled back, and you dove in!"
+     ],
+     [
+      "Crasher Wake fakes you out! SPLASH!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "WAHAHA! You rode out the undertow!"
+     ],
+     [
+      "Not fooled? Then I'll wash you away for real!"
+     ]
     ]
    }
   ]
@@ -6434,6 +7364,32 @@
      "Ah, the ghosts, they win the dance!",
      "Come back, and we dance again, oui?"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ohohoho! The dance, it pauses, and you fall!"
+     ],
+     [
+      "Magnifique! You fell for my little trick!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Oh! You read my dance! Très bien!"
+     ],
+     [
+      "Ah, mon ami, your eyes are good!"
+     ]
+    ]
    }
   ]
  },
@@ -6473,6 +7429,32 @@
     "value": [
      "Steel always holds! Bwahaha!",
      "Forge yourself harder and return."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Gwahaha! Steel takes its time, boy!"
+     ],
+     [
+      "A slow swing, then the real one! Gwahaha!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Gwahaha! A patient one! Like my son!"
+     ],
+     [
+      "Solid, steady! You held like steel!"
+     ]
     ]
    }
   ]
@@ -6514,6 +7496,32 @@
      "Brrr! You lost focus, didn't you?",
      "Warm up and try again!"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Brrr! Gotcha! Focus, focus!"
+     ],
+     [
+      "Frozen for a second, and you melted!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Wow! You kept your cool! That's focus!"
+     ],
+     [
+      "So diamond-dust cool! You saw it!"
+     ]
+    ]
    }
   ]
  },
@@ -6553,6 +7561,32 @@
     "value": [
      "Hm. Another one who couldn't keep up.",
      "Come back when you can make me sweat."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Huh. That one actually worked."
+     ],
+     [
+      "Nice reflexes. Wrong time, though."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You didn't bite. Okay, now this is fun."
+     ],
+     [
+      "Finally, someone who isn't fooled. Thanks."
+     ]
     ]
    }
   ]
@@ -6594,6 +7628,32 @@
      "Your thoughts were loud. I heard every move coming.",
      "Clear your head before you try the League again."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "I let you see what you wanted to see."
+     ],
+     [
+      "Your mind moved before your eyes did."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You didn't take the bait. Your mind is clear."
+     ],
+     [
+      "Hmm. My illusion broke on you."
+     ]
+    ]
    }
   ]
  },
@@ -6633,6 +7693,32 @@
     "value": [
      "Fwahaha! Caught in the web, as planned.",
      "Return when you can see what is hidden."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Fwahahaha! The pause is the poison!"
+     ],
+     [
+      "A ninja shows nothing true. You fell for it!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hmm! You read a ninja. Impressive."
+     ],
+     [
+      "You see through deception. A rare gift."
+     ]
     ]
    }
   ]
@@ -6674,6 +7760,32 @@
      "HAAH! Your guard was down!",
      "Train your body, then come back!"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hoo hah! A fake-out! Train your eyes!"
+     ],
+     [
+      "Too fast to react, too slow to wait!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hah! Your discipline is strong!"
+     ],
+     [
+      "Good! You held like a true fighter!"
+     ]
+    ]
    }
   ]
  },
@@ -6713,6 +7825,32 @@
     "value": [
      "Not bad, but not enough. Love them harder.",
      "Come back when your team trusts you completely."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Strong trainers wait. You didn't."
+     ],
+     [
+      "Tsk. A feint, and you flinched."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You waited. That's what strong trainers do."
+     ],
+     [
+      "Not bad. You didn't let me rush you."
+     ]
     ]
    }
   ]
@@ -6754,6 +7892,32 @@
      "Dragons don't yield. Neither do I.",
      "The Elite Four are waiting. Start again from Will."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A dragon feints to test its foe. You failed."
+     ],
+     [
+      "Steady your hand. That was only a glance."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You stood your ground before a dragon's glare."
+     ],
+     [
+      "Calm under pressure. A Champion's trait."
+     ]
+    ]
    }
   ]
  },
@@ -6793,6 +7957,32 @@
     "value": [
      "Frozen solid. As I expected.",
      "Come back when you can take the cold."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Frozen for a moment, and you moved. Pity."
+     ],
+     [
+      "Ice waits. You should learn to."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Cool-headed. I like that."
+     ],
+     [
+      "You didn't crack. Few do."
+     ]
     ]
    }
   ]
@@ -6874,6 +8064,32 @@
      "Heh heh. Spooked, were you?",
      "Run along home and rest."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Heh heh! Ghosts love a jumpy one!"
+     ],
+     [
+      "Got you! Spooked by an empty pause!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Heh. You keep your nerve around ghosts. Fine."
+     ],
+     [
+      "Hmph! Oak's kids were never this patient."
+     ]
+    ]
    }
   ]
  },
@@ -6953,6 +8169,32 @@
     "value": [
      "…"
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "…"
+     ],
+     [
+      "…!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "…"
+     ],
+     [
+      "…Hm."
+     ]
+    ]
    }
   ]
  },
@@ -6992,6 +8234,32 @@
     "value": [
      "Hah! Better luck next time, kid.",
      "Start again from me."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Gotcha! You bit like a rookie!"
+     ],
+     [
+      "Ha! Dirty tricks are my thing, didn't you know?"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ooh, didn't fall for it? Alright, alright!"
+     ],
+     [
+      "Not bad! You can read a dirty trick."
+     ]
     ]
    }
   ]
@@ -7033,6 +8301,32 @@
      "The spirits were with me today!",
      "Back to the start for you."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ehehe! Ghosts hold still... then pounce!"
+     ],
+     [
+      "Spooked by a pause! Ehehe!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Wow! The spirits say you have sharp eyes."
+     ],
+     [
+      "You see ghosts coming? Spooky."
+     ]
+    ]
    }
   ]
  },
@@ -7072,6 +8366,32 @@
     "value": [
      "Frozen solid. As expected.",
      "Thaw out and start again."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "How cold of me. You moved too soon."
+     ],
+     [
+      "A frozen pause. And you cracked."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Your timing is as cool as ice. Fine."
+     ],
+     [
+      "Hmm. You held still. Not bad for a child."
+     ]
     ]
    }
   ]
@@ -7113,6 +8433,32 @@
      "Dragons are not tamed so easily.",
      "Begin again from Sidney."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A sailor knows the calm before the storm. You don't."
+     ],
+     [
+      "Hah! That was the bait. You took it."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You've got a sea captain's patience!"
+     ],
+     [
+      "Good! You read the dragon's breath."
+     ]
+    ]
    }
   ]
  },
@@ -7152,6 +8498,32 @@
     "value": [
      "A beautiful battle, but mine is the victory.",
      "Start again from Sidney."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A pause, and you rushed. How inelegant."
+     ],
+     [
+      "Ah, the illusion was the art itself."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Splendid restraint. True beauty."
+     ],
+     [
+      "You saw the truth behind my illusion."
+     ]
     ]
    }
   ]
@@ -7193,6 +8565,32 @@
      "Hmph. Just as I thought. Not strong enough.",
      "Come back with another ticket. I'm not going anywhere."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Tch. Too easy."
+     ],
+     [
+      "Weak. You fell for a pause."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hmph. So you're not a total amateur."
+     ],
+     [
+      "Whatever. Lucky guess."
+     ]
+    ]
    }
   ]
  },
@@ -7232,6 +8630,32 @@
     "value": [
      "Bugs win again!",
      "Start again from me."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A bug waits, then strikes. You struck first."
+     ],
+     [
+      "Ha! Even a bug knows patience."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Impressive. My bugs saw you wait."
+     ],
+     [
+      "You held firm! I respect that."
+     ]
     ]
    }
   ]
@@ -7273,6 +8697,32 @@
      "Hohoho. Back to the start, dearie.",
      "Come see me again."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ahaha! Grandma still has a few tricks, dearie!"
+     ],
+     [
+      "Oh my, you leapt like a startled Bidoof!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ahaha! Patient as my grandkids. Not."
+     ],
+     [
+      "Oh, you sly one. You saw right through it!"
+     ]
+    ]
    }
   ]
  },
@@ -7312,6 +8762,32 @@
     "value": [
      "Burned out already?",
      "Rekindle that fire and try again."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Fired up too soon! Hold it in, man!"
+     ],
+     [
+      "Gotcha! The spark before the fire!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Whoa! Burning patience! I love it!"
+     ],
+     [
+      "You kept your fire down! Respect!"
+     ]
     ]
    }
   ]
@@ -7353,6 +8829,32 @@
      "Psychic power, in the end, prevails.",
      "Return to the start, please."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hm. A chapter you skipped ahead in."
+     ],
+     [
+      "You read the cover, not the book."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "You read the page carefully. Well done."
+     ],
+     [
+      "A patient reader. That's rare."
+     ]
+    ]
    }
   ]
  },
@@ -7393,6 +8895,32 @@
      "That was a wonderful battle. I'm sorry it had to end.",
      "Start again from Aaron."
     ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "A feint. Simple, but it caught you."
+     ],
+     [
+      "Calm down. The real attack comes after."
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Beautiful timing. You weren't fooled."
+     ],
+     [
+      "You read the pause. My Garchomp noticed."
+     ]
+    ]
    }
   ]
  },
@@ -7432,6 +8960,32 @@
     "value": [
      "Good battle! But Johto isn't done with you yet.",
      "Come back with another ticket. I'll wait right here."
+    ]
+   },
+   {
+    "id": "feintHit",
+    "label": "When their feint fools you",
+    "section": "After a feint",
+    "value": [
+     [
+      "Ha! Gotcha! Classic Johto trick!"
+     ],
+     [
+      "Too slow, too fast! Something in between!"
+     ]
+    ]
+   },
+   {
+    "id": "feintRead",
+    "label": "When you see through it",
+    "section": "After a feint",
+    "value": [
+     [
+      "Hey, you didn't bite! You're good!"
+     ],
+     [
+      "Nice! You saw my feint coming."
+     ]
     ]
    }
   ]
