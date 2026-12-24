@@ -99,6 +99,31 @@ test("the drawn characters' colourways nobody has picked are everyday trainers (
   } finally { await g.close() }
 })
 
+test("a battle line too long for the message box wraps onto the next line (and gets smaller only if two can't hold it)", async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.msg0, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      document.getElementById('battleL').style.display = 'block'
+      const fits = () => [...document.querySelectorAll('#msg p')].every((p) => p.scrollWidth <= p.clientWidth)
+      const shown = () => [...document.querySelectorAll('#msg p')].map((p) => p.textContent)
+      const out = {}
+      window.__vvm.msg0('Your guard broke!', "The next hit can't be defended. Dodging and waiting rebuild it.")   // the guard-break hint ran off the box
+      out.hint = { fits: fits(), lines: shown(), size: document.getElementById('msg').style.fontSize }
+      window.__vvm.msg0('What will SANDSHREW do?', 'Pick for each of yours, then it plays out.')
+      out.short = { lines: shown(), size: document.getElementById('msg').style.fontSize }
+      window.__vvm.msg0('Your guard broke! The next hit',"can't be defended. Dodging, waiting and IRON DEFENSE rebuild it.")
+      out.long = { fits: fits(), size: document.getElementById('msg').style.fontSize }
+      return out
+    })
+    assert.ok(r.hint.fits, `the hint fits: ${r.hint.lines.join(' / ')}`)
+    assert.equal(r.hint.lines.join(' '), "Your guard broke! The next hit can't be defended. Dodging and waiting rebuild it.")
+    assert.deepEqual(r.short, { lines: ['What will SANDSHREW do?', 'Pick for each of yours, then it plays out.'], size: '' }, 'lines that fit stay as written, at full size')
+    assert.ok(r.long.fits && r.long.size, `too long for two lines: smaller, and still inside the box (${JSON.stringify(r.long)})`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('loads cleanly, and every species has its sprites and cry', async () => {
   const g = await openGame()
   try {
@@ -719,7 +744,7 @@ test('guard, heavy blows and stun: the rules (GUARD, HEAVY, STUN)', async () => 
     assert.ok(r.GUARD.regen < gd.perfect, 'a PERFECT parry every turn still wears the guard down: you have to dodge now and then')
     const sp = r.spend
     assert.ok(sp.easy[0] > r.GUARD.perfect && sp.normal[0] > sp.easy[0] && sp.hard[0] > sp.normal[0] && sp.hard[1] > sp.normal[1], `parries spend more guard the harder the difficulty (${JSON.stringify(sp)})`)
-    assert.ok(r.GUARD.max / (sp.normal[0] - r.GUARD.regen) <= 8, 'on Normal, PERFECT parries alone break the guard within eight turns')
+    assert.ok(r.GUARD.max / (sp.normal[0] - r.GUARD.regen) <= 20, `on Normal, PERFECT parries alone still break the guard, within twenty turns (${JSON.stringify(sp)}, regen ${r.GUARD.regen})`)
     assert.ok(sp.easy[2] === sp.hard[2] && sp.easy[2] < 0, "a dodge wins the same back on every difficulty")
     for (const d of ['easy', 'normal', 'hard']) assert.equal(sp[d][3], (sp[d][1] / r.GUARD.max * 100).toFixed(1) + '%', `the guard bar's notches are a parry apart on ${d}`)
     assert.deepEqual(r.trainerRolls, [[true, false], [true, false], [false, false]], "a trainer's 60+ power blows can come heavy; a wild Pokémon's need HEAVY.power")
@@ -820,6 +845,24 @@ test('battle switches: wild and trainers each keep their kind away, and are kept
     assert.equal(await page.evaluate(() => window.__vvm.wildTheme()), 'wild', 'and the wild battle')
     // Unc's glitch battles all play trainer battle D, and nobody else's do.
     assert.deepEqual(await page.evaluate(() => [...new Set(STORY.UNC.themes)]), ['battleD'])
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
+test("Remi always brings a Growlithe or Houndour (or what they evolve into), from every pool and at every level", async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(500)
+    const bad = await page.evaluate(() => {
+      const v = window.__vvm, remi = v.SCALPERS.find((T) => T.short === 'REMI'), dogs = ['GROWLITHE', 'ARCANINE', 'HOUNDOUR', 'HOUNDOOM'], out = []
+      for (const lv of [5, 12, 20, 26, 31, 33, 40, 50, 60]) {
+        const m = individual(speciesByName('CHARMANDER'), lv, Math.random); m.hp = m.stats.hp; v.party.splice(0, 9, m); v.badges.splice(0, 99, ...Array.from({ length: 16 }, (_, i) => i))
+        for (const pool of [0, 1, 2]) for (let i = 0; i < 15; i++) { const d = v.deckFor(remi, lv, null, pool); if (!d.some((x) => dogs.includes(x.name))) out.push(`Lv ${lv} pool ${pool}: ${d.map((x) => x.name)}`) }
+      }
+      return out
+    })
+    assert.deepEqual(bad, [])
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })

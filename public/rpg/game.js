@@ -4116,7 +4116,8 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  *
  * GUARD: each of your Pokémon has a guard bar for the battle (under its HP).
  * Every parry or jump spends some of it (more on a harder difficulty: GUARD_SPEND), a PERFECT one less; a dodge spends
- * none and wins a little back; the end of every turn refills GUARD.regen.
+ * none and wins a little back; the end of every turn refills GUARD.regen. A PERFECT parry costs 2/5 of a
+ * plain one (Alex, Dec 2026), still a little more than a turn refills, even on Easy.
  * Parrying everything wears it down even when every parry is PERFECT, so a
  * player who never drops a ring still has to dodge now and then to rest it.
  * Empty, the guard breaks: the next hit can't be parried, dodged or jumped and
@@ -4149,7 +4150,7 @@ const takenOf = ({ r, perfect }, heavy = false) => (heavy ? (r === 'dodge' ? 0 :
  * None of it in the Watch demos, which play a set script. The simulator
  * (sim.mjs) plays by these same rules.
  */
-const GUARD = { max: 100, parry: 25, perfect: 15, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
+const GUARD = { max: 100, parry: 25, perfect: 10, jump: 15, perfectJump: 10, dodge: 10, regen: 10, broken: 1.25, back: 50, mend: 50, chip: 15 }
 const HEAVY = { power: 80, trainerPower: 60, chance: 0.2, hard: 0.35, perfectMs: 60, hit: 1.5 }
 /**
  * How fast parrying wears your guard down, by the difficulty picked in Settings (difficultyMode): every parry and
@@ -6579,7 +6580,37 @@ const BENJI = {
     ["High five!", "Up top! Too slow!"],
   ],
 }
-const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI]
+const REMI = {
+  short: 'REMI', full: 'FURSUITER REMI', role: 'FURSUIT FAN', title: 'FURSUITER · HOWLS AT RESTOCKS', vs: 'remiVs', face: 'remiFace', body: 'remiBody', down: 'remiDown', faceDown: 'remiFaceDown', tokens: '1.00', mon: 'POOCHYENA', always: ['GROWLITHE', 'ARCANINE', 'HOUNDOUR', 'HOUNDOOM'],
+  intro: [
+    ['Awoo!', "That's wolf for 'battle me.'"],
+    ["Yes, I'm in the suit.", "No, I'm not taking the head off. Let's go."],
+    ["I've been waiting by this machine since the con let out.", 'My paws are tired. My team is not.'],
+    ["Like the shirt? Water Breathing, baby.", "I'm about to hit you with every form."],
+    ['The pack sent me to guard this machine.', "The pack is me. I'm the pack."],
+    ["It's ninety degrees in here.", "Let's make this quick before I melt."],
+    ["Don't pet the tail.", 'Battle the tail.'],
+    ['I can smell a restock from three blocks away.', 'And I smell a challenger.'],
+  ],
+  outro: [
+    ['Awooo...', "That one's a sad howl."],
+    ["My tail's drooping.", "That means you won. Fair's fair."],
+    ['Okay, I need to take the head off now.', 'Just for a minute. Look away.'],
+    ['Bested by a non-furry.', 'The pack will hear about this.'],
+    ["I'm sweating through three layers.", 'And I still lost. Brutal.'],
+    ['Good battle. Paw bump?', 'Careful with the claws, they come off.'],
+    ['Lone wolf, lone loss.', "I'll go find my pack."],
+    ["You've got real bite.", 'Respect from one predator to another.'],
+  ],
+  gloat: [
+    ['AWOOOO!', 'Victory howl! Everybody join in!'],
+    ['Top of the food chain.', 'Sorry, little guy.'],
+    ['Wolves hunt as a team.', "And my team just ate."],
+    ["Didn't even need to take the head off.", 'Not even a little winded.'],
+    ['Paws up!', 'Pack wins again.'],
+  ],
+}
+const NEW_CREW = [STELLA, RICO, BIGFOOT, UNC, GARY, JESS, NIA, OWEN, STERLING, BRODY, CHAD, SKYE, THEO, MANNY, ROXY, LUNA, JAY, LOLO, CODY, MAX, KEI, BENJI, REMI]
 /* Their art: /rpg/a/crew-<name>-{vs,face,facedown}.jpg and -{body,down}.webp, like the crew above. */
 for (const T of NEW_CREW) {
   const k = T.short.toLowerCase()
@@ -6938,6 +6969,11 @@ const NEW_CREW_POOLS = {
     [['MACHOP', 1, 24], ['GEODUDE', 1, 24], ['SLOWPOKE', 1, 28], ['MACHOKE', 18, 36], ['GRAVELER', 18, 34], ['SLOWKING', 28], ['GOLEM', 34], ['MACHAMP', 36]],
     [['PORYGON', 1, 30], ['SCYTHER', 1], ['SEEL', 1, 28], ['DEWGONG', 24], ['PORYGON2', 26, 44], ['SCIZOR', 32], ['PORYGON-Z', 44]],
   ],
+  REMI: [
+    [['POOCHYENA', 1, 24], ['GROWLITHE', 1, 32], ['EEVEE', 1, 26], ['MIGHTYENA', 18], ['UMBREON', 26], ['ARCANINE', 32]],
+    [['HOUNDOUR', 1, 26], ['ELECTRIKE', 1, 28], ['RIOLU', 1, 30], ['HOUNDOOM', 24], ['MANECTRIC', 26], ['LUCARIO', 30]],
+    [['VULPIX', 1, 28], ['GROWLITHE', 1, 32], ['SHINX', 1, 22], ['LUXIO', 16, 34], ['NINETALES', 28], ['ARCANINE', 32], ['LUXRAY', 34]],
+  ],
 }
 const asPool = (pool) => pool.map(([name, min, max]) => ({ name, min, ...(max ? { max } : {}) }))
 for (const [who, [main, ...alts]] of Object.entries(NEW_CREW_POOLS)) { POOLS[who] = asPool(main); POOL_ALTS[who] = alts.map(asPool) }
@@ -6964,6 +7000,7 @@ Object.assign(SOLO_DOUBLE, {
   MAX: [['Double act!', "I'm the funny one."], ['A two-person sketch.', "Don't laugh. Actually, please laugh."]],
   KEI: [['Tandem drift.', 'Stay on my bumper.'], ['Two cars on the pass.', 'Only one finishes first.']],
   BENJI: [['Double up!', "That's a two-for-one trade!"], ['Double trade!', "I'm getting good at this."]],
+  REMI: [['Two wolves!', 'A pack of two is still a pack.'], ['Double howl!', 'Harmonise with me!']],
 })
 Object.assign(TEAM_UP, {
   STELLA: ['Our signs are compatible. I checked.', 'Team up? The stars say yes.'],
@@ -6988,6 +7025,7 @@ Object.assign(TEAM_UP, {
   MAX: ["You be the straight man. I'll be funny.", "Double act! Here's the bit."],
   KEI: ['Stay on my line.', "Let's run the pass together."],
   BENJI: ["We're a team! Want to trade after?", "Two kids against everyone!"],
+  REMI: ["You're in the pack now.", 'Run with me. Howl when I howl.'],
 })
 /* Everyone who can block the machine. In Play, who turns up is random. */
 /*
@@ -8567,7 +8605,7 @@ const HS_TUNE = {
   ROXANNE: [0.35, 0.82], BRAWLY: [0.65, 0.95, 0, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.65, 0.66, 31, 2], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.44, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5], SILVER: [0.7, 0.5, 31, 4],
   ROARK: [0.7, 0.8, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.6, 0.62, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
-  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.6, 0.66, 31, 2],
+  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.62, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.6, 0.66, 31, 2],
 }
 for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) {
   const [tellRate, ringFast, ivs, restores] = HS_TUNE[L.short] ?? []
@@ -8730,7 +8768,7 @@ const teamFor = (L, r = Math.random) => { const all = [L.team, ...(L.alts ?? [])
  * everyday battles.
  */
 const GAP = { johto: 3, elite: 4, kanto: 6, kantoElite: 7, red: 8 }
-const JOHTO_TELL = [0.11, 0.4, 0.35, 0.23, 0.31, 0.03, 0.48, 0.33]
+const JOHTO_TELL = [0.11, 0.4, 0.35, 0.23, 0.31, 0.03, 0.48, 0.25]
 const JOHTO_RING = [0.9, 0.9, 0.96, 0.9, 0.98, 0.93, 0.74, 0.92]
 const KANTO_TELL = [0.45, 0.6, 0.63, 0.7, 0.7, 0.69, 0.7, 0.5]
 // Tells stop at 0.7 (more and nearly every attack is a trick); past that, a leader's IVs are at least 31 instead of 20.
@@ -8740,7 +8778,7 @@ GYMS.forEach((L, i) => Object.assign(L, i < 8
   ? { gap: GAP.johto, tellRate: JOHTO_TELL[i], ringFast: JOHTO_RING[i], strong: i >= 3 }
   : { gap: GAP.kanto, tellRate: KANTO_TELL[i - 8], ringFast: KANTO_RING[i - 8] }))
 // Lance: the highest levels, fewer tells and slower rings (sim.mjs: a little under 1 in 2).
-const ELITE_TELL = { WILL: 0.64, KOGA: 0.67, BRUNO: 0.7, KAREN: 0.7 }, ELITE_RING = { WILL: 0.77, KOGA: 0.83, BRUNO: 0.8, KAREN: 0.63 }
+const ELITE_TELL = { WILL: 0.64, KOGA: 0.67, BRUNO: 0.62, KAREN: 0.7 }, ELITE_RING = { WILL: 0.77, KOGA: 0.83, BRUNO: 0.8, KAREN: 0.63 }
 ELITE.forEach((L) => Object.assign(L, { gap: GAP.elite,
   ...(L.role === 'CHAMPION' ? { tellRate: 0.69, ringFast: 0.9 } : { tellRate: ELITE_TELL[L.short], ringFast: ELITE_RING[L.short], strong: true }) }))
 KANTO_ELITE.forEach((L) => { L.gap = L.red ? GAP.red : GAP.kantoElite })
@@ -8875,7 +8913,7 @@ const PAIRS = [
   { id: 'fantina_byron', a: 'gym_28', b: 'gym_29', lift: 0.04 },
   { id: 'candice_volkner', a: 'gym_30', b: 'gym_31' },
   // Their Elite Fours.
-  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.04 },
+  { id: 'sidney_phoebe', a: 'hoenn_sidney', b: 'hoenn_phoebe', lift: 0.09 },
   { id: 'glacia_drake', a: 'hoenn_glacia', b: 'hoenn_drake', lift: -0.06 },
   { id: 'aaron_bertha', a: 'sinnoh_aaron', b: 'sinnoh_bertha', lift: 0.1 },
   { id: 'flint_lucian', a: 'sinnoh_flint', b: 'sinnoh_lucian', lift: 0.05 },
@@ -9418,11 +9456,29 @@ async function run(id) {
     $('pDefend').querySelectorAll('.btn').forEach((b) => { b.setAttribute('aria-disabled', String(on)); if (on) b.classList.remove('armed') })
     return on
   }
-  function msg0(a, b) { $('l1').textContent = a; $('l2').textContent = b }
+  /** A line too long for the box wraps onto the next one instead of running past its edge; if two lines still
+   *  can't hold it all, the text gets a little smaller. Returns the two lines to show. */
+  function fitMsg(a, b) {
+    const box = $('msg'), p = $('l1')
+    box.style.fontSize = ''
+    const room = p.clientWidth
+    if (!room) return [a, b]
+    const st = getComputedStyle(p), base = parseFloat(st.fontSize), cx = fitMsg.cx ??= document.createElement('canvas').getContext('2d')
+    const wide = (t, px) => { cx.font = `${st.fontStyle} ${st.fontWeight} ${px}px ${st.fontFamily}`; return cx.measureText(t).width }
+    if (wide(a, base) <= room && wide(b, base) <= room) return [a, b]
+    const words = `${a} ${b}`.trim().split(/\s+/)
+    for (let px = base; px >= 10; px -= .5) {
+      const lines = ['']
+      for (const w of words) { const t = lines.at(-1) ? `${lines.at(-1)} ${w}` : w; if (!lines.at(-1) || wide(t, px) <= room) lines[lines.length - 1] = t; else lines.push(w) }
+      if (lines.length <= 2 && lines.every((l) => wide(l, px) <= room)) { if (px < base) box.style.fontSize = `${px}px`; return [lines[0], lines[1] ?? ''] }
+    }
+    return [a, b]
+  }
+  function msg0(a, b) { [a, b] = fitMsg(a ?? '', b ?? ''); $('l1').textContent = a; $('l2').textContent = b }
   async function say(a, b = '', hold = demo ? 470 : 620) {
     CRUMBS.line(`${a} ${b}`.trim())
-    msg0('', '')
-    const full = [a, b]
+    $('l1').textContent = $('l2').textContent = ''
+    const full = fitMsg(a, b)
     for (let line = 0; line < 2; line++) for (let i = 1; i <= full[line].length; i++) { $(line ? 'l2' : 'l1').textContent = full[line].slice(0, i); await W(APP.charMs) }
     await W(hold)
   }
@@ -11203,6 +11259,9 @@ async function run(id) {
       const avail = pool.filter((p) => p.min <= tl && (p.max == null || tl <= p.max)).map((p) => p.name)
       for (const p of pool) if (avail.length < size && !avail.includes(p.name)) avail.push(p.name)
       while (out.length < Math.min(size, avail.length)) { const n = avail[Math.floor(rand() * avail.length)]; if (!out.includes(n)) out.push(n) }
+      // A Pokémon line a trainer always brings (`always`: Remi's Growlithe or Houndour), if the draw left it out.
+      const must = T.always && !out.some((n) => T.always.includes(n)) && (avail.find((n) => T.always.includes(n)) ?? pool.find((p) => T.always.includes(p.name))?.name)
+      if (must) out[0] = must
       return out
     })()
     // Levels from the band for this kind of trainer, around `lv` (your team's average); their ace, last, one above the rest,
@@ -16779,7 +16838,7 @@ async function run(id) {
   $('bWeek').onclick = () => { if (!tutorialDone) return; weekShift++; renderPool(true); feed(`A new week: every machine's wild pool has changed.${Object.keys(reports).includes(YOU) ? '' : ' With no report, you are on a new random machine.'}`) }
   // Other trainers report timers now and then too, moving their own pools.
   setInterval(() => { if (live() && tutorialDone && Math.random() < 0.25) reportTimer(OTHERS[Math.floor(Math.random() * OTHERS.length)], MACHINES[Math.floor(Math.random() * MACHINES.length)].code) }, 9000)
-  window.__vvm = { gainExp, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, mashStrike, rhythmTap, holdGuard, howTo, howToSeen, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
+  window.__vvm = { gainExp, msg0, pickLegend, roamOpen, trackHold, ghostDue, catchUpHolds, get heldFor() { return heldFor }, badges, bagList, setTutorialDone: (v) => { tutorialDone = v }, setGhostList: (l) => { ghostList = l }, chargeTap, mashStrike, rhythmTap, holdGuard, howTo, howToSeen, pickStone, twinTap, vanishTap, swipeSeq, swingTap, dashTap, chompTap, gustTap, rpsThrow, rpsGame, rpsWinner, DUO_AT, aim: (o = {}) => { wobble = !!o.wobble; veil = o.veil | 0; blind = o.blind | 0 }, ROAM, place, machine, otherTaps, rollEncounter, poolFor, seedOf, reportTimer, MACHINES, thisWeek, nextRotation, deckFor, dailyChallenge, dailyEncounter, get dailyWon() { return dailyWon }, ghostOf, ghostMon, ghostScale, GHOST_TOKENS, ghostIntro, GHOST_INTROS, localGhosts, loadGhosts, submitGhost, ghostBattle, get myGhost() { return myGhost }, get ghostBeat() { return ghostBeat }, get ghostList() { return ghostList }, GHOST_MAX, SCALPERS, rematchTeam, finalForm, rematchBattle, rematchFoes, supLocked, payRematch, pairBattle, pairFoes, pairItem, payDouble, useItem, setChampion: (v) => { champion = v }, save: () => saveGame(), bumpWeek: () => { weekShift++; renderPool() }, party, bag, get wallet() { return wallet }, renderTools, emptyRun, PITY_AFTER, rollTap,
     box, trainerTheme, wildTheme, rollShelf, givePack, gymDisc, syncMachine, collectItems, backToMachine, get realShelf() { return realShelf }, evolveNow: (m) => { pendingEvos.add(m); return runEvolutions() }, deckFor, trainerCap, wildLevel,
     lessonDue, guardTipDue, get guardTipped() { return guardTipped }, lessonBattle: (replay = true) => lessonEncounter('in', replay), hsRivalDue, hsRivalBattle: () => hsRivalEncounter('in'), setHsRival: (step, wait = 0) => { Object.assign(hs.rival, { step, wait, lost: false }) }, get lessonDone() { return lessonDone }, setLesson: (done) => { lessonDone = !!done },
     setHsLive, get hsLive() { return HS_LIVE }, HS_NEW_SPECIES, HS_NEW_MOVES, discPool, crewLive,
