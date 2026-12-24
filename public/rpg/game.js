@@ -7263,7 +7263,7 @@ Object.assign(ART, { alexHs5Vs: '/rpg/a/alex-hs5-vs.jpg', alexHs5Face: '/rpg/a/a
 /** His sixth look (cap salute), for the sixth battle, after all eight Sinnoh badges. */
 const ALEX_HS6 = { vs: 'alexHs6Vs', face: 'alexHs6Face', body: 'alexHs6Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs6Vs: '/rpg/a/alex-hs6-vs.jpg', alexHs6Face: '/rpg/a/alex-hs6-face.jpg', alexHs6Body: '/rpg/a/alex-hs6-body.png' })
-/** His seventh look (from behind, looking back), for the seventh battle, once you're Sinnoh's Champion. */
+/** His seventh look (holding up a Master Ball), for the seventh battle, once you're Sinnoh's Champion. */
 const ALEX_HS7 = { vs: 'alexHs7Vs', face: 'alexHs7Face', body: 'alexHs7Body', color: ALEX_HS.color }
 Object.assign(ART, { alexHs7Vs: '/rpg/a/alex-hs7-vs.jpg', alexHs7Face: '/rpg/a/alex-hs7-face.jpg', alexHs7Body: '/rpg/a/alex-hs7-body.png' })
 /** His third look (arms wide), for the third battle. */
@@ -8558,7 +8558,7 @@ const HS_TUNE = {
   ROXANNE: [0.35, 0.82], BRAWLY: [0.65, 0.95, 0, 0], WATTSON: [0.6, 0.66, 25], NORMAN: [0.65, 0.66, 31, 2], WINONA: [0.55, 0.76, 31], 'TATE&LIZA': [0.66, 0.44, 31, 2], JUAN: [0.6, 0.68, 31],
   SIDNEY: [0.7, 0.52, 31, 3], PHOEBE: [0.7, 0.66, 31, 2], GLACIA: [0.7, 0.62, 31, 2], DRAKE: [0.45, 0.9], WALLACE: [0.7, 0.46, 31, 5], SILVER: [0.7, 0.5, 31, 4],
   ROARK: [0.7, 0.8, 31], GARDENIA: [0.7, 0.5, 31, 3], MAYLENE: [0.6, 0.62, 31, 3], 'CRASHER WAKE': [0.7, 0.5, 31, 2], FANTINA: [0.68, 0.66, 31], BYRON: [0.66, 0.74, 31],
-  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.7, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.6, 0.66, 31, 2],
+  CANDICE: [0.7, 0.55, 31, 2], VOLKNER: [0.7, 0.55, 31, 2], AARON: [0.62, 0.56, 31, 2], BERTHA: [0.7, 0.68, 31], FLINT: [0.7, 0.5, 31, 3], LUCIAN: [0.7, 0.52, 31, 3], CYNTHIA: [0.7, 0.66, 31, 3], ETHAN: [0.6, 0.66, 31, 2],
 }
 for (const L of [...HS_GYM_LIST, ...HOENN_ELITE, ...SINNOH_ELITE]) {
   const [tellRate, ringFast, ivs, restores] = HS_TUNE[L.short] ?? []
