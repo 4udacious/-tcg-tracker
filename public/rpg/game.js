@@ -14478,6 +14478,8 @@ async function run(id) {
       ${ab ? `<div class="ab">Ability: <b>${ab.name}</b> · ${esc(ab.text)}</div>` : ''}<table>${rows}</table><div class="evo">${extra}</div>`
     $('sum').classList.toggle('hasab', !!ab)
     $('sum').style.display = 'block'
+    // The nature stays on one line: if a wide font still wraps it, shrink the line until it fits.
+    { const n = $('sum').querySelector('.nat'); n.style.whiteSpace = 'nowrap'; for (let fs = 10; n.scrollWidth > n.clientWidth && fs > 8; fs -= 0.5) n.style.fontSize = fs - 0.5 + 'px' }
     // The ability gets its own full-width line under the picture, and the stats start below it (a long one wraps to two lines).
     if (ab) { const a = $('sum').querySelector('.ab'); $('sum').querySelector('table').style.top = (a.offsetTop + a.offsetHeight + 2) + 'px' }
     anim($('sum'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260 })
