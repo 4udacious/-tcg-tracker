@@ -381,12 +381,17 @@ body.hs .tool .n { background: #2563eb; }
 .lookst.met { background: none; }
 .lookst.met .lfig { left: 226px; height: var(--mh, 150px); bottom: var(--mb, 44px); transition: left .45s cubic-bezier(.2,.8,.3,1), height .45s cubic-bezier(.2,.8,.3,1), bottom .45s; }   /* only the step aside glides: browsing changes size at once */
 .lookst.met .stagep, .lookst.met .region, .lookst.met .lhead { display: none; }
-#pLook .lstrip { position: absolute; left: 6px; right: 6px; top: 52px; height: 40px; display: flex; gap: 4px; align-items: center; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; }
+/* The faces, two rows of five a page: swipe (or ← →) for the next page; the dots below show which. */
+#pLook .lstrip { position: absolute; left: 6px; width: 222px; top: 50px; height: 80px; display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; scroll-snap-type: x mandatory; }
 #pLook .lstrip::-webkit-scrollbar { display: none; }
+#pLook .lpage { flex: none; width: 222px; display: grid; grid-template-columns: repeat(5, 38px); grid-template-rows: repeat(2, 38px); gap: 4px 6px; justify-content: center; align-content: center; scroll-snap-align: start; }
+#pLook .ldots { position: absolute; left: 6px; width: 222px; top: 130px; height: 7px; display: flex; gap: 5px; justify-content: center; align-items: center; }
+#pLook .ldot { width: 5px; height: 5px; padding: 0; border: 0; border-radius: 50%; background: #64748b; cursor: pointer; }
+#pLook .ldot.on { background: #fde047; }
 #pLook .lface { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid #334155; background: #e2e8f0; overflow: hidden; cursor: pointer; }
 #pLook .lface img { display: block; width: 100%; height: 100%; pointer-events: none; }
 #pLook .lface.on { border: 3px solid #fde047; }
-#pLook .lrow { position: absolute; left: 6px; right: 6px; top: 96px; height: 36px; display: flex; gap: 8px; align-items: center; justify-content: center; }   /* the colours (the pose is picked in Settings) */
+#pLook .lrow { position: absolute; right: 6px; width: 78px; border-left: 1px solid #475569; top: 53px; height: 74px; display: grid; grid-template-columns: repeat(2, 34px); grid-auto-rows: 34px; gap: 6px; align-content: center; justify-content: center; }   /* the colours, two by two beside the faces (the pose is picked in Settings) */
 #pLook .lcol { width: 34px; height: 34px; border-radius: 9px; }   /* colours are squares, so they don't read as more characters */
 /* Someone else's colours (v138): greyed and crossed, still there to look at. */
 #pLook .lface.taken img { filter: grayscale(1) opacity(.45); }
@@ -1454,6 +1459,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               </div>
               <div class="panel" id="pLook">
                 <div class="lstrip" id="lookStrip"></div>
+                <div class="ldots" id="lookDots"></div>
                 <div class="lrow"><span id="lookCols" style="display:contents"></span></div>
                 <button class="btn bChoose" id="bLook" data-btn="a">CHOOSE THIS AVATAR</button>
               </div>
@@ -1537,6 +1543,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=66e547b3e1"></script>
+<script src="/rpg/game.js?v=c09941c696"></script>
 </body>
 </html>
