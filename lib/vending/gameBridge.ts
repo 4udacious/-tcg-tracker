@@ -328,7 +328,7 @@ export function makeVvmApi(userId: string) {
      */
     charactersTaken,
     /**
-     * Picks your character, for keeps. 'already_chosen' if you have one (picked on another device, say): it comes back
+     * Picks your character (to change it later: Profile, character_change). 'already_chosen' if you have one (picked on another device, say): it comes back
      * in `chosen`. 'taken' if another member has that colourway (v138). 'error' if it couldn't be saved.
      */
     async chooseCharacter(c: string, p: string, pose: string) {

@@ -289,7 +289,7 @@ test('guard, heavy blows and stun, played: a red ring dodged fills the stun bar 
   } finally { await g.close() }
 })
 
-test('your look: after the orientation Alex has you pick a character and colours (no pose: the game picks it), for keeps (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
+test('your look: after the orientation Alex has you pick a character and colours (no pose: the game picks it), says it can be changed later in Profile (NOT YET goes back), and mentions Settings for your display name; with none picked, he asks on a later tap', { skip: quick }, async () => {
   const g = await openGame({ look: true })
   try {
     const { page, bot } = g
@@ -314,7 +314,7 @@ test('your look: after the orientation Alex has you pick a character and colours
     const want = await page.evaluate(async () => { const cat = (await (await fetch('/characters/catalog.json')).json()).characters; return { c: cat[5].id, p: cat[5].palettes[2].slug } })
     assert.equal(await page.getAttribute('#lookFig', 'src'), `/characters/${want.c}/${want.p}/neutral.webp`, 'the figure follows the taps')
     // A: are you sure? B: not yet, back to looking. Then A, A.
-    await page.keyboard.press('x'); assert.ok(await shown('pLookOk'), 'asked to be sure, since it\'s for keeps')
+    await page.keyboard.press('x'); assert.ok(await shown('pLookOk'), 'asked to be sure')
     await page.keyboard.press('z'); assert.ok(await shown('pLook'), 'NOT YET: back to the picker')
     await page.keyboard.press('x'); await page.keyboard.press('x')
     for (let i = 0; i < 300 && !(await bot.atHome()); i++) await bot.step()
@@ -325,7 +325,7 @@ test('your look: after the orientation Alex has you pick a character and colours
     assert.deepEqual(r.saved, r.look, 'kept in the save')
     assert.equal(r.notes, 1, "his notes came first, as before")
     const has = (re) => r.said.some((l) => re.test(l))
-    assert.ok(has(/know you by your picture/) && has(/for keeps/), `Alex says why, and that it's for keeps (${r.said.slice(-4).join(' | ')})`)
+    assert.ok(has(/know you by your picture/) && has(/change them later/) && has(/Profile/), `Alex says why, and that it can be changed later in Profile (${r.said.slice(-4).join(' | ')})`)
     assert.ok(has(/display name/) && has(/Settings/), 'and where to change your display name')
     assert.equal(r.due, false, 'once picked, never again')
     // A player who had the orientation and the lesson before looks came in: Alex catches them on their next tap.
