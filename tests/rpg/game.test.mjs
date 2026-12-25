@@ -2811,6 +2811,31 @@ test('balance: every leader, Elite Four member, Red, Alex, Herb and Paul, and ev
   } finally { await g.close() }
 })
 
+test("the CPU leaves alone attacks your Pokémon is immune to, while it has one that works", async () => {
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForTimeout(800)
+    const r = await g.page.evaluate(() => {
+      const mon = (n, lv = 50) => { const m = individual(speciesByName(n), lv, () => 0.5); m.hp = m.stats.hp; return m }
+      const pika = mon('PIKACHU'), ground = mon('GOLEM'), ghost = mon('GENGAR'), water = mon('BLASTOISE')
+      const bolt = { ...MOVEDEX.THUNDERBOLT, name: 'THUNDERBOLT' }, tackle = { ...MOVEDEX.TACKLE, name: 'TACKLE' }
+      return {
+        ranked: foeRanked(pika, ground, [bolt, tackle]).map((m) => m.name),   // a leader: never its Thunderbolt on a Ground type, even as second choice
+        onWater: foeRanked(pika, water, [bolt, tackle]).map((m) => m.name),   // where it works, it's first
+        cycle: workingMoves(pika, ground, [bolt, tackle]).map((m) => m.name),   // a wild Pokémon or an everyday trainer passes it over
+        noneWork: workingMoves(pika, ghost, [{ ...tackle }]).length,   // with nothing that works, it still attacks
+        duo: [0, 0.9].map((x) => duoSmartPick(pika, [bolt, tackle], [ground, water], null, () => x)).map((p) => `${p.mv.name}>${p.target.name}`),
+      }
+    })
+    assert.deepEqual(r.ranked, ['TACKLE'])
+    assert.deepEqual(r.onWater, ['THUNDERBOLT', 'TACKLE'])
+    assert.deepEqual(r.cycle, ['TACKLE'])
+    assert.equal(r.noneWork, 1)
+    assert.ok(r.duo.every((d) => d !== 'THUNDERBOLT>GOLEM'), r.duo.join(', '))
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('the toughest leaders switch out of a bad matchup, never to their ace, and only some leaders do', async () => {
   const g = await openGame()
   try {
