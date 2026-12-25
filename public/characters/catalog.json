@@ -797,6 +797,114 @@
       "stand": 0.9785,
       "foot": 0.0098,
       "mid": 0.5146
+    },
+    {
+      "id": "CH035",
+      "name": "Mateo",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "cobalt_gold",
+          "label": "Cobalt & Gold"
+        },
+        {
+          "slug": "forest_burgundy",
+          "label": "Forest & Burgundy"
+        },
+        {
+          "slug": "plum_mint",
+          "label": "Plum & Mint"
+        }
+      ],
+      "aspect": 0.5938,
+      "height": 0.9,
+      "stand": 0.9688,
+      "foot": 0.0195,
+      "mid": 0.4556
+    },
+    {
+      "id": "CH036",
+      "name": "Kenji",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "navy_gold",
+          "label": "Navy & Gold"
+        },
+        {
+          "slug": "rust_maroon",
+          "label": "Rust & Maroon"
+        },
+        {
+          "slug": "teal_gray",
+          "label": "Teal & Gray"
+        }
+      ],
+      "aspect": 0.459,
+      "height": 0.97,
+      "stand": 0.9707,
+      "foot": 0.0137,
+      "mid": 0.4532
+    },
+    {
+      "id": "CH037",
+      "name": "Priya",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "cobalt_sky",
+          "label": "Cobalt & Sky"
+        },
+        {
+          "slug": "forest_peach",
+          "label": "Forest & Peach"
+        },
+        {
+          "slug": "rust_navy",
+          "label": "Rust & Navy"
+        }
+      ],
+      "aspect": 0.6387,
+      "height": 0.89,
+      "stand": 0.9746,
+      "foot": 0.0195,
+      "mid": 0.4771
+    },
+    {
+      "id": "CH038",
+      "name": "Frank",
+      "palettes": [
+        {
+          "slug": "original",
+          "label": "Original"
+        },
+        {
+          "slug": "forest_mustard",
+          "label": "Forest & Mustard"
+        },
+        {
+          "slug": "plum_gray",
+          "label": "Plum & Gray"
+        },
+        {
+          "slug": "tan_navy",
+          "label": "Tan & Navy"
+        }
+      ],
+      "aspect": 0.5938,
+      "height": 0.98,
+      "stand": 0.9805,
+      "foot": 0.0098,
+      "mid": 0.4655
     }
   ]
 }

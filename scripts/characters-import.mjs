@@ -80,7 +80,18 @@ const NAMES = {
   CH032: 'Bea', // the Filipina trainer (Drive: filipino_trainer_duo/01)
   CH033: 'Rafael', // the Filipino trainer (Drive: filipino_trainer_duo/02)
   CH034: 'Conan', // bearded football-jersey man (Drive: chars/03_Pending_Review/Conan, one colourway)
+  CH035: 'Mateo', // hoodie and cargo trousers (Drive: chars/04_hispanic_male_trainer)
+  CH036: 'Kenji', // bomber jacket and gloves (Drive: chars/05_east_asian_male_trainer)
+  CH037: 'Priya', // braid, glasses and puffer vest (Drive: chars/06_south_asian_female_trainer)
+  CH038: 'Frank', // grey-streaked hair and field jacket (Drive: chars/07_older_bearded_male_trainer)
 }
+
+/**
+ * Characters drawn in three poses only (challenge, win, loss): the importer is given those copied into the six
+ * (neutral and challenge = challenge, battle_won and victory = win, annoyed and defeated = loss). Their standing
+ * body is measured from this pose instead of neutral, the one where they stand straight.
+ */
+const STAND_POSE = { CH036: 'defeated', CH037: 'defeated', CH038: 'defeated' }
 
 /**
  * How tall each character stands beside the others, standing straight (1 is a tall man). The art draws everyone the
@@ -90,6 +101,7 @@ const HEIGHTS = {
   CH001: 0.74, CH002: 0.92, CH003: 0.92, CH004: 1, CH005: 0.9, CH006: 0.9, CH007: 0.98, CH008: 1, CH009: 0.93,
   CH010: 0.92, CH013: 0.96, CH014: 0.91, CH015: 0.88, CH016: 0.84, CH017: 1.04, CH019: 0.82, CH020: 0.9, CH021: 0.97,
   CH022: 0.92, CH023: 0.96, CH025: 0.91, CH026: 1, CH027: 0.93, CH028: 1.02, CH029: 0.86, CH030: 0.93, CH031: 0.95, CH032: 0.9, CH033: 0.97, CH034: 1.02,
+  CH035: 0.9, CH036: 0.97, CH037: 0.89, CH038: 0.98,
 }
 
 const slugify = (s) => String(s).toLowerCase().replace(/^\d+_/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
@@ -340,7 +352,8 @@ async function main() {
       }
       crop.width = Math.min(any.W, Math.ceil((u.x1 + 1 + pad) * any.k)) - crop.left
       crop.height = Math.min(any.H, Math.ceil((u.y1 + 1 + pad) * any.k)) - crop.top
-      const neutral = outlines.get(ch.pics.find((p) => p.palette === palettes[0] && p.pose === 'neutral'))
+      const standPose = STAND_POSE[ch.id] ?? 'neutral'
+      const neutral = outlines.get(ch.pics.find((p) => p.palette === palettes[0] && p.pose === standPose))
       const tall = neutral.box.y1 - neutral.box.y0
 
       rmSync(join(OUT, ch.id), { recursive: true, force: true })
