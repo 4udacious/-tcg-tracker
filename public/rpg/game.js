@@ -7575,17 +7575,17 @@ function lessonTrainer(hs = false) {
  * Your look (LOOK): who you are around the machine, picked once with Alex from the drawn characters
  * (public/characters/catalog.json, lib/characters/ in the app): a character, their colours and a pose. A new player
  * picks after the orientation; anyone who started before, after his lesson; and anyone who has had both without
- * picking (the update came later, or the pick didn't save), on their next tap. It's for keeps. In the app the account
- * keeps it (profiles.avatar, character_save, which takes it only once) and it's their picture across the app;
- * anywhere else, the save does.
+ * picking (the update came later, or the pick didn't save), on their next tap. In the app the account keeps it
+ * (profiles.avatar, character_save, which takes it only once) and it's their picture across the app; they can change
+ * it later in their Profile (character_change, v158), to any colourway no one else has. Anywhere else, the save does.
  */
 const LOOK = {
   poses: ['neutral', 'annoyed', 'challenge', 'battle_won', 'victory', 'defeated'],
   labels: { neutral: 'Relaxed', annoyed: 'Annoyed', challenge: 'Challenge', battle_won: 'Won', victory: 'Victory!', defeated: 'Defeated' },
 }
 const LOOK_LINES = {
-  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character and their colours. Choose well: it's for keeps!"],
-  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character and their colours. Choose well: it's for keeps!"],
+  intro: ['One last thing. Around the machine, people know you by your picture.', "So who are you? Pick a character and their colours. You can change them later in your Profile."],
+  late: ['Hey, wait up! I forgot something last time.', 'Around the machine, people know you by your picture. So who are you?', "Pick a character and their colours. You can change them later in your Profile."],
   done: ["Looking good! That's you now, as everyone in the app will see you.", "The name beside your picture is your display name. You can change it in Settings."],
   already: ["Oh, you've already picked your look. I'll leave it as it is."],
   taken: ['Oh! Someone just picked those exact colours.', "Everyone's look is their own, so pick another."],
@@ -14007,7 +14007,7 @@ async function run(id) {
         await say('ALEX gave you a MOVE DISC:', `${LESSON.disc}!`, 800)
         await say("And ALEX'S NOTES,", 'a key item, for a round of sparring.', 700)
       }
-      // Then your look (LOOK), for keeps. He steps aside for it and is off the field after.
+      // Then your look (LOOK). He steps aside for it and is off the field after.
       if (lookReady()) await lookScene(LOOK_LINES.intro); else await trainerOff()
       tutorialDone = true; showTools(true)
       Sound.stopMusic(); await backToMachine('idle')
@@ -16308,7 +16308,7 @@ async function run(id) {
     } catch { lookOpen = false }
   }
   /**
-   * Alex has you pick your look (LOOK), for keeps: after the orientation, after his lesson, or on a tap
+   * Alex has you pick your look (LOOK): after the orientation, after his lesson, or on a tap
    * (lookEncounter). It plays on a blank stage, not over the battle that just ended (the field fades out, and
    * setScene or backToMachine bring it back), with Alex in his first Hoenn look once Hoenn and Sinnoh are open.
    * He says why, steps aside for the picker, then sees you in it and mentions your display name. In the app the account keeps it; if that fails, he asks again on a later tap.
@@ -16355,7 +16355,7 @@ async function run(id) {
   /**
    * The look picker (LOOK), on both screens: the character standing on the upper one, with their round picture.
    * Below, every character's face, two rows of five a page (tap, swipe for the next page, or ← →), their colours (tap, or ↑ ↓), the pose (◀ ▶,
-   * or B), and A to choose. Then a yes, since it's for keeps (B goes back to looking). Returns { c, p, pose }.
+   * or B), and A to choose. Then a yes (B goes back to looking); it can be changed later in the app's Profile. Returns { c, p, pose }.
    */
   async function pickLook(cat) {
     // Only the character and their colours here: the game picks the pose (in ghost battles, Challenge, Victory or Defeated).
@@ -16418,9 +16418,9 @@ async function run(id) {
         if (b === 'left' || b === 'right') { setC(ci + (b === 'left' ? -1 : 1), true); continue }
         if (b === 'up' || b === 'down') { setP(pi + (b === 'up' ? -1 : 1)); continue }
         if (b === 'b') continue
-        // A: for keeps, so make sure. Not someone else's colours.
+        // A: make sure. Not someone else's colours.
         if (!free(cat[ci], pal())) { sfx('thud'); msg0('Someone already has those colours.', 'Pick another colourway or character.'); continue }
-        sfx('select'); panel('pLookOk'); msg0("That's you? It's for keeps:", "you can't change it later.")
+        sfx('select'); panel('pLookOk'); msg0("That's you? Change it later", 'in your Profile, if you like.')
         if ((await waitFor(['a', 'b'])) === 'a') break
         sfx('move'); panel('pLook'); help()
       }

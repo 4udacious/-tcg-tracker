@@ -7,7 +7,8 @@ import { createClient } from '@/lib/supabase/client'
 import { checkAchievements } from '@/lib/checkAchievements'
 import MemberPic from '@/components/MemberPic'
 import TrainerIconPicker from '@/components/TrainerIconPicker'
-import { POSE_LABELS, characterById, readChoice, showsDiscord } from '@/lib/characters'
+import ChangeCharacter from './ChangeCharacter'
+import { POSE_LABELS, characterById, readChoice, showsDiscord, type Choice } from '@/lib/characters'
 import { useToast } from '@/components/ui/Toast'
 
 interface TrainerIcon {
@@ -148,7 +149,10 @@ export default function ProfileClient({ userId, profile, achievements, progress,
 
   const showToast = (msg: string, ok: boolean) => toast.show(msg, ok ? 'ok' : 'info')
   // Before characters are live (and for anyone without one), the trainer sprite picker, as it was.
-  const choice = readChoice(profile?.avatar)
+  // Their character, as changed here (ChangeCharacter, v158) or as the page read it.
+  const [changed, setChanged] = useState<Choice | null>(null)
+  const [changing, setChanging] = useState(false)
+  const choice = changed ?? readChoice(profile?.avatar)
   const sprites = !charactersLive && !choice
   const initialIcon = one(profile?.trainer_icons ?? null)
   const [trainerIconFile, setTrainerIconFile] = useState<string | null>(initialIcon?.file ?? null)
@@ -291,19 +295,28 @@ export default function ProfileClient({ userId, profile, achievements, progress,
             </div>
           )}
 
-          {/* Their character: picked once, with Alex at the VVM (public/rpg/game.js, LOOK), so it's shown, not changed */}
+          {/* Their character: picked with Alex at the VVM (public/rpg/game.js, LOOK), changed here (ChangeCharacter) */}
           {!sprites && (() => {
             const ch = choice ? characterById(choice.c) : null
             const colour = ch?.palettes.find((x) => x.slug === choice?.p)?.label
             return (
-              <div className="bg-card border border-card-border rounded-2xl p-4 flex items-center gap-4">
+              <div className={`bg-card border border-card-border rounded-2xl p-4 flex gap-4 ${changing ? 'items-start' : 'items-center'}`}>
                 {pic(64)}
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium text-ink">Your character</p>
                   {ch && choice ? (
                     <>
                       <p className="text-sm text-ink">{ch.name} <span className="text-muted">· {colour} · {POSE_LABELS[choice.pose]}</span></p>
-                      <p className="text-xs text-muted">You picked them with Alex at the VVM. They&rsquo;re yours for keeps.</p>
+                      <p className="text-xs text-muted">No one else can have these colours while they&rsquo;re yours.</p>
+                      {charactersLive && !changing && (
+                        <button type="button" onClick={() => setChanging(true)} className="mt-1 min-h-9 px-3 rounded-lg border border-card-border text-xs font-semibold text-ink hover:bg-paper">
+                          Change character
+                        </button>
+                      )}
+                      {changing && (
+                        <ChangeCharacter current={choice} say={showToast} onClose={() => setChanging(false)}
+                          onChanged={(c) => { setChanged(c); setChanging(false); setPicAt(new Date().toISOString()); router.refresh() }} />
+                      )}
                       {discordPhoto && (
                         <div className="pt-2 space-y-1">
                           <p className="text-xs font-medium text-ink">Your picture</p>
@@ -321,7 +334,7 @@ export default function ProfileClient({ userId, profile, achievements, progress,
                     </>
                   ) : (
                     <p className="text-xs text-muted">
-                      You&rsquo;ll pick your character with Alex at the <Link href="/vending" className="underline hover:text-ink">VVM</Link>, after his battle tutorial. It&rsquo;s for keeps, and it becomes your picture across the app.
+                      You&rsquo;ll pick your character with Alex at the <Link href="/vending" className="underline hover:text-ink">VVM</Link>, after his battle tutorial. It becomes your picture across the app, and you can change it here later.
                     </p>
                   )}
                 </div>
