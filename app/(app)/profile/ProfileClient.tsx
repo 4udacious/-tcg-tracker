@@ -300,7 +300,8 @@ export default function ProfileClient({ userId, profile, achievements, progress,
             const ch = choice ? characterById(choice.c) : null
             const colour = ch?.palettes.find((x) => x.slug === choice?.p)?.label
             return (
-              <div className={`bg-card border border-card-border rounded-2xl p-4 flex gap-4 ${changing ? 'items-start' : 'items-center'}`}>
+              <div className="bg-card border border-card-border rounded-2xl p-4">
+              <div className="flex items-center gap-4">
                 {pic(64)}
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium text-ink">Your character</p>
@@ -312,10 +313,6 @@ export default function ProfileClient({ userId, profile, achievements, progress,
                         <button type="button" onClick={() => setChanging(true)} className="mt-1 min-h-9 px-3 rounded-lg border border-card-border text-xs font-semibold text-ink hover:bg-paper">
                           Change character
                         </button>
-                      )}
-                      {changing && (
-                        <ChangeCharacter current={choice} say={showToast} onClose={() => setChanging(false)}
-                          onChanged={(c) => { setChanged(c); setChanging(false); setPicAt(new Date().toISOString()); router.refresh() }} />
                       )}
                       {discordPhoto && (
                         <div className="pt-2 space-y-1">
@@ -338,6 +335,11 @@ export default function ProfileClient({ userId, profile, achievements, progress,
                     </p>
                   )}
                 </div>
+              </div>
+              {changing && choice && (
+                <ChangeCharacter current={choice} say={showToast} onClose={() => setChanging(false)}
+                  onChanged={(c) => { setChanged(c); setChanging(false); setPicAt(new Date().toISOString()); router.refresh() }} />
+              )}
               </div>
             )
           })()}
