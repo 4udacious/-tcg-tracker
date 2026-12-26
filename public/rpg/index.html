@@ -362,6 +362,11 @@ body.hs .tool .n { background: #2563eb; }
 .showcase .sload small { font-size: 10px; color: #94a3b8; letter-spacing: .08em; }
 .showcase .sload .lbar { width: 180px; height: 8px; border-radius: 4px; background: #1e293b; border: 1px solid #334155; overflow: hidden; }
 .showcase .sload .lbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fde047, #f59e0b); transition: width .15s; }
+.showcase .sload .ltip { width: 260px; min-height: 44px; margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: #cbd5e1; text-align: center; }
+.showcase .sload .ltip b { display: inline-block; margin-right: 6px; padding: 1px 5px; border-radius: 4px; font: 700 9px ui-monospace, monospace; letter-spacing: .08em; vertical-align: 1px; background: #fde047; color: #422006; }
+.showcase .sload .ltip b.news { background: #ef4444; color: #fff; }
+.showcase .sload .ltip.in { animation: lIn .3s ease-out both; }
+@keyframes lIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .showcase .sload .ball { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #0f172a; background: linear-gradient(#ef4444 0 46%, #0f172a 46% 54%, #f8fafc 54%); box-shadow: 0 0 0 2px #475569; animation: sSpin .9s linear infinite; }
 @keyframes sSpin { to { transform: rotate(360deg); } }
 .showcase .stagep { position: absolute; left: 30px; right: 30px; top: 150px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #8a8aa6, #4a4a60); }
@@ -1435,7 +1440,7 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
               </div>
               <div class="showcase" id="showcase">
                 <div class="stagep"></div>
-                <div class="sload" id="sLoad" hidden><div class="ball"></div><b>LOADING STARTERS</b><div class="lbar"><i></i></div><small></small></div>
+                <div class="sload" id="sLoad" hidden><div class="ball"></div><b>LOADING STARTERS</b><div class="lbar"><i></i></div><small></small><p class="ltip" aria-live="polite"></p></div>
                 <div class="region" id="regionName">KANTO<small>CHOOSE YOUR PARTNER</small></div>
                 <div class="slot" id="slot0"><img alt=""></div>
                 <div class="slot" id="slot1"><img alt=""></div>
@@ -1552,6 +1557,6 @@ body.app .bezel { padding: 4px; border-radius: 14px; }
   </div>
 </div>
 
-<script src="/rpg/game.js?v=48032d7841"></script>
+<script src="/rpg/game.js?v=e988dc5286"></script>
 </body>
 </html>

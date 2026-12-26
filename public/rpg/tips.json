@@ -1,0 +1,32 @@
+{
+  "about": "Lines shown while the VVM and the battle game load (VvmGame.tsx's cover, game.js's loading screens). news: latest updates, newest first, shown for 30 days after their date. tips: how to play. hs: true keeps a line hidden from members until the Hoenn & Sinnoh switch (hs_live) is on; admins always see it.",
+  "news": [
+    { "date": "2026-12-26", "text": "The 1997 Carddass cards got cleaner scans with true rounded corners." },
+    { "date": "2026-12-24", "text": "New in the Bag: a BATTLE pocket for summons, rematch tickets and Alex's Notes." },
+    { "date": "2026-12-22", "text": "EX Team Magma vs Team Aqua and EX Hidden Legends are stocked in the VVM." },
+    { "date": "2026-12-22", "text": "Show your Discord photo instead of your character: switch it in Profile." },
+    { "date": "2026-12-21", "text": "Interest check: the Naruto Limited Starter Set is up. Vote on the Interest tab." },
+    { "date": "2026-12-22", "text": "Bigger HP, guard and EXP bars, and type icons beside every Pokémon in battle." },
+    { "date": "2026-12-20", "text": "Hoenn and Sinnoh are open: new gyms, new Leagues and Gen 3 and 4 Pokémon to catch.", "hs": true },
+    { "date": "2026-12-20", "text": "Ghost teams: battle other members' saved teams, new ones every day.", "hs": true },
+    { "date": "2026-12-20", "text": "The card show is open: visit members' and dealers' tables.", "hs": true },
+    { "date": "2026-12-20", "text": "Pokémon have abilities now, like Levitate and Intimidate.", "hs": true },
+    { "date": "2026-12-20", "text": "Hoenn and Sinnoh Gym Leader rematch tickets are sold on the machine there.", "hs": true }
+  ],
+  "tips": [
+    { "text": "When you attack, tap A right as the ring lands. The closer you are, the harder you hit." },
+    { "text": "When the ring's on you, tap A to PARRY or B to DODGE. Dodging is easier." },
+    { "text": "An amber ring on the ground can't be parried. JUMP it with ▲." },
+    { "text": "Stop every hit of an attack to earn PP. PP pays for your stronger moves." },
+    { "text": "Just here for packs? Turn WILD and TRAINERS off on the machine's screen." },
+    { "text": "Pick Easy, Normal or Hard in Settings. Hard doubles your shiny odds." },
+    { "text": "Lost to the same trainer a few times? Each loss makes the next try a little easier." },
+    { "text": "The icons beside each Pokémon show its types. Check them before you pick a move." },
+    { "text": "Red ring? That's a heavy blow. DODGE it with B: parrying one breaks your guard.", "hs": true },
+    { "text": "Parries and jumps spend your GD bar, PERFECT ones less. Dodges win some back.", "hs": true },
+    { "text": "Fill a foe's ST bar with good hits to stun it: it can't parry, and your hits do ×1.5.", "hs": true },
+    { "text": "A broken guard can't defend the next hit. Leaders love a broken guard!", "hs": true },
+    { "text": "One-hit KO moves come down to rock paper scissors. A draw fails.", "hs": true },
+    { "text": "Give your Pokémon a held item from the Bag's HELD pocket.", "hs": true }
+  ]
+}

@@ -20,16 +20,17 @@ export default async function VendingPage({
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  const [{ data: recentBuys }, corner, show, { data: attractUrls }] = await Promise.all([
+  const [{ data: recentBuys }, corner, show, { data: attractUrls }, { data: hs }] = await Promise.all([
     supabase.rpc('vending_recent_buys', { p_limit: 6 }),
     gameCornerAccess(supabase, user!.id),   // the Game Corner's card: once it's open, or to admins
     cardShowAccess(supabase, user!.id),     // and the card show's
     supabase.rpc('vending_attract_packs', { p_sets: 6 }),   // the idle screen's packs (v120; none before it)
+    supabase.rpc('hs_live'),   // the Hoenn & Sinnoh update's tips on the loading screen (v141; admins always)
   ])
 
   return <VvmGame userId={user!.id} initialBuys={(recentBuys as RecentBuy[] | null) ?? []} gameCorner={corner.visible ? (corner.open ? 'open' : 'admins') : null}
     cardShow={show.visible ? (show.open ? 'open' : 'admins') : null}
-    attract={attractNames(attractUrls)} />
+    attract={attractNames(attractUrls)} hsLive={hs === true} />
 }
 
 /**

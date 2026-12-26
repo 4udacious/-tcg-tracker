@@ -6,6 +6,7 @@ import { makeVvmApi, type VvmApi } from '@/lib/vending/gameBridge'
 import LobbyChat from './LobbyChat'
 import GameCornerBanner from '../game-corner/GameCornerBanner'
 import CardShowBanner from '../card-show/CardShowBanner'
+import { loadingLines, newsDate, type LoadingLine } from './loadingTips'
 
 type GameWindow = Window & { __saveNow?: () => void }
 
@@ -28,11 +29,25 @@ function agoLabel(iso: string): string {
   return `${Math.floor(h / 24)}d ago`
 }
 
+/** How long each latest update or play tip stays on the loading screen. */
+const LINE_MS = 4500
+
 /**
  * What shows while the machine loads: the game's own background, then (if it's taking a moment, so a quick load
- * doesn't flash it) the machine with its Poké Ball turning and packs shimmering on its screen. Fades away when done.
+ * doesn't flash it) the machine with its Poké Ball turning and packs shimmering on its screen, and under it the latest
+ * updates and play tips in turn (public/rpg/tips.json). Fades away when done.
  */
-function VvmLoading({ done }: { done: boolean }) {
+function VvmLoading({ done, hs }: { done: boolean; hs: boolean }) {
+  // Picked after the page comes to life (the tips' order is random), so the server's HTML and the page's agree.
+  const [lines, setLines] = useState<LoadingLine[]>([])
+  const [at, setAt] = useState(0)
+  useEffect(() => { setLines(loadingLines(hs)) }, [hs])
+  useEffect(() => {
+    if (lines.length < 2 || done) return
+    const t = setInterval(() => setAt((i) => (i + 1) % lines.length), LINE_MS)
+    return () => clearInterval(t)
+  }, [lines, done])
+  const line = lines[at]
   return (
     <div role="status" aria-live="polite" aria-label={done ? 'The VVM is ready' : 'Loading the VVM'}
       className={`absolute inset-0 grid place-items-center bg-[#eef1f6] transition-opacity duration-300 ${done ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
@@ -41,6 +56,7 @@ function VvmLoading({ done }: { done: boolean }) {
         @keyframes vvm-spin{to{transform:rotate(360deg)}}
         @keyframes vvm-shimmer{0%{background-position:-160px 0}100%{background-position:160px 0}}
         @keyframes vvm-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+        @keyframes vvm-line{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion: reduce){.vvm-motion{animation:none!important}}
       `}</style>
       <div className="flex flex-col items-center gap-4 vvm-motion" style={{ animation: 'vvm-in .35s ease-out .6s both' }}>
@@ -70,6 +86,17 @@ function VvmLoading({ done }: { done: boolean }) {
             <div className="h-full w-2/5 rounded-full bg-[#ef4444] vvm-motion" style={{ animation: 'vvm-bar 1.1s ease-in-out infinite' }} />
           </div>
         </div>
+        {/* A latest update or a play tip, a new one every few seconds. Fixed height, so the machine above doesn't jump. */}
+        <div className="h-16 w-72 max-w-[85vw] text-center" data-testid="vvm-loading-line">
+          {line && (
+            <p key={at} className="vvm-motion text-xs leading-snug text-[#334155]" style={{ animation: 'vvm-line .3s ease-out both' }}>
+              <span className={`mr-1.5 inline-block rounded px-1.5 py-px font-mono text-[10px] font-bold tracking-wider align-[1px] ${line.kind === 'news' ? 'bg-[#ef4444] text-white' : 'bg-[#fde047] text-[#422006]'}`}>
+                {line.kind === 'news' ? `NEW · ${newsDate(line.date!).toUpperCase()}` : 'TIP'}
+              </span>
+              {line.text}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -88,8 +115,10 @@ function VvmLoading({ done }: { done: boolean }) {
  *
  * Leaving the tab saves the game and gives up the machine if you held it.
  */
-export default function VvmGame({ userId, initialBuys, gameCorner = null, cardShow = null, attract = [] }: {
+export default function VvmGame({ userId, initialBuys, gameCorner = null, cardShow = null, attract = [], hsLive = false }: {
   userId: string; initialBuys: RecentBuy[]; gameCorner?: 'open' | 'admins' | null
+  /** The Hoenn & Sinnoh update (hs_live(), v141: always on for admins): its tips and news show on the loading screen. */
+  hsLive?: boolean
   /** The card show (v128): once it's open, or to admins. */
   cardShow?: 'open' | 'admins' | null
   attract?: string[]   // the idle screen's packs: the art of the sets stocked most recently (vending_attract_packs)
@@ -157,7 +186,7 @@ export default function VvmGame({ userId, initialBuys, gameCorner = null, cardSh
           className="block w-full border-0 bg-[#eef1f6]"
           style={{ height: 'calc(100dvh - 56px - 64px - env(safe-area-inset-bottom))', touchAction: 'manipulation' }}
         />
-        {covered && <VvmLoading done={ready} />}
+        {covered && <VvmLoading done={ready} hs={hsLive} />}
       </div>
 
       {/* The Game Corner (v115, v116): slots, blackjack and roulette for tokens, beside the other members. Once it's open, or to admins. */}

@@ -3443,3 +3443,32 @@ test('ghost teams: a ghost carries a Pokémon\'s level, IVs, nature and equipped
     assert.deepEqual(g.errors, [])
   } finally { await g.close() }
 })
+
+test("loading screens' lines (tips.json): updates newest first with a tip after each, the update's lines only once it's on, and each fits", async () => {
+  const data = JSON.parse(readFileSync(new URL('../../public/rpg/tips.json', import.meta.url), 'utf8'))
+  for (const e of [...data.news, ...data.tips]) {
+    assert.ok(typeof e.text === 'string' && e.text.length <= 100, `short enough for the loading screen: ${e.text}`)
+    if ('hs' in e) assert.equal(e.hs, true)
+  }
+  for (const e of data.news) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(e.date) && !Number.isNaN(Date.parse(e.date)), `a date: ${e.text}`)
+  const g = await openGame()
+  try {
+    await g.page.click('#mPlay'); await g.page.waitForFunction(() => window.__vvm?.setHsLive, null, { timeout: 15000 })
+    await g.page.waitForFunction(() => loadingLines().length > 0, null, { timeout: 15000 })
+    const r = await g.page.evaluate(() => {
+      const now = Date.parse('2026-12-27T12:00:00Z'), v = window.__vvm, out = {}
+      v.setHsLive(false); out.off = loadingLines(now)
+      v.setHsLive(true); out.on = loadingLines(now)
+      out.later = loadingLines(Date.parse('2027-06-01T12:00:00Z'))
+      return out
+    })
+    const hsText = new Set([...data.news, ...data.tips].filter((e) => e.hs).map((e) => e.text))
+    assert.ok(!r.off.some((l) => hsText.has(l.text)), 'nothing from the update while its switch is off')
+    assert.ok(r.on.some((l) => hsText.has(l.text)), 'the update\'s lines once it is on')
+    assert.equal(r.on.length, data.news.length + data.tips.length)
+    assert.equal(r.on[0].kind, 'news'); assert.equal(r.on[1].kind, 'tip')
+    const dates = r.on.filter((l) => l.kind === 'news').map((l) => l.date)
+    assert.deepEqual(dates, [...dates].sort().reverse(), 'newest first')
+    assert.ok(r.later.every((l) => l.kind === 'tip'), 'old updates drop off after 30 days')
+  } finally { await g.close() }
+})
