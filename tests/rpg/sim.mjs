@@ -206,8 +206,7 @@ export function simulate({ N, SKILLS, ONLY, AIMS, PAIR_AIM = { pair: 0.33, top: 
       if (restores > 0 && (!roster.length || restores > 1) && foe.hp < foe.stats.hp * 0.35) { restores--; foe.hp = foe.stats.hp; continue }
       const exposed = guardOf(guards, me).broken   // your guard broken: a leader goes for its hardest hit
       if (!charged && !exposed && R() < 0.25 * 0.5) continue   // now and then a stat move instead (left out: its effect)
-      const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
-      const ranked = fm.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
+      const ranked = foeRanked(foe, me, fm)   // the game's own: hardest-hitting first, none you're immune to
       const mv = charged ?? ranked[exposed || R() < (T.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]
       if (mv.charge && charged !== mv) { charged = mv; continue }
       const released = charged === mv; charged = null

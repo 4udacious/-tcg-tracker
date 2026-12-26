@@ -9133,6 +9133,19 @@ function estHit(att, def, mv) {
  * Usually the best; now and then the next best. Returns { mv, target } (one of
  * `foes`), or null.
  */
+/*
+ * Whether an attack would do anything to `def`: not one its type (or ability: Levitate, Flash Fire...)
+ * makes it immune to. The CPU (a trainer's or a wild Pokémon) leaves those alone while it has an attack
+ * that works: no Thunderbolt on your Ground type, no Tackle on your Ghost.
+ */
+const affects = (att, def, mv) => !((mv.power ?? 0) > 0) || (gameMult(mv.type, def.types) !== 0 && abilityHit(att, def, mv).eff !== 0)
+/** The attacks of `moves` that would do something to `def`, or all of them when none would. */
+const workingMoves = (att, def, moves) => { const ok = moves.filter((m) => affects(att, def, m)); return ok.length ? ok : moves }
+/** A leader's attacks, hardest-hitting on `def` first (power, hits, type match-up, same type), the ones it can't touch left out. */
+function foeRanked(att, def, moves) {
+  const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(att, def, m).eff) * (att.types.includes(m.type) ? 1.5 : 1)
+  return workingMoves(att, def, moves.filter((m) => !m.splash)).slice().sort((a, b) => score(b) - score(a))
+}
 function duoSmartPick(me, moves, foes, partner, r = Math.random, exposed = null) {
   const opts = []
   const share = (d, m) => Math.min(1, d / Math.max(1, m.hp))
@@ -9145,6 +9158,9 @@ function duoSmartPick(me, moves, foes, partner, r = Math.random, exposed = null)
       opts.push({ mv, target: foes[0], v: v * slow })
     } else for (const f of foes) { const d = estHit(me, f, mv); opts.push({ mv, target: f, v: (share(d, f) + (d >= f.hp ? 0.5 : 0) + (exposed?.has(f) ? 0.4 : 0)) * slow }) }
   }
+  // Never a move or a target it can't touch (an immunity), while something else would do damage.
+  const live = opts.filter((o) => o.v > 0 && (SPREAD.has(o.mv.name) ? foes.some((f) => affects(me, f, o.mv)) : affects(me, o.target, o.mv)))
+  if (live.length) opts.splice(0, opts.length, ...live)
   opts.sort((a, b) => b.v - a.v)
   return opts[r() < 0.8 || opts.length < 2 ? 0 : 1] ?? null
 }
@@ -12090,12 +12106,15 @@ async function run(id) {
           if (p) return { actor: s, move: { ...p.mv, kind: p.mv.kind ?? 'strike', foe: true }, target: up.find((x) => x.mon === p.target) ?? up[0] }
         }
         s.turn = (s.turn ?? 0)
-        let mv = (scripted?.move && atk.find((m) => m.name === scripted.move)) || atk[s.turn++ % atk.length]
-        if (S(s.mon).disabled?.name === mv.name) mv = atk.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
         const up = alive('p')
+        // Its attacks in turn, passing over any that none of yours would feel (affects), and aimed at one it can hurt.
+        const usable = demo ? atk : (() => { const ok = atk.filter((m) => up.some((x) => affects(s.mon, x.mon, m))); return ok.length ? ok : atk })()
+        let mv = (scripted?.move && atk.find((m) => m.name === scripted.move)) || usable[s.turn++ % usable.length]
+        if (S(s.mon).disabled?.name === mv.name) mv = usable.find((m) => m.name !== mv.name) ?? atk.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
+        const hits = demo || scripted || SPREAD.has(mv.name) ? up : up.filter((x) => affects(s.mon, x.mon, mv)), aim = hits.length ? hits : up
         // Prefer whichever of yours the move hits hardest; otherwise either.
-        const best = up.slice().sort((x, y) => soften(gameMult(mv.type, y.mon.types)) - soften(gameMult(mv.type, x.mon.types)))
-        const target = scripted?.target != null ? (up[scripted.target] ?? up[0]) : !s.owner?.easy && rand() < 0.6 ? best[0] : up[Math.floor(rand() * up.length)]
+        const best = aim.slice().sort((x, y) => soften(gameMult(mv.type, y.mon.types)) - soften(gameMult(mv.type, x.mon.types)))
+        const target = scripted?.target != null ? (up[scripted.target] ?? up[0]) : !s.owner?.easy && rand() < 0.6 ? best[0] : aim[Math.floor(rand() * aim.length)]
         return { actor: s, move: { ...mv, kind: mv.kind ?? 'strike', foe: true }, target }
       })
     }
@@ -15701,8 +15720,7 @@ async function run(id) {
       // Your guard broken (GUARD): a leader sees the opening and puts its hardest hit through it, no status move this turn.
       const exposed = !demo && !!trainer?.hard && !!ST(me).broken
       const pickHard = () => {
-        const score = (m) => (m.power ?? 0) * (m.hits ?? 1) * soften(abilityHit(foe, me, m).eff) * (foe.types.includes(m.type) ? 1.5 : 1)
-        const ranked = foeMoves.filter((m) => !m.splash).slice().sort((a, b) => score(b) - score(a))
+        const ranked = foeRanked(foe, me, foeMoves)   // hardest-hitting first, none it can't touch (affects)
         return ranked[exposed || rand() < (trainer?.best ?? 0.7) ? 0 : Math.min(1, ranked.length - 1)]   // `best`: the difficulty's (tunedTrainer)
       }
       if (exposed && !foe.charged) await say(`${trainer.short} saw an opening!`, '', 250)
@@ -15734,8 +15752,10 @@ async function run(id) {
         else if (!(await applyStatusMove({ ...sm, name: sn }, me, { label: 'GOOD', mult: 1 }))) await say('But it failed!', '', 300)
         return
       }
-      let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, foeMoves[Math.floor(rand() * foeMoves.length)]) : foeMoves[foe.turn++ % foeMoves.length])
-      if (ST(foe).disabled?.name === mv.name) mv = foeMoves.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
+      // Everyone else takes its attacks in turn (a roamer at random), passing over any yours is immune to (affects).
+      const usable = demo ? foeMoves : workingMoves(foe, me, foeMoves)
+      let mv = foe.charged ?? (trainer?.hard || trainer?.smart ? pickHard() : foe.roamer ? (foe.turn++, usable[Math.floor(rand() * usable.length)]) : usable[foe.turn++ % usable.length])
+      if (ST(foe).disabled?.name === mv.name) mv = usable.find((m) => m.name !== mv.name) ?? foeMoves.find((m) => m.name !== mv.name) ?? mv   // Disable: it reaches for something else
       // A one-hit KO move (Fissure, Horn Drill...), now and then, if it has one. Gym Leaders, the Elite Four, rivals and
       // glitchers (`hard`, whose battles the sim tunes on Normal) only on Hard (ohkoFoesOk).
       if (!foe.charged && !mv.ohko && !demo && !lesson && !L && ohkoFoesOk(trainer)) { const o = foeOhkoMove(foe, foeMoves); if (o && ST(foe).disabled?.name !== o.name && rand() < (globalThis.__forceFoeOhko ?? FOE_OHKO)) mv = o }   // (__forceFoeOhko: testing only)
