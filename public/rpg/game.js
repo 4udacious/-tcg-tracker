@@ -7827,6 +7827,43 @@ function vvmShown() {
   try { if (window.parent !== window) window.parent.postMessage({ vvm: 'shown' }, location.origin) } catch {}
 }
 /*
+ * Loading screens' lines: the latest updates and play tips (public/rpg/tips.json, which the app's VVM cover shows
+ * too: app/(app)/vending/loadingTips.ts picks the same way). Updates from the last 30 days newest first, a tip in
+ * random order after each, then the rest of the tips; lines marked hs only with the Hoenn & Sinnoh update on (HS_LIVE).
+ */
+let tipsData = null
+const tipsP = fetch('/rpg/tips.json').then((r) => (r.ok ? r.json() : null)).then((j) => (tipsData = j)).catch(() => null)
+function loadingLines(now = Date.now()) {
+  if (!tipsData) return []
+  const ok = (e) => e && typeof e.text === 'string' && (HS_LIVE || !e.hs)
+  const news = (tipsData.news ?? []).filter((e) => ok(e) && e.date && Date.parse(e.date) <= now && now - Date.parse(e.date) < 30 * 864e5)
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const tips = (tipsData.tips ?? []).filter(ok), out = []
+  for (let i = tips.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tips[i], tips[j]] = [tips[j], tips[i]] }
+  for (let i = 0; i < Math.max(news.length, tips.length); i++) {
+    if (news[i]) out.push({ kind: 'news', text: news[i].text, date: news[i].date })
+    if (tips[i]) out.push({ kind: 'tip', text: tips[i].text })
+  }
+  return out
+}
+/** Shows the lines in turn in `el` (a new one every 4.5 s) until the returned stop is called. */
+function showLoadingLines(el) {
+  if (!el) return () => {}
+  let lines = [], at = 0, t = 0, stopped = false
+  const show = () => {
+    const l = lines[at % lines.length]; if (!l) return
+    const tag = l.kind === 'news' ? `NEW · ${new Date(`${l.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}` : 'TIP'
+    el.innerHTML = `<b class="${l.kind}"></b>`; el.firstChild.textContent = tag; el.append(l.text)
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in')
+  }
+  tipsP.then(() => {
+    if (stopped) return
+    lines = loadingLines(); show()
+    if (lines.length > 1) t = setInterval(() => { at++; show() }, 4500)
+  })
+  return () => { stopped = true; clearInterval(t) }
+}
+/*
  * In the app, the game is a frame on a page that scrolls, under a sticky
  * header and above a fixed tab bar, so part of the frame can be hidden behind
  * either. A sheet (Party, Bag, Box, stats) keeps to the part you can see,
@@ -16668,8 +16705,9 @@ async function run(id) {
     // Already in the cache (a second pick): no flash of the loading screen.
     if (await Promise.race([all.then(() => true), new Promise((r) => setTimeout(() => r(false), 120))])) return
     tick(); el.hidden = false; panel(null); msg0('Loading the starters…', 'One moment.')
+    const stopLines = showLoadingLines(el.querySelector('.ltip'))
     await Promise.race([all, new Promise((r) => setTimeout(r, 12000))])
-    el.hidden = true
+    stopLines(); el.hidden = true
   }
   async function pickStarter(first = 0) {
     Sound.music('win')
