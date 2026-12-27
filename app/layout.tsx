@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
+import LaunchSplash from '@/components/LaunchSplash'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -55,7 +56,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body className="min-h-full bg-paper text-ink antialiased">{children}</body>
+      <body className="min-h-full bg-paper text-ink antialiased"><LaunchSplash />{children}</body>
     </html>
   )
 }

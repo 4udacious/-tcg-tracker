@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { START_TAB_COOKIE, startHref } from '@/lib/startTab'
 
 // A sign-in or role redirect is never stored: some paths it answers (the
 // battle game's files) are cached for long in next.config.ts, and a browser
@@ -76,6 +77,17 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return redirectTo(url)
+  }
+
+  // Opening the app (/): straight to the tab picked in Settings → Start on, from here, rather than after the app's
+  // layout has read everything for a page that only sends you on (app/(app)/page.tsx does the same, if it's reached).
+  if (pathname === '/') {
+    const url = request.nextUrl.clone()
+    url.pathname = startHref(request.cookies.get(START_TAB_COOKIE)?.value)
+    const res = redirectTo(url)
+    // A session refreshed just now goes with it.
+    supabaseResponse.cookies.getAll().forEach((c) => res.cookies.set(c))
+    return res
   }
 
   // Stock check-in stays admin-only while it is reworked. Gated here rather
