@@ -3,10 +3,10 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return <div aria-hidden className={`animate-pulse rounded-xl bg-ink/10 ${className}`} />
 }
 
-/** A page-shaped placeholder: a title bar, then some rows or tiles. */
+/** A page-shaped placeholder: a title bar, then some rows or tiles. The app's load screen (LaunchSplash) waits while one is up. */
 export function PageSkeleton({ rows = 4, grid = false }: { rows?: number; grid?: boolean }) {
   return (
-    <div className="space-y-4" role="status" aria-label="Loading">
+    <div className="space-y-4" role="status" aria-label="Loading" data-launch-pending>
       <Skeleton className="h-10 w-full" />
       {grid ? (
         <div className="grid grid-cols-3 gap-2">

@@ -49,7 +49,8 @@ function VvmLoading({ done, hs }: { done: boolean; hs: boolean }) {
   }, [lines, done])
   const line = lines[at]
   return (
-    <div role="status" aria-live="polite" aria-label={done ? 'The VVM is ready' : 'Loading the VVM'}
+    // Until it's done, the app's load screen (LaunchSplash) stays up over it when the app opens on the VVM.
+    <div role="status" aria-live="polite" aria-label={done ? 'The VVM is ready' : 'Loading the VVM'} data-launch-pending={done ? undefined : ''}
       className={`absolute inset-0 grid place-items-center bg-[#eef1f6] transition-opacity duration-300 ${done ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
       <style>{`
         @keyframes vvm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
