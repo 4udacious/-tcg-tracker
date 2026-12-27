@@ -68,10 +68,10 @@ export default function ChangeCharacter({ current, onChanged, onClose, say }: Pr
 
   const chosenFree = free(ch.id, pal.slug)
   return (
-    <div className="space-y-3 pt-1" data-testid="change-character">
+    <div className="space-y-3 pt-3 mt-3 border-t border-card-border" data-testid="change-character">
       <div className="flex items-center gap-3">
-        <img src={characterSrc(ch.id, pal.slug, current.pose, 'full')} alt={`${ch.name}, ${pal.label}`}
-          className={`h-32 w-auto shrink-0 ${chosenFree ? '' : 'opacity-40 grayscale'}`} />
+        <img src={characterSrc(ch.id, pal.slug, 'neutral', 'full')} alt={`${ch.name}, ${pal.label}`}
+          className={`h-36 w-auto shrink-0 ${chosenFree ? '' : 'opacity-40 grayscale'}`} />
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-medium text-ink">{ch.name} <span className="text-muted">· {pal.label}</span></p>
           <div role="radiogroup" aria-label="Colours" className="flex flex-wrap gap-2">
@@ -82,7 +82,7 @@ export default function ChangeCharacter({ current, onChanged, onClose, say }: Pr
                   aria-label={`${y.label}${mine(ch.id, y.slug) ? ', yours' : ok ? '' : ', in use'}`} title={ok ? y.label : `${y.label} (in use)`}
                   onClick={() => setSlug(y.slug)}
                   className={`relative w-11 h-11 rounded-full overflow-hidden border-2 bg-paper ${y.slug === pal.slug ? 'border-ink' : 'border-card-border'} ${ok ? '' : 'opacity-40 cursor-not-allowed'}`}>
-                  <img src={characterSrc(ch.id, y.slug, current.pose)} alt="" className="w-full h-full" />
+                  <img src={characterSrc(ch.id, y.slug, 'neutral')} alt="" className="block w-full h-full object-cover" />
                   {!ok && <Lock />}
                 </button>
               )
@@ -97,24 +97,27 @@ export default function ChangeCharacter({ current, onChanged, onClose, say }: Pr
         </div>
       </div>
 
-      <div role="radiogroup" aria-label="Characters" className="grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-56 overflow-y-auto p-1">
+      {/* The faces scroll in their own box; the grid inside keeps its rows full size. */}
+      <div className="max-h-72 overflow-y-auto rounded-xl border border-card-border p-2">
+      <div role="radiogroup" aria-label="Characters" className="grid grid-cols-5 sm:grid-cols-7 gap-3">
         {CHARACTERS.map((c, i) => {
           const ok = anyFree.get(c.id) ?? true
           const face = c.palettes.find((y) => y.slug === pal.slug && free(c.id, y.slug)) ?? c.palettes.find((y) => free(c.id, y.slug)) ?? c.palettes[0]
           return (
             <button key={c.id} type="button" role="radio" aria-checked={i === ci} aria-label={`${c.name}${ok ? '' : ', all colours in use'}`} title={c.name}
               disabled={!ok} onClick={() => pickCharacter(i)}
-              className={`relative aspect-square rounded-full overflow-hidden border-2 bg-paper ${i === ci ? 'border-ink' : 'border-card-border'} ${ok ? '' : 'opacity-40 cursor-not-allowed'}`}>
-              <img src={characterSrc(c.id, face.slug, 'neutral')} alt="" className="w-full h-full" loading="lazy" />
+              className={`relative w-full aspect-square shrink-0 rounded-full overflow-hidden border-2 bg-paper ${i === ci ? 'border-ink' : 'border-card-border'} ${ok ? '' : 'opacity-40 cursor-not-allowed'}`}>
+              <img src={characterSrc(c.id, face.slug, 'neutral')} alt="" className="block w-full h-full object-cover" loading="lazy" />
               {!ok && <Lock />}
             </button>
           )
         })}
       </div>
+      </div>
 
       <div className="flex gap-2">
         <button type="button" onClick={save} disabled={saving || !taken || !chosenFree || mine(ch.id, pal.slug)}
-          className="flex-1 min-h-10 rounded-xl bg-ink text-white text-sm font-semibold disabled:opacity-40">
+          className="flex-1 min-h-10 rounded-xl bg-signal hover:bg-signal/90 text-white text-sm font-semibold disabled:opacity-40">
           {saving ? 'Saving\u2026' : 'Choose this character'}
         </button>
         <button type="button" onClick={onClose} className="min-h-10 px-4 rounded-xl border border-card-border text-sm font-semibold text-muted hover:text-ink">
