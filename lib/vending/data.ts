@@ -262,14 +262,18 @@ export async function loadEmblem(supabase: SupabaseClient, userId: string): Prom
 
 /** Your showcase and its lighting, and your Champion's Emblem. */
 export async function loadShowcase(supabase: SupabaseClient, userId: string) {
-  const [{ data: rows }, { data: cfg }, emblem] = await Promise.all([
+  const [{ data: rows }, { data: cfg }, { data: notes }, emblem] = await Promise.all([
     supabase.rpc('get_showcase', { p_user: userId }),
-    supabase.from('showcase_settings').select('warmth, brightness, shelf, light_mode, hue').eq('user_id', userId).maybeSingle(),
+    // Every column, so the room name (v159) comes when it's there without breaking the room before it is.
+    supabase.from('showcase_settings').select('*').eq('user_id', userId).maybeSingle(),
+    // The plaques (v159). Before v159 this errors and the room simply has none.
+    supabase.from('showcase_slots').select('slot, note').eq('user_id', userId).not('note', 'is', null),
     loadEmblem(supabase, userId),
   ])
+  const noteOf = new Map(((notes as { slot: number; note: string | null }[] | null) ?? []).map((n) => [n.slot, n.note]))
   return {
     emblem,
-    items: (rows as ShowcaseItem[] | null) ?? [],
+    items: ((rows as ShowcaseItem[] | null) ?? []).map((i) => ({ ...i, note: noteOf.get(i.slot) ?? null })),
     lighting: (cfg as Lighting | null) ?? ({ warmth: 55, brightness: 60, shelf: 'oak' } as Lighting),
   }
 }
