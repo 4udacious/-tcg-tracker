@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { createClient } from '@/lib/supabase/server'
-import ShowcaseRoom, { type ShowcaseItem } from '@/app/(app)/vending/ShowcaseRoom'
-import { loadEmblem } from '@/lib/vending/data'
+import ShowcaseRoom from '@/app/(app)/vending/ShowcaseRoom'
+import { loadShowcase } from '@/lib/vending/data'
 import MemberPic from '@/components/MemberPic'
 import BattleBadgeCase, { type BattleBadges } from '@/components/BattleBadgeCase'
 
@@ -19,17 +19,12 @@ function one<T>(v: T | T[] | null | undefined): T | null {
 export default async function TrainerCard({ id, self = false }: { id: string; self?: boolean }) {
   const supabase = await createClient()
 
-  const [{ data: showcaseRows }, { data: showcaseCfgRow }, emblem, { data: battleBadgeRow }] = await Promise.all([
-    supabase.rpc('get_showcase', { p_user: id }),
-    supabase.from('showcase_settings')
-      .select('warmth, brightness, shelf, light_mode, hue').eq('user_id', id).maybeSingle(),
-    loadEmblem(supabase, id),
+  const [{ items: showcase, lighting: showcaseLighting, emblem }, { data: battleBadgeRow }] = await Promise.all([
+    loadShowcase(supabase, id),
     // The battle game's badge case (v153); null without a save (or before v153 is run).
     supabase.rpc('get_battle_badges', { p_user: id }),
   ])
   const battleBadges = (battleBadgeRow as BattleBadges | null) ?? null
-  const showcase = (showcaseRows as ShowcaseItem[] | null) ?? []
-  const showcaseCfg = showcaseCfgRow
 
   const [{ data: profile }, { data: earned }, { data: interests }] = await Promise.all([
     supabase
@@ -194,7 +189,7 @@ export default async function TrainerCard({ id, self = false }: { id: string; se
           <ShowcaseRoom
             items={showcase}
             emblem={emblem}
-            lighting={showcaseCfg ?? { warmth: 55, brightness: 60, shelf: 'oak' }}
+            lighting={showcaseLighting}
           />
         </section>
       )}
