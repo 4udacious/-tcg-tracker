@@ -11281,7 +11281,293 @@ async function run(id) {
     if (CONTACT_FX.has(R)) return
     setTimeout(() => { if (live()) strikeFx(shot, from, to, null) }, Math.max(0, approach - (FX_LEAD[R] ?? 420)))
   }
-  window.__fx = { strike: (...a) => strikeFx(...a), impact: (...a) => impactFx(...a), recipe: (mv) => fxRecipe(mv), place: (...a) => place(...a), react: (...a) => hitReact(...a), glitch: (l) => glitchFx(l) }   // for tests: the effects, by hand
+  /* ══════════ status-move effects ══════════
+     Moves that change a Pokémon's condition or stats (Smokescreen, Sand
+     Attack, Swords Dance, Growl, Thunder Wave, Hypnosis...) play a look of
+     their own as they're used, before their line: CAST_FX by name, else one
+     by what the move does. The result (arrows, tags) still follows. */
+  const CAST_FX = {
+    SMOKESCREEN: 'smoke', 'SAND ATTACK': 'sand', FLASH: 'flashbang', KINESIS: 'bend', 'DOUBLE TEAM': 'clones', MINIMIZE: 'shrink',
+    'SWORDS DANCE': 'swords', 'NASTY PLOT': 'scheme', 'CALM MIND': 'calm', AMNESIA: 'calm', 'IRON DEFENSE': 'shield', 'ACID ARMOR': 'shield', 'COSMIC POWER': 'cosmic',
+    'BULK UP': 'flex', AGILITY: 'dash', 'ROCK POLISH': 'dash', 'DRAGON DANCE': 'dance', 'TAIL GLOW': 'glowup', HOWL: 'howl', GROWTH: 'growth',
+    GROWL: 'growl', SCREECH: 'screech', 'METAL SOUND': 'screech', 'TAIL WHIP': 'wag', CHARM: 'hearts', 'SWEET KISS': 'hearts', 'FAKE TEARS': 'tears', 'FEATHER DANCE': 'feathers',
+    'THUNDER WAVE': 'tw', 'WILL-O-WISP': 'wisps', 'POISON POWDER': 'powder', 'SLEEP POWDER': 'powder', SING: 'notes', HYPNOSIS: 'spiral', 'DARK VOID': 'void',
+    TOXIC: 'toxic', 'CONFUSE RAY': 'ray', SUPERSONIC: 'sonic', SWAGGER: 'swagger', YAWN: 'yawn', 'LEECH SEED': 'seeds', TAUNT: 'taunt',
+  }
+  /** What a support move does that gets a look here: changing stats or a condition. */
+  const CAST_EFFECTS = new Set(['accDown', 'evaUp', 'stat', 'atkUp', 'growth', 'status', 'confuse', 'swagger', 'seed', 'yawn', 'taunt'])
+  const castable = (name) => !!CAST_FX[name] || CAST_EFFECTS.has(SUPPORT[name]?.effect)
+  /** A look on a sprite for a moment (not kept, and added to whatever else it's doing). */
+  const sprAnim = (el, frames, opts) => el?.animate(frames, { composite: 'add', ...opts })
+  const sprFilter = (el, frames, opts) => el?.animate(frames, opts)
+  const puff = (col, edge) => `border-radius:50%;background:radial-gradient(circle at 40% 38%,${col} 0,${col} 35%,${edge} 62%,transparent 72%)`
+  /**
+   * `name` used by the Pokémon at A (sprite `uEl`) on the one at T (`tEl`);
+   * for a move on itself, T is A. Resolves when the look has played out.
+   */
+  async function castFx(name, A, T, uEl, tEl) {
+    const sm = SUPPORT[name] ?? {}, type = sm.type ?? 'normal', [c1, c2] = fxc(type)
+    const self = sm.target === 'self' || sm.target === 'side' || sm.target === 'ally'
+    const R = CAST_FX[name] ?? (sm.effect === 'stat' || sm.effect === 'atkUp' || sm.effect === 'growth' || sm.effect === 'evaUp' ? (self ? 'aura' : 'growl') : 'orbto')
+    const done = (ms) => W(ms)
+    switch (R) {
+      case 'smoke': {   // a few black puffs lobbed over, then a cloud that swallows the target and hangs there
+        for (let i = 0; i < 4; i++) travel(A, T, puff('#52525b', '#27272a'), 360, { delay: i * 70, arc: rnd(30, 60), off: rnd(-14, 14), from: 0.6, to: 1.8, w: 22, h: 22 })
+        await W(380)
+        for (let i = 0; i < 11; i++) { const s = rnd(46, 78), x = T.x + rnd(-46, 46), y = T.y + rnd(-34, 34)
+          part(x - s / 2, y - s / 2, `width:${s}px;height:${s}px;` + puff(i % 3 ? '#71717a' : '#3f3f46', '#27272acc'),
+            [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.25 }, { transform: `scale(1.25) translate(${rnd(-10, 10)}px,${rnd(-16, -4)}px)`, opacity: 0.85, offset: 0.7 }, { transform: `scale(1.5) translate(${rnd(-14, 14)}px,-22px)`, opacity: 0 }],
+            { duration: 1100, delay: i * 35, easing: 'ease-out' }) }
+        sprFilter(tEl, [{ filter: 'none' }, { filter: 'brightness(.45) blur(1.5px)', offset: 0.3 }, { filter: 'brightness(.6) blur(1px)', offset: 0.75 }, { filter: 'none' }], { duration: 1100 })
+        return done(900)
+      }
+      case 'sand': {   // a spray of grit kicked at its face
+        for (let i = 0; i < 22; i++) travel(A, T, `border-radius:40%;background:${i % 3 ? '#d6b56d' : '#a16207'}`, 300, { delay: i * 14, off: rnd(-18, 18), arc: rnd(-6, 18), from: 1, to: rnd(0.8, 1.5), w: 6, h: 6 })
+        await W(330)
+        scatterAt({ x: T.x, y: T.y - 10 }, 'width:6px;height:6px;border-radius:40%;background:#d6b56d', 14, 46, 520, { gravity: 40, size: 6 })
+        part(T.x - 50, T.y - 40, 'width:100px;height:80px;border-radius:50%;background:radial-gradient(circle,#e7c98acc,#a1620766 50%,transparent 70%)', [{ transform: 'scale(.4)', opacity: 0.9 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 600, easing: 'ease-out' })
+        sprAnim(tEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)', offset: 0.2 }, { transform: 'translateX(5px)', offset: 0.45 }, { transform: 'translateX(-3px)', offset: 0.7 }, { transform: 'translateX(0)' }], { duration: 420 })
+        return done(420)
+      }
+      case 'flashbang': {   // a burst of light from the user that whites the target out
+        sprFilter(uEl, [{ filter: 'none' }, { filter: 'brightness(2.2) drop-shadow(0 0 14px #fff)', offset: 0.4 }, { filter: 'none' }], { duration: 420 })
+        glowAt(A, '#fef9c3', 110, 380); await W(200)
+        flash('#fffbe6', 0.9, 420); for (let i = 0; i < 6; i++) twinkle({ x: T.x + rnd(-44, 44), y: T.y + rnd(-40, 30) }, '#fde047', rnd(16, 26), 120 + i * 40)
+        sprFilter(tEl, [{ filter: 'none' }, { filter: 'brightness(3) saturate(0)', offset: 0.2 }, { filter: 'brightness(1.6)', offset: 0.6 }, { filter: 'none' }], { duration: 640 })
+        return done(560)
+      }
+      case 'bend': {   // a psychic twist on the target: rings pull in, and it wobbles
+        glowAt(A, c2, 60, 320); for (let i = 0; i < 3; i++) ringAt(T, c2, 110, 460, 3, i * 110)
+        part(T.x - 40, T.y - 40, `width:80px;height:80px;border-radius:50%;background:repeating-conic-gradient(${c2}55 0 20deg,transparent 20deg 40deg)`, [{ transform: 'rotate(0) scale(.4)', opacity: 0 }, { transform: 'rotate(140deg) scale(1.1)', opacity: 1, offset: 0.5 }, { transform: 'rotate(300deg) scale(1.4)', opacity: 0 }], { duration: 700 })
+        sprAnim(tEl, [{ transform: 'skewX(0)' }, { transform: 'skewX(10deg)', offset: 0.25 }, { transform: 'skewX(-10deg)', offset: 0.55 }, { transform: 'skewX(5deg)', offset: 0.8 }, { transform: 'skewX(0)' }], { duration: 640 })
+        return done(640)
+      }
+      case 'clones': {   // copies of the user flicker out to either side and back
+        const img = uEl?.querySelector('img')
+        if (img) for (const [dx, delay] of [[-44, 0], [44, 0], [-24, 220], [24, 220]]) {
+          const c = img.cloneNode(); c.removeAttribute('id')
+          c.style.cssText = `position:absolute;left:${uEl.offsetLeft}px;top:${uEl.offsetTop}px;width:${uEl.offsetWidth}px;height:${uEl.offsetHeight}px;pointer-events:none;image-rendering:pixelated`
+          fx.appendChild(c); setTimeout(() => c.remove(), 900 + delay)
+          c.animate([{ transform: 'translateX(0)', opacity: 0 }, { transform: `translateX(${dx}px)`, opacity: 0.6, offset: 0.3 }, { opacity: 0.2, offset: 0.45 }, { transform: `translateX(${dx}px)`, opacity: 0.55, offset: 0.6 }, { transform: 'translateX(0)', opacity: 0 }], { duration: 820, delay, fill: 'forwards' })
+        }
+        sprAnim(uEl, [{ opacity: 1 }, { opacity: 0.55, offset: 0.3 }, { opacity: 1, offset: 0.45 }, { opacity: 0.6, offset: 0.6 }, { opacity: 1 }], { duration: 900, composite: 'replace' })
+        return done(860)
+      }
+      case 'shrink': {   // it shrinks down small and pops back a little later
+        sprAnim(uEl, [{ transform: 'scale(1)' }, { transform: 'scale(.35)', offset: 0.35 }, { transform: 'scale(.4)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 820, easing: 'ease-in-out' })
+        await W(260); for (let i = 0; i < 4; i++) twinkle({ x: A.x + rnd(-30, 30), y: A.y + rnd(-20, 30) }, '#e2e8f0', 14, i * 60)
+        return done(560)
+      }
+      case 'swords': {   // a ring of blades spinning around the user, then a red flare
+        for (let i = 0; i < 6; i++) part(A.x - 4, A.y - 20, 'width:8px;height:40px;transform-origin:50% 50%;clip-path:polygon(50% 0,100% 22%,70% 78%,100% 82%,60% 86%,60% 100%,40% 100%,40% 86%,0 82%,30% 78%,0 22%);background:linear-gradient(#ffffff,#cbd5e1 50%,#64748b);filter:drop-shadow(0 0 4px #e2e8f0)',
+          [{ transform: `rotate(${i * 60}deg) translateY(-62px) scale(.3)`, opacity: 0 }, { transform: `rotate(${i * 60 + 120}deg) translateY(-58px) scale(1)`, opacity: 1, offset: 0.3 },
+            { transform: `rotate(${i * 60 + 300}deg) translateY(-54px) scale(1)`, opacity: 1, offset: 0.8 }, { transform: `rotate(${i * 60 + 380}deg) translateY(-20px) scale(.5)`, opacity: 0 }], { duration: 900, easing: 'ease-in-out' })
+        await W(760); glowAt(A, '#ef4444', 100, 320); burstAt(A, '#f87171', 10, 40, 4, 320)
+        return done(260)
+      }
+      case 'scheme': {   // it darkens and smoulders with a violet glow
+        sprFilter(uEl, [{ filter: 'none' }, { filter: 'brightness(.35) drop-shadow(0 0 10px #a855f7)', offset: 0.35 }, { filter: 'brightness(.5) drop-shadow(0 0 16px #7c3aed)', offset: 0.75 }, { filter: 'none' }], { duration: 900 })
+        scatterAt({ x: A.x, y: A.y + 20 }, puff('#7c3aed', '#3b0764'), 10, 40, 800, { up: -60, size: 22 })
+        for (let i = 0; i < 2; i++) ringAt(A, '#a855f7', 110, 520, 3, 200 + i * 160)
+        return done(860)
+      }
+      case 'calm': {   // rings drawing in to it, calm and steady
+        for (let i = 0; i < 4; i++) part(A.x - 70, A.y - 70, `width:140px;height:140px;border-radius:50%;border:3px solid ${c2};box-shadow:0 0 10px ${c2}`, [{ transform: 'scale(1.1)', opacity: 0 }, { transform: 'scale(.8)', opacity: 0.9, offset: 0.4 }, { transform: 'scale(.15)', opacity: 0 }], { duration: 620, delay: i * 120, easing: 'ease-in' })
+        await W(560); glowAt(A, c1, 90, 380)
+        sprFilter(uEl, [{ filter: 'none' }, { filter: `brightness(1.4) drop-shadow(0 0 10px ${c2})`, offset: 0.4 }, { filter: 'none' }], { duration: 480 })
+        return done(380)
+      }
+      case 'shield': {   // a hard shell closes over it and gleams
+        part(A.x - 52, A.y - 56, `width:104px;height:112px;border-radius:46% 46% 50% 50%;border:4px solid ${c2};background:radial-gradient(circle at 35% 30%,#ffffff88,${c1}44 40%,${c2}22 70%);box-shadow:0 0 14px ${c2},inset 0 0 18px ${c2}`,
+          [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.35 }, { transform: 'scale(1)', opacity: 0.9, offset: 0.75 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 900, easing: 'ease-out' })
+        part(A.x - 52, A.y - 56, 'width:30px;height:112px;background:linear-gradient(90deg,transparent,#ffffffcc,transparent)', [{ transform: 'translateX(-10px) skewX(-15deg)', opacity: 0 }, { transform: 'translateX(20px) skewX(-15deg)', opacity: 1, offset: 0.5 }, { transform: 'translateX(90px) skewX(-15deg)', opacity: 0 }], { duration: 460, delay: 320 })
+        sprFilter(uEl, [{ filter: 'none' }, { filter: `brightness(1.3) contrast(1.2) drop-shadow(0 0 8px ${c2})`, offset: 0.5 }, { filter: 'none' }], { duration: 800 })
+        return done(820)
+      }
+      case 'cosmic': {   // stars fall into it from all around
+        for (let i = 0; i < 10; i++) { const a = rnd(0, Math.PI * 2), r = rnd(70, 100), S0 = { x: A.x + Math.cos(a) * r, y: A.y + Math.sin(a) * r * 0.8 }
+          travel(S0, A, `background:${i % 2 ? '#fde68a' : '#c4b5fd'};clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 4px #a78bfa)`, 480, { delay: i * 45, spin: 180, from: 1.2, to: 0.3, w: 16, h: 16 }) }
+        await W(620); glowAt(A, '#8b5cf6', 110, 400); ringAt(A, '#c4b5fd', 100, 420, 3)
+        return done(380)
+      }
+      case 'flex': {   // it swells up twice, with a burst each time
+        sprAnim(uEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.16,1.1)', offset: 0.2 }, { transform: 'scale(1)', offset: 0.4 }, { transform: 'scale(1.2,1.12)', offset: 0.65 }, { transform: 'scale(1)' }], { duration: 760 })
+        burstAt(A, '#fb923c', 8, 36, 5, 300); setTimeout(() => { if (live()) { burstAt(A, '#ea580c', 10, 46, 5, 320); glowAt(A, '#f97316', 90, 320) } }, 480)
+        return done(800)
+      }
+      case 'dash': {   // it darts back and forth faster than the eye
+        sprAnim(uEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(-24px)', offset: 0.15 }, { transform: 'translateX(24px)', offset: 0.35 }, { transform: 'translateX(-18px)', offset: 0.55 }, { transform: 'translateX(14px)', offset: 0.75 }, { transform: 'translateX(0)' }], { duration: 640 })
+        sprFilter(uEl, [{ filter: 'none' }, { filter: `drop-shadow(-16px 0 0 ${c2}88) drop-shadow(16px 0 0 ${c2}55)`, offset: 0.3 }, { filter: `drop-shadow(16px 0 0 ${c2}88) drop-shadow(-16px 0 0 ${c2}55)`, offset: 0.7 }, { filter: 'none' }], { duration: 640 })
+        for (let k = 0; k < 2; k++) setTimeout(() => { if (live()) speedLines({ x: A.x - 70, y: A.y }, { x: A.x + 70, y: A.y }, '#e0f2fe') }, k * 260)
+        return done(680)
+      }
+      case 'dance': {   // a fiery mystic dance: it spins as dragon flames swirl up around it
+        sprAnim(uEl, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-14px) rotate(-8deg)', offset: 0.25 }, { transform: 'translateY(0) rotate(8deg)', offset: 0.5 }, { transform: 'translateY(-14px) rotate(-6deg)', offset: 0.75 }, { transform: 'translateY(0) rotate(0)' }], { duration: 860 })
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6
+          part(A.x + Math.cos(a) * 46 - 8, A.y + 34, `width:16px;height:22px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff,${i % 2 ? '#818cf8' : '#f97316'} 55%,transparent 75%)`,
+            [{ transform: 'translateY(0) scale(.5)', opacity: 0 }, { transform: `translate(${-Math.cos(a) * 20}px,-50px) scale(1.1)`, opacity: 1, offset: 0.5 }, { transform: `translate(${-Math.cos(a) * 36}px,-100px) scale(.4)`, opacity: 0 }], { duration: 760, delay: i * 40 }) }
+        await W(700); glowAt(A, '#6366f1', 100, 340)
+        return done(320)
+      }
+      case 'glowup': {   // a light swells at its tail, brighter and brighter
+        for (let i = 0; i < 3; i++) glowAt({ x: A.x + 18, y: A.y + 20 }, '#fde047', 60 + i * 30, 380 + i * 80)
+        await W(300); for (let i = 0; i < 6; i++) twinkle({ x: A.x + rnd(-40, 40), y: A.y + rnd(-40, 30) }, '#fef08a', rnd(14, 22), i * 50)
+        sprFilter(uEl, [{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 14px #facc15)', offset: 0.5 }, { filter: 'none' }], { duration: 620 })
+        return done(560)
+      }
+      case 'howl': {   // a howl rings out from it, and it glows hot
+        for (let i = 0; i < 3; i++) ringAt(A, '#fca5a5', 120, 460, 4, i * 120)
+        sprAnim(uEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)', offset: 0.3 }, { transform: 'translateY(0)' }], { duration: 360 })
+        await W(360); glowAt(A, '#ef4444', 90, 320)
+        return done(300)
+      }
+      case 'growth': {   // leaves and light rising up as it grows
+        scatterAt({ x: A.x, y: A.y + 30 }, 'width:12px;height:12px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#86efac,#15803d)', 10, 46, 760, { up: -70, spin: 200, size: 12 })
+        sprAnim(uEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 640 })
+        glowAt(A, '#22c55e', 100, 520)
+        return done(640)
+      }
+      case 'aura': {   // any other boost: a glow of its type rising off it
+        scatterAt({ x: A.x, y: A.y + 30 }, `width:10px;height:10px;border-radius:50%;background:${c1};box-shadow:0 0 8px ${c2}`, 12, 40, 700, { up: -70, size: 10 })
+        glowAt(A, c2, 100, 520); sprFilter(uEl, [{ filter: 'none' }, { filter: `brightness(1.4) drop-shadow(0 0 10px ${c2})`, offset: 0.5 }, { filter: 'none' }], { duration: 600 })
+        return done(620)
+      }
+      case 'growl': {   // a cute growl: soft rings roll over the target, which flinches back
+        wavesTo(A, T, '#fde68a', 520, 4, true, '#f59e0b')
+        sprAnim(uEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)', offset: 0.3 }, { transform: 'translateY(0)' }], { duration: 300 })
+        await W(380); hitReact(tEl, A, T, 'normal')
+        return done(220)
+      }
+      case 'screech': {   // a jagged shriek: hard rings and the screen shakes
+        wavesTo(A, T, '#e5e7eb', 460, 5, false, type === 'steel' ? '#94a3b8' : '#f472b6')
+        for (let i = 0; i < 3; i++) ringAt(T, '#f1f5f9', 96, 260, 3, 260 + i * 70)
+        await W(300); shake(4, 360)
+        sprAnim(tEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)', offset: 0.15 }, { transform: 'translateX(4px)', offset: 0.3 }, { transform: 'translateX(-4px)', offset: 0.45 }, { transform: 'translateX(4px)', offset: 0.6 }, { transform: 'translateX(0)' }], { duration: 420 })
+        return done(420)
+      }
+      case 'wag': {   // it wags its tail, cutely, and the target drops its guard
+        sprAnim(uEl, [{ transform: 'rotate(0)' }, { transform: 'rotate(-9deg)', offset: 0.15 }, { transform: 'rotate(9deg)', offset: 0.35 }, { transform: 'rotate(-9deg)', offset: 0.55 }, { transform: 'rotate(9deg)', offset: 0.75 }, { transform: 'rotate(0)' }], { duration: 720 })
+        for (let i = 0; i < 3; i++) twinkle({ x: A.x + rnd(-30, 30), y: A.y + rnd(-10, 20) }, '#fef3c7', 14, 120 + i * 140)
+        return done(760)
+      }
+      case 'hearts': {   // hearts float over and burst around the target
+        for (let i = 0; i < 6; i++) travel(A, T, `color:#f472b6;font-size:20px;line-height:20px;text-shadow:0 0 6px #fbcfe8;text-align:center`, 520, { delay: i * 60, arc: rnd(20, 60), off: rnd(-18, 18), from: 0.6, to: 1.4, w: 20, h: 20 }).textContent = '♥'
+        await W(560)
+        for (let i = 0; i < 6; i++) { const h = part(T.x + rnd(-40, 30), T.y + rnd(-30, 20), 'color:#ec4899;font-size:18px;text-shadow:0 0 6px #fbcfe8', [{ transform: 'translateY(0) scale(.4)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.1)', opacity: 1, offset: 0.4 }, { transform: 'translateY(-36px) scale(.8)', opacity: 0 }], { duration: 620, delay: i * 50 }); h.textContent = '♥' }
+        return done(500)
+      }
+      case 'tears': {   // big fake tears from the user, and the target feels bad
+        for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1
+          part(A.x + s * 12 - 4, A.y - 18, 'width:9px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 35%,#fff,#7dd3fc 55%,#0284c7)',
+            [{ transform: 'translate(0,0)', opacity: 0 }, { transform: `translate(${s * 18}px,-14px)`, opacity: 1, offset: 0.3 }, { transform: `translate(${s * 34}px,40px)`, opacity: 0 }], { duration: 560, delay: i * 50, easing: 'ease-in' }) }
+        sprAnim(uEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(3px)', offset: 0.25 }, { transform: 'translateY(0)', offset: 0.5 }, { transform: 'translateY(3px)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 640 })
+        await W(620); glowAt(T, '#38bdf8', 80, 320)
+        return done(300)
+      }
+      case 'feathers': {   // a flurry of down settles over the target
+        for (let i = 0; i < 12; i++) { const x0 = T.x + rnd(-60, 60), sway = rnd(16, 30)
+          part(x0 - 6, T.y - 110, 'width:12px;height:22px;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;background:linear-gradient(90deg,#f8fafc,#e2e8f0 45%,#94a3b8 50%,#e2e8f0 55%,#f8fafc);filter:drop-shadow(0 0 1px #64748b) drop-shadow(0 1px 2px #0005)',
+            [{ transform: 'translate(0,0) rotate(-20deg)', opacity: 0 }, { transform: `translate(${sway}px,40px) rotate(25deg)`, opacity: 1, offset: 0.35 }, { transform: `translate(${-sway}px,90px) rotate(-25deg)`, opacity: 1, offset: 0.7 }, { transform: `translate(${sway * 0.5}px,130px) rotate(15deg)`, opacity: 0 }],
+            { duration: 1000, delay: i * 45, easing: 'ease-in-out' }) }
+        return done(1000)
+      }
+      case 'tw': {   // a crackle of static jumps over and grips the target
+        for (let i = 0; i < 3; i++) travel(A, T, `border-radius:50%;background:radial-gradient(circle,#fff,${c2} 60%);box-shadow:0 0 10px ${c2}`, 320, { delay: i * 60, off: (i - 1) * 12, w: 9, h: 9 })
+        await W(360)
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; boltLine({ x: T.x + Math.cos(a) * 18, y: T.y + Math.sin(a) * 14 }, { x: T.x + Math.cos(a) * 58, y: T.y + Math.sin(a) * 46 }, c2, 300, 8, i * 40) }
+        sprFilter(tEl, [{ filter: 'none' }, { filter: `brightness(1.8) sepia(1) hue-rotate(10deg) saturate(3)`, offset: 0.2 }, { filter: 'none', offset: 0.4 }, { filter: 'brightness(1.8) sepia(1) hue-rotate(10deg) saturate(3)', offset: 0.6 }, { filter: 'none' }], { duration: 520 })
+        sprAnim(tEl, [{ transform: 'translateX(0)' }, { transform: 'translateX(3px)', offset: 0.25 }, { transform: 'translateX(-3px)', offset: 0.5 }, { transform: 'translateX(3px)', offset: 0.75 }, { transform: 'translateX(0)' }], { duration: 520 })
+        return done(520)
+      }
+      case 'wisps': {   // ghostly flames drift over, flickering, and lick around it
+        for (let i = 0; i < 3; i++) travel(A, T, 'border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff,#a78bfa 45%,#4f46e5 70%,transparent 78%);filter:drop-shadow(0 0 6px #818cf8)', 620, { delay: i * 110, arc: (i - 1) * 40, off: (i - 1) * 18, from: 0.8, to: 1.3, w: 22, h: 28 })
+        await W(800); elemAt(T, 'fire', 0.8); glowAt(T, '#6366f1', 80, 340)
+        return done(380)
+      }
+      case 'powder': {   // a cloud of powder drifts down over the target
+        const sleep = name === 'SLEEP POWDER', col = sleep ? '#86efac' : '#d8b4fe', dk = sleep ? '#16a34a' : '#9333ea'
+        for (let i = 0; i < 26; i++) { const x0 = T.x + rnd(-56, 56)
+          part(x0, T.y - 90 + rnd(-10, 10), `width:6px;height:6px;border-radius:50%;background:${i % 3 ? col : dk};box-shadow:0 0 5px ${col}`,
+            [{ transform: 'translate(0,0)', opacity: 0 }, { transform: `translate(${rnd(-10, 10)}px,40px)`, opacity: 1, offset: 0.3 }, { transform: `translate(${rnd(-16, 16)}px,120px)`, opacity: 0 }], { duration: 900, delay: rnd(0, 360), easing: 'ease-in' }) }
+        part(T.x - 60, T.y - 60, `width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,${col}66,transparent 65%)`, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.5 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 1000, delay: 200 })
+        return done(1100)
+      }
+      case 'notes': {   // a lullaby: notes float over and around the target
+        for (let i = 0; i < 6; i++) travel(A, T, `color:#fef3c7;font-size:22px;line-height:22px;text-shadow:0 0 6px #f472b6,0 0 2px #000;text-align:center`, 700, { delay: i * 90, arc: 40 + (i % 3) * 14, off: rnd(-20, 20), w: 22, h: 22 }).textContent = i % 2 ? '♫' : '♪'
+        sprAnim(uEl, [{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)', offset: 0.25 }, { transform: 'rotate(5deg)', offset: 0.75 }, { transform: 'rotate(0)' }], { duration: 1000 })
+        await W(820)
+        sprAnim(tEl, [{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)', offset: 0.33 }, { transform: 'rotate(6deg)', offset: 0.66 }, { transform: 'rotate(0)' }], { duration: 600 })
+        return done(500)
+      }
+      case 'spiral': {   // hypnotic rings roll out to it and a swirl takes hold
+        wavesTo(A, T, '#f0abfc', 620, 5, false, '#c026d3')
+        await W(420)
+        part(T.x - 46, T.y - 46, 'width:92px;height:92px;border-radius:50%;background:repeating-radial-gradient(circle,#c026d3aa 0 6px,transparent 6px 12px),conic-gradient(#f0abfc55,transparent,#f0abfc55,transparent,#f0abfc55)',
+          [{ transform: 'rotate(0) scale(.3)', opacity: 0 }, { transform: 'rotate(240deg) scale(1)', opacity: 1, offset: 0.4 }, { transform: 'rotate(600deg) scale(1.1)', opacity: 0 }], { duration: 900 })
+        sprAnim(tEl, [{ transform: 'rotate(0)' }, { transform: 'rotate(-7deg)', offset: 0.3 }, { transform: 'rotate(7deg)', offset: 0.65 }, { transform: 'rotate(0)' }], { duration: 800 })
+        return done(800)
+      }
+      case 'void': {   // a pool of darkness swells and swallows the target
+        part(T.x - 70, T.y - 60, 'width:140px;height:120px;border-radius:50%;background:radial-gradient(circle,#000 0,#0f0a1e 40%,#3b076488 62%,transparent 72%)',
+          [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 1100, easing: 'ease-out' })
+        sprFilter(tEl, [{ filter: 'none' }, { filter: 'brightness(0)', offset: 0.35 }, { filter: 'brightness(.15)', offset: 0.8 }, { filter: 'none' }], { duration: 1100 })
+        for (let i = 0; i < 2; i++) ringAt(T, '#7c3aed', 130, 520, 3, 300 + i * 200)
+        return done(1000)
+      }
+      case 'toxic': {   // a glob of poison splashes on and bubbles
+        for (let i = 0; i < 3; i++) travel(A, T, `border-radius:50% 50% 45% 55%;background:radial-gradient(circle at 35% 30%,#f5d0fe,#a21caf 55%,#581c87)`, 420, { delay: i * 70, arc: rnd(50, 80), off: rnd(-10, 10), w: 15, h: 15 })
+        await W(500); elemAt(T, 'poison'); glowAt(T, '#a21caf', 90, 400)
+        sprFilter(tEl, [{ filter: 'none' }, { filter: 'sepia(1) hue-rotate(240deg) saturate(3) brightness(.9)', offset: 0.3 }, { filter: 'none' }], { duration: 700 })
+        return done(560)
+      }
+      case 'ray': {   // a wobbling light drifts over and circles the target's head
+        travel(A, T, 'border-radius:50%;background:radial-gradient(circle,#fff,#fde047 40%,#f97316 70%,transparent 75%);box-shadow:0 0 18px #facc15', 600, { arc: 50, w: 26, h: 26, from: 0.6, to: 1.2 })
+        await W(600)
+        for (let i = 0; i < 3; i++) part(T.x - 7, T.y - 52, 'width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff,#fde047 50%,transparent 72%);box-shadow:0 0 10px #facc15',
+          [{ transform: `rotate(${i * 120}deg) translateX(30px) rotate(${-i * 120}deg)` }, { transform: `rotate(${i * 120 + 360}deg) translateX(30px) rotate(${-i * 120 - 360}deg)` }], { duration: 700 })
+        sprAnim(tEl, [{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)', offset: 0.25 }, { transform: 'rotate(8deg)', offset: 0.6 }, { transform: 'rotate(0)' }], { duration: 700 })
+        return done(700)
+      }
+      case 'sonic': {   // thin sound rings, fast, and the target reels
+        wavesTo(A, T, '#bae6fd', 420, 6, false, '#38bdf8')
+        await W(320)
+        sprAnim(tEl, [{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)', offset: 0.3 }, { transform: 'rotate(6deg)', offset: 0.65 }, { transform: 'rotate(0)' }], { duration: 500 })
+        return done(460)
+      }
+      case 'swagger': {   // it puffs itself up and the target sees red
+        sprAnim(uEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: 0.3 }, { transform: 'scale(1.14)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 560 })
+        for (let i = 0; i < 4; i++) twinkle({ x: A.x + rnd(-30, 30), y: A.y + rnd(-30, 10) }, '#fde047', 14, i * 70)
+        await W(480)
+        burstAt({ x: T.x + 20, y: T.y - 34 }, '#ef4444', 4, 18, 5, 360); glowAt(T, '#ef4444', 90, 360)
+        sprFilter(tEl, [{ filter: 'none' }, { filter: 'sepia(1) hue-rotate(-40deg) saturate(4)', offset: 0.35 }, { filter: 'none' }], { duration: 600 })
+        return done(540)
+      }
+      case 'yawn': {   // a big lazy bubble floats over and pops on the target
+        sprAnim(uEl, [{ transform: 'scale(1)' }, { transform: 'scale(1,1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 500 })
+        travel(A, T, 'border-radius:50%;border:2px solid #e0f2fe;background:radial-gradient(circle at 35% 30%,#ffffffcc,#bae6fd33 45%,transparent 70%)', 800, { arc: 30, from: 0.5, to: 1.6, w: 30, h: 30 })
+        await W(820); ringAt(T, '#e0f2fe', 80, 300, 2); scatterAt(T, 'width:5px;height:5px;border-radius:50%;background:#e0f2fe', 8, 30, 320, { size: 5 })
+        return done(300)
+      }
+      case 'seeds': {   // seeds lobbed over, then they sprout around it
+        for (let i = 0; i < 3; i++) travel(A, T, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9f99d,#65a30d 60%,#365314)', 440, { delay: i * 80, arc: rnd(50, 80), off: (i - 1) * 14, w: 11, h: 13 })
+        await W(560)
+        for (let i = 0; i < 5; i++) part(T.x - 30 + i * 15, T.y + 6, 'width:6px;height:34px;transform-origin:50% 100%;border-radius:3px;background:linear-gradient(#86efac,#15803d)',
+          [{ transform: `rotate(${rnd(-25, 25)}deg) scaleY(0)`, opacity: 1 }, { transform: `rotate(${rnd(-25, 25)}deg) scaleY(1)`, opacity: 1, offset: 0.5 }, { transform: `rotate(${rnd(-25, 25)}deg) scaleY(1)`, opacity: 0 }], { duration: 600, delay: i * 40 })
+        return done(560)
+      }
+      case 'taunt': {   // it bounces about cheekily and the target bristles
+        sprAnim(uEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(-12px)', offset: 0.2 }, { transform: 'translateY(0)', offset: 0.4 }, { transform: 'translateY(-12px)', offset: 0.6 }, { transform: 'translateY(0)', offset: 0.8 }], { duration: 640 })
+        await W(560); burstAt({ x: T.x + 20, y: T.y - 34 }, '#ef4444', 4, 18, 5, 340)
+        return done(320)
+      }
+      default: {   // any other move on the target: an orb of its type
+        travel(A, T, `border-radius:50%;background:radial-gradient(circle at 35% 35%,${c1},${c2} 60%,transparent 75%);box-shadow:0 0 12px ${c2}`, 420, { from: 0.5, to: 1.4, w: 18, h: 18 })
+        await W(440); ringAt(T, c2, 90, 360, 3)
+        return done(300)
+      }
+    }
+  }
+  window.__fx = { strike: (...a) => strikeFx(...a), impact: (...a) => impactFx(...a), recipe: (mv) => fxRecipe(mv), place: (...a) => place(...a), react: (...a) => hitReact(...a), glitch: (l) => glitchFx(l), cast: (...a) => castFx(...a), castable }   // for tests: the effects, by hand
   /**
    * The target's reaction to a hit: knocked back, away from the attacker,
    * and lit up in the move's colour for a moment. Further on a big hit. Added
@@ -11363,9 +11649,18 @@ async function run(id) {
     }
     tick()
   }
+  /** Blue arrows sinking down through a Pokémon at `c`: one of its stats fell. */
+  function dropArrows(c) {
+    for (let i = 0; i < 3; i++) {
+      const d = document.createElement('div'); d.className = 'uparrow downarrow'; d.style.left = (c.x - 24 + i * 18) + 'px'; d.style.top = (c.y - 50) + 'px'
+      fx.appendChild(d); anim(d, [{ transform: 'translateY(0)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translateY(64px)', opacity: 0 }], { duration: 700, delay: i * 90 })
+      setTimeout(() => d.remove(), 900 + i * 90)
+    }
+  }
   const ACC_CLS = { PERFECT: 'gold', GREAT: 'green', GOOD: 'blue', OK: 'small', MISS: 'red small' }
-  /** Little rising sparks (heals) or arrows (stat boosts) from a Pokémon at `c`. */
+  /** Little rising sparks (heals), rising arrows (stat boosts) or sinking ones (`drop`, stat drops) from a Pokémon at `c`. */
   function rise(c, color, kind) {
+    if (kind === 'drop') return dropArrows(c)
     for (let i = 0; i < (kind === 'arrow' ? 3 : 8); i++) {
       const d = document.createElement('div')
       if (kind === 'arrow') { d.className = 'uparrow'; d.style.left = (c.x - 24 + i * 18) + 'px'; d.style.top = (c.y + 10) + 'px' }
@@ -12597,6 +12892,7 @@ async function run(id) {
         panel(null); pop(acc.label, T.c.x - 20, T.c.y - 72, ACC_CLS[acc.label]); MOVE_LOG.use(mv.name); MOVE_LOG.hit(mv.name, acc.label)
       }
       const strong = acc.crit, weak = acc.label === 'MISS'
+      if (castable(mv.name) && !(mv.target === 'foe' && T && S(T.mon).protect)) await castFx(mv.name, actor.c, (mv.target === 'foe' && T ? T : actor).c, actor.el, (mv.target === 'foe' && T ? T : actor).el)
       const who = mv.target === 'side' ? alive(actor.side) : [T]
       if (mv.effect === 'heal') {
         sfx('heal')
@@ -12641,6 +12937,7 @@ async function run(id) {
         const key = mv.effect === 'accDown' ? 'acc' : 'eva', by = (mv.effect === 'accDown' ? -1 : 1) * (strong && !mine ? 2 : 1)
         for (const s of who) {
           const t = S(s.mon), from = t[key]; t[key] = Math.max(-STAGE_MAX, Math.min(STAGE_MAX, t[key] + by)); tags(s)
+          if (t[key] > from) buffFx(s); else if (t[key] < from) dropArrows(s.c)
           await say(`${s.mon.name}'s ${key === 'acc' ? 'accuracy' : 'evasiveness'}`, t[key] === from ? `won't go any ${by > 0 ? 'higher' : 'lower'}!` : `${by > 0 ? 'rose' : 'fell'}${Math.abs(by) > 1 ? ' sharply' : ''}!`, 250)
         }
       } else if (mv.effect === 'stat') {
@@ -12650,7 +12947,7 @@ async function run(id) {
         if (mine && !stageLands(acc.label)) { await say('But it failed!', '', 250); return }
         for (const [k, by] of Object.entries(mv.stages)) {
           const t = S(tgt.mon), from = t[k] ?? 0; t[k] = Math.max(-6, Math.min(tgt.side === 'p' ? BOOST_CAP : 6, from + by * (strong && !mine ? 2 : 1))); tags(tgt)
-          if (t[k] > from) buffFx(tgt); sfx(t[k] > from ? 'levelup' : 'flinch')
+          if (t[k] > from) buffFx(tgt); else if (t[k] < from) dropArrows(tgt.c); sfx(t[k] > from ? 'levelup' : 'flinch')
           await say(`${tgt.mon.name}'s ${STAGE_WORD[k]}`, t[k] === from ? `won't go any ${by > 0 ? 'higher' : 'lower'}!` : `${t[k] > from ? 'rose' : 'fell'}${Math.abs(t[k] - from) > 1 ? ' sharply' : ''}!`, 250)
         }
         // Your guard (GUARD), as in 1v1: a DEF boost of yours wins some back; a foe's DEF drop on yours wears some off.
@@ -15171,7 +15468,7 @@ async function run(id) {
       t[key] = Math.max(-lim, Math.min(hi, from + by))
       const name = `${isFoe && kind === 'wild' ? 'The wild ' : ''}${m.name}'s ${STAGE_WORD[key]}`
       if (t[key] === from) return say(name, `won't go any ${by > 0 ? 'higher' : 'lower'}!`)
-      sfx(by > 0 ? 'levelup' : 'flinch'); rise(isFoe ? C.e : C.p, by > 0 ? '#93c5fd' : '#94a3b8', by > 0 ? 'arrow' : 'dot'); showTags()
+      sfx(by > 0 ? 'levelup' : 'flinch'); rise(isFoe ? C.e : C.p, by > 0 ? '#93c5fd' : '#94a3b8', by > 0 ? 'arrow' : 'drop'); showTags()
       await say(name, `${by > 0 ? 'rose' : 'fell'}${Math.abs(by) > 1 ? ' sharply' : ''}!`, 300)
     }
     foe.max = foe.stats.hp; foe.turn = 0
@@ -15476,6 +15773,7 @@ async function run(id) {
       if (mv.input === 'rhythm') await howTo('rhythm', name)
       const acc = mv.input === 'rhythm' && !demo ? byShare((await rhythmTap(C.e.x, C.e.y)) / 4) : await timedTap(planned, C.p.x, C.p.y, 'ASSIST')
       panel(null); pop(acc.label, C.p.x, C.p.y - 72, ACC_CLS[acc.label]); MOVE_LOG.use(name); MOVE_LOG.hit(name, acc.label)
+      if (castable(name)) await castFx(name, C.p, C.e, $('player'), $('enemy'))   // its look (Smokescreen's cloud, Swords Dance's blades...)
       if (mv.effect === 'heal') {
         if (me.hp >= me.stats.hp) { await say(`${me.name}'s HP is full.`); return }
         const from = me.hp; me.hp = Math.min(me.stats.hp, me.hp + Math.ceil(me.stats.hp * Math.min(0.6, mv.amount * acc.mult)))
@@ -15766,6 +16064,7 @@ async function run(id) {
       if (sig && !exposed && !sigUsed && !ST(foe).taunt && foe.turn < 2 && canTake(me, SUPPORT[sig].status) && rand() < 0.6) {
         sigUsed = true
         await announce(`${trainer.short}'s ${foe.name} used`, `${sig}!`, READ_MS)
+        if (!ST(me).protect) await castFx(sig, C.e, C.p, $('enemy'), $('player'))
         if (ST(me).protect) await say(who(me), 'protected itself!', 300)
         else if (!statusLands(SUPPORT[sig], { label: 'GOOD' }, rand)) await say('But it failed!', '', 300)   // never certain, a leader's included
         else await afflict(me, SUPPORT[sig].status)
@@ -15780,6 +16079,7 @@ async function run(id) {
         foe.usedStatus = true
         const sm = SUPPORT[sn]
         await announce(`${kind === 'trainer' ? '' : 'The wild '}${foe.name} used`, `${sn}!`, 300)
+        if (castable(sn) && !(sm.target === 'foe' && ST(me).protect)) await castFx(sn, C.e, C.p, $('enemy'), $('player'))
         if (FIELD_EFFECTS.includes(sm.effect)) { if (!(await fieldMove(sm, foe, { label: 'GOOD', mult: 1 }))) await say('But it failed!', '', 300); return }
         foeLast = sn
         if (SPECIAL_EFFECTS.includes(sm.effect)) { if (ST(me).protect) await say(who(me), 'protected itself!', 300); else if (!(await specialMove(sm, foe, { label: 'GOOD', mult: 1 }))) await say('But it failed!', '', 300); return }

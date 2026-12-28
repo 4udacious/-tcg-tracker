@@ -1277,6 +1277,32 @@ test('attack effects: every move has its own look, and every one plays without e
   } finally { await g.close() }
 })
 
+test('status-move effects: every move that changes stats or a condition has a look, and each plays without errors', async () => {
+  const g = await openGame()
+  try {
+    const { page } = g
+    await page.click('#mPlay'); await page.waitForTimeout(800)
+    const r = await page.evaluate(async () => {
+      document.getElementById('home').style.display = 'none'; document.getElementById('battleL').style.display = 'block'
+      const A = { x: 100, y: 194 }, T = { x: 220, y: 114 }, u = document.getElementById('player'), t = document.getElementById('enemy')
+      const kinds = ['accDown', 'evaUp', 'stat', 'atkUp', 'growth', 'status', 'confuse', 'swagger', 'seed', 'yawn', 'taunt']
+      const names = Object.keys(SUPPORT).filter((n) => kinds.includes(SUPPORT[n].effect))
+      const missing = names.filter((n) => !window.__fx.castable(n)), heals = ['RECOVER', 'PROTECT', 'RAIN DANCE'].filter((n) => window.__fx.castable(n))
+      // Smokescreen's cloud is on the layer as it hangs over the target.
+      const layer = document.getElementById('fx'), smoke = window.__fx.cast('SMOKESCREEN', A, T, u, t)
+      await new Promise((res) => setTimeout(res, 600)); const puffs = layer.childElementCount; await smoke
+      for (let i = 0; i < names.length; i += 8) await Promise.all(names.slice(i, i + 8).map((n) => window.__fx.cast(n, A, T, u, t)))
+      return { names, missing, heals, puffs }
+    })
+    assert.ok(r.names.length >= 40, `status moves found (${r.names.length})`)
+    assert.ok(r.names.includes('SMOKESCREEN') && r.names.includes('THUNDER WAVE') && r.names.includes('SWORDS DANCE'))
+    assert.deepEqual(r.missing, [], 'every one has a look')
+    assert.deepEqual(r.heals, [], 'heals, Protect and weather keep their own effects')
+    assert.ok(r.puffs >= 8, `Smokescreen's cloud covers the target (${r.puffs} puffs)`)
+    assert.deepEqual(g.errors, [])
+  } finally { await g.close() }
+})
+
 test('in the app: the save is the account\'s, and a newer one from another device wins', async () => {
   const g = await openGame()
   try {
