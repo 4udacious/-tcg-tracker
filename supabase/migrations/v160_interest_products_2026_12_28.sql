@@ -1,5 +1,5 @@
 -- Weekly interest-check update (2026-12-28): three new sets (one Dragon Ball,
--- two Gundam), two new Pokémon products and ten product photos.
+-- two Gundam), four new Pokémon products and twelve product photos.
 --
 -- New sets and products (English release dates from the sources listed):
 --
@@ -21,8 +21,11 @@
 --       Charizard X, Mega Charizard Y and Mega Gardevoir with friends; 3 packs and
 --       2 sticker sheets each)
 --       https://www.pokeguardian.com/3495202_pokemon-tcg-stacking-tin-q1-2027-revealed
---     Both also from the distributor PHD Games:
+--     The two above also from the distributor PHD Games:
 --       https://www.phdgames.com/2026/12/23/pokemon-tcg-mega-lucario-z-stacking-tin-wonderful-waters-mini-tin/
+--     30th Celebration: ex Tin Greninja, ex Tin Sylveon   Dec 4 2026 (a foil promo and
+--       4 30th Celebration packs each), added at the owner's request
+--       https://www.gamestop.com/toys-games/trading-cards/products/pokemon-trading-card-game-30th-celebration-tin-styles-may-vary/448639.html
 --
 -- Images (JPEG, 200 px wide, on white, named by the slug rule of v8/v45/v70):
 --   From www.dbs-cardgame.com (the FB13 page above, FB13_en.webp):
@@ -32,6 +35,9 @@
 --       renders put side by side), from the pages above
 --     Heroic Charge Tin (Pikachu), (Eevee), (M Rayquaza) (added in v135)
 --       https://www.pokeguardian.com/3474913_heroic-charge-tin-revealed
+--   From TCGplayer's product images (tcgplayer-cdn.tcgplayer.com, product id), the
+--   US retail version of each tin:
+--     30th Celebration: ex Tin Greninja (718673), ex Tin Sylveon (718674)
 --   Riftbound: Legacy (Jan 29 2027, added in v71):
 --     Booster Box   https://icv2.com/articles/news/view/63691/next-riftbound-league-legends-tcg-booster-set-hits-preorder
 --     Single Packs  https://www.miniaturemarket.com/Riftbound-TCG-Legacy-Booster-Pack-Preorder/UVSRB06BD01-PACK
@@ -74,7 +80,9 @@ select s.id, v.product_name,
     ('GD09 Newtype Resonance', 'Booster Box',                          1, false),
     ('GD09 Newtype Resonance', 'Single Packs',                         2, false),
     ('Special Collections',    'Mega Lucario Z ex Premium Collection', 1, true),
-    ('Tins',                   'Stacking Tins (Q1 2027)',              1, true)
+    ('Tins',                   'Stacking Tins (Q1 2027)',              1, true),
+    ('30th Celebration',       'ex Tin Greninja',                      1, true),
+    ('30th Celebration',       'ex Tin Sylveon',                       2, true)
   ) as v(set_name, product_name, step, has_image)
     on s.name = v.set_name
 on conflict (set_id, name) do nothing;
