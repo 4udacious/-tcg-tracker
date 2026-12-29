@@ -15,7 +15,7 @@ import { STATUS_LABEL, timeLeft, type Listing, type MyTableData, type ShowOffer,
 
 type Place = (section: 'case' | 'sealed', items: TradeItem[], price: number | null) => Promise<boolean>
 
-export default function MyTable({ data, settings, balance, mine, binderCount, now, busy, onRent, onSave, onPlace, onPrice, onRemove, onRespond }: {
+export default function MyTable({ data, settings, balance, mine, binderCount, now, busy, onRent, onAutoRenew, onSave, onPlace, onPrice, onRemove, onRespond }: {
   data: MyTableData
   settings: ShowSettings
   balance: number
@@ -25,6 +25,7 @@ export default function MyTable({ data, settings, balance, mine, binderCount, no
   now: number
   busy: boolean
   onRent: () => void
+  onAutoRenew: (on: boolean) => void
   onSave: (title: string, note: string) => Promise<boolean>
   onPlace: Place
   onPrice: (l: Listing, price: number | null) => Promise<boolean>
@@ -44,6 +45,10 @@ export default function MyTable({ data, settings, balance, mine, binderCount, no
   const paidTo = t?.ends_at ? new Date(t.ends_at) : null
   const tooFar = !!now && !!paidTo && paidTo.getTime() > now + settings.days * (settings.weeks_ahead - 1) * 86400000
   const incoming = data.offers.filter((o) => o.status === 'pending')
+  const autoRenew = !!t?.auto_renew
+  // Offers that ran out when the table closed, recently enough to come back when it's put up again (v162).
+  const comeBack = !open && t?.ends_at && now ? data.offers.filter((o) => o.status === 'expired' && o.reason === 'closed' && o.resolved_at
+    && new Date(o.resolved_at).getTime() >= new Date(t.ends_at!).getTime() && new Date(t.ends_at!).getTime() > now - settings.offer_days * 86400000).length : 0
   const answered = data.offers.filter((o) => o.status !== 'pending')
   const dirty = (title.trim() || null) !== (t?.title ?? null) || (note.trim() || null) !== (t?.note ?? null)
 
@@ -54,18 +59,27 @@ export default function MyTable({ data, settings, balance, mine, binderCount, no
         {open && paidTo ? (
           <>
             <p className="text-sm"><span className="font-semibold">Your table is up</span> for {timeLeft(t!.ends_at, now)} more{now ? `, until ${paidTo.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}.</p>
-            <p className="text-[11px] text-muted leading-snug">What&apos;s in your case and on your shelf is locked while it&apos;s up: it can&apos;t be opened, graded, cleaned, sold or traded elsewhere. Take a thing off to have it back. The bell reminds you a day before it closes.</p>
+            <p className="text-[11px] text-muted leading-snug">What&apos;s in your case and on your shelf is locked while it&apos;s up: it can&apos;t be opened, graded, cleaned, sold or traded elsewhere. Take a thing off to have it back. {autoRenew ? `It renews itself before it closes, for ${fmt(settings.rent)} tokens.` : 'The bell reminds you a day before it closes.'}</p>
           </>
         ) : (
           <>
             <p className="text-sm"><span className="font-semibold">Rent a table:</span> {fmt(settings.rent)} tokens for {settings.days} days.</p>
             <p className="text-[11px] text-muted leading-snug">Set it up first if you like: nothing is locked until it&apos;s up. Buyers see your display case, your sealed shelf and your trade binder. No fee on what you sell.</p>
+            {comeBack > 0 && <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300 leading-snug">{comeBack === 1 ? 'An offer' : `${comeBack} offers`} that ran out when your table closed {comeBack === 1 ? 'comes' : 'come'} back when you put it up again (within {settings.offer_days} days of closing).</p>}
           </>
         )}
         <button type="button" onClick={onRent} disabled={busy || tooFar || balance < settings.rent}
           className={`w-full min-h-11 rounded-xl text-sm font-semibold disabled:opacity-40 ${open ? 'border border-card-border' : 'bg-signal text-white'}`}>
           {tooFar ? `Paid up ${settings.weeks_ahead} weeks ahead` : balance < settings.rent ? `You need ${fmt(settings.rent)} tokens` : open ? `Add ${settings.days} more days · ${fmt(settings.rent)} tokens` : `Put my table up · ${fmt(settings.rent)} tokens`}
         </button>
+        <label className="flex items-start gap-2.5 pt-1 cursor-pointer">
+          <input type="checkbox" checked={autoRenew} disabled={busy} onChange={(e) => onAutoRenew(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--signal)]" aria-label="Renew my table automatically" />
+          <span className="text-xs leading-snug">
+            <span className="font-semibold">Renew automatically</span>
+            <span className="block text-[11px] text-muted">Pays {fmt(settings.rent)} tokens for another {settings.days} days just before it closes, so it stays up and its offers stay open. If you&apos;re short of tokens, the bell says so and it closes.</span>
+          </span>
+        </label>
       </section>
 
       {/* Its name and note. */}

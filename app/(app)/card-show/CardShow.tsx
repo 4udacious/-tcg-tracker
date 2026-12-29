@@ -193,6 +193,14 @@ export default function CardShow({ admin, initialView, initialFloor, initialMine
     else if (r) { toast.ok(`Your table is up until ${new Date(String(r.ends_at)).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.`); refreshPage() }
     reload()
   }
+  async function autoRenew(on: boolean) {
+    setBusy(true)
+    const r = await call('show_set_auto_renew', { p_on: on })
+    setBusy(false)
+    if (r?.ok) toast.ok(on ? 'Your table will renew itself before it closes.' : 'Auto-renew is off.')
+    else toast.error(reasonText(null))
+    reload({ mine: true })
+  }
   async function saveTable(title: string, note: string) {
     setBusy(true)
     const r = await call('show_set_table', { p_title: title, p_note: note })
@@ -257,7 +265,7 @@ export default function CardShow({ admin, initialView, initialFloor, initialMine
 
       {view === 'mine' && (
         <MyTable data={mine} settings={settings} balance={balance} mine={myItems} binderCount={floor.mine?.binder_count ?? 0} now={now} busy={busy}
-          onRent={rent} onSave={saveTable} onPlace={place} onPrice={reprice} onRemove={takeOff} onRespond={respond} />
+          onRent={rent} onAutoRenew={autoRenew} onSave={saveTable} onPlace={place} onPrice={reprice} onRemove={takeOff} onRespond={respond} />
       )}
 
       {view === 'offers' && (

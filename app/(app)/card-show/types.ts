@@ -94,6 +94,8 @@ export interface ShowOffer {
   created_at: string
   answered_at: string | null
   resolved_at: string | null
+  /** When it came back after its table closed and was put up again (v162); its days to be answered count from then. */
+  revived_at?: string | null
   table_id: number
   table_name: string
   npc: { key: string; name: string; faces: string[] } | null
@@ -105,7 +107,7 @@ export interface ShowOffer {
 }
 
 export interface MyTableData {
-  table: { id: number; title: string | null; note: string | null; ends_at: string | null; open: boolean } | null
+  table: { id: number; title: string | null; note: string | null; ends_at: string | null; open: boolean; auto_renew?: boolean } | null
   items: Listing[]
   sales: { item_id: number; price: number; sold_at: string; buyer: string | null; item: TradeItem }[]
   offers: ShowOffer[]
