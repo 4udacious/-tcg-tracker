@@ -63,7 +63,7 @@ export default function Offers({ offers, busy, onAnswer, onFlip, onCancel, onOpe
             )}
             {(o.status === 'failed' || o.status === 'expired') && (
               <p className="text-[11px] text-muted">
-                {o.status === 'expired' ? (o.reason === 'closed' ? 'The table closed before it was answered.' : o.reason === 'restocked' ? 'The dealer packed that up for the night.' : 'It waited too long.')
+                {o.status === 'expired' ? (o.reason === 'closed' ? 'The table closed before it was answered. It comes back if they put the table up again soon.' : o.reason === 'restocked' ? 'The dealer packed that up for the night.' : 'It waited too long.')
                   : o.reason === 'gone' ? 'It sold, or came off the table, first.' : reasonText(o.reason)}
               </p>
             )}

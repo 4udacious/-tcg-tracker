@@ -35,7 +35,7 @@ function tradeLine(t: TradeUpdate): [string, string] {
 /** The card show's news (show_updates, v128): at your table (an offer, a sale, an answer to yours) or at someone else's. */
 export type ShowUpdate = {
   id: number
-  kind: 'offer' | 'counter' | 'flip' | 'accepted' | 'declined' | 'failed' | 'expired' | 'sold' | 'took_counter' | 'flip_result' | 'passed' | 'closing' | 'closed'
+  kind: 'offer' | 'counter' | 'flip' | 'accepted' | 'declined' | 'failed' | 'expired' | 'sold' | 'took_counter' | 'flip_result' | 'passed' | 'closing' | 'closed' | 'renewing' | 'renewed' | 'renew_failed' | 'revived'
   other_name: string | null; item: string | null; amount: number | string | null; won: boolean | null; at: string
 }
 const tk = (v: number | string | null) => { const n = Number(v ?? 0); return Number.isInteger(n) ? String(n) : n.toFixed(2) }
@@ -49,13 +49,17 @@ function showLine(u: ShowUpdate): [string, string, 'mine' | 'offers'] {
     case 'flip_result': return [`${who} took your coin flip: ${u.won ? 'heads, you won' : 'tails, they won'}`, `+${tk(u.amount)} tokens for ${what}`, 'mine']
     case 'passed': return [`${who} passed on your answer`, `For ${what}`, 'mine']
     case 'closing': return ['Your card show table closes tomorrow', 'Add another week to keep it up', 'mine']
-    case 'closed': return ['Your card show table has closed', 'Everything on it is back in your collection', 'mine']
+    case 'closed': return ['Your card show table has closed', 'Everything on it is back in your collection. Put it up again soon and its offers come back', 'mine']
+    case 'renewing': return ['Your card show table renews tomorrow', `It pays ${tk(u.amount)} tokens for another week by itself`, 'mine']
+    case 'renewed': return ['Your card show table renewed itself', `-${tk(u.amount)} tokens for another week`, 'mine']
+    case 'renew_failed': return ["Your card show table couldn't renew itself", `It needs ${tk(u.amount)} tokens, so it closes within the hour`, 'mine']
     case 'counter': return [`${who} countered your offer`, `They'd take ${tk(u.amount)} tk for ${what}`, 'offers']
     case 'flip': return [`${who} offered you a coin flip`, `${what}: heads ${tk(u.amount)} tk, tails your offer`, 'offers']
     case 'accepted': return [`${who} accepted your offer`, `${what} is yours`, 'offers']
     case 'declined': return [`${who} turned down your offer`, `For ${what}`, 'offers']
     case 'failed': return [`Your offer for ${what} fell through`, 'It sold or came off the table first', 'offers']
     case 'expired': return [`Your offer for ${what} ran out`, 'The table closed, or it waited too long', 'offers']
+    case 'revived': return [`Your offer for ${what} is back on`, `${who} put their table up again`, 'offers']
   }
 }
 
